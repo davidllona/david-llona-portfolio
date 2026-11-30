@@ -36,6 +36,9 @@ const GAIT_EVENTS = [...eventData.events.filter((event) => event.clip !== GAITS.
 // El astronauta riggeado. No decide a dónde va (eso es Player.jsx): mira el
 // estado del jugador y elige el clip. Otros sistemas le piden gestos con
 // `player.act("Astro_PetWoody")`, que devuelve una promesa.
+// La mano que bota el balón: cuánto por encima de su centro va la palma (su radio) y hasta dónde baja (m sobre los pies).
+const DRIBBLE_HAND = { above: 0.21, low: 0.6 };
+
 export function Astronaut() {
  const group = useRef(null);
  const idleTimer = useRef(0);
@@ -134,7 +137,19 @@ export function Astronaut() {
   wasGrounded.current = player.grounded;
   controller.update(delta);
   if (controller.name === PET.clip && woody.petAt) petHand();
+  else if (player.dribble && !player.gesture) dribbleHand();
  });
+
+ // La mano derecha, botando el balón (objetivo 29): la palma va encima de él mientras está arriba y lo
+ // empuja hacia abajo; cuando el balón baja más de lo que da el brazo, la mano se queda esperándolo.
+ function dribbleHand() {
+  arm.current ??= Object.fromEntries(["UpperArm_R", "Forearm_R", "Hand_R", "Fingers_R"].map((name) => [name, scene.getObjectByName(name)]));
+  const { UpperArm_R: upper, Forearm_R: lower, Fingers_R: palm } = arm.current;
+  const ball = player.dribble, low = player.position.y + DRIBBLE_HAND.low;
+  petTarget.set(ball.x, Math.max(ball.y + DRIBBLE_HAND.above, low), ball.z);
+  reach(upper, lower, palm, petTarget);
+  if (import.meta.env.DEV) window.__world.dribbleHand = { palm: palm.getWorldPosition(fingers).toArray(), ball: ball.toArray() };
+ }
 
  // La mano de la caricia, sobre Woody.
  const arm = useRef(null);

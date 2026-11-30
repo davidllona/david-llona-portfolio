@@ -9,7 +9,7 @@ import { Instances } from "../../experience/Instances";
 import { useInteractable } from "../../experience/interact";
 import { addWarmSource } from "../../experience/lightSources";
 import { lambert } from "../../experience/materials";
-import { emit, events, game, input, player, ui } from "../../experience/state";
+import { emit, events, game, input, player, ui, woody } from "../../experience/state";
 import { createBasketballTexture, createGlowTexture } from "../../experience/textures";
 import { registerGlow, uniforms } from "../../experience/theme";
 import { PLAYER_RADIUS } from "../collision";
@@ -72,6 +72,8 @@ function Ball() {
  });
  // Teclas y botones que se están manteniendo: el balón sale cuando se sueltan.
  const held = useRef({ key: false, pointer: false });
+ // El bote con el balón en la mano: en qué punto del ciclo va, cuánto se ha recogido (en el aire) y dónde está.
+ const dribble = useMemo(() => ({ phase: 0.5, lift: 0, at: new THREE.Vector3() }), []);
  const spin = useMemo(() => ({ axis: new THREE.Vector3(), turn: new THREE.Quaternion() }), []);
  const what = useMemo(() => ({ scored: false, floor: false, rim: 0, blocked: false }), []);
  const hands = useMemo(() => [new THREE.Vector3(), new THREE.Vector3()], []);
@@ -247,7 +249,7 @@ function Ball() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
  }, []);
 
- useFrame(({ clock, camera }, rawDelta) => {
+ useFrame(({ camera }, rawDelta) => {
   const dt = Math.min(rawDelta, 0.05);
   const b = ball.current;
   const p = b.position;
@@ -256,6 +258,12 @@ function Ball() {
   b.untouchable = Math.max(0, b.untouchable - dt);
   b.scoreLock = Math.max(0, b.scoreLock - dt);
 
+  if (b.mode !== "held") player.dribble = null;
+  // Woody, mientras se juega (objetivo 29): a un lado, junto a la valla del fondo, mirando; no en mitad de la pista.
+  // (En el concurso de triples su sitio lo pone Triples.jsx.)
+  const playing = !play.contest && b.mode !== "stand" && !player.hidden && feet.x > COURT_FENCE.x0 && feet.x < COURT_FENCE.x1 && feet.z > COURT_FENCE.z0 && feet.z < COURT_FENCE.z1;
+  if (playing && (!woody.post || woody.post.court) && !woody.guideTo) woody.post = WOODY_SIDE;
+  else if (woody.post?.court && (!playing || woody.guideTo)) woody.post = null;
   if (b.mode === "held") {
    if (shot) {
     shot.t += dt;
@@ -296,9 +304,24 @@ function Ball() {
      p.y += 0.12;
      p.z += forwardZ * 0.14;
     } else {
-     // En las manos, delante del cuerpo, con un pequeño bote.
-     p.set(feet.x + forwardX * 0.55, feet.y + 0.95 + Math.abs(Math.sin(clock.elapsedTime * 5)) * 0.12, feet.z + forwardZ * 0.55);
+     // Botándolo (objetivo 29): a su derecha y algo por delante, del suelo a la mano y vuelta. Sale de la
+     // mano hacia abajo, bota y sube frenándose (una parábola por bote); andando o corriendo, más deprisa.
+     // En el aire (un salto) se recoge a la altura de la mano. La mano lo acompaña (ver Astronaut.jsx).
+     const moving = Math.hypot(player.velocity.x, player.velocity.z);
+     const before = dribble.phase;
+     dribble.phase = (dribble.phase + dt * (DRIBBLE.rate + Math.min(1, moving / 5) * DRIBBLE.hurry)) % 1;
+     dribble.lift += ((player.grounded ? 0 : 1) - dribble.lift) * Math.min(1, dt * 10);
+     const px = feet.x + forwardX * DRIBBLE.ahead + Math.cos(player.facing) * DRIBBLE.side, pz = feet.z + forwardZ * DRIBBLE.ahead - Math.sin(player.facing) * DRIBBLE.side;
+     const floor = Math.max(terrainHeight(px, pz), feet.y - 0.4) + BALL_RADIUS;
+     const top = feet.y + DRIBBLE.hand;
+     const bounce = 1 - (2 * dribble.phase - 1) ** 2; // 0 en el suelo, 1 en la mano
+     p.set(px, floor + (top - floor) * (bounce + (1 - bounce) * dribble.lift), pz);
+     // El golpe contra el suelo, al dar la vuelta el ciclo.
+     if (dribble.phase < before && dribble.lift < 0.5) emit("sound", { id: "ball-floor", x: px, z: pz, strength: 0.34 });
+     dribble.at.copy(p);
+     player.dribble = dribble.at;
     }
+    if (b.shot) player.dribble = null;
     // Si te lo llevas lejos o subes a la nave, vuelve a su sitio.
     if (player.hidden || Math.hypot(feet.x - center.x, feet.z - center.z) > MAX_DISTANCE) toStand();
    }
@@ -929,6 +952,14 @@ function Floodlights() {
   </>
  );
 }
+
+// Dónde espera Woody mientras se juega: en la banda del oeste (el lado contrario al aro), pegado a la valla,
+// lejos de la puerta y del balonero. Mira al jugador.
+const WOODY_SIDE = { x: COURT.x0 + 0.5, z: COURT.z0 + 2.6, look: player.position, court: true };
+
+// Bote con el balón en la mano: botes por segundo parado (`rate`) y lo que se suman corriendo (`hurry`),
+// a qué altura queda el centro del balón en la mano (sobre los pies), y dónde bota: a la derecha y por delante.
+const DRIBBLE = { rate: 1.9, hurry: 0.9, hand: 0.74, side: 0.36, ahead: 0.34 };
 
 export function Court() {
  return (

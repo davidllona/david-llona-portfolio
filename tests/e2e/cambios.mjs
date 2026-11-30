@@ -50,3 +50,26 @@ if (wanted("orbita")) {
  }
  await t.browser.close();
 }
+
+// La pista: con el balón en la mano (botándolo) y Woody, que estaba al lado. Juego y de cerca, en tres momentos del bote.
+if (wanted("cancha")) {
+ const { BASKET } = await import("../../src/worlds/living/layout.js");
+ const t = await open({ viewport: { width: 1440, height: 900 } });
+ await t.enter();
+ await wait(6000);
+ await t.put(BASKET.ballStand.x + 0.9, BASKET.ballStand.z + 0.6, { settle: 500 });
+ await t.page.keyboard.press("KeyE");
+ await wait(500);
+ await t.put(BASKET.center.x - 1.5, BASKET.center.z + 0.5, { settle: 300 });
+ // (Woody, en mitad de la pista, como en la captura de David: a ver dónde se queda.)
+ await t.evaluate((x, z) => window.__world.woody.position.set(x, 0, z), BASKET.center.x + 0.4, BASKET.center.z - 0.6);
+ await wait(6500);
+ await shot(t.page, "cancha-juego");
+ await t.evaluate(() => Object.assign(window.__world.rig, { focus: { x: window.__world.player.position.x, y: 0.9, z: window.__world.player.position.z }, distance: 0.26, lift: 0.5, yaw: 0.5, tilt: 0 }));
+ await wait(1800);
+ for (let i = 0; i < 3; i++) {
+  await wait(170);
+  await shot(t.page, `cancha-bote-${i + 1}`, { x: 420, y: 150, width: 600, height: 600 });
+ }
+ await t.browser.close();
+}

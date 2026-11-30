@@ -19,6 +19,7 @@ export const player = {
  hidden: false, // dentro de la nave
  frozen: false, // no responde a los controles
  shot: null, // tiro en suspensión: en qué punto del gesto va (0-1; ver characters/jumpShot.js), o null
+ dribble: null, // botando el balón: dónde está (Vector3, en el mundo), para que la mano derecha lo acompañe; o null
  pinned: false, // no anda (sí salta y tira): el concurso de triples
  auto: null, // { x, z }: va solo hasta ahí
  gesture: false, // está haciendo un gesto (acariciar, celebrar…) y no se mueve
