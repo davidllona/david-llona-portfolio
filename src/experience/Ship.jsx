@@ -6,7 +6,7 @@ import { keepFlat } from "./environment/bend";
 import { withSeeThrough } from "./environment/seeThrough";
 import { setBlast } from "./environment/wind";
 import { Exhaust } from "./Exhaust";
-import { lambert } from "./materials";
+import { lambert, unlit } from "./materials";
 import { ORBIT_VIEW, emit, events, player, rig, voyage } from "./state";
 import { materialColor, normalWorld, vec3 } from "three/tsl";
 import { addWarmSource } from "./lightSources";
@@ -87,6 +87,18 @@ const paint = (color, options) => {
 // Focos de la plataforma: tres, al borde de la losa, mirando al cohete.
 const SPOT_ANGLES = [Math.PI / 2 - 0.62, Math.PI / 2 + 0.62, -Math.PI / 2];
 function Rocket({ flame }) {
+ // La llama: materiales propios, RÍGIDOS como el resto de la nave (objetivo 29: eran materiales clásicos
+ // escritos en línea y se curvaban con el planeta; en órbita la llama se iba de la tobera y solo
+ // volvía cuando la nave pasaba sobre el eje).
+ const fire = useMemo(() => {
+  const make = (color, opacity) => {
+   const one = unlit({ color: new THREE.Color(...color), transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false, side: THREE.DoubleSide });
+   one.userData.flat = true;
+   return one;
+  };
+  return { outer: make([1.9, 0.72, 0.16], 0.85), inner: make([2.6, 2.1, 1.1], 0.95) };
+ }, []);
+ useEffect(() => () => Object.values(fire).forEach((one) => one.dispose()), [fire]);
  const material = useMemo(
   () => ({
    hull: paint(CREAM_HULL, { side: THREE.DoubleSide }),
@@ -163,13 +175,11 @@ function Rocket({ flame }) {
    </mesh>
    {/* Llama en la tobera: un dardo naranja y, dentro, otro casi blanco. Solo con los motores encendidos. */}
    <group ref={flame} position-y={NOZZLE} visible={false}>
-    <mesh position-y={-1.5} rotation-x={Math.PI}>
+    <mesh position-y={-1.5} rotation-x={Math.PI} material={fire.outer}>
      <coneGeometry args={[0.56, 3, 9, 1, true]} />
-     <meshBasicMaterial color={[1.9, 0.72, 0.16]} transparent opacity={0.85} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} fog={false} side={THREE.DoubleSide} />
     </mesh>
-    <mesh position-y={-0.85} rotation-x={Math.PI}>
+    <mesh position-y={-0.85} rotation-x={Math.PI} material={fire.inner}>
      <coneGeometry args={[0.3, 1.7, 7, 1, true]} />
-     <meshBasicMaterial color={[2.6, 2.1, 1.1]} transparent opacity={0.95} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} fog={false} side={THREE.DoubleSide} />
     </mesh>
    </group>
   </group>

@@ -31,3 +31,22 @@ if (wanted("entrada-movil")) {
  await shot(t.page, "entrada-movil");
  await t.browser.close();
 }
+
+// El cohete en órbita: seis momentos de la vuelta, recortados alrededor de la nave (la llama tiene que seguir en la tobera).
+if (wanted("orbita")) {
+ const t = await open({ viewport: { width: 1440, height: 900 } });
+ await t.enter();
+ await t.put(0, 5.6, { withWoody: false, settle: 900 });
+ await t.page.keyboard.press("KeyE");
+ await t.page.waitForFunction(() => window.__world.ship.flight.phase === "orbit", { timeout: 30000 });
+ for (let i = 0; i < 6; i++) {
+  await wait(i ? 5200 : 2500);
+  const at = await t.evaluate(() => {
+   const w = window.__world, p = w.ship.body.position.clone().project(w.camera);
+   return [(p.x * 0.5 + 0.5) * innerWidth, (-p.y * 0.5 + 0.5) * innerHeight];
+  });
+  await shot(t.page, `orbita-nave-${i + 1}`, { x: Math.min(1440 - 520, Math.max(0, at[0] - 260)), y: Math.min(900 - 380, Math.max(0, at[1] - 190)), width: 520, height: 380 });
+  if (i === 0) await shot(t.page, "orbita-entera");
+ }
+ await t.browser.close();
+}
