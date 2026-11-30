@@ -1,9 +1,8 @@
 // La isla de la bienvenida (objetivo 27, A2 y A4): nada de Woody ni del
 // astronauta atraviesa la isla (se miran TODOS los vértices de sus mallas, ya
 // deformadas por la animación, durante unos segundos), el astronauta está en la
-// hamaca y Woody duerme en el suelo, y al pulsar «Haz clic para aterrizar» el
-// astronauta salta de la hamaca antes del descenso, sin alargarlo más de medio
-// segundo. Saca capturas de la portada y de cerca.
+// hamaca (sin que las piernas atraviesen la tela) y Woody duerme en el suelo, y
+// al pulsar «Haz clic para aterrizar» empieza el descenso sin que se levante. Saca capturas de la portada y de cerca.
 //   node tests/e2e/isla.mjs [etiqueta]
 import { check, open, out, wait } from "./common.mjs";
 
@@ -45,7 +44,7 @@ const sample = () =>
    }
   });
   const hammock = window.__world.hammock;
-  return { found, hammock: hammock ? { lying: hammock.lying, swing: hammock.swing, sleeping: hammock.sleeping } : null };
+  return { found, hammock: hammock ? { lying: hammock.lying, swing: hammock.swing, sleeping: hammock.sleeping, clear: hammock.clear } : null };
  });
 
 // Varias lecturas a lo largo de unos segundos: la respiración, el balanceo y el sueño mueven las mallas.
@@ -68,6 +67,8 @@ check(Boolean(last.found.astronauta && last.found.woody), "el astronauta y Woody
 check(lowest.woody.low > SINK, `ninguna parte de Woody atraviesa la isla: lo más bajo, ${lowest.woody.lowPart}, a ${(lowest.woody.low * 100).toFixed(1)} cm del suelo (cola: ${(lowest.woody.tailLow * 100).toFixed(1)} cm)`);
 check(lowest.astronauta.low > SINK, `ninguna parte del astronauta atraviesa la isla: lo más bajo, ${lowest.astronauta.lowPart}, a ${(lowest.astronauta.low * 100).toFixed(1)} cm del suelo`);
 if (last.hammock) {
+ // (Objetivo 29: la pierna colgaba y la bota atravesaba la tela. Tobillos y rodillas, por encima de ella.)
+ check(last.hammock.clear > 0.08, `las piernas van sobre la tela de la hamaca: el tobillo o la rodilla más bajos, ${(last.hammock.clear * 100).toFixed(0)} cm por encima`);
  check(last.hammock.lying && last.hammock.sleeping, "el astronauta está tumbado en la hamaca y Woody duerme en el suelo, debajo");
  const range = Math.max(...swings) - Math.min(...swings);
  check(range > 0.005 && Math.max(...swings.map(Math.abs)) < 0.12, `la hamaca se balancea muy despacio (de ${Math.min(...swings).toFixed(3)} a ${Math.max(...swings).toFixed(3)} rad)`);
@@ -82,7 +83,7 @@ const clip = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
 console.log(`     recorte de cerca: ${JSON.stringify(clip)}`);
 await page.screenshot({ path: `${out}isla-cerca-${tag}.jpg`, type: "jpeg", quality: 92, clip: process.env.ISLA_RECORTE ? JSON.parse(process.env.ISLA_RECORTE) : clip });
 
-// Al pulsar: primero el salto de la hamaca, luego el descenso; entre las dos cosas, como mucho medio segundo.
+// Al pulsar: el descenso, sin salto.
 if (last.hammock) {
  await evaluate(() => {
   // El instante del clic, según el propio evento (no el reloj de la prueba).
@@ -107,9 +108,9 @@ if (last.hammock) {
  }
  await page.waitForFunction(() => window.__hop.descent !== null, { timeout: 5000 });
  const hop = await evaluate(() => window.__hop);
- const toHop = hop.hop - hop.clicked, toDescent = hop.descent - hop.clicked;
- check(toHop < 120, `al pulsar, el astronauta se baja de la hamaca enseguida (${toHop.toFixed(0)} ms)`);
- check(toDescent > 250 && toDescent <= 560, `y el descenso empieza al acabar el salto, a los ${toDescent.toFixed(0)} ms (la entrada se alarga, como mucho, medio segundo)`);
+ const toDescent = hop.descent - hop.clicked;
+ // (Objetivo 29: ya no se levanta. El descenso empieza en el acto y él sigue tumbado.)
+ check(toDescent < 120 && hop.hop === null, `al pulsar, el descenso empieza enseguida (${toDescent.toFixed(0)} ms) y el astronauta sigue tumbado en la hamaca: no salta`);
  await page.waitForFunction(() => window.__world.rig.intro === 0, { timeout: 15000 });
 }
 await t.done();

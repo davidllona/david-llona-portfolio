@@ -218,10 +218,11 @@ const STANDING = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1,
 // Y las manos detrás de la cabeza: el brazo, hacia fuera y hacia la cabeza; el
 // antebrazo, de vuelta por detrás de ella.
 const LEGS = {
- Thigh_L: new THREE.Vector3(0.06, 0.2, 1),
- Shin_L: new THREE.Vector3(0.02, 0.06, 1),
- Thigh_R: new THREE.Vector3(-0.85, 0.05, 0.55),
- Shin_R: new THREE.Vector3(-0.12, -1, 0.08),
+ Thigh_L: new THREE.Vector3(0.06, 0.3, 1),
+ Shin_L: new THREE.Vector3(0.02, 0.2, 1),
+ // (Objetivo 29: colgaba por fuera y la bota atravesaba la tela. Ahora va estirada también, cruzada sobre la otra por el tobillo.)
+ Thigh_R: new THREE.Vector3(-0.04, 0.5, 1),
+ Shin_R: new THREE.Vector3(0.2, 0.34, 1),
  UpperArm_L: new THREE.Vector3(0.75, 0.35, -0.55),
  Forearm_L: new THREE.Vector3(-0.7, 0.3, -0.45),
  UpperArm_R: new THREE.Vector3(-0.75, 0.35, -0.55),
@@ -242,7 +243,7 @@ function poseAstronaut({ copy, bones }) {
  copy.position.set(0, 0, 0);
  copy.updateMatrixWorld(true);
  bones.Hips.getWorldPosition(scratch.hips).sub(scratch.origin);
- toIslet(scratch.target.set(0, bedHeight(0, 0.12) + 0.13, 0.12), scratch.lying).sub(scratch.hips);
+ toIslet(scratch.target.set(0, bedHeight(0, 0.12) + 0.235, 0.12), scratch.lying).sub(scratch.hips);
  copy.position.copy(scratch.lying).lerp(scratch.target.set(...ASTRONAUT), e);
  copy.position.y += 4 * hammock.hop * (1 - hammock.hop) * HOP_ARC;
  copy.updateMatrixWorld(true);
@@ -252,6 +253,16 @@ function poseAstronaut({ copy, bones }) {
  bones.Backpack.scale.setScalar(Math.max(0.001, 1 - weight));
  if (weight <= 0) return;
  for (const [name, dir] of Object.entries(LEGS)) aim(bones[name], bones[LEG_CHILD[name]], scratch.dir.copy(dir).applyQuaternion(frame.q), weight);
+ // Para las pruebas: cuánto queda cada tobillo y cada rodilla por encima de la tela (m; negativo = la atraviesa).
+ if (import.meta.env.DEV) {
+  const back = scratch.q.copy(frame.q).invert();
+  hammock.clear = Math.min(
+   ...["Shin_L", "Shin_R", "Foot_L", "Foot_R"].map((name) => {
+    bones[name].getWorldPosition(scratch.target).sub(scratch.origin).sub(scratch.mid).applyQuaternion(back);
+    return scratch.target.y - bedHeight(scratch.target.x, scratch.target.z);
+   }),
+  );
+ }
 }
 const WOODY_TAIL = ["tail1", "tail2", "tail3", "tail4", "tail5"];
 function poseWoody({ bones }) {
@@ -503,7 +514,7 @@ function Destination({ glow }) {
  const clouds = useRef(null);
  const air = useRef(null);
  const models = useMemo(() => ({ globe: createGlobe(), clouds: createClouds() }), []);
- const material = useMemo(() => ({ globe: celestial(GLOBE.light, { ambient: 0.13, strength: 1.0 }), clouds: celestial(GLOBE.light, { ambient: 0.16, strength: 1.05 }) }), []);
+ const material = useMemo(() => ({ globe: celestial(GLOBE.light, { ambient: 0.1, strength: 1.05, rim: "#7cc4ff", air: 0.85 }), clouds: celestial(GLOBE.light, { ambient: 0.16, strength: 1.05 }) }), []);
  useEffect(
   () => () => {
    Object.values(models).forEach((one) => one.dispose());
@@ -585,7 +596,7 @@ function Islet({ onMounted }) {
    flowers: withWind(lambert({ side: THREE.DoubleSide }), { flex: WIND.flex.flower, cap: 0.45 }),
   };
   Object.values(lit).forEach((one) => (one.lightsNode = lighting.node));
-  return { ...lit, moon: celestial(MOON_LIGHT, { ambient: 0.22, strength: 0.84, contrast: 1.9 }) };
+  return { ...lit, moon: celestial(MOON_LIGHT, { ambient: 0.16, strength: 0.92, contrast: 1.3, rim: "#aebcff", air: 0.22 }) };
  }, [lighting]);
  useEffect(() => () => lighting.points.forEach((light) => light.dispose()), [lighting]);
  useEffect(
@@ -741,12 +752,7 @@ export function Welcome({ onMounted }) {
    camera.lookAt(point.set(ox + pose.look[0], oy + pose.look[1], oz + pose.look[2]));
   }
   if (rig.intro === rig.introTarget) return;
-  // Antes de bajar, el astronauta salta de la hamaca (como mucho medio segundo;
-  // con «reducir movimiento», nada: se pone de pie y se va).
-  if (rig.intro === 1) {
-   if (hammock.start < 0) hammock.start = performance.now() - (reduced ? HAMMOCK.hop * 1000 : 0);
-   if (performance.now() - hammock.start < HAMMOCK.hop * 1000) return;
-  }
+  // (Objetivo 29: el astronauta ya no se levanta de la hamaca al pulsar; el descenso empieza en el acto y él sigue tumbado.)
   // Con «reducir movimiento» no hay viaje: se llega enseguida.
   const step = Math.min(delta, 0.05) / (reduced ? 0.35 : DESCENT);
   rig.intro = Math.max(rig.introTarget, rig.intro - step);

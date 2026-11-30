@@ -6,7 +6,7 @@ import { BARK, LEAF, ROCK, WOOD } from "../../worlds/living/kit/palette";
 // los farolillos, las rocas que flotan alrededor y la luna.
 
 // Contorno del islote: irregular, algo más largo hacia el fondo que a lo ancho.
-export const ISLET = { rx: 3.0, rz: 3.4, depth: 2.35 };
+export const ISLET = { rx: 3.0, rz: 3.4, depth: 3.0 };
 const lobes = (angle) => 1 + 0.13 * Math.sin(angle * 2 + 0.7) + 0.09 * Math.sin(angle * 3 + 2.2) + 0.05 * Math.sin(angle * 5 + 4.1) + 0.03 * Math.sin(angle * 9 + 1.3);
 // Hasta dónde llega la hierba en una dirección (0–1 = dentro).
 export const isletEdge = (x, z) => {
@@ -73,8 +73,11 @@ export function createIslet() {
  // Césped: centro, anillo interior algo abombado y borde.
  const inner = ring(0.55, 0.07, random, { rough: 0.05, wave: 0.03 });
  const edge = ring(1, 0, random, { rough: 0.03, wave: 0.03 });
- build.fan(inner, new THREE.Vector3(0.1, 0.1, 0.1), "#4f9d49", "#58a64d", true);
- build.band(inner, edge, "#3f8c44", "#55a34b", 0.07);
+ const middle = ring(0.8, 0.05, random, { rough: 0.04, wave: 0.025 });
+ build.fan(inner, new THREE.Vector3(0.1, 0.1, 0.1), "#4f9d49", "#5aa94f", true);
+ build.band(inner, middle, "#47964a", "#58a64d", 0.06);
+ // (El canto, más claro: recorta la isla contra la noche.)
+ build.band(middle, edge, "#5aa84f", "#6fbb58", 0.06);
  // El borde de hierba cae de forma desigual y vuelve hacia dentro por debajo.
  const drip = ring(1.035, -0.36, random, { rough: 0.02, wave: 0.16 });
  const under = ring(0.95, -0.3, random, { rough: 0.02, wave: 0.04 });
@@ -87,9 +90,12 @@ export function createIslet() {
  let last = soil;
  let y = -0.72;
  for (const [top, bottom, fall, low, high, shift] of [
-  [0.96, 0.84, 0.52, ROCK.mid, ROCK.light, [0.05, 0]],
-  [0.76, 0.58, 0.5, ROCK.dark, ROCK.mid, [-0.1, 0.1]],
-  [0.5, 0.26, 0.4, "#5f5a58", ROCK.dark, [-0.25, 0.05]],
+  // (Objetivo 29: piedra cálida —con la luz azul de la luna salía de un azul eléctrico— y cuatro estratos
+  // que se cierran en punta: antes era una losa ancha.)
+  [0.95, 0.84, 0.5, "#8f8676", "#b9ae9c", [0.05, 0]],
+  [0.74, 0.6, 0.5, "#7a7163", "#a29786", [-0.1, 0.1]],
+  [0.52, 0.36, 0.5, "#665e53", "#8a8072", [-0.2, 0.08]],
+  [0.3, 0.14, 0.45, "#544d45", "#70685d", [-0.32, 0.1]],
  ]) {
   // Repisa: el estrato arranca más ancho o más estrecho que donde acabó el anterior.
   const start = ring(top, y - 0.04, random, { rough: 0.07, wave: 0.08, shift });
@@ -99,7 +105,7 @@ export function createIslet() {
   build.band(start, end, low, high, 0.14);
   last = end;
  }
- build.fan(last, new THREE.Vector3(-0.45, -ISLET.depth, 0.15), "#4d4947", "#66615e", false, 0.12);
+ build.fan(last, new THREE.Vector3(-0.45, -ISLET.depth, 0.15), "#463f38", "#5e574e", false, 0.12);
 
  const pieces = [build.geometry()];
  // Piedras que asoman por el borde y dos dentro del claro.

@@ -124,7 +124,7 @@ function Destination({ id, spot, open, labels, spin, hotkey = "V" }) {
  const position = useMemo(() => placeInView(spot), [spot]);
  const geometry = useMemo(() => MODELS[id](), [id]);
  const material = useMemo(() => {
-  const one = celestial(LIGHT, { ambient: id === "living" ? 0.2 : 0.3, strength: id === "living" ? 1.0 : 0.9 });
+  const one = celestial(LIGHT, { ambient: id === "living" ? 0.16 : 0.26, strength: id === "living" ? 1.05 : 0.95, rim: { living: "#7cc4ff", twisted: "#b9a0ff", cosmic: "#7ff3e0" }[id], air: id === "living" ? 0.8 : 0.5 });
   one.userData.flat = true;
   return one;
  }, [id]);
@@ -180,7 +180,7 @@ export function OrbitSky({ destinations, onSky }) {
  const starlight = useMemo(() => uniform(0), []);
  const moonModel = useMemo(() => createMoon(), []);
  const moonMaterial = useMemo(() => {
-  const one = celestial(LIGHT, { ambient: 0.22, strength: 0.95, contrast: 1.6 });
+  const one = celestial(LIGHT, { ambient: 0.18, strength: 0.98, contrast: 1.25, rim: "#aebcff", air: 0.2 });
   one.userData.flat = true;
   return one;
  }, []);

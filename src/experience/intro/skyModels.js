@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { attribute, normalWorld, vec3 } from "three/tsl";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { attribute, normalView, normalWorld, smoothstep, vec3 } from "three/tsl";
 import { randomFrom } from "../../worlds/living/kit/geometry";
 import { unlit } from "../materials";
 
@@ -23,42 +24,55 @@ const smooth = (a, b, x) => {
 //  · light: de dónde viene la luz; ambient: lo que se ve del lado en sombra;
 //    contrast: por encima de 1, las caras inclinadas se oscurecen antes (hace
 //    que el relieve se lea también de cara a la luz).
-export function celestial(light, { ambient = 0.2, strength = 0.85, contrast = 1 } = {}) {
+//  · rim: color del aire que se enciende en el borde del lado iluminado (la
+//    atmósfera, vista de canto), y `air`, cuánto.
+export function celestial(light, { ambient = 0.2, strength = 0.85, contrast = 1, rim = null, air = 0.6 } = {}) {
  const material = unlit({ transparent: true, fog: false, toneMapped: false });
  const towards = new THREE.Vector3(...light).normalize();
- const facing = normalWorld.dot(vec3(towards.x, towards.y, towards.z)).max(0);
+ const raw = normalWorld.dot(vec3(towards.x, towards.y, towards.z));
+ // (El paso de la luz a la sombra, suave: el astro va liso, no a facetas.)
+ const facing = smoothstep(-0.12, 1, raw);
  const lit = contrast === 1 ? facing : facing.pow(contrast);
- material.colorNode = attribute("color", "vec3").mul(lit.mul(strength).add(ambient));
+ const body = attribute("color", "vec3").mul(lit.mul(strength).add(ambient));
+ if (!rim) material.colorNode = body;
+ else {
+  const tint = new THREE.Color(rim);
+  const edge = normalView.z.abs().oneMinus().pow(2.4);
+  material.colorNode = body.add(vec3(tint.r, tint.g, tint.b).mul(edge).mul(air).mul(smoothstep(-0.35, 0.5, raw)));
+ }
  return material;
 }
 
-// Pinta cada cara de un color (función del centro de la cara) y deja normales planas.
-function paintFaces(geometry, colourOf) {
- const points = geometry.attributes.position;
- const colors = new Float32Array(points.count * 3);
- const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), centre = new THREE.Vector3();
- const colour = new THREE.Color();
- for (let i = 0; i < points.count; i += 3) {
-  a.fromBufferAttribute(points, i);
-  b.fromBufferAttribute(points, i + 1);
-  c.fromBufferAttribute(points, i + 2);
-  centre.copy(a).add(b).add(c).divideScalar(3);
-  colourOf(centre, colour, i / 3);
-  for (let k = 0; k < 3; k++) colour.toArray(colors, (i + k) * 3);
- }
- geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+// Pinta un astro y lo deja LISO (objetivo 29: a facetas, con un color por cara,
+// de lejos se veía «pixelado»): un color por punto —se funde de uno a otro— y
+// normales suaves. `colourOf(punto, color)`. Devuelve la malla sin índices
+// (para poder unirla con otras piezas), con las normales ya suavizadas.
+export function soften(geometry, colourOf) {
  geometry.deleteAttribute("uv");
- geometry.computeVertexNormals(); // sin índices: una normal por cara
- return geometry;
+ geometry.deleteAttribute("normal");
+ const merged = mergeVertices(geometry, 1e-4);
+ geometry.dispose();
+ const points = merged.attributes.position;
+ const colors = new Float32Array(points.count * 3);
+ const point = new THREE.Vector3(), colour = new THREE.Color();
+ for (let i = 0; i < points.count; i++) {
+  colourOf(point.fromBufferAttribute(points, i), colour, i);
+  colour.toArray(colors, i * 3);
+ }
+ merged.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+ merged.computeVertexNormals();
+ const out = merged.toNonIndexed();
+ merged.dispose();
+ return out;
 }
 
-// La luna: facetada, con mares oscuros y dos docenas de cráteres de tamaños
+// La luna: lisa, con mares oscuros y dos docenas de cráteres de tamaños
 // distintos (fondo llano y hundido, pared empinada, labio que sobresale y
 // brilla). El relieve es hondo a propósito: de cara a la luz solo se lee lo
 // que inclina mucho las caras.
 export function createMoon() {
  const random = randomFrom(0.61);
- const geometry = new THREE.IcosahedronGeometry(1, 18);
+ const geometry = new THREE.IcosahedronGeometry(1, 22);
  const points = geometry.attributes.position;
  // Repartidos por igual por toda la esfera (gira despacio y no debe quedar
  // ninguna cara lisa): espiral de Fibonacci con algo de desorden. Tres
@@ -68,13 +82,13 @@ export function createMoon() {
  const craters = Array.from({ length: COUNT }, (_, i) => {
   const z = 1 - ((i + 0.5) / COUNT) * 2 + (random() - 0.5) * 0.05, angle = i * 2.39996 + (random() - 0.5) * 0.5, ring = Math.sqrt(1 - z * z);
   const r = i % 13 === 6 ? 0.25 + random() * 0.06 : i % 3 === 0 ? 0.15 + random() * 0.06 : 0.085 + random() * 0.04;
-  // Hondura en radios de luna: la mitad de su radio, con tope (antes, 0,095 el mayor).
-  return { centre: new THREE.Vector3(Math.cos(angle) * ring, z, Math.sin(angle) * ring), r, depth: Math.min(0.12, r * 0.5) };
+  // Hondura en radios de luna: un tercio de su radio, con tope (lisa, el relieve se lee con menos).
+  return { centre: new THREE.Vector3(Math.cos(angle) * ring, z, Math.sin(angle) * ring), r, depth: Math.min(0.075, r * 0.34) };
  });
  const point = new THREE.Vector3();
  // Perfil de un cráter a una distancia d (en radios del cráter): fondo llano,
  // pared empinada y, fuera, un labio que sobresale. De 1 (fondo) a −0,5 (labio).
- const profile = (d) => (d < 1 ? 1 - smooth(0.42, 1, d) * 1.5 : -0.5 * (1 - smooth(1, 1.4, d)));
+ const profile = (d) => (d < 1 ? 1 - smooth(0.3, 1, d) * 1.5 : -0.5 * (1 - smooth(1, 1.4, d)));
  // Cuánto hunde (positivo) o levanta (negativo) el relieve en un punto, y
  // cuánto de cráter hay ahí (para el color), de 1 a −0,5.
  const dentAt = (p, out) => {
@@ -99,48 +113,49 @@ export function createMoon() {
  // en la cara iluminada.
  const high = new THREE.Color("#ced5ea"), mare = new THREE.Color("#8792b8"), floor = new THREE.Color("#5b668f"), lip = new THREE.Color("#ffffff");
  const unit = new THREE.Vector3(), at = { shape: 0 };
- return paintFaces(geometry, (centre, colour) => {
+ return soften(geometry, (centre, colour) => {
   unit.copy(centre).normalize();
   dentAt(unit, at);
-  colour.copy(high).lerp(mare, smooth(0.0, 0.3, wobble(unit, 1.5, 7) + wobble(unit, 3.4, 3) * 0.35));
-  if (at.shape > 0) colour.lerp(floor, Math.min(1, at.shape * 0.85));
-  else if (at.shape < 0) colour.lerp(lip, Math.min(1, -at.shape * 2));
-  colour.multiplyScalar(0.94 + random() * 0.12);
+  colour.copy(high).lerp(mare, smooth(-0.05, 0.35, wobble(unit, 1.5, 7) + wobble(unit, 3.4, 3) * 0.35));
+  if (at.shape > 0) colour.lerp(floor, Math.min(1, at.shape * 0.7));
+  else if (at.shape < 0) colour.lerp(lip, Math.min(1, -at.shape * 1.6));
  });
 }
 
 // The Living World desde lejos: mar de dos azules, costa de arena, prados,
 // bosque y alguna loma, con el relieve levantado sobre el mar.
 export function createGlobe() {
- const random = randomFrom(0.37);
- const geometry = new THREE.IcosahedronGeometry(1, 11);
+ const geometry = new THREE.IcosahedronGeometry(1, 20);
  const points = geometry.attributes.position;
  const heightAt = (p) => wobble(p, 1.35, 5) + wobble(p, 2.9, 1) * 0.45 + wobble(p, 6.2, 8) * 0.16 - 0.06;
  const point = new THREE.Vector3();
  for (let i = 0; i < points.count; i++) {
   point.fromBufferAttribute(points, i).normalize();
-  point.multiplyScalar(1 + Math.max(0, heightAt(point)) * 0.07);
+  point.multiplyScalar(1 + Math.max(0, heightAt(point)) * 0.045);
   points.setXYZ(i, point.x, point.y, point.z);
  }
  const deep = new THREE.Color("#1f5aa6"), shallow = new THREE.Color("#3fa0cf"), sand = new THREE.Color("#ecd9a0");
  const meadow = new THREE.Color("#63b858"), forest = new THREE.Color("#3a8d4b"), hill = new THREE.Color("#9db564");
  const unit = new THREE.Vector3();
- return paintFaces(geometry, (centre, colour) => {
+ const snow = new THREE.Color("#f2f6fb");
+ return soften(geometry, (centre, colour) => {
   unit.copy(centre).normalize();
   const h = heightAt(unit);
-  if (h < 0) colour.copy(deep).lerp(shallow, smooth(-0.22, 0, h));
-  else if (h < 0.035) colour.copy(sand);
+  if (h < 0) colour.copy(deep).lerp(shallow, smooth(-0.2, 0, h));
   else {
    colour.copy(meadow).lerp(forest, smooth(0, 0.5, wobble(unit, 4.3, 12) + 0.15));
    colour.lerp(hill, smooth(0.3, 0.55, h));
+   // La costa: una orla de arena que se funde con el prado.
+   colour.lerp(sand, 1 - smooth(0.0, 0.05, h));
   }
-  colour.multiplyScalar(0.93 + random() * 0.14);
+  // Casquetes de hielo en los polos, de borde irregular.
+  colour.lerp(snow, smooth(0.8, 0.9, Math.abs(unit.y) + wobble(unit, 5, 3) * 0.06));
  });
 }
 
 // Nubes del planeta: los trozos de una esfera algo mayor donde «hay nube».
 export function createClouds() {
- const source = new THREE.IcosahedronGeometry(1.07, 9);
+ const source = new THREE.IcosahedronGeometry(1.06, 28);
  const points = source.attributes.position;
  const kept = [];
  const centre = new THREE.Vector3(), corner = new THREE.Vector3();
@@ -150,12 +165,12 @@ export function createClouds() {
   centre.divideScalar(3).normalize();
   // Bandas alargadas de este a oeste, no manchas redondas.
   const cover = wobble(new THREE.Vector3(centre.x * 0.7, centre.y * 2.6, centre.z * 0.7), 2.1, 4) + wobble(centre, 5.5, 9) * 0.3;
-  if (cover > 0.4) for (let k = 0; k < 3; k++) kept.push(points.getX(i + k), points.getY(i + k), points.getZ(i + k));
+  if (cover > 0.42) for (let k = 0; k < 3; k++) kept.push(points.getX(i + k), points.getY(i + k), points.getZ(i + k));
  }
  source.dispose();
  const geometry = new THREE.BufferGeometry();
  geometry.setAttribute("position", new THREE.Float32BufferAttribute(kept, 3));
- return paintFaces(geometry, (_, colour) => colour.set("#ffffff"));
+ return soften(geometry, (_, colour) => colour.set("#ffffff"));
 }
 
 // Trazo de estrella fugaz: una punta de flecha muy larga a lo largo de −X, con

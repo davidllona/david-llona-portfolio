@@ -196,7 +196,7 @@ const told = (r) => `${r.ms.toFixed(0)} ms; el descenso, a los ${r.descent.toFix
  await armLatency(page);
  await page.click(".overlay__enter", { delay: 90 });
  const clicked = await latency(page);
- check(clicked.ms < 100 && clicked.descent <= 560, `clic en la indicación → el astronauta salta de la hamaca: ${told(clicked)}`);
+ check(clicked.ms < 100 && clicked.descent <= 560, `clic en la indicación → empieza el descenso: ${told(clicked)}`);
  await page.close();
 }
 
@@ -218,10 +218,10 @@ for (const [how, act] of [
  await act(page);
  const result = await latency(page);
  times.push(result.ms);
- check(result.ms < 100 && result.descent <= 560, `${how} → salta de la hamaca: ${told(result)}`);
+ check(result.ms < 100 && result.descent <= 560, `${how} → empieza el descenso: ${told(result)}`);
  await page.close();
 }
-console.log(`     tiempos medidos entre el gesto y la respuesta (salto de la hamaca): ${times.map((ms) => ms.toFixed(0)).join(", ")} ms`);
+console.log(`     tiempos medidos entre el gesto y la respuesta (inicio del descenso): ${times.map((ms) => ms.toFixed(0)).join(", ")} ms`);
 
 // ── Móvil vertical ───────────────────────────────────────────────────────────
 {
