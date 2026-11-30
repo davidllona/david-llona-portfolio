@@ -165,7 +165,7 @@ check(card?.voyage && !card.voyage.disabled && !card.soon && card.voyage.text ==
 await close();
 
 // El panel «Sobre mí» del menú reúne todos los textos, sin pasear.
-await t.evaluate(() => [...document.querySelectorAll(".quick button")].find((one) => one.textContent.trim() === "Sobre mí").click());
+await t.evaluate(() => window.__world.section("Sobre mí"));
 await wait(600);
 const about = await t.evaluate(() => {
  const sheet = document.querySelector(".sheet .about");

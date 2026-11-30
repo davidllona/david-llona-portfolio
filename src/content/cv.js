@@ -2,8 +2,8 @@
 // con el archivo en public/cv/). Mientras sea null, la interfaz lo muestra como
 // pendiente y no ofrece ninguna descarga.
 export const CV = {
- file: null,
- updated: null, // fecha de la última versión, en texto: "noviembre de 2026"
+ file: "/cv/CV_David_Llona_ES.pdf",
+ updated: "noviembre de 2026", // fecha de la última versión, en texto
 };
 
 // Ficha que se abre al pedir el CV. Sin PDF, lo dice y no ofrece descarga.

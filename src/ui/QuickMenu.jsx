@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { contactCard } from "../content/contact";
-import { CV } from "../content/cv";
 import { SECTIONS, TRAVEL_OFFER } from "../content/sections";
 import { LAB } from "../content/cosmic";
 import { CLOCK } from "../content/twisted";
@@ -11,13 +10,14 @@ import { world } from "../worlds";
 import { AboutPanel } from "./AboutPanel";
 import { AchievementsButton } from "./Achievements";
 
-// Menú superior, siempre a la vista mientras se explora. Cada botón lleva a su
-// sitio: si está en este mundo, Woody va delante y te espera; si está en otro
-// («Sobre mí» vive en The Twisted Moon; proyectos y CV, en The Living World),
-// se ofrece viajar hasta allí en el cohete. No abre ninguna página aparte. El
-// CV, además, se puede descargar desde aquí sin moverse. «Contacto» (que vive
-// en The Cosmic Lab, en la antena) abre su carta directamente, en cualquier
-// mundo: quien tenga prisa no tiene que viajar.
+// Barra superior, a la vista mientras se explora. Desde el objetivo 29 ya NO
+// lleva los botones de las secciones (Proyectos, Sobre mí, CV, Contacto): David
+// los quitó; a cada sitio se llega andando o con el menú de Woody. Quedan los
+// logros y, en su mundo, el contador de engranajes o de máquinas.
+// Lo que hacían aquellos botones sigue vivo por el evento "section" (lo usan
+// las pruebas, con `window.__world.section("Sobre mí")`): guiar con Woody si la
+// sección está en este mundo, ofrecer el viaje si está en otro, abrir el
+// contacto o el panel de «Sobre mí».
 export function QuickMenu({ onAchievements }) {
  // (Se vuelve a pintar al cambiar de mundo: cambia a dónde lleva cada botón.)
  const [, refresh] = useState(0);
@@ -41,27 +41,26 @@ export function QuickMenu({ onAchievements }) {
  }, []);
  const here = (section) => section.world === world.id;
  const go = (event, section) => {
-  event.currentTarget.blur();
+  event?.currentTarget?.blur();
   if (section.direct) emit("open", contactCard(world.id));
   else if (section.id === "sobre-mi" && here(section)) setAbout(true);
   else if (here(section)) emit("guide", { to: section.place, asked: true });
   else emit("open", { kind: "travel", eyebrow: section.label, ...TRAVEL_OFFER[section.world], voyage: section.world });
  };
+ const act = useRef(go);
+ act.current = go;
+ useEffect(() => {
+  const onSection = (event) => {
+   const section = SECTIONS.find((one) => one.id === event.detail?.id || one.label === event.detail?.label);
+   if (section) act.current(null, section);
+  };
+  events.addEventListener("section", onSection);
+  if (import.meta.env.DEV) window.__world.section = (label) => emit("section", { label }); // para las pruebas automáticas
+  return () => events.removeEventListener("section", onSection);
+ }, []);
  if (about) return <AboutPanel onClose={() => setAbout(false)} onWalk={world.id === "twisted" ? () => (setAbout(false), emit("guide", { to: "casa-tronco", asked: true })) : null} />;
  return (
-  <nav className="quick" aria-label="Ir a cada zona del planeta">
-   {SECTIONS.map((section) => (
-    <span key={section.id} className="quick__item">
-     <button type="button" title={section.direct ? `${section.label}: abrirlo aquí` : section.id === "sobre-mi" && here(section) ? "Sobre mí: leerlo todo" : here(section) ? `Ir a ${section.label} con Woody` : `${section.label}: viajar a su mundo`} onClick={(event) => go(event, section)}>
-      {section.label}
-     </button>
-     {section.id === "cv" && CV.file && (
-      <a className="quick__download" href={CV.file} download title="Descargar el CV en PDF" aria-label="Descargar el CV en PDF">
-       ↓
-      </a>
-     )}
-    </span>
-   ))}
+  <nav className="quick" aria-label="Logros y progreso">
    {/* Solo en The Twisted Moon: los engranajes del reloj que se llevan. */}
    {world.id === "twisted" && (
     <span className={`quick__gears${quest.running() ? " quick__gears--done" : ""}`} title="Engranajes del reloj de la torre" aria-label={`${CLOCK.counter}: ${quest.count()} de ${quest.total}`}>

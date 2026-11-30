@@ -7,7 +7,7 @@ import { CV } from "../../src/content/cv.js";
 import { living } from "../../src/worlds/living/layout.js";
 
 const count = (t, selector) => t.evaluate((selector) => document.querySelectorAll(selector).length, selector);
-const press = (t, label) => t.evaluate((label) => [...document.querySelectorAll(".quick button")].find((b) => b.textContent === label).click(), label);
+const press = (t, label) => t.evaluate((label) => window.__world.section(label), label);
 
 // ── Escritorio ──────────────────────────────────────────────────────────────
 let t = await open();
@@ -15,7 +15,8 @@ let { page } = t;
 check((await count(t, ".overlay__direct")) === 0 && !/sin jugar/i.test(await t.text(".overlay")), "la bienvenida no tiene botón «sin jugar»");
 await t.enter();
 const labels = await t.evaluate(() => [...document.querySelectorAll(".quick button")].map((b) => b.textContent));
-check(labels.join("|").startsWith("Proyectos|Sobre mí|CV|Contacto|Logros"), `menú superior: ${labels.join(" · ")}`);
+// (Objetivo 29: David quitó los botones de las secciones; arriba quedan solo los logros.)
+check(labels.length === 1 && /^Logros/.test(labels[0]) && !labels.some((label) => /Proyectos|Sobre mí|^CV|Contacto/.test(label)), `arriba a la derecha ya no hay menú de secciones: solo ${labels.join(" · ")}`);
 
 // Cada botón pide a Woody que guíe hasta su zona; siguiéndole, se llega.
 // («Contacto», no: lo abre aquí mismo, en cualquier mundo; ver contacto.mjs.)
@@ -58,7 +59,7 @@ await wait(350);
 check((await count(t, ".modal")) === 0 && (await t.evaluate(() => Boolean(window.__world.rig.focus))), "al usar el atril, primero se acerca la cámara");
 await wait(1000);
 check((await count(t, ".modal")) === 1, "y al llegar se abre la ficha del CV");
-if (CV.file) check((await t.evaluate(() => document.querySelector(".modal__link")?.hasAttribute("download"))) === true && (await count(t, ".quick__download")) === 1, "el CV se descarga desde su ficha y desde el menú");
+if (CV.file) check((await t.evaluate(() => document.querySelector(".modal__link")?.hasAttribute("download"))) === true && /CV_David_Llona_ES\.pdf$/.test(await t.evaluate(() => document.querySelector(".modal__link")?.getAttribute("href"))) && (await t.evaluate(async () => { const r = await fetch(document.querySelector(".modal__link").href); return r.ok && r.headers.get("content-type"); })) === "application/pdf", `el CV se descarga desde su ficha: ${CV.file} existe y es un PDF`);
 else check((await count(t, ".modal__link")) === 0 && (await count(t, ".quick__download")) === 0 && /pendiente/i.test(await t.text(".modal__title")), "sin PDF todavía: la ficha lo dice y no se ofrece descarga");
 await t.shot("ficha-cv");
 const before = await t.pos();
@@ -82,9 +83,9 @@ const overlap = await t.evaluate(() => {
  return boxes.some((a, i) => boxes.some((b, j) => j > i && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom));
 });
 check(!overlap, "móvil horizontal: el menú superior no pisa otros botones");
-await page.tap(".quick button");
+await t.evaluate(() => window.__world.section("Proyectos"));
 await wait(600);
-check((await count(t, ".sheet, .modal")) === 0 && (await t.woody()).mode === "guide", "móvil: tocar un botón del menú también hace que Woody guíe");
+check((await count(t, ".sheet, .modal")) === 0 && (await t.woody()).mode === "guide", "móvil: pedir una sección también hace que Woody guíe");
 await t.shot("menu-movil");
 await t.done();
 

@@ -109,7 +109,7 @@ const cv = await read(t);
 check(cv?.object === "cartel" && (await count(t, ".cartel__paper")) === 0 && cv.closes === 1 && !cv.pending, `el CV usa el mismo cartel, sin imágenes («${cv?.title}»)`);
 await close(t);
 // (Desde el objetivo 27 el contacto vive en The Cosmic Lab; aquí se abre desde el menú.)
-await t.evaluate(() => [...document.querySelectorAll(".quick button")].find((one) => one.textContent === "Contacto").click());
+await t.evaluate(() => window.__world.section("Contacto"));
 await t.page.waitForSelector(".modal__card", { timeout: 6000 }).catch(() => {});
 await wait(700);
 const contact = await read(t);
@@ -117,7 +117,7 @@ const links = await t.evaluate(() => [...document.querySelectorAll(".cartel__lin
 check(contact?.object === "cartel" && (await count(t, ".cartel__paper")) === 0 && contact.text.join() === EMAIL && links.join() === CONTACT_LINKS.filter((one) => !one.href.startsWith("mailto:")).map((one) => one.href).join() && contact.buttons.length === 1, `Contacto, también: el correo, sus enlaces (${links.length}) y un solo botón («${contact?.buttons[0]}»)`);
 await close(t);
 // El aviso de viaje del menú, igual: el cartel de este mundo.
-await t.evaluate(() => [...document.querySelectorAll(".quick button")].find((one) => one.textContent === "Sobre mí").click());
+await t.evaluate(() => window.__world.section("Sobre mí"));
 await wait(900);
 const offer = await read(t);
 check(offer?.object === "cartel" && offer.buttons.length === 1 && /Twisted Moon/.test(offer.buttons[0]) && (await count(t, ".modal__about")) === 1, `los avisos de viaje usan el cartel del mundo en que se está: un botón («${offer?.buttons[0]}») y, de segunda opción, un enlace de texto`);

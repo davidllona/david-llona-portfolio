@@ -42,7 +42,7 @@ check((await loaded()) === 0, "al entrar en The Living World no se ha descargado
 await t.enter();
 
 // «Sobre mí» ofrece viajar.
-await t.evaluate(() => [...document.querySelectorAll(".quick button")].find((b) => b.textContent === "Sobre mí").click());
+await t.evaluate(() => window.__world.section("Sobre mí"));
 await wait(500);
 const offer = await t.evaluate(() => ({ title: document.querySelector(".modal__title")?.textContent, button: document.querySelector(".modal__voyage")?.textContent }));
 check(/Twisted Moon/.test(offer.button ?? ""), `el botón «Sobre mí» ofrece el viaje: «${offer.title}» → «${(offer.button ?? "").trim()}»`);
@@ -103,7 +103,7 @@ await t.page.keyboard.press("KeyN");
 await wait(600);
 check((await state()).moment === "night", "la tecla N no cambia la noche");
 // «Sobre mí», aquí, abre el panel con todos los textos; su botón pone a Woody a guiar hasta la casa sobre tronco.
-await t.evaluate(() => [...document.querySelectorAll(".quick button")].find((b) => b.textContent === "Sobre mí").click());
+await t.evaluate(() => window.__world.section("Sobre mí"));
 await wait(700);
 const aboutOpen = await t.evaluate(() => Boolean(document.querySelector(".sheet .about")));
 await t.evaluate(() => document.querySelector(".about__walk button")?.click());
@@ -113,7 +113,7 @@ await t.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { code:
 await wait(200);
 // «Proyectos», desde aquí, ofrece volver.
 await t.evaluate(() => document.querySelector(".woody-menu__list") && window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyG" })));
-await t.evaluate(() => [...document.querySelectorAll(".quick button")].find((b) => b.textContent === "Proyectos").click());
+await t.evaluate(() => window.__world.section("Proyectos"));
 await wait(500);
 check(/Living World/.test((await t.text(".modal__voyage")) ?? ""), `«Proyectos» ofrece volver: «${((await t.text(".modal__voyage")) ?? "").trim()}»`);
 await t.page.keyboard.press("Escape");

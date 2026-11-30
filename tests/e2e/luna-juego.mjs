@@ -81,9 +81,9 @@ await t.page.keyboard.press("Escape");
 await wait(900);
 
 // El panel «Sobre mí» del menú, con todos los textos.
-const about = await t.page.$(".quick button");
+const about = true;
 if (about) {
- await t.page.evaluate(() => [...document.querySelectorAll(".quick button")].find((one) => one.textContent.trim() === "Sobre mí")?.click());
+ await t.page.evaluate(() => window.__world.section("Sobre mí"));
  await wait(900);
  await shot("15-sobre-mi");
 }

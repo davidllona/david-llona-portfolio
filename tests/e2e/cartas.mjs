@@ -14,7 +14,7 @@ const views = pick(process.argv[3], ["escritorio", "movil"]);
 const worlds = pick(process.argv[4], ["mundo1", "mundo2", "mundo3"]);
 fs.mkdirSync(folder, { recursive: true });
 
-const menu = (label) => (t) => t.evaluate((label) => [...document.querySelectorAll(".quick button")].find((one) => one.textContent === label).click(), label);
+const menu = (label) => (t) => t.evaluate((label) => window.__world.section(label), label);
 // Con el reloj en marcha, la puerta de la torre abre «Mi recorrido».
 const clockOn = () => {
  const q = window.__world.quest;

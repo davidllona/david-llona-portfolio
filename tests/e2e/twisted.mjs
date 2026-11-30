@@ -160,7 +160,7 @@ check(Math.hypot(at.x - house.x, at.z - house.z) > 1.6, `andando contra la casa 
 
 // Woody guía desde la llegada hasta la casa sobre tronco (escalera arriba).
 await t.put(0, 7.5, { settle: 900 });
-await t.evaluate(() => [...document.querySelectorAll(".quick button")].find((b) => b.textContent === "Sobre mí").click());
+await t.evaluate(() => window.__world.section("Sobre mí"));
 await wait(500);
 // («Sobre mí» abre ahora el panel con todos los textos —lo comprueba twisted-quest.mjs—; el paseo sale de su botón.)
 check((await t.woody()).mode !== "guide" && (await t.evaluate(() => Boolean(document.querySelector(".sheet .about")))), "«Sobre mí» en el menú abre el panel con todos los textos, sin mover a Woody");

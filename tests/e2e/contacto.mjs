@@ -36,7 +36,7 @@ const closeCard = async (t) => {
  await wait(500);
 };
 const menu = async (t) => {
- await t.evaluate(() => [...document.querySelectorAll(".quick button")].find((one) => one.textContent === "Contacto").click());
+ await t.evaluate(() => window.__world.section("Contacto"));
  await wait(700);
 };
 const frontView = async (t, focus, name, { yaw = 0, lift = 0.32, distance = 0.55 } = {}) => {
