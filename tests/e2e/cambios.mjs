@@ -98,7 +98,8 @@ if (wanted("casa-arbol")) {
 
 // El escenario de los logros: llegando, de frente con dos conseguidos, de cerca, y con la vitrina abierta (E).
 if (wanted("logros")) {
- const { TROPHIES } = await import("../../src/worlds/living/layout.js");
+ // (Con el código de antes no existía: el mismo punto, escrito.)
+ const TROPHIES = (await import(process.env.CAMBIOS_LAYOUT ?? "../../src/worlds/living/layout.js")).TROPHIES ?? { x: 34, z: -6.9 };
  const t = await open({ viewport: { width: 1440, height: 900 } });
  await t.enter();
  await wait(6000);

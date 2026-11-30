@@ -27,7 +27,7 @@ const SIZE = { hint: 0.046, toast: 0.066, achievement: 0.1, speech: 0.25 };
 // el mundo, para que se siga leyendo) y al acercarla crece otro poco.
 const hintSize = () => SIZE.hint * Math.pow(Math.min(ZOOM.max, Math.max(ZOOM.min, rig.zoom)), -0.35);
 // En pantallas pequeñas (móvil) las tarjetas crecen: a una fracción fija del alto, en un teléfono apaisado
-// (390 px) el aviso medía 18 px y no se leía. `boost` se calcula en cada fotograma con el lado corto de la
+// (390 px) la pastilla del aviso medía 12 px y no se leía. `boost` se calcula en cada fotograma con el lado corto de la
 // pantalla; `sized` lo aplica sin dejar que la tarjeta se salga a lo ancho.
 let boost = 1;
 const sized = (base, slot, aspect) => Math.min(base * boost, (0.94 * aspect) / (slot.aspect * Math.max(0.2, slot.card.box.w)));
@@ -131,8 +131,8 @@ export function WorldUi() {
  useFrame(({ camera, size }, rawDelta) => {
   const delta = Math.min(rawDelta, 0.05);
   const aspect = size.width / size.height;
-  // (Manda el alto: es de lo que sale el tamaño. En un teléfono apaisado, 390 px → ×1,54; en vertical, nada.)
-  boost = Math.min(1.6, Math.max(1, 600 / size.height));
+  // (Manda el alto: es de lo que sale el tamaño. En un teléfono apaisado, 390 px → ×2,1; en vertical o en un portátil, casi nada.)
+  boost = Math.min(2.1, Math.max(1, 820 / size.height));
 
   // Indicación de la tecla E, sobre su objeto. (Con el dedo no hay tecla: va sin ella; el botón de la pantalla dice lo mismo.)
   const h = ui3d.hint;
