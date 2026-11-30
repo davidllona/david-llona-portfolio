@@ -285,6 +285,8 @@ export const OBSERVATORY = { x: 19, z: -25.5 };
 // Contacto: desde el objetivo 27 vive en The Cosmic Lab (la antena del laboratorio).
 // Aquí, donde estaba su casita, queda un poste indicador que ofrece el viaje y da el correo.
 export const CONTACT = { x: 34, z: -2.5, post: { x: 34, z: -0.9, turn: -0.15 } };
+// El escenario de los logros (objetivo 29): en ese mismo claro, detrás del poste, de cara al sur.
+export const TROPHIES = { x: CONTACT.x, z: CONTACT.z - 4.4, turn: 0 };
 export const COURT = { x0: -5, x1: 11, z0: 20, z1: 30.4 }; // baloncesto
 export const BASKET = {
  center: { x: (COURT.x0 + COURT.x1) / 2, z: (COURT.z0 + COURT.z1) / 2 },
@@ -582,6 +584,8 @@ const FOOTPRINTS = [
  { x: TREEHOUSE.x + 2.6, z: TREEHOUSE.z + 1.2, r: 1.6 },
  { x: OBSERVATORY.x, z: OBSERVATORY.z - 1.2, r: 4.6 },
  { x: CONTACT.post.x, z: CONTACT.post.z, r: 0.25 },
+ { x: TROPHIES.x - 2.2, z: TROPHIES.z + 0.2, r: 2.6 },
+ { x: TROPHIES.x + 2.2, z: TROPHIES.z + 0.2, r: 2.6 },
  { ...WIND_CHIME, r: 0.5 },
  { x: PITCH.x0 + 6.2, z: PITCH.z0 - 1.9, r: 1.5 },
  ...[...signPosts.slice(0, 10), ...postsOf(FORMER_SIGNS.slice(0, 1)), ...signPosts.slice(10), ...postsOf(FORMER_SIGNS.slice(1))].map((s) => ({ x: s.x, z: s.z, r: 0.3 })),
@@ -1157,6 +1161,7 @@ export const living = {
    puenteO: [19.3, -0.4],
    puenteE: [26.9, 0.9],
    contacto: [33.5, 1.8],
+   logros: [30.4, -3.4],
    cv: [6.2, 8.2],
    "pie-rampa": [-14.5, -14],
    "alto-rampa": [-7.6, -22.5],
@@ -1182,6 +1187,7 @@ export const living = {
    ["cruce-este", "puenteO"],
    ["puenteO", "puenteE"],
    ["puenteE", "contacto"],
+   ["contacto", "logros"],
    ["pie-rampa", "alto-rampa"],
    ["alto-rampa", "senda-meseta-a"],
    ["senda-meseta-a", "casa-arbol"],
@@ -1190,7 +1196,7 @@ export const living = {
   ],
   // (Lo que Woody dice al pedírselo y al llegar está en content/woody.js.)
   // («Sobre mí» ya no es un sitio de este mundo: se lee desde el menú superior.)
-  places: [{ id: "proyectos" }, { id: "cohete" }, { id: "contacto" }, { id: "cv" }],
+  places: [{ id: "proyectos" }, { id: "cohete" }, { id: "contacto" }, { id: "cv" }, { id: "logros" }],
  },
  // Colores de día, de atardecer y de noche de este planeta (ver experience/theme.js).
  themes: {

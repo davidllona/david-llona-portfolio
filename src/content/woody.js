@@ -33,6 +33,7 @@ export const MENU = [
  { place: "proyectos", ask: "Muéstrame proyectos" },
  { place: "cohete", ask: "Llévame al cohete" },
  { place: "contacto", ask: "¿Dónde está Contacto?" },
+ { place: "logros", ask: "Enséñame los logros" },
  { place: "lab-antena", ask: "Llévame a la antena (contacto)" },
  // The Twisted Moon.
  { place: "casa-tronco", ask: "Llévame a su historia" },
@@ -61,6 +62,7 @@ export const GUIDE = {
   cohete: "El cohete.",
   contacto: "El contacto está en The Cosmic Lab. Este poste te lleva; y aquí tienes su correo.",
   cv: "Aquí tienes el CV.",
+  logros: "El escenario de los logros. Las doradas ya son tuyas.",
   "casa-tronco": "La casa del tronco. Aquí empieza su historia.",
   torre: "La torre del reloj. Mira qué luna.",
   "luna-alquimista": "La casa del alquimista. Acércate a la puerta.",

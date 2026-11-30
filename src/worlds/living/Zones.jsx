@@ -15,6 +15,7 @@ import { Observatory } from "./buildings/Observatory";
 import { Football } from "./football/Football";
 import { Treehouse } from "./zones/Treehouse";
 import { ContactPost } from "./zones/ContactPost";
+import { Trophies } from "./zones/Trophies";
 import { ProjectVillage } from "./zones/ProjectVillage";
 import { SignFace, Signposts } from "./props/Signpost";
 import { Garden } from "./zones/Garden";
@@ -273,6 +274,7 @@ export function Zones() {
    <Treehouse />
    <Observatory />
    <ContactPost />
+   <Trophies />
    <WindChime />
    <Pitch />
    <Football />

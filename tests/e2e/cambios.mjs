@@ -95,3 +95,23 @@ if (wanted("casa-arbol")) {
  console.log("tras moverse:", await t.evaluate(() => [window.__world.player.seated, window.__world.player.frozen, window.__world.astroClip()]));
  await t.browser.close();
 }
+
+// El escenario de los logros: llegando, de frente con dos conseguidos, de cerca, y con la vitrina abierta (E).
+if (wanted("logros")) {
+ const { TROPHIES } = await import("../../src/worlds/living/layout.js");
+ const t = await open({ viewport: { width: 1440, height: 900 } });
+ await t.enter();
+ await wait(6000);
+ await t.put(TROPHIES.x - 0.6, TROPHIES.z + 3.4, { settle: 2600 });
+ await shot(t.page, "logros-juego");
+ await t.evaluate((x, z) => Object.assign(window.__world.rig, { focus: { x, y: 1.9, z }, distance: 0.55, lift: 0.42, yaw: 0, tilt: 0 }), TROPHIES.x, TROPHIES.z);
+ await wait(2200);
+ await shot(t.page, "logros-cerca");
+ await t.evaluate(() => Object.assign(window.__world.rig, { focus: null, distance: 1, lift: 1, yaw: 0 }));
+ await wait(800);
+ await t.page.keyboard.press("KeyE");
+ await wait(1200);
+ await shot(t.page, "logros-vitrina");
+ console.log("vitrina abierta:", await t.evaluate(() => Boolean(document.querySelector(".achievements"))), await t.evaluate(() => window.__world.trophies));
+ await t.browser.close();
+}

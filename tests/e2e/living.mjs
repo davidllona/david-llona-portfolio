@@ -84,12 +84,12 @@ for (const [i, experiment] of LAB_PROJECTS.slice(0, 3).entries()) {
  check((await title()) === experiment.title, `tótem ${i + 1}: «${await title()}»`);
  await close();
 }
-// CV: sin PDF, la ficha lo dice y no hay enlace de descarga.
+// CV: la ficha ofrece el PDF (objetivo 29).
 await t.put(CV_KIOSK.x, CV_KIOSK.z + 1.4, { withWoody: false, settle: 500 });
 check(/CV/.test(await prompt()), `atril del CV: "${await prompt()}"`);
 await use();
 const cvLink = await page.$(".modal__link");
-check(/pendiente/i.test((await title()) ?? "") && !cvLink, `CV sin PDF: «${await title()}», sin botón de descarga`);
+check(/CV de David Llona/.test((await title()) ?? "") && Boolean(cvLink) && /CV_David_Llona_ES\.pdf$/.test(await page.evaluate((link) => link.getAttribute("href"), cvLink)), `CV con su PDF: «${await title()}», con botón de descarga`);
 await close();
 // La casa del árbol es un rincón decorativo: ni cartel ni nada que abrir.
 await t.put(TREEHOUSE.x + 2.6, TREEHOUSE.z + 3, { withWoody: false, settle: 500 });

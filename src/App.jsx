@@ -40,6 +40,12 @@ function App() {
  const [ready, setReady] = useState(false);
  const [achievements, setAchievements] = useState(false);
  const closeAchievements = useCallback(() => setAchievements(false), []);
+ // (También se abre desde el escenario de los logros, en el mundo 1.)
+ useEffect(() => {
+  const onAsk = () => setAchievements(true);
+  events.addEventListener("achievements", onAsk);
+  return () => events.removeEventListener("achievements", onAsk);
+ }, []);
  // ¿Ha terminado el descenso desde la bienvenida? Hasta entonces no hay interfaz de juego.
  const [arrived, setArrived] = useState(false);
  useEffect(() => {
