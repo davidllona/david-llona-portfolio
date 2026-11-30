@@ -146,7 +146,7 @@ export function Player({ active }) {
 
   // Sombra de contacto bajo los pies cuando salta.
   const ground = world.height(position.x, position.z);
-  shadow.current.visible = !player.hidden && position.y - ground > 0.05;
+  shadow.current.visible = !player.hidden && !player.seated && position.y - ground > 0.05;
   shadow.current.position.set(position.x, Math.max(ground, waterLevel) + 0.03, position.z);
 
   // Cámara.

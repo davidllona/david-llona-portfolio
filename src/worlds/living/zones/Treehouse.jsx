@@ -1,5 +1,8 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { useFrame } from "@react-three/fiber";
+import { useInteractable } from "../../../experience/interact";
+import { input, player, woody } from "../../../experience/state";
 import { lambert } from "../../../experience/materials";
 import { Glow } from "../buildings/Glow";
 import { createModelMaterial, preloadModel, useModel } from "../buildings/useModel";
@@ -7,9 +10,9 @@ import { blob, merge, piece } from "../kit/geometry";
 import { STONE, WOOD } from "../kit/palette";
 import { PLATEAU, TREEHOUSE } from "../layout";
 
-// La casa del árbol, en la meseta: un rincón del planeta para pararse, sin
-// contenido. («Sobre mí» vivía aquí; irá en el mundo 2 cuando exista y, hasta
-// entonces, se lee desde el botón «Sobre mí» del menú superior.)
+// La casa del árbol, en la meseta: un rincón del planeta para pararse. Desde
+// el objetivo 29 el banco sirve: con la E el astronauta se sienta (y Woody se
+// echa a sus pies); con la E otra vez, o al moverse, se levanta.
 //
 // El árbol, la cabaña y la escalera son el modelo «Cartoon treehouse with
 // ladder access» (docs/CREDITOS.md), en una sola malla. Alrededor, hecho a
@@ -20,6 +23,9 @@ preloadModel("casa-arbol");
 
 // Dónde va cada cosa, respecto al pie del árbol (x al este, z al sur).
 const BENCH = { x: 3.5, z: 0.9, turn: Math.PI - 0.28 };
+// Sentado: dónde quedan los pies respecto al centro del banco (hacia delante) y a qué altura va el cuerpo;
+// y dónde se echa Woody (a la derecha del banco, delante).
+const SEAT = { ahead: 0.1, lift: 0.2, woody: [1.3, 0.85] };
 const STUMP = { x: 2.2, z: 1.9 };
 const BED = { x: -3.7, z: -0.1, r: 1.25 };
 const LOGS = { x: -1.7, z: 0.5, turn: 0.5 }; // (más al sur pisa el camino por el que guía Woody)
@@ -84,8 +90,66 @@ function createCorner() {
  return merge(parts, { ground: 0.18, groundHeight: 0.5 });
 }
 
+// El banco: sentarse y levantarse.
+function useBench() {
+ const state = useRef({ busy: false });
+ // El sentido en que mira quien se sienta: el del asiento (el respaldo queda detrás).
+ const facing = BENCH.turn;
+ const fx = -Math.sin(facing), fz = -Math.cos(facing);
+ const bench = { x: TREEHOUSE.x + BENCH.x, y: PLATEAU.height, z: TREEHOUSE.z + BENCH.z };
+ const seat = { x: bench.x + fx * SEAT.ahead, y: bench.y + SEAT.lift, z: bench.z + fz * SEAT.ahead };
+ const sit = () => {
+  if (state.current.busy || player.seated || !player.grounded) return;
+  state.current.busy = true;
+  Object.assign(player, { frozen: true, seated: true, facing });
+  player.velocity.set(0, 0, 0);
+  player.position.set(seat.x, seat.y, seat.z);
+  // Woody se viene y se echa al lado.
+  woody.post = { x: bench.x + Math.cos(facing) * SEAT.woody[0] + fx * SEAT.woody[1], z: bench.z - Math.sin(facing) * SEAT.woody[0] + fz * SEAT.woody[1], look: player.position, lie: true, bench: true };
+  (player.act?.("Astro_Sit", { fade: 0.18 }) ?? Promise.resolve()).then(() => (state.current.busy = false));
+ };
+ const stand = () => {
+  if (state.current.busy || !player.seated) return;
+  state.current.busy = true;
+  (player.act?.("Astro_StandFromSit", { fade: 0.15 }) ?? Promise.resolve()).then(() => {
+   player.position.set(seat.x + fx * 0.5, seat.y, seat.z + fz * 0.5);
+   Object.assign(player, { frozen: false, seated: false });
+   if (woody.post?.bench) woody.post = null;
+   state.current.busy = false;
+  });
+ };
+ useInteractable({
+  position: { x: bench.x + fx * 0.4, y: bench.y, z: bench.z + fz * 0.4 },
+  radius: 1.9,
+  height: 2.2,
+  hint: () => (player.seated ? "Levantarse" : "Sentarse en el banco"),
+  enabled: () => !state.current.busy && !player.hidden,
+  action: () => (player.seated ? stand() : sit()),
+ });
+ useFrame(() => {
+  if (!player.seated) return;
+  // Al querer andar o saltar, se levanta.
+  const { keys, stick } = input;
+  if (keys.forward || keys.back || keys.left || keys.right || Math.hypot(stick.x, stick.y) > 0.35 || input.jumpQueued) {
+   input.jumpQueued = false;
+   stand();
+  }
+  // (Si algo se lo lleva —la nave, un viaje—, deja de estar sentado.)
+  if (player.hidden) Object.assign(player, { seated: false });
+ });
+ useEffect(
+  () => () => {
+   if (player.seated) Object.assign(player, { frozen: false, seated: false });
+   if (woody.post?.bench) woody.post = null;
+  },
+  [],
+ );
+ if (import.meta.env.DEV) window.__world.bench = { sit, stand, at: bench }; // para las pruebas automáticas
+}
+
 export function Treehouse() {
  const { x, z } = TREEHOUSE;
+ useBench();
  const tree = useModel("casa-arbol");
  const corner = useMemo(createCorner, []);
  const material = useMemo(() => ({ tree: createModelMaterial(), corner: lambert() }), []);

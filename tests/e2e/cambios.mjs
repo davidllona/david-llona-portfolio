@@ -73,3 +73,25 @@ if (wanted("cancha")) {
  }
  await t.browser.close();
 }
+
+// La casa del árbol: junto al banco (antes no hacía nada), sentado con la E, y de cerca.
+if (wanted("casa-arbol")) {
+ const { TREEHOUSE } = await import("../../src/worlds/living/layout.js");
+ const t = await open({ viewport: { width: 1440, height: 900 } });
+ await t.enter();
+ await wait(6000);
+ await t.put(TREEHOUSE.x + 3.6, TREEHOUSE.z + 2.2, { settle: 2500 });
+ await shot(t.page, "casa-arbol-llegar");
+ await t.page.keyboard.press("KeyE");
+ await wait(5200);
+ await shot(t.page, "casa-arbol-sentado");
+ await t.evaluate(() => Object.assign(window.__world.rig, { focus: { x: window.__world.player.position.x, y: window.__world.player.position.y + 0.8, z: window.__world.player.position.z }, distance: 0.3, lift: 0.45, yaw: 0.45, tilt: 0 }));
+ await wait(2200);
+ await shot(t.page, "casa-arbol-sentado-cerca");
+ await t.evaluate(() => Object.assign(window.__world.rig, { focus: null, distance: 1, lift: 1, yaw: 0 }));
+ console.log("sentado:", await t.evaluate(() => [window.__world.player.seated, window.__world.astroClip(), window.__world.ui3d.hint?.text]));
+ await t.hold("KeyD", 900);
+ await wait(1200);
+ console.log("tras moverse:", await t.evaluate(() => [window.__world.player.seated, window.__world.player.frozen, window.__world.astroClip()]));
+ await t.browser.close();
+}

@@ -100,6 +100,13 @@ export function Astronaut() {
    controller.update(delta);
    return;
   }
+  // Sentado (el banco de la casa del árbol): se queda en su pose hasta que se levante.
+  if (player.seated && !player.gesture) {
+   controller.play("Astro_SitIdle", { fade: 0.2 });
+   wasGrounded.current = true;
+   controller.update(delta);
+   return;
+  }
   // Tiro en suspensión: la pista dice en qué punto del gesto va (ver jumpShot.js).
   if (player.shot !== null && !player.gesture) {
    controller.play(JUMP_SHOT.name, { fade: 0.1, speed: 0 });
