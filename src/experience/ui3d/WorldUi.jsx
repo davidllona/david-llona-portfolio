@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { BY_ID } from "../../achievements/list";
 import { skipSpeech, speechPaused, updateSpeech } from "../speech";
-import { ZOOM, events, player, rig, ui3d, woody } from "../state";
+import { ZOOM, events, player, rig, ui, ui3d, woody } from "../state";
 import { createCard, drawAchievement, drawPill, drawSpeech } from "./cards";
 import { fontReady } from "../../ui/fonts";
 
@@ -26,6 +26,11 @@ const SIZE = { hint: 0.046, toast: 0.066, achievement: 0.1, speech: 0.25 };
 // La indicación «E» es discreta: al alejar la cámara encoge un poco (menos que
 // el mundo, para que se siga leyendo) y al acercarla crece otro poco.
 const hintSize = () => SIZE.hint * Math.pow(Math.min(ZOOM.max, Math.max(ZOOM.min, rig.zoom)), -0.35);
+// En pantallas pequeñas (móvil) las tarjetas crecen: a una fracción fija del alto, en un teléfono apaisado
+// (390 px) el aviso medía 18 px y no se leía. `boost` se calcula en cada fotograma con el lado corto de la
+// pantalla; `sized` lo aplica sin dejar que la tarjeta se salga a lo ancho.
+let boost = 1;
+const sized = (base, slot, aspect) => Math.min(base * boost, (0.94 * aspect) / (slot.aspect * Math.max(0.2, slot.card.box.w)));
 const ASTRONAUT = { tall: 2.17, half: 0.24 }; // alto en metros; medio ancho, como fracción de su alto en pantalla
 
 // Rebote de entrada (0 → 1, pasándose un poco) y salida rápida.
@@ -126,11 +131,14 @@ export function WorldUi() {
  useFrame(({ camera, size }, rawDelta) => {
   const delta = Math.min(rawDelta, 0.05);
   const aspect = size.width / size.height;
+  // (Manda el alto: es de lo que sale el tamaño. En un teléfono apaisado, 390 px → ×1,54; en vertical, nada.)
+  boost = Math.min(1.6, Math.max(1, 600 / size.height));
 
-  // Indicación de la tecla E, sobre su objeto.
+  // Indicación de la tecla E, sobre su objeto. (Con el dedo no hay tecla: va sin ella; el botón de la pantalla dice lo mismo.)
   const h = ui3d.hint;
-  const hintFraction = hintSize();
-  const hintHigh = place(hint, camera, delta, h?.text ?? null, (card, text) => drawPill(card, text, { key: "E" }), h ? point.set(h.x, h.y, h.z) : null, hintFraction, aspect);
+  const hintFraction = sized(hintSize(), hint, aspect);
+  const hintKey = ui.touch ? null : "E";
+  const hintHigh = place(hint, camera, delta, h?.text ? `${hintKey ?? ""}${h.text}` : null, (card) => drawPill(card, ui.touch ? (ui3d.hint?.text ?? "").split(":")[0].trim() : (ui3d.hint?.text ?? ""), { key: hintKey }), h ? point.set(h.x, h.y, h.z) : null, hintFraction, aspect);
   if (h && hintHigh > 0 && !player.hidden) {
    // Va sobre su objeto, nunca sobre el astronauta: si en pantalla fuera a
    // taparlo, se aparta hacia el lado del objeto (coordenadas de −1 a 1).
@@ -165,7 +173,7 @@ export function WorldUi() {
     const at = toast.at ?? rig.cards?.above ?? follow;
     point.set(at.x, (toast.at || rig.cards ? at.y : at.y + 3.1) + i * 0.62, at.z);
    }
-   place(slot, camera, delta, toast?.text ?? null, drawPill, toast ? point : null, SIZE.toast, aspect);
+   place(slot, camera, delta, toast?.text ?? null, drawPill, toast ? point : null, sized(SIZE.toast, slot, aspect), aspect);
   });
 
   // Logro conseguido, sobre el astronauta (en vuelo, por encima del morro de la
@@ -176,7 +184,7 @@ export function WorldUi() {
   }
   if (!ui3d.achievement && achievement.k === 0 && pending.current.length) ui3d.achievement = { name: BY_ID[pending.current.shift()]?.name ?? "", age: 0 };
   const medal = ui3d.achievement;
-  place(achievement, camera, delta, medal?.name || null, drawAchievement, medal ? (rig.cards ? point.copy(rig.cards.above) : point.set(follow.x, follow.y + (rig.focus ? ((rig.lift ?? 1) < 1 ? 3.6 : 7.6) : 3.9), follow.z)) : null, SIZE.achievement, aspect);
+  place(achievement, camera, delta, medal?.name || null, drawAchievement, medal ? (rig.cards ? point.copy(rig.cards.above) : point.set(follow.x, follow.y + (rig.focus ? ((rig.lift ?? 1) < 1 ? 3.6 : 7.6) : 3.9), follow.z)) : null, sized(SIZE.achievement, achievement, aspect), aspect);
 
   // Bocadillo de Woody: sobre él, y apartado si fuera a tapar al astronauta.
   updateSpeech(delta);
@@ -184,12 +192,13 @@ export function WorldUi() {
   const line = speechPaused() ? null : ui3d.speech;
   if (import.meta.env.DEV) ui3d.speechShown = Boolean(line); // para las pruebas automáticas
   point.set(woody.position.x, woody.position.y + 1.45, woody.position.z);
-  const high = place(speech, camera, delta, line?.text ?? null, drawSpeech, point, SIZE.speech);
+  const speechSize = sized(SIZE.speech, speech, aspect);
+  const high = place(speech, camera, delta, line?.text ?? null, drawSpeech, point, speechSize);
   if (high > 0) {
    // En coordenadas de pantalla (−1 a 1): el bocadillo y el astronauta.
    const anchor = other.copy(point).project(camera);
-   const boxW = (speech.card.box.w * SIZE.speech * 2 * speech.aspect) / aspect;
-   const boxH = speech.card.box.h * SIZE.speech * 2;
+   const boxW = (speech.card.box.w * speechSize * 2 * speech.aspect) / aspect;
+   const boxH = speech.card.box.h * speechSize * 2;
    const astronaut = point.set(player.position.x, player.position.y + 1.1, player.position.z).project(camera);
    let shiftX = 0, shiftY = 0;
    const overlapsX = Math.abs(anchor.x - astronaut.x) < boxW / 2 + 0.07;

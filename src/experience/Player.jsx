@@ -11,7 +11,7 @@ import { WELCOME, emit, input, player, rig, ui, view, welcomePose } from "./stat
 const WALK_SPEED = 3.6; // m/s
 const RUN_SPEED = 6.2;
 const WATER_DRAG = 0.55; // en el agua se anda más despacio
-const STICK_RUN_THRESHOLD = 0.92; // joystick empujado a fondo = correr
+const STICK_RUN_THRESHOLD = 0.82; // joystick empujado casi a fondo = correr (con 0,92 costaba mantenerlo con el pulgar)
 const GROUND_RESPONSE = 12; // rapidez con la que se alcanza la velocidad deseada
 const AIR_RESPONSE = 2.5;
 const GRAVITY = 15;

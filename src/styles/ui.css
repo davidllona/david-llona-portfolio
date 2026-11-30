@@ -295,40 +295,55 @@
  -webkit-tap-highlight-color: transparent;
 }
 
+/* Con una carta abierta, el joystick y el salto se retiran (la pausa se queda). */
+.touch--covered .touch__zone,
+.touch--covered .touch__stick,
+.touch--covered .touch__jump {
+ opacity: 0;
+ pointer-events: none;
+}
+
 .touch__zone {
  position: absolute;
  left: 0;
  bottom: 0;
- width: 46%;
- height: 62%;
+ /* Media pantalla a lo ancho y casi toda de alto: el pulgar cae donde cae. */
+ width: 50%;
+ height: 72%;
  pointer-events: auto;
  touch-action: none;
 }
 
 .touch__stick {
  position: absolute;
- left: calc(env(safe-area-inset-left) + 96px);
- top: calc(100% - env(safe-area-inset-bottom) - 96px);
- width: 112px;
- height: 112px;
- margin: -56px 0 0 -56px;
- border: 1.5px solid rgba(255, 255, 255, 0.28);
+ left: calc(env(safe-area-inset-left) + 104px);
+ top: calc(100% - env(safe-area-inset-bottom) - 104px);
+ width: 132px;
+ height: 132px;
+ margin: -66px 0 0 -66px;
+ border: 2px solid rgba(255, 255, 255, 0.38);
  border-radius: 50%;
- background: rgba(10, 12, 20, 0.28);
- opacity: 0.55;
+ background: rgba(10, 12, 20, 0.34);
+ opacity: 0.62;
  pointer-events: none;
- transition: opacity 0.15s ease;
+ transition: opacity 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .touch__stick--active {
  opacity: 1;
 }
 
+/* Empujado a fondo: corre. */
+.touch__stick--run {
+ border-color: var(--color-primary);
+ box-shadow: 0 0 0 4px rgba(255, 107, 44, 0.22);
+}
+
 .touch__knob {
  position: absolute;
- inset: 30px;
+ inset: 36px;
  border-radius: 50%;
- background: rgba(255, 255, 255, 0.82);
+ background: rgba(255, 255, 255, 0.9);
  box-shadow: 0 0 18px rgba(255, 107, 44, 0.45);
 }
 
@@ -337,37 +352,89 @@
  pointer-events: auto;
  display: grid;
  place-items: center;
- border: 1.5px solid rgba(255, 255, 255, 0.3);
+ border: 2px solid rgba(255, 255, 255, 0.36);
  border-radius: 50%;
- background: rgba(10, 12, 20, 0.4);
+ background: rgba(10, 12, 20, 0.5);
+ backdrop-filter: blur(6px);
  color: var(--color-text);
  font: inherit;
  font-size: 13px;
- font-weight: 500;
- letter-spacing: 0.04em;
+ font-weight: 600;
+ letter-spacing: 0.02em;
  touch-action: none;
 }
 
+.touch__button svg {
+ width: 26px;
+ height: 26px;
+ fill: none;
+ stroke: currentColor;
+ stroke-width: 2.2;
+ stroke-linecap: round;
+ stroke-linejoin: round;
+}
+
 .touch__button:active {
- background: rgba(255, 107, 44, 0.4);
+ background: rgba(255, 107, 44, 0.5);
  border-color: var(--color-primary);
 }
 
 .touch__jump {
- right: calc(env(safe-area-inset-right) + 28px);
- bottom: calc(env(safe-area-inset-bottom) + 40px);
- width: 84px;
- height: 84px;
+ right: calc(env(safe-area-inset-right) + 26px);
+ bottom: calc(env(safe-area-inset-bottom) + 34px);
+ width: 92px;
+ height: 92px;
+ align-content: center;
+ gap: 0;
 }
 
+.touch__jump span {
+ font-size: 12px;
+}
+
+/* Usar: una pastilla con lo que hace, encima del salto, donde llega el pulgar derecho. */
 .touch__action {
- right: calc(env(safe-area-inset-right) + 124px);
- bottom: calc(env(safe-area-inset-bottom) + 28px);
- width: 76px;
- height: 76px;
+ right: calc(env(safe-area-inset-right) + 22px);
+ bottom: calc(env(safe-area-inset-bottom) + 142px);
+ display: flex;
+ align-items: center;
+ gap: 10px;
+ min-height: 60px;
+ max-width: min(64vw, 320px);
+ padding: 10px 20px 10px 14px;
+ border-radius: 999px;
  border-color: var(--color-primary);
- background: rgba(255, 107, 44, 0.3);
+ background: rgba(255, 107, 44, 0.92);
+ color: #fff;
+ font-size: 17px;
  font-weight: 700;
+ line-height: 1.15;
+ text-align: left;
+ box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+}
+
+.touch__action svg {
+ flex: none;
+ width: 28px;
+ height: 28px;
+}
+
+.touch__action:active {
+ background: #e0531a;
+}
+
+/* Teléfono apaisado (poco alto): los botones, uno al lado del otro. */
+@media (max-height: 460px) {
+ .touch__action {
+  right: calc(env(safe-area-inset-right) + 132px);
+  bottom: calc(env(safe-area-inset-bottom) + 48px);
+  max-width: min(46vw, 320px);
+ }
+
+ .touch__stick {
+  left: calc(env(safe-area-inset-left) + 96px);
+  top: calc(100% - env(safe-area-inset-bottom) - 92px);
+ }
 }
 
 .touch__pause {
@@ -729,8 +796,23 @@
  color: var(--color-primary);
 }
 
+/* (El cierre de las vitrinas: con su sitio, su tamaño y su fondo. Tras rehacer las cartas se había
+   quedado sin estilo propio y caía encima del título.) */
 .sheet__close {
- top: 11px;
+ top: 9px;
+ right: 12px;
+ width: 40px;
+ height: 40px;
+ border: 1px solid rgba(255, 255, 255, 0.22);
+ background: rgba(255, 255, 255, 0.08);
+ color: var(--color-text);
+ font-size: 24px;
+ line-height: 1;
+}
+
+.sheet__close:hover,
+.sheet__close:focus-visible {
+ background: rgba(255, 107, 44, 0.35);
 }
 
 .sheet__scroll {

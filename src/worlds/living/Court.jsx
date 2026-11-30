@@ -218,11 +218,21 @@ function Ball() {
   const onKeyUp = (event) => event.code === "KeyE" && (keys.key = false);
   // Con el ratón o el dedo: pulsar sobre la escena salta; soltar, tira. (El
   // botón «Usar» de la pantalla táctil también cuenta como pulsación mantenida.)
+  // (Objetivo 29: solo cuenta el dedo que pulsa la escena o el botón de usar. Antes contaba cualquiera
+  // —también el pulgar del joystick— y el tiro no se soltaba hasta levantar los dos.)
+  let pressing = null;
   const onPointerDown = (event) => {
+   const scene = event.target instanceof HTMLCanvasElement;
+   if (!scene && !(event.target instanceof Element && event.target.closest(".touch__action"))) return;
+   pressing = event.pointerId;
    keys.pointer = true;
-   if (event.target instanceof HTMLCanvasElement && b.mode === "held" && inRange()) beginShot();
+   if (scene && b.mode === "held" && inRange()) beginShot();
   };
-  const onPointerUp = () => (keys.pointer = false);
+  const onPointerUp = (event) => {
+   if (event?.pointerId !== undefined && pressing !== null && event.pointerId !== pressing) return;
+   pressing = null;
+   keys.pointer = false;
+  };
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("pointerdown", onPointerDown);

@@ -115,3 +115,35 @@ if (wanted("logros")) {
  console.log("vitrina abierta:", await t.evaluate(() => Boolean(document.querySelector(".achievements"))), await t.evaluate(() => window.__world.trophies));
  await t.browser.close();
 }
+
+// Móvil: apaisado (844 × 390) y vertical (390 × 844). Jugando, con un aviso de «usar» cerca, una carta abierta,
+// la vitrina de logros y la pista con el balón.
+if (wanted("movil")) {
+ const { PROJECT_CABINS, cabinParts, BASKET, TREEHOUSE } = await import("../../src/worlds/living/layout.js");
+ for (const [name, viewport] of [["apaisado", { width: 844, height: 390, deviceScaleFactor: 2, isMobile: true, hasTouch: true, isLandscape: true }], ["vertical", { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }]]) {
+  const t = await open({ mobile: true, viewport });
+  await t.page.tap(".overlay__enter");
+  await t.page.waitForFunction(() => window.__world.rig.intro === 0, { timeout: 15000 });
+  await wait(6500);
+  await shot(t.page, `movil-${name}-1-llegada`);
+  const stand = cabinParts(PROJECT_CABINS[0]).stand ?? cabinParts(PROJECT_CABINS[0]).house;
+  await t.put(stand.x, stand.z + 1.6, { settle: 2500 });
+  await shot(t.page, `movil-${name}-2-aviso`);
+  if (await t.page.$(".touch__action")) await t.page.tap(".touch__action");
+  await wait(2600);
+  await shot(t.page, `movil-${name}-3-carta`);
+  if (await t.page.$(".modal__close")) await t.page.tap(".modal__close");
+  await wait(900);
+  await t.put(BASKET.ballStand.x + 0.9, BASKET.ballStand.z + 0.6, { settle: 1200 });
+  if (await t.page.$(".touch__action")) await t.page.tap(".touch__action");
+  await wait(600);
+  await t.put(BASKET.center.x, BASKET.center.z, { settle: 2500 });
+  await shot(t.page, `movil-${name}-4-pista`);
+  await t.put(TREEHOUSE.x + 3.6, TREEHOUSE.z + 2.2, { settle: 2500 });
+  await shot(t.page, `movil-${name}-5-banco`);
+  if (await t.page.$(".quick__trophy")) await t.page.tap(".quick__trophy");
+  await wait(1000);
+  await shot(t.page, `movil-${name}-6-logros`);
+  await t.browser.close();
+ }
+}

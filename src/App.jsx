@@ -33,6 +33,9 @@ function App() {
  // Cómo se controla: se supone por el dispositivo y se confirma al entrar,
  // según se haya tocado con el dedo o hecho clic con el ratón.
  const [touch, setTouch] = useState(prefersTouch);
+ useEffect(() => {
+  ui.touch = touch;
+ }, [touch]);
  const [active, setActive] = useState(false);
  // ¿Se ha entrado ya alguna vez? Antes, la portada es la bienvenida; después, la pausa.
  const [entered, setEntered] = useState(false);
