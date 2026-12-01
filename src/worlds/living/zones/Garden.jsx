@@ -2,10 +2,13 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { mix, positionLocal, smoothstep, texture, vec2, vec3 } from "three/tsl";
+import { GARDEN_STORY } from "../../../content/garden";
 import { Instances } from "../../../experience/Instances";
 import { noiseTexture } from "../../../experience/environment/noise";
+import { useInteractable } from "../../../experience/interact";
 import { addWarmSource } from "../../../experience/lightSources";
 import { lambert, unlit } from "../../../experience/materials";
+import { emit } from "../../../experience/state";
 import { uniforms } from "../../../experience/theme";
 import { createModelMaterial, preloadModel, useModel } from "../buildings/useModel";
 import { merge, piece } from "../kit/geometry";
@@ -153,13 +156,21 @@ export function Garden() {
 
  const [fromX, fromZ] = GARDEN.bridge.from, [toX, toZ] = GARDEN.bridge.to;
  const { teaHouse: house, bench } = GARDEN;
+ const benchAt = at(bench);
+ const story = useInteractable({
+  position: bench,
+  radius: 2.4,
+  height: 1.35,
+  hint: "Leer el cuento del jardín",
+  action: () => emit("open", { ...GARDEN_STORY, at: { x: bench.x, y: benchAt[1] + 0.6, z: bench.z, distance: 0.8 } }),
+ });
  return (
   <>
    <mesh name="torii" userData={{ rests: 0 }} geometry={torii} material={material.house} position={at(GARDEN.torii)} rotation-y={GARDEN.torii.turn} scale={GARDEN.torii.size} castShadow />
    <Pond />
    <mesh name="puente rojo" geometry={bridge} material={material.wood} position={[(fromX + toX) / 2, 0, (fromZ + toZ) / 2]} rotation-y={Math.atan2(toX - fromX, toZ - fromZ)} castShadow receiveShadow />
    <mesh name="casa de té" userData={{ rests: 0 }} geometry={teaHouse} material={material.house} position={at(house)} rotation-y={house.turn} scale={house.size} castShadow receiveShadow />
-   <group name="banco del jardín" userData={{ rests: 0 }} position={at(bench)} rotation-y={bench.turn}>
+   <group name="banco del jardín" userData={{ rests: 0 }} position={benchAt} rotation-y={bench.turn} {...story}>
     <mesh position-y={0.44} castShadow>
      <boxGeometry args={[1.7, 0.08, 0.46]} />
      <meshLambertMaterial color={WOOD.mid} flatShading />

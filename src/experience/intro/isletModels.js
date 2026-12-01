@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { blade, blob, merge, piece, randomFrom, tube } from "../../worlds/living/kit/geometry";
-import { BARK, LEAF, ROCK, WOOD } from "../../worlds/living/kit/palette";
+import { BARK, WOOD } from "../../worlds/living/kit/palette";
 
 export const ISLET = { rx: 3.0, rz: 3.4, depth: 3.0 };
 const lobes = (angle) => 1 + 0.13 * Math.sin(angle * 2 + 0.7) + 0.09 * Math.sin(angle * 3 + 2.2) + 0.05 * Math.sin(angle * 5 + 4.1) + 0.03 * Math.sin(angle * 9 + 1.3);
@@ -9,42 +9,59 @@ export const isletEdge = (x, z) => {
  return Math.hypot(x / ISLET.rx, z / ISLET.rz) / lobes(angle);
 };
 
-const SIDES = 30;
-function ring(scale, y, random, { rough = 0, wave = 0, shift = [0, 0] } = {}) {
- return Array.from({ length: SIDES }, (_, i) => {
-  const angle = (i / SIDES) * Math.PI * 2;
-  const r = lobes(angle) * scale * (1 + (random() - 0.5) * 2 * rough);
-  return new THREE.Vector3(shift[0] + Math.cos(angle) * ISLET.rx * r, y + (random() - 0.5) * 2 * wave, shift[1] + Math.sin(angle) * ISLET.rz * r);
+const GRASS = ["#49633d", "#77a057"];
+const MOSS = "#678049";
+const STONE = "#9c8d82";
+const ANGLES = 36;
+
+function profile(random, count, rx, rz, outline) {
+ const sections = Array.from({ length: count }, (_, i) => {
+  const angle = ((i + (random() - 0.5) * 0.58) / count) * Math.PI * 2;
+  return { angle, x: Math.cos(angle) * rx * outline(angle), z: Math.sin(angle) * rz * outline(angle) };
  });
+ return (scale, y, { rough = 0.02, wave = 0.05, lean = [0, 0], dip = 0, offset = 0 } = {}) =>
+  sections.map(({ angle, x, z }) => {
+   const reach = scale * (1 + (random() - 0.5) * 2 * rough);
+   const layer = 0.55 * Math.sin(2 * angle + offset) + 0.45 * Math.sin(5 * angle - offset);
+   const height = y + wave * (layer * 0.75 + (random() - 0.5) * 0.5) + dip * Math.cos(angle - 0.65);
+   return new THREE.Vector3(lean[0] + x * reach, height, lean[1] + z * reach);
+  });
 }
 
-function builder() {
+function builder(random) {
  const positions = [], colors = [];
- const a = new THREE.Color(), b = new THREE.Color(), c = new THREE.Color();
- const random = randomFrom(0.417);
- const face = (p, q, r, low, high, span, vary) => {
-  const shade = 1 + (random() - 0.5) * 2 * vary;
+ const a = new THREE.Color(), b = new THREE.Color(), c = new THREE.Color(), moss = new THREE.Color(MOSS);
+ const face = (p, q, r, shade, lowY, highY, mossCover) => {
   for (const point of [p, q, r]) {
-   positions.push(point.x, point.y, point.z);
-   c.copy(a.set(low)).lerp(b.set(high), THREE.MathUtils.clamp((point.y - span[0]) / (span[1] - span[0] || 1), 0, 1)).multiplyScalar(shade);
+   const { x, y, z } = point;
+   positions.push(x, y, z);
+   const along = THREE.MathUtils.clamp((y - lowY) / (highY - lowY), 0, 1);
+   const patch = Math.max(0, Math.sin(x * 2.4 + z * 1.6) * Math.cos(z * 2.2 - y * 1.3));
+   c.copy(a).lerp(b, along).lerp(moss, patch * mossCover).multiplyScalar(shade);
    colors.push(c.r, c.g, c.b);
   }
  };
+ const shade = (vary) => 1 + (random() - 0.5) * 2 * vary;
  return {
-  band(upper, lower, low, high, vary = 0.1) {
-   const span = [Math.min(...lower.map((p) => p.y)), Math.max(...upper.map((p) => p.y))];
-   for (let i = 0; i < SIDES; i++) {
-    const j = (i + 1) % SIDES;
-    face(upper[i], upper[j], lower[i], low, high, span, vary);
-    face(upper[j], lower[j], lower[i], low, high, span, vary);
+  band(upper, lower, low, high, { vary = 0.09, mossCover = 0 } = {}) {
+   a.set(low);
+   b.set(high);
+   const lowY = Math.min(...lower.map((point) => point.y));
+   const highY = Math.max(lowY + 0.06, ...upper.map((point) => point.y));
+   for (let i = 0; i < upper.length; i++) {
+    const j = (i + 1) % upper.length;
+    face(upper[i], upper[j], lower[i], shade(vary), lowY, highY, mossCover);
+    face(upper[j], lower[j], lower[i], shade(vary), lowY, highY, mossCover);
    }
   },
-  fan(edge, centre, low, high, up, vary = 0.08) {
-   const span = [centre.y, centre.y + 1e-3];
-   for (let i = 0; i < SIDES; i++) {
-    const j = (i + 1) % SIDES;
-    if (up) face(edge[j], edge[i], centre, low, high, span, vary);
-    else face(edge[i], edge[j], centre, low, high, span, vary);
+  fan(edge, centre, low, high, up) {
+   a.set(low);
+   b.set(high);
+   const lowY = Math.min(centre.y, ...edge.map((point) => point.y));
+   const highY = Math.max(lowY + 0.06, centre.y, ...edge.map((point) => point.y));
+   for (let i = 0; i < edge.length; i++) {
+    const j = (i + 1) % edge.length;
+    face(edge[up ? j : i], edge[up ? i : j], centre, shade(0.08), lowY, highY, 0);
    }
   },
   geometry() {
@@ -58,72 +75,81 @@ function builder() {
 
 export function createIslet() {
  const random = randomFrom(0.61);
- const build = builder();
- const inner = ring(0.55, 0.07, random, { rough: 0.05, wave: 0.03 });
- const edge = ring(1, 0, random, { rough: 0.03, wave: 0.03 });
- const middle = ring(0.8, 0.05, random, { rough: 0.04, wave: 0.025 });
- build.fan(inner, new THREE.Vector3(0.1, 0.1, 0.1), "#4f9d49", "#5aa94f", true);
- build.band(inner, middle, "#47964a", "#58a64d", 0.06);
- build.band(middle, edge, "#5aa84f", "#6fbb58", 0.06);
- const drip = ring(1.035, -0.36, random, { rough: 0.02, wave: 0.16 });
- const under = ring(0.95, -0.3, random, { rough: 0.02, wave: 0.04 });
- build.band(edge, drip, "#3d8a45", "#52a04b", 0.09);
- build.band(drip, under, "#2a5c38", "#35763f", 0.06);
- const soil = ring(0.9, -0.72, random, { rough: 0.05, wave: 0.06 });
- build.band(under, soil, "#8a5f3e", "#b98852", 0.1);
- let last = soil;
- let y = -0.72;
- for (const [top, bottom, fall, low, high, shift] of [
-  [0.95, 0.84, 0.5, "#8f8676", "#b9ae9c", [0.05, 0]],
-  [0.74, 0.6, 0.5, "#7a7163", "#a29786", [-0.1, 0.1]],
-  [0.52, 0.36, 0.5, "#665e53", "#8a8072", [-0.2, 0.08]],
-  [0.3, 0.14, 0.45, "#544d45", "#70685d", [-0.32, 0.1]],
- ]) {
-  const start = ring(top, y - 0.04, random, { rough: 0.07, wave: 0.08, shift });
-  build.band(last, start, low, high, 0.12);
-  y -= fall;
-  const end = ring(bottom, y, random, { rough: 0.09, wave: 0.12, shift });
-  build.band(start, end, low, high, 0.14);
-  last = end;
+ const build = builder(randomFrom(0.417));
+ const ring = profile(random, ANGLES, ISLET.rx, ISLET.rz, lobes);
+ const inner = ring(0.42, 0.023, { wave: 0.015 });
+ const margin = ring(0.76, 0.04, { rough: 0.06, wave: 0.048 });
+ const edge = ring(1, -0.008, { rough: 0.032, wave: 0.062 });
+ build.fan(inner, new THREE.Vector3(0.1, 0.025, 0.1), "#667f48", "#789652", true);
+ build.band(inner, margin, "#68894d", "#789c54", { mossCover: 0.2 });
+ build.band(margin, edge, "#5d884d", GRASS[1], { mossCover: 0.35 });
+
+ const turf = ring(1.011, -0.19, { rough: 0.05, wave: 0.11, dip: 0.03 });
+ const soil = ring(0.949, -0.32, { rough: 0.08, wave: 0.14, dip: 0.05 });
+ const rock = ring(0.966, -0.57, { rough: 0.105, wave: 0.16, dip: 0.08 });
+ build.band(edge, turf, GRASS[0], "#749956", { mossCover: 0.46 });
+ build.band(turf, soil, "#695c44", "#65734a", { mossCover: 0.63 });
+ build.band(soil, rock, "#746657", "#9b7955", { mossCover: 0.46 });
+
+ const shelves = [
+  { radius: 0.87, y: -0.94, rough: 0.115, wave: 0.25, dip: 0.12, lean: [0.07, 0.04], offset: 0.6, low: "#827873", high: "#af9f8c", mossCover: 0.37 },
+  { radius: 0.84, y: -1.1, rough: 0.1, wave: 0.24, dip: 0.12, lean: [0.08, 0.07], offset: 0.6, low: "#806c59", high: STONE },
+  { radius: 0.68, y: -1.48, rough: 0.125, wave: 0.23, dip: 0.13, lean: [-0.06, 0.12], offset: 1.1, low: "#787178", high: "#aa9b90" },
+  { radius: 0.54, y: -1.65, rough: 0.145, wave: 0.2, dip: 0.13, lean: [-0.12, 0.13], offset: 1.1, low: "#73645c", high: "#938176" },
+  { radius: 0.45, y: -2.05, rough: 0.17, wave: 0.2, dip: 0.1, lean: [-0.2, 0.16], offset: 1.7, low: "#655f64", high: "#928986" },
+  { radius: 0.22, y: -2.53, rough: 0.21, wave: 0.18, lean: [-0.31, 0.18], offset: 2, low: "#514d54", high: "#81736e" },
+ ];
+ const ledges = [rock];
+ for (const { radius, y, low, high, mossCover, ...shape } of shelves) {
+  const ledge = ring(radius, y, shape);
+  build.band(ledges.at(-1), ledge, low, high, { vary: 0.13, mossCover });
+  ledges.push(ledge);
  }
- build.fan(last, new THREE.Vector3(-0.45, -ISLET.depth, 0.15), "#463f38", "#5e574e", false, 0.12);
+ build.fan(ledges.at(-1), new THREE.Vector3(-0.47, -ISLET.depth, 0.2), "#403f49", "#676068", false);
 
  const pieces = [build.geometry()];
- for (let i = 0; i < 7; i++) {
-  const angle = (i / 7) * Math.PI * 2 + random() * 0.6 + 0.4;
-  const size = 0.22 + random() * 0.3;
-  const r = lobes(angle) * 0.97;
-  pieces.push(piece(i % 2 ? blob(0) : new THREE.DodecahedronGeometry(1, 0), { bottom: ROCK.dark, top: ROCK.light, jitter: 0.2, vary: 0.1, seed: i + 10, position: [Math.cos(angle) * ISLET.rx * r, -0.12 - random() * 0.35, Math.sin(angle) * ISLET.rz * r], scale: [size, size * 0.7, size], rotation: [i, i * 2, i] }));
+ for (let i = 0; i < 11; i++) {
+  const row = i % 3 === 0 ? 2 : 1;
+  const at = ledges[row][(i * 13 + 3) % ANGLES];
+  const size = 0.12 + random() ** 1.5 * 0.24;
+  pieces.push(piece(i % 2 ? blob(0) : new THREE.DodecahedronGeometry(1, 0), { bottom: "#655d5d", top: i % 3 === 1 ? MOSS : STONE, jitter: 0.18, vary: 0.12, seed: i + 10, position: [at.x * 0.99, at.y, at.z * 0.99], scale: [size * 1.2, size * 0.75, size * 0.66], rotation: [i, i * 2, i] }));
  }
  pieces.push(
-  piece(new THREE.DodecahedronGeometry(1, 0), { bottom: ROCK.dark, top: ROCK.light, jitter: 0.2, vary: 0.1, seed: 31, position: [-2.2, 0.12, 1.7], scale: [0.42, 0.3, 0.38] }),
-  piece(blob(0), { bottom: ROCK.dark, top: ROCK.light, jitter: 0.2, vary: 0.1, seed: 32, position: [2.25, 0.08, 1.9], scale: [0.26, 0.19, 0.24] }),
+  piece(new THREE.DodecahedronGeometry(1, 0), { bottom: "#625e62", top: "#929369", jitter: 0.17, vary: 0.12, seed: 31, position: [-2.2, 0.085, 1.7], scale: [0.37, 0.24, 0.33] }),
+  piece(blob(0), { bottom: "#6b6469", top: "#a8a095", jitter: 0.18, vary: 0.12, seed: 32, position: [2.25, 0.06, 1.9], scale: [0.26, 0.17, 0.24] }),
  );
- for (let i = 0; i < 11; i++) {
-  const angle = (i / 11) * Math.PI * 2 + random() * 0.4;
-  const r = lobes(angle) * 1.0;
-  const x = Math.cos(angle) * ISLET.rx * r, z = Math.sin(angle) * ISLET.rz * r;
-  const length = 0.4 + random() * 0.9;
-  pieces.push(piece(blade([[x, -0.3, z], [x * 1.03, -0.3 - length * 0.5, z * 1.03], [x * 0.97, -0.3 - length, z * 0.97]], 0.09, { facing: angle + Math.PI / 2, tipWidth: 0.015 }), { bottom: "#7cc65c", top: "#3f8a45" }));
+ for (let i = 0; i < 14; i++) {
+  const at = edge[(i * 13 + 2) % ANGLES];
+  const facing = Math.atan2(at.z, at.x) + Math.PI / 2;
+  for (let sprig = 0; sprig < 3; sprig++) {
+   const around = (sprig - 1) * 0.105;
+   const x = at.x * 0.993 + Math.cos(facing) * around, z = at.z * 0.993 + Math.sin(facing) * around;
+   const height = 0.05 + random() * 0.12, spill = 0.06 + random() * 0.2;
+   pieces.push(piece(blade([[x, at.y - 0.02, z], [x * 1.014, at.y + height, z * 1.014], [x * 1.03, at.y + height - spill, z * 1.03]], 0.047, { facing }), { bottom: "#526e42", top: "#9cac66", vary: 0.09, seed: i * 3 + sprig }));
+  }
  }
- for (let i = 0; i < 6; i++) {
-  const angle = i * 1.13 + 0.5;
-  const r = 0.62 - (i % 3) * 0.12;
-  const top = -0.85 - (i % 3) * 0.42;
-  const x = Math.cos(angle) * ISLET.rx * r, z = Math.sin(angle) * ISLET.rz * r;
-  const length = 0.45 + random() * 0.5;
-  pieces.push(piece(tube([[x * 0.85, top + 0.15, z * 0.85], [x * 1.08, top - length * 0.35, z * 1.08], [x * 0.98 + 0.1, top - length * 0.75, z * 0.98], [x * 1.05, top - length, z * 1.05 + 0.1]], (t) => 0.06 - t * 0.045, { sides: 5, segments: 6 }), { bottom: WOOD.mid, top: BARK.old[0], vary: 0.08, seed: i }));
+ for (const [i, index] of [3, 7, 11, 16, 24, 31].entries()) {
+  const at = soil[index], out = ledges[1][index], under = ledges[2][index];
+  const points = [[at.x * 0.95, at.y + 0.13, at.z * 0.95], [at.x * 1.013, at.y - 0.11, at.z * 1.013], [out.x * 1.025, out.y - 0.04, out.z * 1.025], [under.x * 1.06, under.y - 0.16 - random() * 0.2, under.z * 1.06]];
+  pieces.push(piece(tube(points, (t) => 0.066 * (1 - t) ** 1.2 + 0.007, { sides: 5, segments: 6 }), { bottom: "#544337", top: "#8f7250", vary: 0.11, seed: i }));
  }
  return merge(pieces);
 }
 
 export function createFloater(seed) {
  const random = randomFrom(seed);
- return merge([
-  piece(new THREE.DodecahedronGeometry(1, 0), { bottom: "#5f5a58", top: ROCK.light, jitter: 0.22, vary: 0.12, seed: seed * 9, scale: [1, 0.72, 0.92] }),
-  piece(new THREE.ConeGeometry(0.62, 1.0, 6), { bottom: "#55504e", top: ROCK.dark, jitter: 0.14, vary: 0.12, seed: seed * 5, position: [0.1, -0.85, 0], rotation: [Math.PI, random() * 3, 0] }),
-  piece(new THREE.CylinderGeometry(0.72, 0.86, 0.2, 7), { bottom: "#3a8444", top: "#58a64d", jitter: 0.08, vary: 0.07, seed: seed * 3, position: [0, 0.62, 0] }),
- ]);
+ const build = builder(random);
+ const ring = profile(random, 10, 0.95, 0.82, (angle) => 1 + Math.sin(3 * angle) * 0.15);
+ const edge = ring(0.96, 0.45, { rough: 0.12, wave: 0.2 });
+ const shank = ring(0.93, 0.23, { rough: 0.16, wave: 0.12 });
+ const shoulder = ring(0.81, -0.05, { rough: 0.2, wave: 0.2, dip: 0.12 });
+ const taper = ring(0.42, -0.57, { rough: 0.22, wave: 0.19, lean: [0.15, 0.02] });
+ build.fan(edge, new THREE.Vector3(0.07, 0.49, 0.13), "#5a7d47", "#8ba85d", true);
+ build.band(edge, shank, GRASS[0], GRASS[1], { mossCover: 0.45 });
+ build.band(shank, shoulder, "#86756b", STONE, { mossCover: 0.24 });
+ build.band(shoulder, taper, "#66626b", "#918180", { vary: 0.16 });
+ build.fan(taper, new THREE.Vector3(0.19, -1.02, 0.09), "#49454d", "#7e7474", false);
+ return merge([build.geometry()]);
 }
 
 export function createTreeExtras() {
@@ -136,18 +162,32 @@ export function createTreeExtras() {
   const dx = Math.cos(angle), dz = Math.sin(angle);
   pieces.push(piece(tube([[dx * 0.05, 0.85, dz * 0.05], [dx * reach * 0.4, 0.34, dz * reach * 0.4], [dx * reach * 0.8, 0.1, dz * reach * 0.8], [dx * reach, -0.14, dz * reach]], (t) => 0.27 - t * 0.21, { sides: 5, segments: 6 }), { bottom: bark[0], top: bark[1], jitter: 0.02, vary: 0.08, seed: i }));
  }
- const tones = [LEAF.poplar[1], LEAF.oak[1], LEAF.poplar[0], LEAF.birch[0]];
+ const tones = [
+  ["#2e654e", "#77a766"],
+  ["#40794e", "#a8b967"],
+  ["#376a55", "#7cac77"],
+  ["#6c813d", "#c2bb72"],
+ ];
  [
   [-2.9, 3.1, -0.1, 0.5], [-2.6, 4.3, -0.9, 0.58], [-1.2, 5.1, -0.9, 0.55], [0.15, 4.85, -0.9, 0.6], [1.75, 4.25, -0.2, 0.52], [1.95, 3.3, -0.8, 0.55],
   [0.9, 3.1, 0.35, 0.46], [-0.95, 3.75, 0.85, 0.52], [-3.1, 3.8, 0.3, 0.42], [0.3, 4.4, 0.65, 0.46], [-1.6, 4.6, 0.6, 0.44], [1.1, 4.75, -0.75, 0.42],
   [2.3, 3.75, 0.1, 0.4], [-2.0, 3.0, 0.7, 0.42], [-0.2, 3.25, 0.95, 0.4], [1.5, 3.7, 0.6, 0.4],
  ].forEach(([x, y, z, size], i) => {
   const [bottom, top] = tones[i % tones.length];
-  pieces.push(piece(blob(1), { bottom, top, jitter: 0.16, vary: 0.08, seed: i * 7 + 1, position: [x, y, z], rotation: [random() * 3, random() * 3, 0], scale: [size, size * 0.8, size] }));
+  const slant = (random() - 0.5) * 0.8;
+  pieces.push(piece(blob(1), { bottom, top, jitter: 0.22, vary: 0.07, seed: i * 7 + 1, position: [x, y, z], rotation: [slant, random() * 6, slant * 0.6], scale: [size * 1.12, size * (0.56 + random() * 0.32), size * 0.82] }));
  });
- [[0.84, 3.15, -0.3], [-2.03, 2.95, -0.4], [-0.39, 2.85, 0.3], [-1.7, 3.5, 0.6], [0.2, 3.05, -0.75], [-1.45, 2.85, -0.4], [1.4, 3.05, -0.8], [-2.6, 2.85, 0.0], [0.75, 2.85, 0.3]].forEach(([x, y, z], i) => {
-  const length = 0.5 + random() * 1.0;
-  pieces.push(piece(blade([[x, y + 0.1, z], [x + 0.05, y - length * 0.5, z], [x, y - length, z + 0.05]], 0.085, { facing: i * 1.3, tipWidth: 0.015 }), { bottom: "#9bd765", top: "#3f8f4a" }));
+ [[0.88, 3.43, -0.29], [-2.03, 3.28, -0.37], [-0.35, 3.01, 0.31], [-1.71, 3.74, 0.61], [0.25, 3.17, -0.71], [1.44, 3.24, -0.77], [-2.63, 3.17, 0.12]].forEach(([x, y, z], i) => {
+  const length = 0.63 + random() * 0.62, lean = (random() - 0.5) * 0.22;
+  const from = (t) => [x + Math.sin(t * 3.8) * (lean + 0.03), y - t * length, z + Math.sin(t * 2.6) * 0.09];
+  pieces.push(piece(tube([from(0), from(0.34), from(0.65), from(1)], (t) => 0.015 - t * 0.011, { sides: 4, segments: 6 }), { bottom: "#7e9554", top: "#3f7752" }));
+  for (let j = 0; j < 5; j++) {
+   const at = from(0.22 + j * 0.16);
+   const side = j % 2 ? 1 : -1;
+   const reach = 0.09 + random() * 0.1;
+   const tip = [at[0] + side * reach, at[1] - reach * 0.66, at[2] + reach * 0.29];
+   pieces.push(piece(blade([at, [at[0] + side * reach * 0.5, at[1] - reach * 0.13, at[2] + reach * 0.16], tip], 0.067, { facing: Math.PI / 2 + i * 0.45 }), { bottom: "#84ad62", top: "#4e8d59", vary: 0.08, seed: i * 5 + j }));
+  }
  });
  return merge(pieces);
 }

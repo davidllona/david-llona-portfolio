@@ -17,7 +17,7 @@ import { Instances } from "./Instances";
 import { aim, keepAbove } from "../characters/bones";
 import { HAMMOCK, HAMMOCK_MID, HAMMOCK_TURN, bedHeight, createHammock, createKnots } from "./intro/hammock";
 import { ISLET, TREE_LANTERNS, createFloater, createIslet, createLanternFrame, createTreeExtras, isletEdge } from "./intro/isletModels";
-import { celestial, createClouds, createGlobe, createMoon, createStreak } from "./intro/skyModels";
+import { celestial, createClouds, createStreak, createWelcomeGlobe, createWelcomeMoon } from "./intro/skyModels";
 import { sceneLights } from "./lightSources";
 import { lambert } from "./materials";
 import { WELCOME, emit, rig, welcomePose } from "./state";
@@ -32,8 +32,8 @@ const STAGE = 1.1;
 const ONLY_TREE = ["frondoso"];
 const MOON_DEPTH = -44;
 const MOON_SIZE = 5.0;
-const MOON_LIGHT = [-0.55, 0.6, 0.58];
-const GLOBE = { wide: { at: [-0.3, -0.5], size: 0.21 }, tall: { at: [-0.66, -0.415], size: 0.085 }, depth: 70, light: [-0.45, 0.62, 0.64] };
+const MOON_LIGHT = [-0.67, 0.57, 0.42];
+const GLOBE = { wide: { at: [-0.3, -0.5], size: 0.21 }, tall: { at: [-0.66, -0.415], size: 0.085 }, depth: 70, light: [-0.55, 0.65, 0.48] };
 const SHOOTING = { every: [4, 8], lasts: 1.15, depth: 90 };
 const onTree = ([x, y, z]) => {
  const cos = Math.cos(TREE.turn), sin = Math.sin(TREE.turn);
@@ -41,7 +41,7 @@ const onTree = ([x, y, z]) => {
 };
 const lampGlass = [LAMP.position[0] + LAMP_GLASS[0] * LAMP.scale, LAMP_GLASS[1] * LAMP.scale, LAMP.position[2]];
 const MOON_BEHIND = onTree([-3.7, 4.35, -0.6]);
-const MOON_BEHIND_TALL = onTree([-1.75, 5.2, -0.6]);
+const MOON_BEHIND_TALL = onTree([-1.75, 4.3, -0.6]);
 
 const basis = { forward: new THREE.Vector3(), right: new THREE.Vector3(), up: new THREE.Vector3(), eye: new THREE.Vector3(), world: new THREE.Vector3(0, 1, 0) };
 function onScreen(aspect, at, depth, target) {
@@ -56,12 +56,12 @@ function onScreen(aspect, at, depth, target) {
 }
 
 const LIGHTS = [
- { color: "#ffa24e", position: [lampGlass[0], lampGlass[1] - 0.24, lampGlass[2]], aim: [lampGlass[0] - 0.7, 0, lampGlass[2] - 0.25], power: 27, distance: 9, decay: 2, flicker: true, shadow: true },
- { color: "#ffa24e", position: [lampGlass[0] - 0.1, lampGlass[1], lampGlass[2] + 0.3], power: 2.2, distance: 4, decay: 2, flicker: true },
- ...TREE_LANTERNS.map(([x, y, z]) => ({ color: "#ffad55", position: onTree([x, y - 0.05, z]), power: 1.5, distance: 2.8, decay: 2 })),
- { color: "#7f9dff", position: [0.6, -3.2, 6.6], power: 20, distance: 18, decay: 1.5 },
- { color: "#86a8ff", position: [-5.5, 2.8, 5.5], power: 13, distance: 16, decay: 1.5 },
- { color: "#8aa6ff", position: [3.6, 2.9, -1.6], power: 5, distance: 5.5, decay: 1.6 },
+ { color: "#ffc28a", position: [lampGlass[0], lampGlass[1] - 0.24, lampGlass[2]], aim: [lampGlass[0] - 0.7, 0, lampGlass[2] - 0.25], power: 23, distance: 7.5, decay: 2, flicker: true, shadow: true },
+ { color: "#ffc28a", position: [lampGlass[0] - 0.1, lampGlass[1], lampGlass[2] + 0.3], power: 1.8, distance: 3.5, decay: 2, flicker: true },
+ ...TREE_LANTERNS.map(([x, y, z]) => ({ color: "#ffbb75", position: onTree([x, y - 0.05, z]), power: 1.1, distance: 2.6, decay: 2 })),
+ { color: "#a4a8d7", position: [0.6, -3.2, 6.6], power: 15, distance: 18, decay: 1.5 },
+ { color: "#a4baff", position: [-5.5, 2.8, 5.5], power: 10, distance: 16, decay: 1.5 },
+ { color: "#98bfff", position: [3.6, 2.9, -1.6], power: 6, distance: 6.5, decay: 1.6 },
 ];
 function createLights() {
  const [ox, oy, oz] = WELCOME.origin;
@@ -252,20 +252,21 @@ function Fireflies({ count = 34 }) {
   const random = randomFrom(0.27);
   return Array.from({ length: count }, (_, i) => {
    const wide = i % 3 === 2;
-   return { x: (random() - 0.5) * (wide ? 11 : 6.2), y: wide ? -1.6 + random() * 6.4 : 0.5 + random() * 3.2, z: (random() - 0.2) * (wide ? 6.5 : 4.2), phase: random() * 20, speed: 0.16 + random() * 0.2, reach: 0.5 + random() * 0.7, size: 0.75 + random() * 0.5 };
+   return { x: (random() - 0.5) * (wide ? 9.5 : 5.6), y: wide ? -1.7 + random() * 4.7 : 0.25 + random() * 2.4, z: (random() - 0.2) * (wide ? 4.4 : 3.5), phase: random() * 20, speed: 0.16 + random() * 0.2, reach: 0.5 + random() * 0.7, size: 0.42 + random() * 0.32 };
   });
  }, [count]);
  useFrame(({ clock }) => {
   const time = clock.elapsedTime;
   flies.forEach((f, i) => {
    const t = time * f.speed + f.phase;
+   const blink = 0.5 + 0.5 * Math.sin(time * 1.3 + f.phase * 3);
    place(
     mesh.current,
     i,
     f.x + (Math.sin(t) + Math.sin(t * 0.43 + 1.7) * 0.6) * f.reach,
     f.y + (Math.sin(t * 0.71 + 2.1) + Math.sin(t * 1.9) * 0.25) * 0.3,
     f.z + (Math.cos(t * 0.83) + Math.sin(t * 0.37 + 0.6) * 0.6) * f.reach,
-    f.size * Math.max(0.05, 0.55 + 0.45 * Math.sin(time * 1.3 + f.phase * 3)),
+    f.size * (0.12 + 0.88 * blink ** 2),
    );
   });
   mesh.current.instanceMatrix.needsUpdate = true;
@@ -273,7 +274,7 @@ function Fireflies({ count = 34 }) {
  return (
   <instancedMesh ref={mesh} args={[null, null, count]} frustumCulled={false}>
    <octahedronGeometry args={[0.04, 0]} />
-   <meshBasicMaterial color={[2.4, 2.1, 0.7]} toneMapped={false} fog={false} />
+   <meshBasicMaterial color={[2.0, 1.55, 0.52]} toneMapped={false} fog={false} />
   </instancedMesh>
  );
 }
@@ -309,7 +310,7 @@ function Dust({ count = 130 }) {
  return (
   <instancedMesh ref={mesh} args={[null, null, count]} frustumCulled={false}>
    <octahedronGeometry args={[0.022, 0]} />
-   <meshBasicMaterial color={[1.9, 1.75, 1.25]} toneMapped={false} fog={false} />
+   <meshBasicMaterial color={[1.28, 1.16, 0.84]} toneMapped={false} fog={false} />
   </instancedMesh>
  );
 }
@@ -375,12 +376,12 @@ function ShootingStars({ glow }) {
    if (free) {
     const tall = aspect < 1;
     const x = tall ? -0.8 + Math.random() * 1.5 : -0.95 + Math.random() * 0.55;
-    const y = (tall ? 0.6 : 0.5) + Math.random() * 0.4;
+    const y = 0.72 + Math.random() * 0.23;
     const way = tall ? (x > 0 ? -1 : 1) : x < -0.7 ? 1 : -1;
-    const run = 0.34 + Math.random() * 0.16;
+    const run = 0.26 + Math.random() * 0.16;
     const half = onScreen(aspect, [x, y], SHOOTING.depth, from);
-    onScreen(aspect, [x + (way * run) / aspect, y - run * (0.6 + Math.random() * 0.3)], SHOOTING.depth, to);
-    Object.assign(free, { start: time, from: from.clone(), to: to.clone(), size: half * (0.02 + Math.random() * 0.006) });
+    onScreen(aspect, [x + (way * run) / aspect, y - run * (0.42 + Math.random() * 0.23)], SHOOTING.depth, to);
+    Object.assign(free, { start: time, from: from.clone(), to: to.clone(), size: half * (0.014 + Math.random() * 0.006) });
     s.count += 1;
    }
    s.next = time + SHOOTING.every[0] + Math.random() * (SHOOTING.every[1] - SHOOTING.every[0]);
@@ -402,8 +403,8 @@ function ShootingStars({ glow }) {
    const bright = Math.min(1, t * 10) * Math.min(1, (1 - t) * 3) * Math.min(1, rig.intro * 1.6);
    const [trail, head] = star.children;
    trail.scale.set(one.size * Math.min(1, 0.15 + t * 2.2) * Math.min(1, (1 - t) * 2.4 + 0.2), one.size, 1);
-   trail.material.color.setScalar(bright * 3.6);
-   head.scale.setScalar(one.size * 3.2);
+   trail.material.color.setScalar(bright * 2.8);
+   head.scale.setScalar(one.size * 2.6);
    head.material.opacity = bright;
   });
  });
@@ -429,8 +430,8 @@ function Destination({ glow }) {
  const globe = useRef(null);
  const clouds = useRef(null);
  const air = useRef(null);
- const models = useMemo(() => ({ globe: createGlobe(), clouds: createClouds() }), []);
- const material = useMemo(() => ({ globe: celestial(GLOBE.light, { ambient: 0.1, strength: 1.05, rim: "#7cc4ff", air: 0.85 }), clouds: celestial(GLOBE.light, { ambient: 0.16, strength: 1.05 }) }), []);
+ const models = useMemo(() => ({ globe: createWelcomeGlobe(), clouds: createClouds() }), []);
+ const material = useMemo(() => ({ globe: celestial(GLOBE.light, { ambient: 0.15, strength: 1.02, rim: "#77c9ff", air: 0.65 }), clouds: celestial(GLOBE.light, { ambient: 0.13, strength: 0.9, clouds: true }) }), []);
  useEffect(
   () => () => {
    Object.values(models).forEach((one) => one.dispose());
@@ -452,7 +453,7 @@ function Destination({ glow }) {
   const shown = Math.min(1, rig.intro * 1.6);
   material.globe.opacity = shown;
   material.clouds.opacity = shown * 0.92;
-  air.current.material.opacity = shown * 0.5;
+  air.current.material.opacity = shown * 0.24;
  });
  return (
   <group ref={group}>
@@ -460,9 +461,9 @@ function Destination({ glow }) {
     <mesh ref={globe} geometry={models.globe} material={material.globe} />
     <mesh ref={clouds} geometry={models.clouds} material={material.clouds} />
    </group>
-   <mesh ref={air} scale={3.3} position={[0, 0, -1.2]}>
+   <mesh ref={air} scale={3.1} position={[0, 0, -1.2]}>
     <planeGeometry />
-    <meshBasicMaterial map={glow} color="#4fa8ff" transparent opacity={0.5} depthWrite={false} fog={false} toneMapped={false} blending={THREE.AdditiveBlending} />
+    <meshBasicMaterial map={glow} color="#53b1ee" transparent opacity={0.24} depthWrite={false} fog={false} toneMapped={false} blending={THREE.AdditiveBlending} />
    </mesh>
   </group>
  );
@@ -496,8 +497,8 @@ function Islet({ onMounted }) {
  const corona = useRef(null);
  const glow = useMemo(() => createGlowTexture(), []);
  const paint = useFlora(ONLY_TREE);
- const models = useMemo(() => ({ islet: createIslet(), extras: createTreeExtras(), lamp: createLamp(), lanterns: TREE_LANTERNS.map(([, , , thread]) => createLanternFrame(thread)), moon: createMoon(), plants: createPlantModels() }), []);
- const tree = useMemo(() => paint("frondoso", { bark: BARK.old, leaf: ["#5fae52", "#bfe680"], vary: 0.2 }), [paint]);
+ const models = useMemo(() => ({ islet: createIslet(), extras: createTreeExtras(), lamp: createLamp(), lanterns: TREE_LANTERNS.map(([, , , thread]) => createLanternFrame(thread)), moon: createWelcomeMoon(), plants: createPlantModels() }), []);
+ const tree = useMemo(() => paint("frondoso", { bark: BARK.old, leaf: ["#3f8557", "#a9cd77"], vary: 0.16 }), [paint]);
  useEffect(() => () => tree.dispose(), [tree]);
  const lighting = useMemo(createLights, []);
  const material = useMemo(() => {
@@ -509,7 +510,7 @@ function Islet({ onMounted }) {
    flowers: withWind(lambert({ side: THREE.DoubleSide }), { flex: WIND.flex.flower, cap: 0.45 }),
   };
   Object.values(lit).forEach((one) => (one.lightsNode = lighting.node));
-  return { ...lit, moon: celestial(MOON_LIGHT, { ambient: 0.16, strength: 0.92, contrast: 1.3, rim: "#aebcff", air: 0.22 }) };
+  return { ...lit, moon: celestial(MOON_LIGHT, { ambient: 0.15, strength: 0.89, contrast: 1.15, rim: "#aebcff", air: 0.15 }) };
  }, [lighting]);
  useEffect(() => () => lighting.points.forEach((light) => light.dispose()), [lighting]);
  useEffect(
@@ -555,9 +556,8 @@ function Islet({ onMounted }) {
  useFrame(({ size, clock }) => {
   const shown = Math.min(1, rig.intro * 1.6);
   material.moon.opacity = shown;
-  const breathing = 1 + 0.05 * Math.sin(clock.elapsedTime * 0.7);
-  halo.current.material.opacity = shown * 0.34 * breathing;
-  corona.current.material.opacity = shown * 0.5 * breathing;
+  halo.current.material.opacity = shown * 0.15;
+  corona.current.material.opacity = shown * 0.28;
   const time = clock.elapsedTime;
   lighting.points.forEach((light, i) => {
    const breath = LIGHTS[i].flicker ? 1 + 0.05 * Math.sin(time * 7.3) + 0.04 * Math.sin(time * 13.1) : 1;
@@ -624,13 +624,13 @@ function Islet({ onMounted }) {
    <Destination glow={glow} />
 
    <mesh ref={moon} geometry={models.moon} material={material.moon} scale={MOON_SIZE} />
-   <mesh ref={corona} scale={MOON_SIZE * 3.1}>
+   <mesh ref={corona} scale={MOON_SIZE * 2.85}>
     <planeGeometry />
-    <meshBasicMaterial map={glow} color="#a9bcff" transparent opacity={0.5} depthWrite={false} fog={false} blending={THREE.AdditiveBlending} />
+    <meshBasicMaterial map={glow} color="#b4c6ff" transparent opacity={0.28} depthWrite={false} fog={false} blending={THREE.AdditiveBlending} />
    </mesh>
-   <mesh ref={halo} scale={MOON_SIZE * 6.4}>
+   <mesh ref={halo} scale={MOON_SIZE * 5.4}>
     <planeGeometry />
-    <meshBasicMaterial map={glow} color="#5672d6" transparent opacity={0.34} depthWrite={false} fog={false} blending={THREE.AdditiveBlending} />
+    <meshBasicMaterial map={glow} color="#5d79c7" transparent opacity={0.15} depthWrite={false} fog={false} blending={THREE.AdditiveBlending} />
    </mesh>
   </group>
  );

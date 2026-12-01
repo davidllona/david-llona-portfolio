@@ -34,16 +34,21 @@ await wait(700);
 
 await t.put(TREEHOUSE.x + 3.6, TREEHOUSE.z + 2.2, { settle: 1200 });
 check((await t.hint()) === "Sentarse en el banco", `junto al banco se ofrece «${await t.hint()}»`);
+const approachHeight = await t.evaluate(() => window.__world.camera.position.y);
 await t.page.keyboard.press("KeyE");
 await wait(4200);
 let seat = await t.evaluate(() => ({ seated: window.__world.player.seated, clip: window.__world.astroClip(), hint: window.__world.ui3d.hint?.text, frozen: window.__world.player.frozen }));
 check(seat.seated && seat.clip === "Astro_SitIdle" && seat.hint === "Levantarse", `con la E se sienta (${seat.clip}) y el aviso pasa a «${seat.hint}»`);
 const woodyNear = await t.evaluate(() => Math.hypot(window.__world.woody.position.x - window.__world.player.position.x, window.__world.woody.position.z - window.__world.player.position.z));
 check(woodyNear < 3.2, `Woody se viene al banco (a ${woodyNear.toFixed(1)} m)`);
+const benchView = await t.evaluate(() => ({ y: window.__world.camera.position.y, distance: window.__world.rig.distance, focus: window.__world.rig.focus }));
+check(benchView.focus && benchView.distance < 1 && benchView.y < approachHeight - 2, "al sentarse, la cámara baja y se acerca al banco");
+await t.shot("casa-del-arbol-sentado");
 await t.hold("KeyD", 700);
 await wait(1500);
 seat = await t.evaluate(() => ({ seated: window.__world.player.seated, frozen: window.__world.player.frozen }));
 check(!seat.seated && !seat.frozen, "al querer andar se levanta y vuelve a moverse");
+check(await t.evaluate(() => window.__world.rig.focus === null && window.__world.rig.distance === 1), "al levantarse, la cámara vuelve a seguir al astronauta");
 
 await t.put(BASKET.ballStand.x + 0.9, BASKET.ballStand.z + 0.6, { settle: 600 });
 await t.page.keyboard.press("KeyE");

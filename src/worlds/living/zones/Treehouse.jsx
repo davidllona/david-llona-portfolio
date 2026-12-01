@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { useInteractable } from "../../../experience/interact";
-import { input, player, woody } from "../../../experience/state";
+import { input, player, rig, woody } from "../../../experience/state";
 import { lambert } from "../../../experience/materials";
 import { Glow } from "../buildings/Glow";
 import { createModelMaterial, preloadModel, useModel } from "../buildings/useModel";
@@ -19,6 +19,12 @@ const STUMP = { x: 2.2, z: 1.9 };
 const BED = { x: -3.7, z: -0.1, r: 1.25 };
 const LOGS = { x: -1.7, z: 0.5, turn: 0.5 };
 const LANTERN_ON_STUMP = [STUMP.x, 0.78, STUMP.z];
+
+function releaseBenchCamera(state) {
+ const camera = state.camera;
+ if (camera && rig.focus === camera.focus) Object.assign(rig, camera.previous);
+ state.camera = null;
+}
 
 function createCorner() {
  const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
@@ -75,7 +81,7 @@ function createCorner() {
 }
 
 function useBench() {
- const state = useRef({ busy: false });
+ const state = useRef({ busy: false, camera: null });
  const facing = BENCH.turn;
  const fx = -Math.sin(facing), fz = -Math.cos(facing);
  const bench = { x: TREEHOUSE.x + BENCH.x, y: PLATEAU.height, z: TREEHOUSE.z + BENCH.z };
@@ -87,11 +93,15 @@ function useBench() {
   player.velocity.set(0, 0, 0);
   player.position.set(seat.x, seat.y, seat.z);
   woody.post = { x: bench.x + Math.cos(facing) * SEAT.woody[0] + fx * SEAT.woody[1], z: bench.z - Math.sin(facing) * SEAT.woody[0] + fz * SEAT.woody[1], look: player.position, lie: true, bench: true };
+  const focus = { x: bench.x - 0.65, y: bench.y + 0.95, z: bench.z + 0.4 };
+  state.current.camera = { focus, previous: { focus: rig.focus, distance: rig.distance, tilt: rig.tilt, yaw: rig.yaw, lift: rig.lift } };
+  Object.assign(rig, { focus, distance: 0.67, tilt: 0, yaw: 0.24, lift: 0.57 });
   (player.act?.("Astro_Sit", { fade: 0.18 }) ?? Promise.resolve()).then(() => (state.current.busy = false));
  };
  const stand = () => {
   if (state.current.busy || !player.seated) return;
   state.current.busy = true;
+  releaseBenchCamera(state.current);
   (player.act?.("Astro_StandFromSit", { fade: 0.15 }) ?? Promise.resolve()).then(() => {
    player.position.set(seat.x + fx * 0.5, seat.y, seat.z + fz * 0.5);
    Object.assign(player, { frozen: false, seated: false });
@@ -114,10 +124,14 @@ function useBench() {
    input.jumpQueued = false;
    stand();
   }
-  if (player.hidden) Object.assign(player, { seated: false });
+  if (player.hidden) {
+   releaseBenchCamera(state.current);
+   player.seated = false;
+  }
  });
  useEffect(
   () => () => {
+   releaseBenchCamera(state.current);
    if (player.seated) Object.assign(player, { frozen: false, seated: false });
    if (woody.post?.bench) woody.post = null;
   },

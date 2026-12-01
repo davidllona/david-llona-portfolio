@@ -1,8 +1,11 @@
-import { useEffect } from "react";
-import { events, player } from "../experience/state";
+import { useEffect, useRef } from "react";
+import { events, player, rig } from "../experience/state";
 import { theme } from "../experience/theme";
 import { world } from "../worlds";
-import { isReady, loadSamples, play, setAmbience, setRunning, startAmbience, stats, unlock } from "./engine";
+import { GARDEN } from "../worlds/living/layout";
+import { isReady, loadExtra, loadSamples, play, setAmbience, setRunning, settings, startAmbience, startExtraLoop, stats, stopExtraLoop, unlock } from "./engine";
+
+const GARDEN_MUSIC = { japan: { file: "sounds/japan.mp3" } };
 
 function surfaceUnderPlayer() {
  const { x, y, z } = player.position;
@@ -11,6 +14,27 @@ function surfaceUnderPlayer() {
 }
 
 export function Sounds({ active }) {
+ const gardenTrack = useRef(null);
+ useEffect(() => {
+  if (!active) return;
+  let playing = false;
+  const timer = window.setInterval(() => {
+   const distance = Math.hypot(player.position.x - GARDEN.x, player.position.z - GARDEN.z);
+   const canPlay = world.id === "living" && !player.hidden && !document.hidden && rig.intro === 0;
+   if (playing && (!canPlay || distance > 8.2)) {
+    stopExtraLoop("japan", 1.5);
+    playing = false;
+   }
+   if (!canPlay || playing || distance > 7 || settings.muted || !isReady()) return;
+   gardenTrack.current ??= loadExtra(GARDEN_MUSIC);
+   playing = startExtraLoop("japan", 0.23, 2.5);
+  }, 140);
+  return () => {
+   window.clearInterval(timer);
+   stopExtraLoop("japan", 0.25);
+  };
+ }, [active]);
+
  useEffect(() => {
   let frame = 0;
   const start = () => {
