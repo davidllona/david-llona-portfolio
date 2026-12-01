@@ -1,15 +1,3 @@
-// Utilidades de las pruebas de extremo a extremo. Abren el portfolio en el
-// Chrome del sistema (sin ventana) contra el servidor de desarrollo:
-//
-//   npm run dev -- --port 5199      (en otra terminal)
-//   node tests/e2e/<prueba>.mjs
-//
-// Variables: E2E_URL (por defecto http://localhost:5199/), CHROME (ruta al
-// ejecutable), E2E_SHOTS (carpeta para capturas; por defecto, la temporal),
-// E2E_HEADFUL=1 (Chrome con ventana, como lo ve una persona).
-//
-// Cualquier excepción de la página es un FALLO de la prueba que la vea, con
-// su traza: una sola a mitad del dibujado puede dejar el lienzo en blanco.
 import os from "node:os";
 import path from "node:path";
 import fs from "node:fs";
@@ -30,17 +18,6 @@ export const check = (ok, text) => {
 const MOBILE_UA =
  "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 
-// Abre la página, espera a que termine la carga y devuelve utilidades.
-// `uncapped`: sin límite de 60 fps, para medir rendimiento real.
-// `tips`: con los consejos de Woody activados (bienvenida y frases de zona).
-// Por defecto van apagados: las demás pruebas no esperan a que termine de hablar.
-// `early`: no espera a que el planeta esté listo (para ver la bienvenida mientras se prepara).
-// `headful`: con ventana y sin opciones gráficas forzadas, como el Chrome de un visitante.
-// `firestore`: deja que la página llegue a la base de datos real. Por defecto NO: el
-// nombre del servidor de Firestore no resuelve, así que ninguna prueba puede
-// escribir (ni leer) en ella por descuido, y la capa de puntuaciones cae a su
-// modo local, que es justo lo que se quiere probar. (Solo lo pide
-// tests/e2e/firebase-lectura.mjs, que además corta todo lo que no sea leer.)
 export async function open({ mobile = false, viewport, query = "", uncapped = false, tips = false, early = false, firestore = false, prepare, headful = !!process.env.E2E_HEADFUL } = {}) {
  const browser = await puppeteer.launch({
   executablePath: CHROME,
@@ -61,33 +38,24 @@ export async function open({ mobile = false, viewport, query = "", uncapped = fa
  );
  const logs = [];
  page.on("console", (message) => {
-  // Avisos conocidos de three que no dependen de este proyecto.
   if (["error", "warning"].includes(message.type()) && !/Clock|PCFSoft/.test(message.text())) logs.push(message.text().slice(0, 300));
  });
  const pageErrors = [];
  page.on("pageerror", (error) => pageErrors.push(`${error.message.slice(0, 300)}\n${(error.stack ?? "").split("\n").slice(1, 9).join("\n")}`));
- // El navegador solo apunta 250 descargas: en desarrollo (un archivo por módulo) se llenaba antes de
- // que las pruebas miraran qué se ha descargado (los sonidos del mundo 3, Firebase…).
  await page.evaluateOnNewDocument(() => performance.setResourceTimingBufferSize(5000));
- // Cada prueba parte de cero: sin tema, ajustes ni logros guardados.
  await page.evaluateOnNewDocument((tips) => {
   try {
-   // (Salvo que la prueba pida conservarlo, para comprobar que algo persiste.)
    if (!sessionStorage.getItem("e2e-conservar")) {
     localStorage.clear();
     localStorage.setItem("woody-consejos", tips ? "on" : "off");
    }
   } catch {
-   // Sin almacenamiento no hay nada que limpiar.
   }
  }, tips);
- // `prepare(page)`: lo que la prueba necesite montar antes de cargar (interceptar peticiones…).
  await prepare?.(page);
- // El mundo sigue la hora del visitante: las pruebas la fijan (mediodía, salvo que pidan otra) para no depender de cuándo se pasan.
  await page.goto(BASE + (/[?&]hora=/.test(query) ? query : `${query}${query.includes("?") ? "&" : "?"}hora=12:00`), { waitUntil: "load", timeout: 60000 });
  const startedAt = Date.now();
  await page.waitForFunction(() => !document.querySelector("#loader"), { timeout: 90000 });
- // La bienvenida ya se ve; se espera además a que el planeta esté listo para entrar (si lo hay).
  if (!early) await page.waitForFunction(() => { const enter = document.querySelector(".overlay__enter"); return !enter || !enter.disabled; }, { timeout: 90000 });
  if (process.env.E2E_DEBUG) console.log(`carga: ${((Date.now() - startedAt) / 1000).toFixed(1)} s · backend: ${await page.evaluate(() => window.__world?.backend)}`);
  await wait(400);
@@ -102,7 +70,6 @@ export async function open({ mobile = false, viewport, query = "", uncapped = fa
   evaluate,
   shot: (name) => page.screenshot({ path: `${out}${name}.jpg`, type: "jpeg", quality: 82 }),
   text: (selector) => evaluate((selector) => document.querySelector(selector)?.textContent ?? null, selector),
-  // La interfaz del juego es 3D (tarjetas dentro del mundo): se lee de su estado.
   hint: () => evaluate(() => window.__world.ui3d.hint?.text ?? null),
   hintAt: () => evaluate(() => { const h = window.__world.ui3d.hint; return h ? [h.x, h.y, h.z] : null; }),
   toasts: () => evaluate(() => window.__world.ui3d.toasts.map((toast) => toast.text)),
@@ -113,10 +80,8 @@ export async function open({ mobile = false, viewport, query = "", uncapped = fa
     const rect = document.querySelector(selector)?.getBoundingClientRect();
     return rect ? [rect.x + rect.width / 2, rect.y + rect.height / 2] : null;
    }, selector),
-  // Entra desde la pantalla de inicio.
   enter: async () => {
    await page.click(".overlay__enter");
-   // La primera vez la cámara baja del islote de bienvenida: se espera a que llegue.
    await page.waitForFunction(() => window.__world.rig.intro === 0, { timeout: 15000 });
    await wait(500);
   },
@@ -135,7 +100,6 @@ export async function open({ mobile = false, viewport, query = "", uncapped = fa
    });
    return { ...w, x: round(w.x), y: round(w.y), z: round(w.z), speed: round(w.speed) };
   },
-  // Coloca al jugador (y, salvo que se diga lo contrario, a Woody a su lado).
   put: async (x, z, { withWoody = true, settle = 900 } = {}) => {
    await evaluate(
     (x, z, withWoody) => {
@@ -151,8 +115,6 @@ export async function open({ mobile = false, viewport, query = "", uncapped = fa
    );
    await wait(settle);
   },
-  // Sigue a Woody mientras guía: en cada paso se pulsa hacia donde está.
-  // `each(i)`: se llama en cada paso (para sacar capturas). Devuelve si llegó.
   followWoody: async ({ run = false, steps = 220, each } = {}) => {
    const held = new Set();
    let arrived = false;
@@ -177,7 +139,6 @@ export async function open({ mobile = false, viewport, query = "", uncapped = fa
    if (run) await page.keyboard.up("ShiftLeft");
    return arrived;
   },
-  // Pone el momento del día pedido («day», «dusk» o «night») con la tecla N, como lo haría una persona. Devuelve el que queda.
   moment: async (name, settle = 2600) => {
    const now = () => page.evaluate(() => document.documentElement.dataset.momento);
    for (let i = 0; i < 3 && (await now()) !== name; i++) await page.keyboard.press("KeyN");
@@ -190,7 +151,6 @@ export async function open({ mobile = false, viewport, query = "", uncapped = fa
    await page.keyboard.up(code);
    await wait(450);
   },
-  // Proyecta un punto del mundo a píxeles de pantalla con las matrices de la cámara.
   screen: (x, y, z) =>
    evaluate(
     (x, y, z) => {

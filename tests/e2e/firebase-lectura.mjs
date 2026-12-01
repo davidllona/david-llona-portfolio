@@ -1,8 +1,3 @@
-// Comprobación MANUAL (no está en la batería): que el tablón lee el top 10 de
-// la base de datos REAL de Firestore. Solo lee: cualquier petición a Firestore
-// que no sea una consulta (`:runQuery`) se corta antes de salir, así que no
-// puede escribir nada aunque algo lo intentara. No juega ni guarda.
-//   node tests/e2e/firebase-lectura.mjs
 import { open, check } from "./common.mjs";
 import { TRIPLES_BOARD } from "../../src/worlds/living/layout.js";
 

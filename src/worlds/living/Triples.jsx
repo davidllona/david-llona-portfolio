@@ -15,21 +15,9 @@ import { merge, piece } from "./kit/geometry";
 import { WOOD } from "./kit/palette";
 import { TRIPLES_BOARD, TRIPLES_SIGN } from "./layout";
 
-// Concurso de triples. Es opcional, como el reto de fútbol: se empieza con la E
-// en su cartel, junto a la puerta de la pista. Los defensas se apartan, salen
-// cinco carros de cinco balones alrededor de la línea de tres y hay 60 segundos.
-// Cada canasta vale un punto; el último balón de cada carro (el azul), dos:
-// 30 como mucho. Al acabar los balones de un carro, el astronauta va solo al
-// siguiente. El tiro es el de siempre (Court.jsx): aquí solo se reparten los
-// balones, se cuenta y se lleva el reloj. Al final, un cartel de madera con la
-// puntuación deja guardarla con nombre; el tablón 3D de al lado enseña el top 10.
-
-// ── La línea de tres y los carros ───────────────────────────────────────────
-const ARC = 6.2; // radio de la línea de tres
-const CORNER = 4.45; // en las esquinas, la línea va recta a esta distancia del eje de la pista
-const BEND = Math.asin(CORNER / ARC); // ángulo al que el arco se hace recta
-// Desde dónde se tira en cada carro (`angle`: grados desde el eje de la pista)
-// y dónde está el carro: detrás del tirador; en las esquinas, a su lado.
+const ARC = 6.2;
+const CORNER = 4.45;
+const BEND = Math.asin(CORNER / ARC);
 const spot = (angle, far = ARC + 0.4) => {
  const a = (angle * Math.PI) / 180;
  const out = { x: -Math.cos(a), z: Math.sin(a) };
@@ -41,17 +29,15 @@ const corner = (side) => {
  return { x, z, rack: { x: x - 1.5, z, turn: 0 } };
 };
 const SPOTS = [corner(-1), spot(-38), spot(0), spot(38), corner(1)];
-const RACK = { top: 0.92, gap: 0.37, ball: 0.85 }; // altura de la bandeja, separación y tamaño de sus balones
-const SHOTS = 6; // balones que puede haber a la vez en el aire
+const RACK = { top: 0.92, gap: 0.37, ball: 0.85 };
+const SHOTS = 6;
 
 function createRack() {
  const steel = "#59626e", dark = "#2f343c", orange = "#e8662a";
  const half = RACK.gap * 2 + 0.26;
  return merge([
-  // Bandeja con dos barandillas.
   piece(new THREE.BoxGeometry(half * 2, 0.04, 0.3), { color: dark, position: [0, RACK.top - 0.16, 0] }),
   ...[-1, 1].map((side) => piece(new THREE.BoxGeometry(half * 2, 0.04, 0.04), { color: orange, position: [0, RACK.top - 0.05, side * 0.17] })),
-  // Patas y ruedas.
   ...[-1, 1].flatMap((side) => [
    piece(new THREE.BoxGeometry(0.05, RACK.top - 0.2, 0.05), { bottom: dark, top: steel, position: [side * (half - 0.06), (RACK.top - 0.2) / 2 + 0.06, 0] }),
    piece(new THREE.BoxGeometry(0.06, 0.05, 0.5), { color: steel, position: [side * (half - 0.06), 0.11, 0] }),
@@ -60,7 +46,6 @@ function createRack() {
  ]);
 }
 
-// ── El cartel y el tablón ───────────────────────────────────────────────────
 const SIGN = { ...TRIPLES_SIGN, width: 1.9, height: 0.86, y: 1.42 };
 const BOARD = { ...TRIPLES_BOARD, width: 2.7, height: 2.05, y: 1.62 };
 const FONT = '"Bricolage Grotesque", system-ui, sans-serif';
@@ -83,7 +68,6 @@ function canvasFace(width, height, paint) {
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = "#3a2619";
   ctx.fillRect(0, 0, width, height);
-  // Vetas y juntas de los tablones.
   ctx.fillStyle = "rgba(20, 10, 4, 0.35)";
   for (let y = height / 4; y < height - 8; y += height / 4) ctx.fillRect(0, Math.round(y), width, 3);
   ctx.textBaseline = "middle";
@@ -96,7 +80,6 @@ const spaced = (ctx, px) => "letterSpacing" in ctx && (ctx.letterSpacing = `${px
 function createSignFace() {
  return canvasFace(760, 344, (ctx) => {
   ctx.textAlign = "center";
-  // (Margen fijo de 60 px a los lados: cada renglón se reduce si no cabe.)
   ctx.fillStyle = "#ffcf4a";
   spaced(ctx, 4);
   fitText(ctx, "CONCURSO", { width: 760 - 120, max: 92, min: 60, lines: 1, font: (px) => `800 ${px}px ${FONT}`, where: "cartel de triples" });
@@ -106,12 +89,9 @@ function createSignFace() {
   ctx.fillText("DE TRIPLES", 380, 232);
  });
 }
-// El tablón: «TOP 10 · TRIPLES» y las diez mejores, en dos columnas. `top`: { rows, mode } o null (aún no se ha pedido).
 function createBoardFace() {
  return canvasFace(1080, 820, (ctx, top) => {
   ctx.textAlign = "center";
-  // El título, con margen fijo (70 px arriba y a los lados): antes iba pegado al
-  // canto de arriba y la viga del tablón lo tapaba por arriba.
   ctx.fillStyle = "#ffcf4a";
   spaced(ctx, 4);
   const title = fitText(ctx, "TOP 10 · TRIPLES", { width: 1080 - 140, height: 96, max: 88, min: 64, lines: 1, font: (px) => `800 ${px}px ${FONT}`, where: "tablón de triples" });
@@ -167,7 +147,6 @@ export function Triples() {
 
  const api = useMemo(() => {
   const state = memo.current;
-  // Fuera de concurso: todo como estaba.
   const leave = () => {
    if (triples.phase === "idle") return;
    triples.phase = "idle";
@@ -180,7 +159,6 @@ export function Triples() {
    for (const shot of shots) shot.live = false;
    emit("triples", { type: "exit" });
   };
-  // El balón soltado: pasa a ser uno de los que vuelan, con su valor.
   const launch = (position, velocity, timing, money) => {
    const shot = shots.find((one) => !one.live) ?? shots.reduce((old, one) => (one.age > old.age ? one : old));
    shot.position.copy(position);
@@ -199,14 +177,12 @@ export function Triples() {
    Object.assign(triples, { phase: "count", time: TRIPLES.countdown, score: 0, rack: 0, ball: 0, game: triples.game + 1 });
    Object.assign(state, { move: false, moving: 0, over: 0, count: TRIPLES.countdown + 1 });
    Object.assign(player, { pinned: true, auto: { x: SPOTS[0].x, z: SPOTS[0].z } });
-   // Woody mira desde fuera de la línea.
    woody.post = { x: RIM.x - ARC - 2.4, z: RIM.z + 3.4, look: RIM };
    focus.x = player.position.x;
    focus.z = player.position.z;
    Object.assign(rig, { focus, distance: 1.06 });
    emit("triples", { type: "enter" });
   };
-  // Se acabó (el tiempo o los balones): bocina, y a esperar a los balones que aún vuelan.
   const finish = () => {
    if (triples.phase !== "play" && triples.phase !== "count") return;
    Object.assign(triples, { phase: "over", time: 0 });
@@ -221,7 +197,6 @@ export function Triples() {
    emit("triples", { type: "end", score });
    leave();
    if (score > 0) emit("woody-cheer");
-   // (La cámara se acerca a la canasta mientras se abre el cartel.)
    emit("open", { ...resultCard(score, game), at: { x: RIM.x - 2.4, y: 1.4, z: RIM.z, distance: 0.8 } });
   };
   return { start, leave, finish, conclude };
@@ -245,8 +220,6 @@ export function Triples() {
  });
 
  useEffect(() => {
-  // El tablón enseña lo que se sepa del top: al montarse (en modo local, lo del
-  // navegador; en remoto, nada hasta que se abra) y cada vez que se lea o se guarde.
   const paint = () => models.board.draw(peekTop());
   models.sign.draw();
   paint();
@@ -256,7 +229,6 @@ export function Triples() {
   });
   const onTriples = (event) => ["top", "saved"].includes(event.detail?.type) && paint();
   const onCommand = (event) => event.detail?.command === "exit" && api.leave();
-  // Esc sale del concurso, no pausa todo el portfolio. (En captura: antes que la pausa de App.jsx.)
   const onKey = (event) => {
    if (event.key !== "Escape" || ui.open || triples.phase === "idle") return;
    event.stopImmediatePropagation();
@@ -265,7 +237,6 @@ export function Triples() {
   events.addEventListener("triples", onTriples);
   events.addEventListener("triples-command", onCommand);
   window.addEventListener("keydown", onKey, true);
-  // Para las pruebas automáticas.
   if (import.meta.env.DEV) window.__world.triples = { state: triples, rules: TRIPLES, spots: SPOTS, shots, start: api.start, leave: api.leave, finish: api.finish, board: BOARD, sign: SIGN };
   return () => {
    api.leave();
@@ -284,16 +255,14 @@ export function Triples() {
   racks.current.visible = on;
   if (on && b) {
    const feet = player.position;
-   const clock = ui.open ? 0 : dt; // (con una carta abierta, el reloj espera)
+   const clock = ui.open ? 0 : dt;
    const here = SPOTS[triples.rack];
-   // Si algo le impide llegar al carro, no se queda la partida colgada.
    state.moving = player.auto ? state.moving + dt : 0;
    if (state.moving > 3.5) {
     feet.set(here.x, feet.y, here.z);
     player.auto = null;
    }
    if (!player.auto && !b.shot) player.facing = Math.atan2(-(RIM.x - feet.x), -(RIM.z - feet.z));
-   // La cámara, entre el tirador y la canasta: se ven los dos.
    focus.x = feet.x + (RIM.x - feet.x) * 0.34;
    focus.z = feet.z + (RIM.z - feet.z) * 0.34;
    focus.y = 1 + feet.y * 0.4;
@@ -311,7 +280,6 @@ export function Triples() {
    } else if (triples.phase === "play") {
     triples.time -= clock;
     if (state.move && !b.shot) {
-     // Carro vacío: al siguiente (o, si era el último, se acabó).
      state.move = false;
      if (triples.rack + 1 >= TRIPLES.racks) api.finish();
      else {
@@ -321,7 +289,6 @@ export function Triples() {
       emit("triples", { type: "rack", rack: triples.rack });
      }
     } else if (b.empty && !b.shot && !player.auto && triples.ball < TRIPLES.balls) {
-     // Coge el siguiente balón del carro: el último, el de color.
      Object.assign(b, { empty: false, money: triples.ball === TRIPLES.balls - 1 });
      emit("sound", { id: "ball-grab" });
     }
@@ -332,14 +299,12 @@ export function Triples() {
    }
   }
 
-  // Los balones del carro: los que quedan (el que está en las manos ya no está).
   const taken = triples.ball + (b && !b.empty ? 1 : 0);
   rackBalls.current.forEach((mesh, i) => {
    const rack = Math.floor(i / TRIPLES.balls), index = i % TRIPLES.balls;
    if (mesh) mesh.visible = on && (rack > triples.rack || (rack === triples.rack && index >= taken));
   });
 
-  // Los que vuelan: la misma física que el balón de siempre.
   shots.forEach((shot, i) => {
    const mesh = flying.current[i];
    if (!mesh) return;
@@ -381,11 +346,10 @@ export function Triples() {
   });
  });
 
- const edge = RIM.x - Math.sqrt(ARC * ARC - CORNER * CORNER); // donde el arco se hace recta
+ const edge = RIM.x - Math.sqrt(ARC * ARC - CORNER * CORNER);
  const baseline = court.x1 - 0.3;
  return (
   <>
-   {/* La línea de tres: el arco y sus dos rectas de las esquinas. */}
    <group name="línea de tres" position-y={0.071}>
     <mesh position={[RIM.x, 0, RIM.z]} rotation-x={-Math.PI / 2} material={models.line}>
      <ringGeometry args={[ARC - 0.05, ARC + 0.05, 56, 1, Math.PI - BEND, BEND * 2]} />
@@ -397,7 +361,6 @@ export function Triples() {
     ))}
    </group>
 
-   {/* Los cinco carros, solo durante el concurso. */}
    <group ref={racks} name="carros de triples" visible={false}>
     {SPOTS.map((one, r) => (
      <group key={r} position={[one.rack.x, 0.06, one.rack.z]} rotation-y={one.rack.turn}>
@@ -412,7 +375,6 @@ export function Triples() {
     <mesh key={i} ref={(node) => (flying.current[i] = node)} name="balón del concurso" geometry={models.ball} material={models.plain} visible={false} castShadow />
    ))}
 
-   {/* El cartel que empieza el concurso y el tablón del top 10, junto a la puerta. */}
    <group name="cartel del concurso de triples" userData={{ rests: 0 }} position={[SIGN.x, 0.06, SIGN.z]}>
     <mesh geometry={models.signPosts} material={models.wood} castShadow />
     <mesh position={[0, SIGN.y, 0.075]}>

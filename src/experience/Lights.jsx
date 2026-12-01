@@ -7,19 +7,13 @@ import { sceneLights } from "./lightSources";
 import { WELCOME, player, rig, woody } from "./state";
 import { current, sunDirection, updateTheme } from "./theme";
 
-// Para depurar en la consola y para las pruebas automáticas.
 if (import.meta.env.DEV) window.__world.env = { ...windDebug, startGust, trailAt };
 
-const SHADOW_REACH = 38; // m alrededor del jugador con sombras
-const PLANET_SHADOW_REACH = 70; // en vuelo, con el mundo cerrado en planeta: la isla entera
+const SHADOW_REACH = 38;
+const PLANET_SHADOW_REACH = 70;
 const islet = { x: WELCOME.origin[0], y: WELCOME.origin[1], z: WELCOME.origin[2] };
 
-// Dos luces para toda la escena: una ambiente (cielo/suelo) y el sol con
-// sombras, que sigue al jugador para concentrar ahí la resolución. Este
-// componente también hace avanzar la transición día ↔ noche y aplica sus
-// colores al fondo y a la niebla.
 export function Lights({ shadowMapSize }) {
- // Las dos luces viven en lightSources.js; aquí se montan y se mueven.
  const hemisphere = useRef(sceneLights.hemisphere);
  const sun = useRef(sceneLights.sun);
  const scene = useThree((state) => state.scene);
@@ -30,7 +24,6 @@ export function Lights({ shadowMapSize }) {
   updateTheme(Math.min(delta, 0.05), clock.elapsedTime);
   const dt = Math.min(delta, 0.05);
   updateWind(dt);
-  // Rastro que aparta la vegetación: el astronauta y Woody, con su velocidad.
   const dog = woodyStep.current;
   const dogVx = dt > 0 ? (woody.position.x - dog.x) / dt : 0, dogVz = dt > 0 ? (woody.position.z - dog.z) / dt : 0;
   dog.x = woody.position.x;
@@ -47,13 +40,8 @@ export function Lights({ shadowMapSize }) {
   scene.background.copy(current.background);
   scene.fog.color.copy(current.fog);
 
-  // La cámara de sombras se centra en lo que sigue la cámara, a saltos del
-  // tamaño de un píxel del mapa para que las sombras no tiemblen al andar.
-  // (Mientras se ve la bienvenida, en el islote: allí las sombras son las de la luna.)
   const welcome = rig.intro === 1;
   const focus = welcome ? islet : (rig.focus ?? player.position);
-  // El mundo se curva con la nave (ver environment/bend.js). Curvado se ve la
-  // isla entera: las sombras pasan de rodear al jugador a cubrirla toda.
   uCurve.value = rig.bend / PLANET.radius;
   uClosed.value = Math.min(1, rig.bend / 0.3);
   const reach = SHADOW_REACH + (PLANET_SHADOW_REACH - SHADOW_REACH) * rig.bend;
@@ -71,11 +59,6 @@ export function Lights({ shadowMapSize }) {
   sun.current.shadow.intensity = current.shadow;
   sun.current.target.position.set(x, y, z);
   sun.current.target.updateMatrixWorld();
-  // En vuelo, de lejos, las sombras ya no se distinguen y rehacer su mapa en
-  // cada fotograma es lo que más cuesta (unas 150 llamadas de dibujo): se
-  // rehace uno de cada tres en cuanto el mundo empieza a curvarse (ahí se
-  // dibuja entero, sin descartar nada por encuadre) y uno de cada ocho
-  // arriba. El mapa y su matriz se renuevan a la vez, así que entre medias casan.
   const every = rig.space >= 1 ? 8 : rig.bend > 0 ? 3 : 1;
   const shadow = sun.current.shadow;
   shadow.autoUpdate = every === 1;

@@ -1,28 +1,12 @@
-// Colisiones: lo que se ve es lo que choca.
-//
-//   node tests/e2e/collisions.mjs           comprueba
-//   node tests/e2e/collisions.mjs lista     además lista cada objeto atravesado
-//   node tests/e2e/collisions.mjs hornear   rehace src/worlds/living/solids.js
-//
-// «hornear» saca la huella real de todo lo sólido de la escena a la altura del
-// cuerpo (rayos verticales cada 15 cm por todo el mapa), la parte en manchas y
-// escribe la envoltura de cada una: de ahí salen los obstáculos del planeta.
-// Hay que rehacerlo cuando se mueve, se añade o se cambia algo sólido; la
-// comprobación avisa si lo horneado ya no coincide con la escena.
-//
-// La comprobación recorre el mapa en otra rejilla y, en cada punto al que se
-// llega andando, mira si la columna que ocupa el cuerpo toca algo sólido.
 import fs from "node:fs";
 import { open, check } from "./common.mjs";
 
-// Lo que se pisa o se roza a propósito (plantas bajas, adoquines, agua, luz).
 const SOFT = /^(adoquín|espiga|flor|trébol|helecho|arbusto|junco|seta|guijarro|nenúfar|Scene\/|\()/;
-// Lo que se mueve (lleva su propio obstáculo o su propia física) o va a mano en layout.js.
 const MOVING = /^(cohete|caja|barril|balón|pájaros|puerta de la pista|barrera de la pista|koi)|esfera armilar/;
 const BY_HAND = /^(puente|valla)/;
 const mode = process.argv[2];
 const FILE = new URL("../../src/worlds/living/solids.js", import.meta.url);
-const CELL = 0.15, EXTENT = 51, LOW = 0.25, HIGH = 1.4; // por debajo de 25 cm se pisa (losa de la nave, bordillos)
+const CELL = 0.15, EXTENT = 51, LOW = 0.25, HIGH = 1.4;
 
 const t = await open();
 await t.enter();
@@ -30,7 +14,6 @@ const meshes = await t.evaluate(() => window.__world.probe.meshes());
 const solid = meshes.filter((m) => !SOFT.test(m.label) && !MOVING.test(m.label) && !m.skinned);
 const baked = solid.filter((m) => !BY_HAND.test(m.label));
 
-// ── Huella de todo el mapa, por franjas ──────────────────────────────────────
 async function footprint() {
  const rows = [];
  const strip = 6;
@@ -40,7 +23,6 @@ async function footprint() {
  }
  return rows;
 }
-// Envoltura convexa (los vértices, en el sentido que deja el interior a la izquierda en x→z).
 function hull(points) {
  const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
@@ -55,7 +37,6 @@ function hull(points) {
  };
  return [...half(sorted), ...half(sorted.reverse())];
 }
-// Quita los vértices que apenas doblan (a menos de `slack` metros de la cuerda).
 function simplify(poly, slack = 0.05) {
  let out = poly;
  for (let changed = true; changed && out.length > 3; ) {
@@ -72,9 +53,6 @@ function simplify(poly, slack = 0.05) {
  }
  return out;
 }
-// Una mancha con entrantes (una hilera de rocas que dobla una esquina, una casa
-// en L) no se envuelve entera: su envoltura taparía suelo libre. Se parte por
-// la mitad, a lo largo, hasta que cada trozo llena bien la suya.
 function convexParts(cells) {
  if (cells.length < 14) return [cells];
  const outline = hull(cells);
@@ -83,7 +61,6 @@ function convexParts(cells) {
   area += outline[j][0] * outline[i][1] - outline[i][0] * outline[j][1];
   edge += Math.hypot(outline[i][0] - outline[j][0], outline[i][1] - outline[j][1]);
  }
- // (Las celdas son puntos: a la envoltura se le suma media celda de borde.)
  const fill = (cells.length * CELL * CELL) / (Math.abs(area) / 2 + (edge * CELL) / 2 + CELL * CELL);
  if (fill > 0.78) return [cells];
  const xs = cells.map((c) => c[0]), zs = cells.map((c) => c[1]);
@@ -107,8 +84,6 @@ function shapes(rows) {
    while (stack.length) {
     const [a, b] = stack.pop();
     cells.push([-EXTENT + a * CELL, -EXTENT + b * CELL]);
-    // (Se unen también las celdas separadas por un hueco de una o dos: el tablón de
-    // un cartel sale como una hilera de puntos, y es una sola pieza.)
     for (let da = -3; da <= 3; da++) for (let db = -3; db <= 3; db++) {
      const x = a + da, z = b + db;
      if (x < 0 || z < 0 || x >= wide || z >= h || rows[z][x] !== "#" || seen[z * wide + x]) continue;
@@ -119,7 +94,6 @@ function shapes(rows) {
    for (const part of convexParts(cells)) {
     const cx = part.reduce((s, c) => s + c[0], 0) / part.length, cz = part.reduce((s, c) => s + c[1], 0) / part.length;
     const reach = Math.max(...part.map((c) => Math.hypot(c[0] - cx, c[1] - cz)));
-    // Lo pequeño y redondo es un círculo; lo demás, su envoltura.
     if (reach < 0.5 || part.length < 4) list.push({ x: r2(cx), z: r2(cz), r: r2(reach + 0.12) });
     else list.push({ poly: simplify(hull(part)).map(([x, z]) => [r2(x), r2(z)]), r: 0.1 });
    }
@@ -127,7 +101,7 @@ function shapes(rows) {
  }
  return list;
 }
-const text = (list) => `// Obstáculos fijos de The Living World, horneados de la escena real por\n// \`node tests/e2e/collisions.mjs hornear\` (no editar a mano): la huella de todo\n// lo sólido a la altura del cuerpo. Círculos { x, z, r } y polígonos convexos\n// { poly, r }; ver src/worlds/collision.js.\nexport const SOLIDS = [\n${list.map((s) => ` ${JSON.stringify(s)},`).join("\n")}\n];\n`;
+const text = (list) => `export const SOLIDS = [\n${list.map((s) => ` ${JSON.stringify(s)},`).join("\n")}\n];\n`;
 
 const rows = await footprint();
 const fresh = text(shapes(rows));
@@ -138,7 +112,6 @@ if (mode === "hornear") {
  process.exit(0);
 }
 {
- // Se compara forma a forma con holgura: algunas piezas se mueven (la antena gira).
  const { SOLIDS } = await import(FILE.href);
  const now = shapes(rows);
  const centre = (s) => (s.poly ? [s.poly.reduce((a, p) => a + p[0], 0) / s.poly.length, s.poly.reduce((a, p) => a + p[1], 0) / s.poly.length] : [s.x, s.z]);
@@ -149,7 +122,6 @@ if (mode === "hornear") {
  check(missing.length === 0 && extra.length === 0, `los obstáculos horneados (solids.js) coinciden con la escena de ahora: ${SOLIDS.length} obstáculos de ${baked.length} mallas sólidas${missing.length ? ` — sin hornear: ${where(missing)}` : ""}${extra.length ? ` — sobran: ${where(extra)}` : ""}`);
 }
 
-// ── Recorrido del mapa ──────────────────────────────────────────────────────
 for (const [who, agent, radius] of [["el astronauta", undefined, 0.42], ["Woody", { dog: true }, 0.36]]) {
  const { cells, hits } = await t.evaluate((ids, agent, radius, low, high) => window.__world.probe.sweep({ ids, start: [0, 7.5], agent, radius, low, high }), solid.map((m) => m.id), agent, radius, LOW + 0.05, HIGH);
  const groups = new Map();

@@ -1,9 +1,3 @@
-// Marcadores: lo que enseña cada hueco de imagen de una carta mientras David no
-// aporte el material. Dibujados como en las maquetas aprobadas
-// (docs/referencias/cartas/). Todo SVG: no se descarga nada.
-
-// Mundo 1: un papel con la interfaz del proyecto esbozada —un panel con sus
-// controles y muestras, y al lado la pieza grande, a rayas—, en el color del proyecto.
 export function UiSketch({ color = "#c97a36", label }) {
  const id = `tx-${color.replace("#", "")}`;
  return (
@@ -29,7 +23,6 @@ export function UiSketch({ color = "#c97a36", label }) {
  );
 }
 
-// Mundo 2: la silueta dibujada que va en la polaroid. La del perro es la de la maqueta.
 const SHAPES = {
  dog: (
   <g transform="translate(55,22)">
@@ -93,7 +86,6 @@ export function Silhouette({ drawing = "star", label }) {
  );
 }
 
-// Mundo 3: la pantalla del móvil holográfico, esbozada en líneas (como la maqueta).
 export function PhoneSketch({ label }) {
  return (
   <svg className="marker" role="img" aria-label={label ? `Pantalla de ${label}, esbozada` : "Pantalla esbozada"} viewBox="0 0 150 250" preserveAspectRatio="none">

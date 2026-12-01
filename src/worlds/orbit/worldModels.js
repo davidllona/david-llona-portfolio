@@ -3,10 +3,6 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { soften } from "../../experience/intro/skyModels";
 import { randomFrom, tube } from "../living/kit/geometry";
 
-// Los mundos del porfolio vistos de lejos, desde la órbita de otro: astros
-// pequeños, lisos (objetivo 29), con su carácter. (The Living World ya tenía el suyo:
-// `createGlobe`, en experience/intro/skyModels.js.)
-
 const wobble = (p, scale, seed = 0) => {
  const x = p.x * scale + seed, y = p.y * scale + seed * 1.7, z = p.z * scale - seed;
  return (Math.sin(x * 1.3 + y * 0.7) + Math.sin(y * 1.9 - z * 1.1 + 1.3) + Math.sin(z * 1.6 + x * 0.9 + 2.1) + Math.sin((x + y + z) * 0.8)) / 4;
@@ -16,8 +12,6 @@ const smooth = (a, b, x) => {
  return t * t * (3 - 2 * t);
 };
 
-// The Twisted Moon: oscuro y retorcido, de cuento gótico. Morados y grises,
-// crestas en espiral y tres colinas enroscadas.
 export function createTwistedWorld() {
  const geometry = new THREE.IcosahedronGeometry(1, 16);
  const points = geometry.attributes.position;
@@ -34,9 +28,8 @@ export function createTwistedWorld() {
   unit.copy(centre).normalize();
   const r = ridge(unit);
   colour.copy(deep).lerp(violet, smooth(-0.6, 0.5, r)).lerp(ash, smooth(0.55, 0.95, r));
-  colour.lerp(bone, 0.7 * smooth(0.5, 0.68, wobble(unit, 7, 4))); // alguna luz pálida
+  colour.lerp(bone, 0.7 * smooth(0.5, 0.68, wobble(unit, 7, 4)));
  });
- // Colinas enroscadas: un tubo que sube, se dobla y se enrosca sobre sí mismo.
  const hook = (turn, tilt, size) => {
   const curl = tube([[0, 0.9, 0], [0.04, 1.2, 0], [0.16, 1.44, 0], [0.36, 1.56, 0], [0.54, 1.47, 0], [0.56, 1.3, 0], [0.45, 1.24, 0], [0.4, 1.32, 0]], (t) => 0.2 * (1 - t) ** 1.2 + 0.018, { sides: 6, segments: 16 });
   curl.scale(size, size, size).rotateZ(tilt).rotateY(turn);
@@ -47,8 +40,6 @@ export function createTwistedWorld() {
  return whole;
 }
 
-// The Cosmic Lab: alienígena. Colores que no son de aquí, bultos, vainas que
-// brillan y zarcillos.
 export function createAlienWorld() {
  const random = randomFrom(0.83);
  const geometry = new THREE.IcosahedronGeometry(1, 16);
@@ -66,10 +57,9 @@ export function createAlienWorld() {
   unit.copy(centre).normalize();
   const band = wobble(unit, 2.6, 6), vein = Math.abs(wobble(unit, 6.5, 1));
   colour.copy(teal).lerp(magenta, smooth(-0.05, 0.4, band)).lerp(acid, smooth(0.3, 0.62, -band));
-  colour.lerp(ink, 0.75 * (1 - smooth(0.03, 0.1, vein))); // venas oscuras
+  colour.lerp(ink, 0.75 * (1 - smooth(0.03, 0.1, vein)));
  });
  const parts = [body];
- // Vainas: medio hundidas, repartidas por toda la esfera.
  const PODS = 9;
  for (let i = 0; i < PODS; i++) {
   const y = 1 - ((i + 0.5) / PODS) * 2, angle = i * 2.39996, ring = Math.sqrt(1 - y * y);
@@ -78,7 +68,6 @@ export function createAlienWorld() {
   pod.translate(Math.cos(angle) * ring * 1.02, y * 1.02, Math.sin(angle) * ring * 1.02);
   parts.push(soften(pod, (_, colour) => colour.set(i % 3 ? "#ffb347" : "#fff27a")));
  }
- // Zarcillos que salen y se enroscan.
  [[0.6, 0.5], [3.4, -0.9], [5.0, 2.3]].forEach(([turn, tilt], i) => {
   const arm = tube([[0, 0.95, 0], [0.1, 1.2, 0.05], [0.3, 1.36, 0.02], [0.44, 1.3, -0.1], [0.42, 1.18, -0.2], [0.33, 1.16, -0.12]], (t) => 0.09 * (1 - t) + 0.012, { sides: 5, segments: 12 });
   arm.scale(1 - i * 0.15, 1 - i * 0.15, 1 - i * 0.15).rotateZ(tilt).rotateY(turn);

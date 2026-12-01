@@ -1,8 +1,3 @@
-// Objetivo 29 · lo nuevo del mundo 1: la llama del cohete va rígida con la nave,
-// el balón se bota en la mano, Woody se aparta a la banda, el banco de la casa
-// del árbol sirve para sentarse, el escenario de los logros, y en móvil hay
-// botón de usar (con lo que hace) y los avisos se leen.
-//   node tests/e2e/cambios29.mjs
 import { check, open, wait } from "./common.mjs";
 import { BASKET, COURT, TREEHOUSE, TROPHIES } from "../../src/worlds/living/layout.js";
 
@@ -10,7 +5,6 @@ let t = await open({ viewport: { width: 1440, height: 900 } });
 await t.enter();
 await wait(800);
 
-// ── La llama del cohete: todos los materiales de la nave, rígidos (no se curvan con el planeta) ──
 const ship = await t.evaluate(() => {
  const out = { meshes: 0, bent: [] };
  window.__world.ship.body.traverse((node) => {
@@ -22,7 +16,6 @@ const ship = await t.evaluate(() => {
 });
 check(ship.meshes > 10 && ship.bent.length === 0, `la nave entera va rígida, llama incluida: ${ship.meshes} mallas, ${ship.bent.length} que se curvarían con el planeta ${ship.bent.slice(0, 4).join(", ")}`);
 
-// ── El escenario de los logros ──
 const stage = await t.evaluate(() => {
  const names = {};
  window.__world.scene.traverse((node) => node.name && (names[node.name] = node.isInstancedMesh ? node.count : 1));
@@ -39,7 +32,6 @@ check((await t.evaluate(() => document.querySelectorAll(".achievements li, .achi
 await t.page.keyboard.press("Escape");
 await wait(700);
 
-// ── El banco de la casa del árbol ──
 await t.put(TREEHOUSE.x + 3.6, TREEHOUSE.z + 2.2, { settle: 1200 });
 check((await t.hint()) === "Sentarse en el banco", `junto al banco se ofrece «${await t.hint()}»`);
 await t.page.keyboard.press("KeyE");
@@ -53,7 +45,6 @@ await wait(1500);
 seat = await t.evaluate(() => ({ seated: window.__world.player.seated, frozen: window.__world.player.frozen }));
 check(!seat.seated && !seat.frozen, "al querer andar se levanta y vuelve a moverse");
 
-// ── La pista: el balón se bota y Woody se aparta ──
 await t.put(BASKET.ballStand.x + 0.9, BASKET.ballStand.z + 0.6, { settle: 600 });
 await t.page.keyboard.press("KeyE");
 await wait(500);
@@ -74,7 +65,6 @@ const bounce = await t.evaluate(
   }),
 );
 const heights = bounce.map(([y]) => y), low = Math.min(...heights), high = Math.max(...heights);
-// (Cuántas veces toca el suelo: mínimos locales cerca de él.)
 let floors = 0;
 for (let i = 1; i < heights.length - 1; i++) if (heights[i] < 0.3 && heights[i] <= heights[i - 1] && heights[i] < heights[i + 1]) floors += 1;
 check(low < 0.26 && high > 0.6 && floors >= 2, `con el balón en la mano, lo bota: baja a ${(low * 100).toFixed(0)} cm (su radio es 20) y sube a ${(high * 100).toFixed(0)}; ${floors} botes en 1,6 s`);
@@ -86,7 +76,6 @@ check(side.x < COURT.x0 + 1.6 && Math.hypot(side.x - (BASKET.center.x - 1.5), si
 check(t.pageErrors.length === 0, `sin excepciones de página${t.pageErrors.length ? ": " + t.pageErrors[0] : ""}`);
 await t.browser.close();
 
-// ── Móvil (teléfono apaisado, 844 × 390) ──
 t = await open({ mobile: true });
 await t.page.tap(".overlay__enter");
 await t.page.waitForFunction(() => window.__world.rig.intro === 0, { timeout: 15000 });

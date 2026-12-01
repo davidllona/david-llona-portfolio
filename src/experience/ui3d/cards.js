@@ -1,13 +1,8 @@
 import * as THREE from "three";
 import { fitText } from "../fitText";
 
-// Tarjetas de la interfaz 3D, dibujadas en canvas con el estilo del porfolio:
-// papel crema, texto oscuro y la letra estrecha del título. Cada tarjeta tiene
-// un lienzo de tamaño fijo (la textura no cambia de tamaño en la GPU); lo que
-// se dibuja va centrado y `box` dice qué parte ocupa, de 0 a 1.
-
 const FONT = '"Bricolage Grotesque", system-ui, sans-serif';
-const PAPER = "#ffe7ba"; // algo más cálido que el crema de la interfaz: el mapeo de tonos lo aclara
+const PAPER = "#ffe7ba";
 const INK = "#3a2a1e";
 const EDGE = "rgba(107, 70, 48, 0.35)";
 const ORANGE = "#ff6b2c";
@@ -16,7 +11,6 @@ export function createCard(width, height) {
  const canvas = document.createElement("canvas");
  canvas.width = width;
  canvas.height = height;
- // Un lienzo sin contexto no se puede subir a la GPU: se crea ya, vacío.
  canvas.getContext("2d").clearRect(0, 0, width, height);
  const texture = new THREE.CanvasTexture(canvas);
  texture.colorSpace = THREE.SRGBColorSpace;
@@ -49,7 +43,6 @@ function paper(ctx, x, y, w, h, radius) {
  ctx.stroke();
 }
 
-// Píldora de una línea. `key`: tecla dibujada delante (la E de «usar»).
 export function drawPill(card, text, { key = null } = {}) {
  const { width, height } = card.canvas;
  const size = 78;
@@ -83,7 +76,6 @@ export function drawPill(card, text, { key = null } = {}) {
  card.texture.needsUpdate = true;
 }
 
-// Bocadillo de varias líneas con pico abajo, apoyado en el borde inferior.
 export function drawSpeech(card, text) {
  const { width, height } = card.canvas;
  const size = 64, line = 78, pad = 46, tail = 44, limit = width - 140;
@@ -102,7 +94,6 @@ export function drawSpeech(card, text) {
  const h = lines.length * line + pad * 2 - 14;
  const x = (width - w) / 2, y = height - tail - h - 8;
  paper(ctx, x, y, w, h, 40);
- // Pico: tapa el borde del bocadillo por donde se une.
  ctx.fillStyle = PAPER;
  ctx.beginPath();
  ctx.moveTo(width / 2 - 30, y + h - 3);
@@ -122,7 +113,6 @@ export function drawSpeech(card, text) {
  card.texture.needsUpdate = true;
 }
 
-// Logro conseguido: medalla, rótulo pequeño y el nombre.
 export function drawAchievement(card, name) {
  const { width, height } = card.canvas;
  const ctx = prepare(card, 800, 84);
@@ -156,7 +146,6 @@ export function drawAchievement(card, name) {
  ctx.fillText(label, x + 206, y + 62);
  ctx.fillStyle = INK;
  if ("letterSpacing" in ctx) ctx.letterSpacing = "1px";
- // (Se reducía apretando las letras; ahora la letra baja hasta caber, como en los carteles.)
  fitText(ctx, name.toUpperCase(), { width: w - 250, max: 84, min: 50, lines: 1, font: (px) => `800 ${px}px ${FONT}`, where: "logro" });
  ctx.fillText(name.toUpperCase(), x + 206, y + 134);
  card.box = { w: w / width, h: h / height };

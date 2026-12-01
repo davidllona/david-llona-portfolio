@@ -12,29 +12,18 @@ import { SCATTER } from "./layout";
 import { Halos } from "./props/Halos";
 import { LANTERN_GLASS, LANTERN_GLASS_SIZE, createLantern } from "./props/lampModel";
 
-// La vegetación del planeta (árboles y plantas, cada uno en su archivo) y las
-// farolas de los caminos.
-
-
-
-// Farolas de los caminos (dónde, en layout.js; el modelo, en props/lampModel.js).
-// De noche cada una da luz de verdad, cálida y de alcance corto (ver
-// experience/WarmLights.jsx), con un halo alrededor del cristal y un charco
-// de luz en el suelo.
 function Lanterns() {
  const glow = useMemo(() => createGlowTexture(), []);
  const geometry = useMemo(() => ({ lamp: createLantern(), glass: new THREE.BoxGeometry(...LANTERN_GLASS_SIZE), pool: new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2) }), []);
  const material = useMemo(
   () => ({
    lamp: lambert(),
-   // Solo emite (ver buildings/Glow.jsx): así la luz de la propia farola no lo quema.
    glass: new THREE.MeshLambertMaterial({ color: "#000000", emissive: "#ffc878" }),
    pool: new THREE.MeshBasicMaterial({ map: glow, color: "#ffb866", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false }),
   }),
   [glow],
  );
  const lamps = SCATTER.lanterns;
- // Dónde queda el cristal de cada una.
  const heads = useMemo(() => lamps.map((l) => [l.x + LANTERN_GLASS[0] * Math.cos(l.turn), l.y + LANTERN_GLASS[1], l.z - LANTERN_GLASS[0] * Math.sin(l.turn)]), [lamps]);
  useEffect(() => {
   const stop = [

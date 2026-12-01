@@ -5,7 +5,6 @@ import { isUnlocked, progressOf, resetAll, unlockedCount } from "../achievements
 import { events } from "../experience/state";
 import { useDialog } from "./useDialog";
 
-// Vuelve a pintar quien lo use cada vez que cambia el progreso.
 function useProgress() {
  const [, refresh] = useState(0);
  useEffect(() => {
@@ -19,7 +18,6 @@ function useProgress() {
  }, []);
 }
 
-// Botón del menú rápido, con el recuento.
 export function AchievementsButton({ onOpen }) {
  useProgress();
  return (
@@ -32,7 +30,6 @@ export function AchievementsButton({ onOpen }) {
  );
 }
 
-// Vitrina con todos los logros.
 export function AchievementsPanel({ onClose }) {
  const card = useRef(null);
  const [confirming, setConfirming] = useState(false);

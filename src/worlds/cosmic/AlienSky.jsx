@@ -9,21 +9,13 @@ import { createGlowTexture } from "../../experience/textures";
 import { sunDirection, uniforms } from "../../experience/theme";
 import { createRingedPlanet } from "./models";
 
-// El cielo de The Cosmic Lab: dos soles —el grande, de donde viene la luz, y
-// otro pequeño y turquesa, bajo, al fondo— y un planeta con anillos enorme
-// sobre el horizonte del norte, hacia donde mira la cámara. Se ven en los
-// miradores (la plataforma y la antena) y al bajar con la nave. Y una neblina
-// de color a ras de suelo.
-const FLAT = { flat: true }; // (el cielo no se curva con el mundo)
-const FAR = 2700; // m
-const PLANET_AT = new THREE.Vector3(-0.24, 0.27, -0.93).normalize(); // 14° al oeste del norte, 16° sobre el horizonte
-const PLANET_RADIUS = 250; // unos 5° de radio en el cielo; con los anillos, más del doble de ancho
+const FLAT = { flat: true };
+const FAR = 2700;
+const PLANET_AT = new THREE.Vector3(-0.24, 0.27, -0.93).normalize();
+const PLANET_RADIUS = 250;
 const SECOND_SUN = new THREE.Vector3(0.52, 0.2, -0.83).normalize();
-const LIGHT = [0.5, 0.55, 0.4]; // de dónde le da la luz al planeta de los anillos
+const LIGHT = [0.5, 0.55, 0.4];
 
-// Neblina baja, de color: lo que queda por debajo de su techo se va perdiendo
-// en ella con la distancia. Va en el nodo de niebla de la escena (como la de
-// The Twisted Moon): la reciben todos los materiales sin tocarlos.
 const MIST_TOP = 0.7, MIST_TINT = "#8ff0d6";
 function createFog(scene) {
  const tint = reference("color", "color", scene.fog).setGroup(renderGroup);
@@ -71,7 +63,6 @@ export function AlienSky() {
   };
  }, [scene, models, glow, material]);
  useFrame(({ camera }) => {
-  // En órbita se ve el cielo de la órbita: este se retira (y vuelve a media bajada).
   const seen = Math.min(1, Math.max(0, (0.85 - rig.space) / 0.3));
   planet.current.visible = seen > 0.01;
   planet.current.position.copy(camera.position).addScaledVector(PLANET_AT, FAR);
@@ -86,7 +77,7 @@ export function AlienSky() {
    sun.material.opacity = seen;
    halo.material.opacity = (i ? 0.5 : 0.6) * seen;
   });
-  if (import.meta.env.DEV) window.__world.ringed = planet.current; // para las pruebas automáticas
+  if (import.meta.env.DEV) window.__world.ringed = planet.current;
  });
  return (
   <>

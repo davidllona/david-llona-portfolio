@@ -3,13 +3,8 @@ import { emit, events } from "../experience/state";
 import { MODES } from "../worlds/living/football/match";
 import { football } from "../worlds/living/football/shared";
 
-// Interfaz del fútbol, solo mientras se juega: modos, barrera, reiniciar y
-// salir (también para pantallas táctiles) y la barra de potencia con el
-// efecto. El marcador no está aquí: es el de madera del campo
-// (worlds/living/football/Football.jsx). La barra se mueve por ref en cada
-// fotograma, sin renders.
 export function FootballHud({ touch }) {
- const [state, setState] = useState(null); // { mode, stats, phase, wallOn } mientras se juega
+ const [state, setState] = useState(null);
  const fill = useRef(null);
  const curl = useRef(null);
  const bar = useRef(null);

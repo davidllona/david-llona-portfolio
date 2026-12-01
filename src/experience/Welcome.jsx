@@ -23,56 +23,26 @@ import { lambert } from "./materials";
 import { WELCOME, emit, rig, welcomePose } from "./state";
 import { createGlowTexture } from "./textures";
 
-// Bienvenida: un islote flotando en el espacio, de noche, con el astronauta y
-// Woody bajo un árbol con farolillos y una farola encendida. Es la portada del
-// portfolio. Al entrar, la cámara desciende de aquí al planeta mientras
-// amanece (ver `rig.intro` en state.js y la mezcla de cámara en Player.jsx).
-//
-// La luz: la luna, detrás a la izquierda, recorta las siluetas y da sombras (es
-// la luz direccional de la escena; ver theme.js y Lights.jsx). La farola es una
-// luz puntual con sombras de verdad; cada farolillo ilumina las hojas que tiene
-// cerca; una luz azul desde abajo dibuja la roca. Todas estas luces puntuales
-// son solo del islote: no están en la escena, sino en un conjunto de luces
-// propio (`lightsNode`) que llevan los materiales de aquí. Los materiales del
-// planeta ni las ven ni pagan por ellas. Nada supera el blanco salvo los
-// cristales encendidos y las luciérnagas: solo ahí hay resplandor.
-//
-// En el cielo: la luna (grande, con cráteres, girando muy despacio), estrellas
-// fugaces cada pocos segundos y, abajo, The Living World visto desde lejos,
-// girando: es a donde se aterriza.
-
-const DESCENT = 2.8; // segundos que dura el viaje al planeta
+const DESCENT = 2.8;
 const TREE = { position: [-0.55, 0, -0.9], turn: 0.35, scale: 0.9 };
 const LAMP = { position: [2.3, 0, 2.0], scale: 0.86 };
-// Dónde aterriza el astronauta al bajarse de la hamaca y dónde duerme Woody
-// (debajo de la hamaca, un poco hacia la cámara para que se le vea).
 const ASTRONAUT = [0.3, 0, 1.15];
-const DOG = [0.72, 0.03, 0.78]; // (sobre la hierba, como las plantas: la isla no es plana del todo)
-const STAGE = 1.1; // los protagonistas, algo mayores que en el juego: son el centro de la portada
+const DOG = [0.72, 0.03, 0.78];
+const STAGE = 1.1;
 const ONLY_TREE = ["frondoso"];
 const MOON_DEPTH = -44;
-const MOON_SIZE = 5.0; // radio (antes 3,4)
+const MOON_SIZE = 5.0;
 const MOON_LIGHT = [-0.55, 0.6, 0.58];
-// El planeta de destino: dónde cae en pantalla (−1…1 desde el centro), lo que
-// mide (radio, en fracción de media altura) y a qué distancia de la cámara se
-// pone. En horizontal va bajo el título, a la izquierda del islote; en vertical,
-// abajo a la izquierda, asomando tras él.
 const GLOBE = { wide: { at: [-0.3, -0.5], size: 0.21 }, tall: { at: [-0.66, -0.415], size: 0.085 }, depth: 70, light: [-0.45, 0.62, 0.64] };
-// Estrellas fugaces: cada cuánto (s), cuánto duran y por dónde cruzan (en pantalla).
 const SHOOTING = { every: [4, 8], lasts: 1.15, depth: 90 };
-// Dónde queda un punto del árbol (a escala 1) dentro del islote.
 const onTree = ([x, y, z]) => {
  const cos = Math.cos(TREE.turn), sin = Math.sin(TREE.turn);
  return [TREE.position[0] + (x * cos + z * sin) * TREE.scale, y * TREE.scale, TREE.position[2] + (-x * sin + z * cos) * TREE.scale];
 };
 const lampGlass = [LAMP.position[0] + LAMP_GLASS[0] * LAMP.scale, LAMP_GLASS[1] * LAMP.scale, LAMP.position[2]];
-// El punto del árbol tras el que asoma la luna: arriba, a la izquierda de la copa.
 const MOON_BEHIND = onTree([-3.7, 4.35, -0.6]);
 const MOON_BEHIND_TALL = onTree([-1.75, 5.2, -0.6]);
 
-// Punto del espacio que cae en la posición de pantalla `at` (−1…1 desde el
-// centro), a `depth` metros de la cámara de la bienvenida; y lo que mide ahí
-// media altura de pantalla. Relativo al islote.
 const basis = { forward: new THREE.Vector3(), right: new THREE.Vector3(), up: new THREE.Vector3(), eye: new THREE.Vector3(), world: new THREE.Vector3(0, 1, 0) };
 function onScreen(aspect, at, depth, target) {
  const pose = welcomePose(aspect);
@@ -85,23 +55,12 @@ function onScreen(aspect, at, depth, target) {
  return half;
 }
 
-// Las luces del islote (posiciones relativas a él). La de la farola da sombra.
-// (Con una luz puntual con sombras, three r183 falla al dibujar dentro del
-// posproceso; un foco abierto da el mismo charco de luz y sí funciona.)
 const LIGHTS = [
- // La farola: cálida, justo bajo el farol. Deja un charco de luz en la hierba y
- // tiñe el lado derecho de los protagonistas. Respira un poco.
- // Es un foco muy abierto que mira hacia abajo y un poco hacia ellos, con sombras.
  { color: "#ffa24e", position: [lampGlass[0], lampGlass[1] - 0.24, lampGlass[2]], aim: [lampGlass[0] - 0.7, 0, lampGlass[2] - 0.25], power: 27, distance: 9, decay: 2, flicker: true, shadow: true },
- // Lo poco que el farol da hacia los lados y hacia arriba.
  { color: "#ffa24e", position: [lampGlass[0] - 0.1, lampGlass[1], lampGlass[2] + 0.3], power: 2.2, distance: 4, decay: 2, flicker: true },
- // Los farolillos: cada uno ilumina las hojas y las ramas que tiene cerca.
  ...TREE_LANTERNS.map(([x, y, z]) => ({ color: "#ffad55", position: onTree([x, y - 0.05, z]), power: 1.5, distance: 2.8, decay: 2 })),
- // Relleno azul desde abajo: dibuja los estratos de la roca.
  { color: "#7f9dff", position: [0.6, -3.2, 6.6], power: 20, distance: 18, decay: 1.5 },
- // Luz fría por delante a la izquierda, suave: el lado de la luna no queda negro.
  { color: "#86a8ff", position: [-5.5, 2.8, 5.5], power: 13, distance: 16, decay: 1.5 },
- // Un toque para la roca que flota arriba a la derecha, lejos de las demás luces.
  { color: "#8aa6ff", position: [3.6, 2.9, -1.6], power: 5, distance: 5.5, decay: 1.6 },
 ];
 function createLights() {
@@ -124,14 +83,10 @@ function createLights() {
   }
   return light;
  });
- // Con las dos luces de la escena: el cielo y la luna (que también da sombra).
  const node = lights([sceneLights.hemisphere, sceneLights.sun, ...points]);
  return { points, node };
 }
 
-// Copia de un personaje riggeado, con su material facetado y sus clips en
-// bucle. `clips`: [{ name, only?, except? }]; `only` y `except` eligen huesos
-// (expresión regular), para sumar dos clips: sentado + la cola de otro.
 function Poser({ url, palette, clips, position, rotation, scale, lightsNode, onPose }) {
  const { scene, animations } = useGLTF(url);
  const model = useMemo(() => {
@@ -180,14 +135,10 @@ function Poser({ url, palette, clips, position, rotation, scale, lightsNode, onP
  return <primitive object={model.copy} position={position} rotation={rotation} scale={scale} />;
 }
 const ASTRONAUT_CLIPS = [{ name: "Astro_Idle_Breathe" }];
-// Woody, durmiendo en el suelo.
 const WOODY_CLIPS = [{ name: "Woody_Sleep" }];
 
-// ── La hamaca (objetivo 27, A4) ─────────────────────────────────────────────
-// Estado compartido: el balanceo y el salto al pulsar «Haz clic para aterrizar».
 const hammock = { start: -1, hop: 0, swing: 0, lying: true, sleeping: true };
-const HOP_ARC = 0.32; // altura del salto (m)
-// Balanceo en el instante `time` (s): lento; al saltar, un empujón que se apaga.
+const HOP_ARC = 0.32;
 function swingAt(time) {
  let swing = HAMMOCK.swing * Math.sin((time * Math.PI * 2) / HAMMOCK.period);
  if (hammock.start >= 0) {
@@ -196,16 +147,12 @@ function swingAt(time) {
  }
  return swing;
 }
-// Marco de la hamaca → isla.
 const frame = { q: new THREE.Quaternion(), turn: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), HAMMOCK_TURN), roll: new THREE.Quaternion(), z: new THREE.Vector3(0, 0, 1) };
 function hammockFrame(swing) {
  frame.roll.setFromAxisAngle(frame.z, swing);
  return frame.q.copy(frame.turn).multiply(frame.roll);
 }
 const toIslet = (local, target) => target.copy(local).applyQuaternion(frame.q).add(scratch.mid);
-// El cuerpo tumbado, en el marco de la hamaca: la cabeza hacia el árbol y algo
-// levantada, la cara arriba. Columnas de la base: x del modelo, y (hacia la
-// cabeza), z (hacia donde mira).
 const LYING = (() => {
  const up = new THREE.Vector3(0, 0.44, -0.9).normalize();
  const side = new THREE.Vector3(1, 0, 0);
@@ -213,14 +160,9 @@ const LYING = (() => {
  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, up, face));
 })();
 const STANDING = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -0.12);
-// Piernas en el marco de la hamaca: la izquierda estirada en la tela; la
-// derecha (la del lado de la cámara) por fuera del borde, colgando.
-// Y las manos detrás de la cabeza: el brazo, hacia fuera y hacia la cabeza; el
-// antebrazo, de vuelta por detrás de ella.
 const LEGS = {
  Thigh_L: new THREE.Vector3(0.06, 0.3, 1),
  Shin_L: new THREE.Vector3(0.02, 0.2, 1),
- // (Objetivo 29: colgaba por fuera y la bota atravesaba la tela. Ahora va estirada también, cruzada sobre la otra por el tobillo.)
  Thigh_R: new THREE.Vector3(-0.04, 0.5, 1),
  Shin_R: new THREE.Vector3(0.2, 0.34, 1),
  UpperArm_L: new THREE.Vector3(0.75, 0.35, -0.55),
@@ -236,10 +178,8 @@ function poseAstronaut({ copy, bones }) {
  const swing = hammock.swing;
  hammockFrame(swing);
  const e = ease(hammock.hop);
- // Orientación: de tumbado (con la hamaca) a de pie, de cara a la cámara.
  scratch.q.copy(frame.q).multiply(LYING).slerp(STANDING, e);
  copy.quaternion.copy(scratch.q);
- // Posición: las caderas, sobre la tela; de pie, los pies en el sitio de aterrizaje. Entre medias, un arco.
  copy.position.set(0, 0, 0);
  copy.updateMatrixWorld(true);
  bones.Hips.getWorldPosition(scratch.hips).sub(scratch.origin);
@@ -247,13 +187,10 @@ function poseAstronaut({ copy, bones }) {
  copy.position.copy(scratch.lying).lerp(scratch.target.set(...ASTRONAUT), e);
  copy.position.y += 4 * hammock.hop * (1 - hammock.hop) * HOP_ARC;
  copy.updateMatrixWorld(true);
- // Las piernas, mientras está en la hamaca (y a medias durante el salto).
  const weight = 1 - ease(Math.min(1, hammock.hop * 1.6));
- // La mochila asomaría por debajo de la tela: tumbado, no se ve; vuelve al saltar.
  bones.Backpack.scale.setScalar(Math.max(0.001, 1 - weight));
  if (weight <= 0) return;
  for (const [name, dir] of Object.entries(LEGS)) aim(bones[name], bones[LEG_CHILD[name]], scratch.dir.copy(dir).applyQuaternion(frame.q), weight);
- // Para las pruebas: cuánto queda cada tobillo y cada rodilla por encima de la tela (m; negativo = la atraviesa).
  if (import.meta.env.DEV) {
   const back = scratch.q.copy(frame.q).invert();
   hammock.clear = Math.min(
@@ -266,7 +203,6 @@ function poseAstronaut({ copy, bones }) {
 }
 const WOODY_TAIL = ["tail1", "tail2", "tail3", "tail4", "tail5"];
 function poseWoody({ bones }) {
- // Nada de la cola por debajo de la hierba (A2): si un tramo baja, se apoya encima.
  keepAbove(WOODY_TAIL.map((name) => bones[name]), WELCOME.origin[1] + 0.045);
 }
 
@@ -275,7 +211,7 @@ function Hammock({ material }) {
  const models = useMemo(() => ({ hammock: createHammock(), knots: createKnots() }), []);
  useEffect(() => () => Object.values(models).forEach((one) => one.dispose()), [models]);
  useEffect(() => {
-  if (import.meta.env.DEV) window.__world.hammock = hammock; // para las pruebas automáticas
+  if (import.meta.env.DEV) window.__world.hammock = hammock;
  }, []);
  useFrame(({ clock }) => {
   if (hammock.start >= 0) hammock.hop = Math.min(1, (performance.now() - hammock.start) / (HAMMOCK.hop * 1000));
@@ -293,8 +229,6 @@ function Hammock({ material }) {
  );
 }
 
-// Sombra de contacto, muy suave, bajo cada protagonista. Las sombras de verdad
-// son las de la farola y las de la luna.
 function Shade({ position, size, turn = 0, opacity = 0.4, texture }) {
  return (
   <mesh position={position} rotation={[-Math.PI / 2, 0, turn]} scale={[size[0], size[1], 1]}>
@@ -303,7 +237,6 @@ function Shade({ position, size, turn = 0, opacity = 0.4, texture }) {
   </mesh>
  );
 }
-// Escribe posición y tamaño de la copia `i` de una malla con instancias (sin giro).
 function place(mesh, i, x, y, z, size) {
  const m = mesh.instanceMatrix.array, o = i * 16;
  m[o] = m[o + 5] = m[o + 10] = size;
@@ -313,14 +246,11 @@ function place(mesh, i, x, y, z, size) {
  m[o + 15] = 1;
 }
 
-// Luciérnagas: rondan el claro en curvas lentas y se encienden y apagan. Una
-// sola malla con instancias.
 function Fireflies({ count = 34 }) {
  const mesh = useRef(null);
  const flies = useMemo(() => {
   const random = randomFrom(0.27);
   return Array.from({ length: count }, (_, i) => {
-   // Dos de cada tres, en el claro; el resto, más abiertas: alrededor y por debajo del islote.
    const wide = i % 3 === 2;
    return { x: (random() - 0.5) * (wide ? 11 : 6.2), y: wide ? -1.6 + random() * 6.4 : 0.5 + random() * 3.2, z: (random() - 0.2) * (wide ? 6.5 : 4.2), phase: random() * 20, speed: 0.16 + random() * 0.2, reach: 0.5 + random() * 0.7, size: 0.75 + random() * 0.5 };
   });
@@ -329,7 +259,6 @@ function Fireflies({ count = 34 }) {
   const time = clock.elapsedTime;
   flies.forEach((f, i) => {
    const t = time * f.speed + f.phase;
-   // Dos senos de distinto ritmo por eje: una curva que no se repite a la vista.
    place(
     mesh.current,
     i,
@@ -349,14 +278,12 @@ function Fireflies({ count = 34 }) {
  );
 }
 
-// Polvo luminoso: motas diminutas que suben muy despacio por todo el islote,
-// meciéndose, y titilan. Más densas bajo la farola y en la copa.
 function Dust({ count = 130 }) {
  const mesh = useRef(null);
  const motes = useMemo(() => {
   const random = randomFrom(0.44);
   return Array.from({ length: count }, (_, i) => {
-   const near = i % 4 === 0; // una de cada cuatro, en la luz de la farola
+   const near = i % 4 === 0;
    return {
     x: near ? LAMP.position[0] - 0.4 + (random() - 0.5) * 2.6 : (random() - 0.5) * 12,
     z: near ? LAMP.position[2] + (random() - 0.5) * 2.2 : -3 + random() * 7.5,
@@ -373,7 +300,7 @@ function Dust({ count = 130 }) {
  useFrame(({ clock }) => {
   const time = clock.elapsedTime;
   motes.forEach((d, i) => {
-   const t = (time * d.speed + d.phase) % 1; // 0–1: sube y vuelve a empezar
+   const t = (time * d.speed + d.phase) % 1;
    const fade = Math.min(1, t * 6, (1 - t) * 6);
    place(mesh.current, i, d.x + Math.sin(time * 0.4 + d.phase * 30) * d.sway, d.from + t * d.rise, d.z + Math.cos(time * 0.31 + d.phase * 17) * d.sway, d.size * fade * (0.55 + 0.45 * Math.sin(time * d.blink + d.phase * 40)));
   });
@@ -387,7 +314,6 @@ function Dust({ count = 130 }) {
  );
 }
 
-// Hojas que se sueltan de la copa de vez en cuando y caen meciéndose.
 function FallingLeaves({ count = 7, lightsNode }) {
  const group = useRef(null);
  const leaves = useMemo(() => {
@@ -410,7 +336,7 @@ function FallingLeaves({ count = 7, lightsNode }) {
  useFrame(({ clock }) => {
   group.current.children.forEach((leaf, i) => {
    const l = leaves[i];
-   const t = ((clock.elapsedTime + l.offset) % l.every) / l.fall; // 0–1 mientras cae; después espera
+   const t = ((clock.elapsedTime + l.offset) % l.every) / l.fall;
    if (t >= 1) return void (leaf.visible = false);
    leaf.visible = true;
    leaf.position.set(l.x + Math.sin(t * 7 + i) * l.sway + t * 0.5, l.y * (1 - t) + 0.06, l.z + Math.cos(t * 5.3 + i) * l.sway * 0.7);
@@ -430,9 +356,6 @@ function FallingLeaves({ count = 7, lightsNode }) {
  );
 }
 
-// Estrellas fugaces: cada pocos segundos una cruza el cielo, con la cabeza
-// brillante y una cola que se alarga y se apaga. Hay dos trazos por si una
-// sale antes de que termine la anterior.
 function ShootingStars({ glow }) {
  const group = useRef(null);
  const streak = useMemo(createStreak, []);
@@ -441,7 +364,7 @@ function ShootingStars({ glow }) {
  const from = useMemo(() => new THREE.Vector3(), []);
  const to = useMemo(() => new THREE.Vector3(), []);
  useEffect(() => {
-  if (import.meta.env.DEV) window.__world.shooting = state.current; // para las pruebas automáticas
+  if (import.meta.env.DEV) window.__world.shooting = state.current;
  }, []);
  useFrame(({ clock, size }) => {
   const s = state.current;
@@ -450,9 +373,6 @@ function ShootingStars({ glow }) {
   if (time > s.next) {
    const free = s.live.find((one) => one.start < 0);
    if (free) {
-    // Sale de lo alto del cielo y cae en diagonal. En horizontal, por la
-    // izquierda (sobre el título): en el centro está la luna y a la derecha el
-    // árbol. En vertical, por cualquier parte de arriba.
     const tall = aspect < 1;
     const x = tall ? -0.8 + Math.random() * 1.5 : -0.95 + Math.random() * 0.55;
     const y = (tall ? 0.6 : 0.5) + Math.random() * 0.4;
@@ -476,7 +396,6 @@ function ShootingStars({ glow }) {
    }
    s.active += 1;
    star.visible = true;
-   // Arranca deprisa y se frena un poco; la cola crece al principio y se recoge al final.
    const travelled = t * (1.35 - 0.35 * t);
    star.position.lerpVectors(one.from, one.to, travelled);
    star.rotation.z = Math.atan2(one.to.y - one.from.y, one.to.x - one.from.x);
@@ -505,9 +424,6 @@ function ShootingStars({ glow }) {
  );
 }
 
-// The Living World, a lo lejos: el planeta al que se va a aterrizar. Gira
-// despacio sobre un eje inclinado, con sus nubes un poco más deprisa y un halo
-// de atmósfera. Se apaga al emprender el descenso (el de verdad queda debajo).
 function Destination({ glow }) {
  const group = useRef(null);
  const globe = useRef(null);
@@ -523,7 +439,7 @@ function Destination({ glow }) {
   [models, material],
  );
  useEffect(() => {
-  if (import.meta.env.DEV) window.__world.destination = { globe: globe.current, group: group.current }; // para las pruebas automáticas
+  if (import.meta.env.DEV) window.__world.destination = { globe: globe.current, group: group.current };
  }, []);
  useFrame(({ clock, size }) => {
   const aspect = size.width / size.height;
@@ -540,7 +456,6 @@ function Destination({ glow }) {
  });
  return (
   <group ref={group}>
-   {/* Eje inclinado, como un planeta de verdad. */}
    <group rotation={[0.32, 0, -0.38]}>
     <mesh ref={globe} geometry={models.globe} material={material.globe} />
     <mesh ref={clouds} geometry={models.clouds} material={material.clouds} />
@@ -553,7 +468,6 @@ function Destination({ glow }) {
  );
 }
 
-// Rocas que flotan alrededor, a distintas distancias; suben y bajan despacio.
 const FLOATERS = [[-3.1, -1.25, 1.3, 0.44, 0.4], [3.0, 4.3, -3.6, 0.5, 1.9], [2.6, -1.75, 1.0, 0.32, 3.1], [-2.4, -1.9, -1.6, 0.26, 4.4], [3.3, -0.9, -4.6, 0.4, 5.2]];
 function Floaters({ material }) {
  const group = useRef(null);
@@ -576,7 +490,6 @@ function Floaters({ material }) {
 }
 
 function Islet({ onMounted }) {
- // Si esto se monta, los modelos de los personajes ya se han descargado.
  useEffect(() => onMounted?.(), [onMounted]);
  const moon = useRef(null);
  const halo = useRef(null);
@@ -609,12 +522,9 @@ function Islet({ onMounted }) {
   [models, material, glow],
  );
 
- // Plantas, colocadas con intención: hierba en todo el claro salvo donde se
- // pisa, flores en macizos, helechos y setas al pie del árbol.
  const items = useMemo(() => {
   const random = randomFrom(0.83);
   const [tx, , tz] = TREE.position;
-  // Nada alto delante de los protagonistas ni tapando las raíces del árbol.
   const stage = (x, z) => (x > ASTRONAUT[0] - 0.75 && x < DOG[0] + 0.75 && z > ASTRONAUT[2] - 0.35) || Math.hypot(x - DOG[0], z - DOG[2]) < 0.85 || Math.hypot(x - HAMMOCK_MID[0], z - HAMMOCK_MID[2]) < 0.9;
   const clear = (x, z) => !stage(x, z) && Math.hypot(x - tx, z - tz) > 1.25 && Math.hypot(x - LAMP.position[0], z - LAMP.position[2]) > 0.35;
   const scatter = (count, radius, centre = [0, 0], scale = [0.9, 0.6]) => {
@@ -636,18 +546,15 @@ function Islet({ onMounted }) {
    bluebell: scatter(6, 0.8, [1.3, -1.9], [1.1, 0.4]),
    tulip: scatter(5, 0.6, [-2.3, -0.3], [1.1, 0.3]),
    ferns: scatter(5, 1.9, [tx - 0.3, tz - 0.4], [0.9, 0.5]),
-   mushrooms: scatter(3, 0.5, [tx - 0.6, tz + 1.5], [1.2, 0.5]), // (al otro lado del tronco: bajo la hamaca duerme Woody)
-   // Césped corto donde están los protagonistas: se les ven los pies.
+   mushrooms: scatter(3, 0.5, [tx - 0.6, tz + 1.5], [1.2, 0.5]),
    lawn: Array.from({ length: 22 }, (_, i) => ({ position: [ASTRONAUT[0] - 0.6 + ((i * 0.37) % 1) * (DOG[0] - ASTRONAUT[0] + 0.5), 0.03, ASTRONAUT[2] - 0.2 + ((i * 0.61) % 1) * 1.5], rotation: [0, i * 2.1, 0], scale: [0.9, 0.42, 0.9], color: "#f2ffe6" })).filter((item) => isletEdge(item.position[0], item.position[2]) < 0.93),
    clover: scatter(5, all * 0.7),
   };
  }, []);
 
  useFrame(({ size, clock }) => {
-  // La luna y las luces del islote se apagan al marcharse.
   const shown = Math.min(1, rig.intro * 1.6);
   material.moon.opacity = shown;
-  // El halo respira muy despacio.
   const breathing = 1 + 0.05 * Math.sin(clock.elapsedTime * 0.7);
   halo.current.material.opacity = shown * 0.34 * breathing;
   corona.current.material.opacity = shown * 0.5 * breathing;
@@ -656,22 +563,18 @@ function Islet({ onMounted }) {
    const breath = LIGHTS[i].flicker ? 1 + 0.05 * Math.sin(time * 7.3) + 0.04 * Math.sin(time * 13.1) : 1;
    light.intensity = LIGHTS[i].power * breath * shown;
   });
-  // La luna queda siempre detrás de la copa, asomando por encima a la
-  // izquierda: se pone en la línea que va de la cámara a ese punto del árbol.
-  // (En vertical, más centrada: a la izquierda se saldría de la pantalla.)
   const aspect = size.width / size.height;
   const { camera } = welcomePose(aspect);
   const behind = aspect < 1 ? MOON_BEHIND_TALL : MOON_BEHIND;
   const far = (MOON_DEPTH - camera[2]) / (behind[2] - camera[2]);
   const x = camera[0] + (behind[0] - camera[0]) * far, y = camera[1] + (behind[1] - camera[1]) * far;
   moon.current.position.set(x, y, MOON_DEPTH);
-  // Gira muy despacio sobre un eje algo inclinado (su luz no gira con ella).
   moon.current.rotation.set(0.18, time * 0.022, 0.1);
   halo.current.position.set(x, y, MOON_DEPTH - 1);
   corona.current.position.set(x, y, MOON_DEPTH - 0.6);
  });
  useEffect(() => {
-  if (import.meta.env.DEV) Object.assign(window.__world, { moon: moon.current, THREE, welcomeOrigin: WELCOME.origin }); // para las pruebas automáticas
+  if (import.meta.env.DEV) Object.assign(window.__world, { moon: moon.current, THREE, welcomeOrigin: WELCOME.origin });
  }, []);
 
  const plants = models.plants;
@@ -682,7 +585,6 @@ function Islet({ onMounted }) {
    <group position={TREE.position} rotation-y={TREE.turn} scale={TREE.scale}>
     <mesh geometry={tree} material={material.tree} castShadow receiveShadow />
     <mesh geometry={models.extras} material={material.tree} castShadow receiveShadow />
-    {/* Farolillos colgados de la copa: armazón y cristal encendido. */}
     {TREE_LANTERNS.map(([x, y, z], i) => (
      <group key={i} position={[x, y, z]}>
       <mesh geometry={models.lanterns[i]} material={material.still} />
@@ -694,7 +596,6 @@ function Islet({ onMounted }) {
    </group>
    <group position={LAMP.position} scale={LAMP.scale}>
     <mesh geometry={models.lamp} material={material.still} castShadow />
-    {/* Farol encendido (su luz y las demás del islote, en IsletLights). */}
     <Glow light={false} night={3.2} position={LAMP_GLASS}>
      <boxGeometry args={[0.2, 0.34, 0.2]} />
     </Glow>
@@ -722,8 +623,6 @@ function Islet({ onMounted }) {
    <ShootingStars glow={glow} />
    <Destination glow={glow} />
 
-   {/* Luna detrás de la copa: de ahí viene la luz que recorta las siluetas.
-       Dos halos: uno ceñido y claro, otro amplio y azul. */}
    <mesh ref={moon} geometry={models.moon} material={material.moon} scale={MOON_SIZE} />
    <mesh ref={corona} scale={MOON_SIZE * 3.1}>
     <planeGeometry />
@@ -737,14 +636,11 @@ function Islet({ onMounted }) {
  );
 }
 
-// Monta el islote mientras dura la bienvenida y conduce el descenso.
 export function Welcome({ onMounted }) {
  const [mounted, setMounted] = useState(rig.intro > 0);
  const point = useMemo(() => new THREE.Vector3(), []);
  const reduced = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
  useFrame(({ camera, size }, delta) => {
-  // Mientras no existe el jugador (el planeta aún se está montando), la cámara
-  // de la bienvenida se coloca desde aquí; después la lleva Player.jsx.
   if (rig.intro === 1) {
    const pose = welcomePose(size.width / size.height);
    const [ox, oy, oz] = WELCOME.origin;
@@ -752,13 +648,11 @@ export function Welcome({ onMounted }) {
    camera.lookAt(point.set(ox + pose.look[0], oy + pose.look[1], oz + pose.look[2]));
   }
   if (rig.intro === rig.introTarget) return;
-  // (Objetivo 29: el astronauta ya no se levanta de la hamaca al pulsar; el descenso empieza en el acto y él sigue tumbado.)
-  // Con «reducir movimiento» no hay viaje: se llega enseguida.
   const step = Math.min(delta, 0.05) / (reduced ? 0.35 : DESCENT);
   rig.intro = Math.max(rig.introTarget, rig.intro - step);
   if (rig.intro === 0) {
    setMounted(false);
-   emit("arrived"); // la interfaz de juego aparece al llegar
+   emit("arrived");
   }
  });
  return (

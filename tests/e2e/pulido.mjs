@@ -1,9 +1,3 @@
-// Capturas del objetivo 18: cada punto desde la cámara de juego, a la altura
-// del jugador y desde arriba, de día y de noche. No comprueba nada.
-//   node tests/e2e/pulido.mjs <carpeta> [puntos] [vistas] [momentos]
-//     puntos:   llegada,proyectos,estanque,meseta,pista,…  (por defecto, todos)
-//     vistas:   juego,bajo,alto                             (por defecto, las tres)
-//     momentos: dia,noche                                   (por defecto, los dos)
 import fs from "node:fs";
 import { open, wait } from "./common.mjs";
 
@@ -32,7 +26,6 @@ const POINTS = {
  puenteRojo: [19, 17.4],
  entradaJardin: [13.4, 12.6],
 };
-// `lift`: altura de la cámara (1 = la del juego); `distance`: cuánto se aleja.
 const VIEWS = { cerca: { lift: 0.24, distance: 0.3 }, juego: { lift: 1, distance: 1 }, bajo: { lift: 0.2, distance: 0.62 }, alto: { lift: 1.45, distance: 2.6 } };
 
 const folder = (process.argv[2] ?? "capturas/23-pulido") + "/";
@@ -55,7 +48,6 @@ for (const moment of moments) {
     (lift, distance, plain) => {
      const w = window.__world;
      const p = w.player.position;
-     // La cámara de juego es la de siempre; las otras dos siguen un punto fijo.
      w.rig.focus = plain ? null : { x: p.x, y: p.y + 1, z: p.z - 0.5 };
      w.rig.lift = lift;
      w.rig.yaw = 0;

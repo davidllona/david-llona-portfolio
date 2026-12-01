@@ -1,8 +1,3 @@
-// Viaje entre mundos: desde la órbita de The Living World se elige The Twisted
-// Moon (The Cosmic Lab tiene su prueba: cosmic.mjs), la nave viaja, aterriza en el mundo 2
-// —que se descarga y se compila solo entonces, sin nada en caliente al
-// destaparse— y vuelve. El botón «Sobre mí» del menú ofrece el viaje.
-//   node tests/e2e/travel.mjs [capturas]
 import { open, check, wait } from "./common.mjs";
 
 const shots = process.argv.includes("capturas");
@@ -20,7 +15,6 @@ const until = async (test, timeout = 40000) => {
  }
  return false;
 };
-// Cuenta los pipelines que el renderer crea a partir de ahora.
 const countPipelines = () =>
  t.evaluate(() => {
   const pipelines = window.__world.renderer._pipelines;
@@ -36,12 +30,10 @@ const countPipelines = () =>
  });
 const hot = () => t.evaluate(() => [...new Set(window.__hot)]);
 
-// El mundo 2 no se ha descargado al entrar en el 1.
 const loaded = () => t.evaluate(() => performance.getEntriesByType("resource").map((entry) => entry.name).filter((name) => /worlds\/twisted\//.test(name)).length);
 check((await loaded()) === 0, "al entrar en The Living World no se ha descargado nada de The Twisted Moon");
 await t.enter();
 
-// «Sobre mí» ofrece viajar.
 await t.evaluate(() => window.__world.section("Sobre mí"));
 await wait(500);
 const offer = await t.evaluate(() => ({ title: document.querySelector(".modal__title")?.textContent, button: document.querySelector(".modal__voyage")?.textContent }));
@@ -93,16 +85,13 @@ const spot = await t.pos();
 check(now.world === "twisted" && now.bend === 0 && Math.hypot(spot.x, spot.z) < 8, `está en The Twisted Moon, junto a la plataforma, con el suelo plano (${spot.x}, ${spot.z}; mundo ${now.world}, curva ${now.bend})`);
 check((await t.evaluate(() => !document.querySelector(".theme-toggle"))), "sin botón de día y noche: aquí siempre es de noche");
 if (shots) await t.shot("viaje-6-en-tierra");
-// Se anda.
 const before = await t.pos();
 await t.hold("KeyS", 900);
 const after = await t.pos();
 check(after.z - before.z > 1.5, `se puede andar (${before.z} → ${after.z})`);
-// N no hace de día.
 await t.page.keyboard.press("KeyN");
 await wait(600);
 check((await state()).moment === "night", "la tecla N no cambia la noche");
-// «Sobre mí», aquí, abre el panel con todos los textos; su botón pone a Woody a guiar hasta la casa sobre tronco.
 await t.evaluate(() => window.__world.section("Sobre mí"));
 await wait(700);
 const aboutOpen = await t.evaluate(() => Boolean(document.querySelector(".sheet .about")));
@@ -111,7 +100,6 @@ await wait(700);
 check(aboutOpen && (await t.woody()).mode === "guide", "en The Twisted Moon, «Sobre mí» abre el panel con todo y, desde él, Woody guía hasta la casa sobre tronco");
 await t.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyG" })));
 await wait(200);
-// «Proyectos», desde aquí, ofrece volver.
 await t.evaluate(() => document.querySelector(".woody-menu__list") && window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyG" })));
 await t.evaluate(() => window.__world.section("Proyectos"));
 await wait(500);
@@ -119,7 +107,6 @@ check(/Living World/.test((await t.text(".modal__voyage")) ?? ""), `«Proyectos�
 await t.page.keyboard.press("Escape");
 await wait(400);
 
-// La vuelta, a mano: subir a la nave, y desde la órbita, la tecla V.
 await t.put(0, 5.6, { withWoody: false, settle: 1000 });
 check(/Subir a la nave/.test((await t.hint()) ?? ""), `junto a la nave: «${await t.hint()}»`);
 await t.page.keyboard.press("KeyE");

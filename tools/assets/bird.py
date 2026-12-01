@@ -1,18 +1,3 @@
-# Pájaro del planeta: convierte «Animated Bluebird with Feathery Wings»
-# (assets-externos/modelos/, ver docs/CREDITOS.md) en un GLB pequeño.
-#
-#   "C:/Program Files/Blender Foundation/Blender 5.0/blender.exe" -b -P tools/assets/bird.py
-#
-# El original es una malla de 3.642 caras con un esqueleto de 354 huesos y
-# texturas de 4K. (Los FBX del paquete solo traen el esqueleto al importarlos
-# en Blender 5: se parte del .blend.) Aquí:
-#  · se reduce a unos cientos de triángulos;
-#  · el color sale de la textura, pero plano: un tono por cara, de una paleta
-#    corta (se guarda como color de vértice; no se distribuye ninguna textura);
-#  · el aleteo del original se conserva sin esqueleto: se toman cuatro posturas
-#    del ciclo de vuelo (`anim_Flight`) y una del pájaro posado (`anim_Idle`) y
-#    se guardan como «shape keys». El juego mezcla esas posturas en la GPU, así
-#    que una bandada entera es una sola malla con instancias.
 import bpy, sys, os
 import numpy as np
 
@@ -22,15 +7,14 @@ BLEND = os.path.join(SOURCE, "[BLEND] cartoon_bluebird_animated", "cartoon_blueb
 TEXTURE = os.path.join(SOURCE, "[OBJ] cartoon_bluebird_animated", "CartoonBluebird_BaseColor.png")
 OUT = os.path.join(ROOT, "public", "models", "living", "fauna", "pajaro.glb")
 TRIANGLES = 720
-LENGTH = 0.36  # metros de pico a cola, ya en el juego
-TONES = 7  # colores de la paleta
+LENGTH = 0.36
+TONES = 7
 
 bpy.ops.wm.open_mainfile(filepath=BLEND)
 scene = bpy.context.scene
 bird = bpy.data.objects["robin.001"]
 rig = bpy.data.objects["rig"]
 
-# ── Reducir ──────────────────────────────────────────────────────────────────
 for modifier in list(bird.modifiers):
     if modifier.type != "ARMATURE":
         bird.modifiers.remove(modifier)
@@ -49,7 +33,6 @@ triangles = np.array([t.vertices[:] for t in mesh.loop_triangles], dtype=np.int3
 tri_loops = np.array([t.loops[:] for t in mesh.loop_triangles], dtype=np.int32)
 print(f"[pájaro] {before} → {len(triangles)} triángulos, {len(mesh.vertices)} vértices")
 
-# ── Color plano por cara, de la textura ──────────────────────────────────────
 image = bpy.data.images.load(TEXTURE)
 w, h = image.size
 pixels = np.array(image.pixels[:], dtype=np.float32).reshape(h, w, 4)[:, :, :3]
@@ -57,12 +40,10 @@ uv = np.array([l.uv[:] for l in mesh.uv_layers.active.data], dtype=np.float32)
 face = []
 for loops in tri_loops:
     centre = uv[loops].mean(axis=0)
-    # Media de una ventana alrededor del centro de la cara: el tono, sin el grano.
     x, y = int(centre[0] % 1 * (w - 1)), int(centre[1] % 1 * (h - 1))
     r = 14
     face.append(pixels[max(0, y - r):y + r + 1, max(0, x - r):x + r + 1].reshape(-1, 3).mean(axis=0))
 face = np.array(face)
-# Paleta corta por k-medias (semilla fija: sale siempre igual).
 rng = np.random.default_rng(7)
 centres = face[rng.choice(len(face), TONES, replace=False)]
 for _ in range(40):
@@ -70,18 +51,15 @@ for _ in range(40):
     for k in range(TONES):
         if (nearest == k).any():
             centres[k] = face[nearest == k].mean(axis=0)
-# Algo más vivos: se separan del gris.
 grey = centres.mean(axis=1, keepdims=True)
 palette = np.clip(grey + (centres - grey) * 1.25, 0, 1)
 flat = palette[nearest]
 print("[pájaro] paleta:", ["#%02x%02x%02x" % tuple(int(round(v ** (1 / 2.2) * 255)) for v in tone) for tone in palette])
 
 
-# ── Posturas ─────────────────────────────────────────────────────────────────
 def pose(action_name, frame):
     action = bpy.data.actions[action_name]
     rig.animation_data.action = action
-    # Blender 4.4+: la acción va por «slots».
     if hasattr(rig.animation_data, "action_slot") and getattr(action, "slots", None):
         rig.animation_data.action_slot = action.slots[0]
     scene.frame_set(int(frame), subframe=frame - int(frame))
@@ -98,8 +76,6 @@ cycle = end - start
 flight = [pose("anim_Flight", start + cycle * k / 4) for k in range(4)]
 perch = pose("anim_Idle", 20)
 
-# El cuerpo, al centro; la escala, la del juego. (El eje largo del cuerpo
-# posado es el de pico a cola.)
 spans = perch.max(axis=0) - perch.min(axis=0)
 long_axis = int(np.argmax(spans[:2]))
 scale = LENGTH / spans[long_axis]
@@ -108,11 +84,9 @@ flight = [(p - body) * scale for p in flight]
 foot = np.array([perch[:, 0].mean(), perch[:, 1].mean(), perch[:, 2].min()])
 perch = (perch - foot) * scale
 print("[pájaro] medidas posado (m):", np.round(spans * scale, 3), "· en vuelo:", np.round((flight[0].max(axis=0) - flight[0].min(axis=0)), 3), "· eje largo:", "xy"[long_axis])
-# Hacia dónde mira: el pico es lo que más sobresale del centro por el eje largo, arriba.
 head = perch[perch[:, 2] > np.percentile(perch[:, 2], 85)]
 print("[pájaro] la cabeza cae hacia", "+" if head[:, long_axis].mean() > perch[:, long_axis].mean() else "-", "xy"[long_axis])
 
-# ── Malla nueva, sin esqueleto, con las posturas como shape keys ─────────────
 out = bpy.data.meshes.new("pajaro")
 out.from_pydata(flight[0].tolist(), [], triangles.tolist())
 out.update()

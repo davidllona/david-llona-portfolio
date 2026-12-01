@@ -2,16 +2,8 @@ import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { useGLTF } from "@react-three/drei";
 
-// Modelos convertidos de The Cosmic Lab (public/models/cosmic; ver
-// tools/assets/cosmic.py y docs/CREDITOS.md): una sola malla, sin materiales,
-// con el color en los vértices y el lado mayor en planta = 1.
 export const MODEL_URL = (name) => `/models/cosmic/${name}.glb`;
 
-// La geometría de uno, lista para los materiales del mundo: posición, color y
-// `lit` (cuánto emite cada vértice).
-//  · `lit` sin dar: lo que el modelo trae pintado en un color vivo —lima,
-//    turquesa o magenta: pantallas, luces, líquido— emite; el resto, no;
-//  · `lit` con un número: todo el modelo emite eso (cristales, coral).
 export function useLabModel(name, { lit } = {}) {
  const { scene } = useGLTF(MODEL_URL(name));
  const geometry = useMemo(() => {

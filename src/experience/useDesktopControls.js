@@ -1,8 +1,6 @@
 import { useEffect } from "react";
 import { input, queueAction, releaseMovement, ui, zoomBy } from "./state";
 
-// Se usa event.code (posición física de la tecla) para que WASD funcione
-// igual en cualquier distribución de teclado.
 const ACTIONS = {
  KeyW: "forward",
  ArrowUp: "forward",
@@ -18,11 +16,9 @@ const ACTIONS = {
  KeyE: "action",
 };
 
-// Teclado. El ratón queda libre para hacer clic en los objetos de la escena.
-// Escribe en `input`; no devuelve nada.
 export function useDesktopControls() {
  useEffect(() => {
-  const held = new Map(); // acción → teclas que la mantienen pulsada
+  const held = new Map();
 
   const isTyping = (event) => {
    const target = event.target;
@@ -57,14 +53,11 @@ export function useDesktopControls() {
    input.keys[action] = Boolean(codes?.size);
   };
 
-  // Al perder el foco no llegan los keyup: se sueltan todas las teclas.
   const reset = () => {
    held.clear();
    releaseMovement();
   };
 
-  // Zoom: rueda del ratón (o dos dedos en el panel táctil) sobre la escena, y
-  // pellizco con dos dedos en pantallas táctiles. Los límites están en state.js.
   const onScene = (target) => target instanceof Element && !target.closest(".modal, .sheet, .overlay, button, a");
   const onWheel = (event) => {
    if (ui.open || !onScene(event.target)) return;

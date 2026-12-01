@@ -1,14 +1,3 @@
-# Convierte los sonidos de Envato (assets-externos/sonidos) en los MP3 ligeros
-# que usa la web (public/sounds) y escribe sus datos en src/audio/sampleData.json.
-#
-#   /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/assets/sounds.py
-#
-# Se usa el módulo de audio de Blender (`aud`) porque en el equipo no hay ffmpeg.
-#
-# Bucles: se recorta un tramo y se funde su cola con su principio, de modo que
-# el contenido es periódico. El archivo lleva además un margen repetido antes y
-# después del periodo: así el bucle (loopStart → loopStart + periodo) no depende
-# del silencio que el codificador MP3 añade al principio y al final.
 
 import glob
 import json
@@ -22,7 +11,7 @@ SOURCE = os.path.join(ROOT, "assets-externos", "sonidos")
 OUT = os.path.join(ROOT, "public", "sounds")
 DATA = os.path.join(ROOT, "src", "audio", "sampleData.json")
 RATE = 44100
-LEAD = 0.25  # margen repetido a cada lado del periodo de un bucle, en segundos
+LEAD = 0.25
 
 
 def find(pattern):
@@ -61,7 +50,6 @@ def fade(data, fade_in=0.004, fade_out=0.03):
 
 
 def limit(data, ceiling=0.94):
-    # Limitador suave: por debajo de 0,7 no toca nada.
     knee = 0.7
     over = np.abs(data) > knee
     out = data.copy()
@@ -79,8 +67,6 @@ def to_rms(data, rms):
 
 
 def seamless(data, period, blend):
-    # `data` dura al menos periodo + mezcla. La cola se funde con el principio
-    # (potencia constante) y queda un tramo de `period` s que se repite sin corte.
     p, b = int(period * RATE), int(blend * RATE)
     body = data[:p].copy()
     tail = data[p : p + b]
@@ -91,7 +77,6 @@ def seamless(data, period, blend):
 
 
 def onsets(track, gap=0.3):
-    # Golpes de una pista de pasos: máximos de la envolvente separados `gap` s.
     win = int(0.01 * RATE)
     envelope = np.sqrt(np.convolve(track[:, 0] ** 2, np.ones(win) / win, mode="same"))
     threshold = envelope.max() * 0.35
@@ -135,18 +120,15 @@ def loop(name, pattern, start, period, blend, rms, bitrate, stereo=False):
     emit(name, to_rms(data, rms), bitrate, loop=[LEAD, round(LEAD + period, 4)])
 
 
-# ── Bucles ────────────────────────────────────────────────────────────────────
 loop("cascada", "small-waterfall-loop/*.wav", 20, 11, 1.5, 0.11, 80)
 loop("arroyo", "stream-water-gentle-flowing-loop/*.wav", 3, 13, 1.5, 0.085, 80)
 loop("mar", "calm-sea-waves-loop/*.wav", 44, 34, 3, 0.085, 64)
 loop("pajaros", "forest-spring-birds-ambience-loop/*.wav", 6, 36, 3, 0.07, 96, stereo=True)
 loop("grillos", "crickets-at-night-loop/**/*.wav", 30, 15, 2, 0.075, 64)
 
-# ── Pasos sobre hierba: 16 muestras en un solo archivo, una por casilla ──────
 SLOT = 0.7
 steps = [mono(read(path)) for path in sorted(glob.glob(os.path.join(SOURCE, "footsteps-grass", "Footsteps Grass [0-9]*.wav")), key=lambda p: int(p.split(" ")[-1][:-4]))]
 for path in sorted(glob.glob(os.path.join(SOURCE, "footsteps-grass", "Footsteps Grass Loop *.wav"))):
-    # De cada pista continua, un paso suelto: el segundo golpe que se detecta.
     track = mono(read(path))
     marks = onsets(track)
     at = marks[1] if len(marks) > 1 else marks[0]
@@ -155,7 +137,6 @@ if len(steps) != 16:
     raise SystemExit(f"Se esperaban 16 pasos y hay {len(steps)}")
 sheet = np.zeros((int(SLOT * RATE) * len(steps), 1), dtype=np.float32)
 for index, step in enumerate(steps):
-    # Cada paso empieza en su golpe (se quita el silencio inicial) y se apaga a los 0,55 s.
     loud = np.nonzero(np.abs(step[:, 0]) > np.abs(step).max() * 0.06)[0]
     step = step[max(0, loud[0] - int(0.004 * RATE)) :][: int(0.55 * RATE)]
     step = fade(to_peak(step, 0.8), 0.003, 0.12)
@@ -163,7 +144,6 @@ for index, step in enumerate(steps):
     sheet[a : a + len(step)] = step
 emit("pasos-hierba", sheet, 96, slots=len(steps), slot=SLOT, lead=0.06, length=0.56)
 
-# ── Golpes sueltos ────────────────────────────────────────────────────────────
 def shot(name, pattern, bitrate=80, start=0, length=None, peak=0.9, fade_in=0.003, fade_out=0.05, keep_stereo=False, trim=True):
     data = read(find(pattern))
     if not keep_stereo:

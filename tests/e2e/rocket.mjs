@@ -1,10 +1,3 @@
-// Despegue: la nave no cambia de tamaño, el césped no se rompe (el parche no
-// cambia de tamaño y solo se agita con el empuje), la cámara sigue al cohete
-// y hay humo, polvo y chispas. Al subir, el mundo se curva de verdad hasta
-// cerrarse en un planeta pequeño: el planeta ES la isla (ocupa casi todo el
-// hemisferio que se ve, con su mar alrededor), con la nave delante, la luna y
-// los otros dos mundos, cerrados, a lo lejos. Al aterrizar, el camino inverso.
-// Saca la serie de fotogramas.
 import { open, check, wait } from "./common.mjs";
 import { PAD } from "../../src/worlds/living/layout.js";
 
@@ -45,7 +38,6 @@ const far = samples.map((one) => one.distance);
 check(far.every((value, i) => i === 0 || value >= far[i - 1] - 0.01) && far[far.length - 1] > 15, `y se aleja cada vez más, sin saltos (${far.map((value) => value.toFixed(0)).join(" → ")} veces la distancia de juego)`);
 const heights = samples.map((one) => one.y);
 check(heights[1] - heights[0] < heights[3] - heights[2] && heights[4] > 4, `acelera poco a poco (alturas: ${heights.slice(0, 6).map((h) => h.toFixed(1)).join(" → ")} m)`);
-// El mundo se curva sin saltos: de plano a esfera cerrada, siempre a más.
 const bends = samples.map((one) => one.bend);
 check(before.bend === 0 && bends.every((value, i) => i === 0 || value >= bends[i - 1]) && bends.some((value) => value > 0.05 && value < 0.95) && bends[bends.length - 1] === 1, `el suelo plano se va curvando hasta cerrarse en esfera, sin corte (${bends.map((value) => value.toFixed(2)).join(" → ")})`);
 await wait(3200);
@@ -53,9 +45,6 @@ now = await probe();
 check(now.phase === "orbit" && now.y > 35, `y llega a la órbita (a ${now.y.toFixed(0)} m)`);
 await t.shot("despegue-12-orbita");
 
-// En órbita se ve un planeta, y el planeta es la isla: el mundo entero curvado
-// en una esfera pequeña que cabe en la pantalla, con la isla cubriendo casi
-// todo el hemisferio visible y su mar alrededor.
 const orbit = await t.evaluate(() => {
  const w = window.__world, s = w.space;
  const seen = {};
@@ -64,7 +53,6 @@ const orbit = await t.evaluate(() => {
  w.scene.traverse((o) => o.isLight && o.castShadow && shadows.push(o.shadow.autoUpdate));
  let culled = 0;
  w.scene.traverse((o) => { if (o.isMesh && o.frustumCulled) culled += 1; });
- // Puntos de la costa (a 50 m de la plataforma, en ocho rumbos), ya curvados.
  const coast = [];
  for (let i = 0; i < 8; i++) coast.push(s.bendPoint(Math.cos((i * Math.PI) / 4) * 50, 0, Math.sin((i * Math.PI) / 4) * 50));
  return { visible: s.group.visible, radius: s.radius, names: s.names, open: s.open, seen, fog: w.scene.fog.density, shadows, culled, coast, bend: w.rig.bend };
@@ -80,15 +68,12 @@ const inside = (x, y) => x > 0 && x < 1440 && y > 0 && y < 900;
 const wide = Math.hypot(rim[0][0] - rim[1][0], rim[0][1] - rim[1][1]);
 check(rim.every(([x, y]) => inside(x, y)) && wide > 380, `el planeta cabe entero en la pantalla y la llena (${wide.toFixed(0)} px de lado a lado)`);
 check(inside(poleX, poleY) && Math.hypot(poleX - 720, poleY - 450) < wide * 0.4, `la plataforma es su polo, hacia el centro de la vista (en ${poleX.toFixed(0)}, ${poleY.toFixed(0)})`);
-// La isla llega cerca del borde del disco por todos los lados: lo que queda fuera es un anillo de mar.
 const reach = [];
 for (const [x, y, z] of orbit.coast) {
  const [sx, sy] = await t.screen(x, y, z);
  reach.push(Math.hypot(sx - centreX, sy - centreY) / (wide / 2));
 }
-// (El radio del disco se mide en el plano del centro; lo que queda del lado de la cámara se proyecta algo más afuera.)
 check(Math.min(...reach) > 0.55 && Math.max(...reach) < 1.08,`la isla cubre casi todo el hemisferio visible: su costa queda entre el ${(Math.min(...reach) * 100).toFixed(0)} % y el ${(Math.max(...reach) * 100).toFixed(0)} % del radio del disco`);
-// Y se dibuja de verdad ahí: en el centro del disco hay tierra o mar, no cielo.
 const lit = await t.evaluate(async (points) => {
  const shot = await new Promise((resolve) => requestAnimationFrame(() => resolve(document.querySelector("canvas").toDataURL("image/png"))));
  const image = new Image();
@@ -101,13 +86,11 @@ const lit = await t.evaluate(async (points) => {
 }, [[centreX - wide * 0.2, centreY], [centreX, centreY + wide * 0.44], [centreX - wide * 0.44, centreY], [40, 450]]);
 check(lit[0] > 120 && lit[1] > 60 && lit[2] > 60 && lit[3] < 60, `dentro del disco hay planeta hasta el borde y fuera, cielo (brillo ${lit.join(" · ")})`);
 check(await onScreen(), "la nave se ve delante del planeta");
-// Los rótulos no la tapan: la nave queda en el centro y «Aterrizar», debajo de ella.
 {
  const at = await probe();
  const [shipX, shipY] = await t.screen(at.x, at.y, at.z);
  const [hx, hy, hz] = (await t.hintAt()) ?? [0, 0, 0];
  const [hintX, hintY] = await t.screen(hx, hy, hz);
- // (El aviso «En órbita», mientras dura, va por encima de ella.)
  const above = await t.evaluate(() => {
   const w = window.__world, toast = w.ui3d.toasts.find((one) => one.text === "En órbita");
   if (!toast?.at) return null;
@@ -129,15 +112,12 @@ const sky = await t.evaluate(() => {
 const bodies = Object.values(sky).flat();
 check(sky["luna de la órbita"]?.length === 1 && bodies.length === 5 && bodies.every((b) => b.front && inside(b.x, b.y) && b.opacity > 0.95), `la luna y los otros dos mundos, con su rótulo, están en la pantalla (${bodies.map((b) => `${b.x},${b.y}`).join(" · ")})`);
 check(orbit.names.length === 2 && orbit.names.every((name) => /\S/.test(name)) && orbit.open.join() === "twisted,cosmic", `los otros dos mundos llevan su nombre y los dos se pueden elegir como destino: The Twisted Moon y The Cosmic Lab (${orbit.names.join(", ")}; abiertos: ${orbit.open.join(", ")})`);
-// Gira despacio: la cámara rodea el planeta.
 const yaw0 = await t.evaluate(() => window.__world.rig.yaw);
 await wait(2000);
 const yaw1 = await t.evaluate(() => window.__world.rig.yaw);
 check(yaw1 - yaw0 > 0.03 && yaw1 - yaw0 < 0.2 && (await onScreen()), `el planeta gira despacio y la nave sigue delante (${((yaw1 - yaw0) / 2).toFixed(3)} rad/s)`);
 await t.shot("despegue-12b-orbita");
-// Aterrizar deja todo como estaba.
 await t.page.keyboard.press("KeyE");
-// El camino inverso: baja, la cámara vuelve a acercarse y el planeta vuelve a ser la isla.
 const down = [];
 for (let i = 0; i < 6; i++) {
  await wait(900);

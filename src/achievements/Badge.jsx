@@ -1,6 +1,3 @@
-// Insignias de los logros: dibujos propios en SVG. Todas comparten el marco
-// hexagonal y cada una tiene su figura, trazada sobre una rejilla de 24 × 24.
-
 const GROUP_COLORS = {
  Exploración: "#2bb673",
  Baloncesto: "#ff6b2c",
@@ -12,7 +9,6 @@ const GROUP_COLORS = {
 };
 
 const GLYPHS = {
- // Una rueda dentada.
  "cuatro-engranajes": (
   <>
    <circle cx="12" cy="12" r="5.2" fill="none" />
@@ -20,7 +16,6 @@ const GLYPHS = {
    <path d="M12 3v3.2M12 17.8V21M3 12h3.2M17.8 12H21M5.6 5.6l2.3 2.3M16.1 16.1l2.3 2.3M18.4 5.6l-2.3 2.3M7.9 16.1l-2.3 2.3" fill="none" />
   </>
  ),
- // Esfera de reloj con sus agujas.
  relojero: (
   <>
    <circle cx="12" cy="12" r="8.5" fill="none" />
@@ -28,7 +23,6 @@ const GLYPHS = {
    <circle cx="12" cy="12" r="1.2" />
   </>
  ),
- // Dos huellas de bota.
  "primeros-pasos": (
   <>
    <rect x="5" y="9.5" width="5" height="9" rx="2.5" />
@@ -37,7 +31,6 @@ const GLYPHS = {
    <rect x="14" y="12" width="5" height="2.5" rx="1.2" />
   </>
  ),
- // Brújula.
  explorador: (
   <>
    <circle cx="12" cy="12" r="9" fill="none" />
@@ -45,7 +38,6 @@ const GLYPHS = {
    <path d="M12 3v2M12 19v2M3 12h2M19 12h2" fill="none" />
   </>
  ),
- // Ventana de proyecto con un cursor.
  "primer-contacto": (
   <>
    <rect x="3" y="4" width="18" height="13" rx="2" fill="none" />
@@ -53,14 +45,12 @@ const GLYPHS = {
    <path d="M12 11l6.5 6.5-3 .5 1.6 3.4-1.8.8-1.6-3.4-2 2.2z" />
   </>
  ),
- // Aro con red.
  "primer-enceste": (
   <>
    <ellipse cx="12" cy="7" rx="8" ry="2.6" fill="none" />
    <path d="M4.5 8l3 12M19.5 8l-3 12M9 9.5l1.5 10.5M15 9.5l-1.5 10.5M7.5 20h9M6 13.5h12" fill="none" />
   </>
  ),
- // Punto de mira sobre el balón.
  francotirador: (
   <>
    <circle cx="12" cy="12" r="6.5" fill="none" />
@@ -68,21 +58,18 @@ const GLYPHS = {
    <path d="M12 2v5M12 17v5M2 12h5M17 12h5" fill="none" />
   </>
  ),
- // Balón en llamas.
  "mano-caliente": (
   <>
    <path d="M12 2c1 3.5 5.5 5 5.5 10.5a5.5 5.5 0 01-11 0c0-2 1-3.2 2-4.2.2 1.7 1 2.5 1.8 2.7C10 8 10.5 4.5 12 2z" />
    <circle cx="12" cy="14.5" r="2.2" fill="var(--badge)" stroke="none" />
   </>
  ),
- // Mano del defensor y el balón pasando por encima.
  "contra-todo-pronostico": (
   <>
    <circle cx="16.5" cy="5.5" r="3.2" />
    <path d="M6 22V12M6 12V8M9 22v-9.5M9 12.5V7M12 22v-8.5M12 13.5V9M3.5 22v-6" fill="none" strokeWidth="2.4" />
   </>
  ),
- // Portería con el balón dentro.
  "primer-gol": (
   <>
    <path d="M3 20V6h18v14" fill="none" strokeWidth="2.2" />
@@ -90,7 +77,6 @@ const GLYPHS = {
    <circle cx="12.5" cy="15.5" r="3" />
   </>
  ),
- // Poste y balón rebotando.
  "al-palo": (
   <>
    <path d="M7 22V3h13" fill="none" strokeWidth="2.6" />
@@ -98,7 +84,6 @@ const GLYPHS = {
    <path d="M18 15.5l2.5 2M17.5 18.5l1.5 3M20 12.5l2.5.5" fill="none" />
   </>
  ),
- // Portería con dianas en las escuadras.
  dianas: (
   <>
    <path d="M2.5 21V5h19v16" fill="none" strokeWidth="2" />
@@ -110,7 +95,6 @@ const GLYPHS = {
    <circle cx="12" cy="17" r="0.8" />
   </>
  ),
- // Diana con tres marcas.
  especialista: (
   <>
    <circle cx="12" cy="12" r="9" fill="none" />
@@ -120,7 +104,6 @@ const GLYPHS = {
    <circle cx="16.5" cy="15" r="1.3" />
   </>
  ),
- // Huella de perro.
  "mejor-amigo": (
   <>
    <ellipse cx="12" cy="15.5" rx="4.6" ry="3.8" />
@@ -130,7 +113,6 @@ const GLYPHS = {
    <ellipse cx="18.4" cy="10.6" rx="1.9" ry="2.5" />
   </>
  ),
- // Casco de astronauta y cabeza de perro, juntos.
  "companeros-de-aventura": (
   <>
    <circle cx="8.5" cy="10" r="5.5" fill="none" />
@@ -139,7 +121,6 @@ const GLYPHS = {
    <path d="M4 21c1-3 8-3 9 0" fill="none" />
   </>
  ),
- // Cohete.
  "viajero-espacial": (
   <>
    <path d="M12 2c3.5 3 4.5 7 4 12H8c-.5-5 .5-9 4-12z" />
@@ -148,7 +129,6 @@ const GLYPHS = {
    <circle cx="12" cy="8.5" r="1.7" fill="var(--badge)" stroke="none" />
   </>
  ),
- // Tres planetas en una órbita.
  "explorador-galactico": (
   <>
    <ellipse cx="12" cy="12" rx="10" ry="4.5" fill="none" transform="rotate(-20 12 12)" />
@@ -157,7 +137,6 @@ const GLYPHS = {
    <circle cx="19.5" cy="8.5" r="2" />
   </>
  ),
- // Libros, uno sacado: el que abre el pasadizo.
  "entre-libros": (
   <>
    <rect x="3" y="6" width="4" height="15" rx="1" />
@@ -166,7 +145,6 @@ const GLYPHS = {
    <path d="M2 21.5h20" fill="none" />
   </>
  ),
- // Disco de vinilo con el brazo.
  melomano: (
   <>
    <circle cx="11" cy="13" r="8.5" fill="none" />
@@ -175,7 +153,6 @@ const GLYPHS = {
    <path d="M21 3v7l-5.5 4" fill="none" strokeWidth="2" />
   </>
  ),
- // Cuadro enmarcado.
  "amante-del-arte": (
   <>
    <rect x="3" y="5" width="18" height="15" rx="1.5" fill="none" strokeWidth="2.2" />
@@ -184,7 +161,6 @@ const GLYPHS = {
    <path d="M12 5V2.5" fill="none" />
   </>
  ),
- // Matraz burbujeando.
  "mente-inquieta": (
   <>
    <path d="M9.5 3h5M10.5 3v6L5 19.5A1.5 1.5 0 006.3 22h11.4a1.5 1.5 0 001.3-2.5L13.5 9V3" fill="none" />
@@ -193,7 +169,6 @@ const GLYPHS = {
    <circle cx="20" cy="9" r="0.9" />
   </>
  ),
- // Reloj marcando las doce, con luna.
  "medianoche-magica": (
   <>
    <circle cx="11" cy="13" r="8.5" fill="none" />
@@ -202,7 +177,6 @@ const GLYPHS = {
    <path d="M21.5 2.5a3.5 3.5 0 01-4 4.5 3.5 3.5 0 004-4.5z" />
   </>
  ),
- // Núcleo con tres órbitas.
  "energia-cosmica": (
   <>
    <circle cx="12" cy="12" r="2.6" />
@@ -211,7 +185,6 @@ const GLYPHS = {
    <ellipse cx="12" cy="12" rx="10" ry="4" fill="none" transform="rotate(120 12 12)" />
   </>
  ),
- // Constelación.
  mitologo: (
   <>
    <path d="M3.5 17l5-9 5.5 4 6.5-8M14 12l2.5 8.5" fill="none" strokeWidth="1" />
@@ -224,7 +197,6 @@ const GLYPHS = {
  ),
 };
 
-// `locked`: en gris, con la figura atenuada.
 export function Badge({ achievement, locked = false, size = 72 }) {
  const color = locked ? "#3a3648" : (GROUP_COLORS[achievement.group] ?? "#ff6b2c");
  return (

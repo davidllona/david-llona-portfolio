@@ -9,12 +9,6 @@ import { uniforms } from "../../experience/theme";
 import { clockwork } from "./clockwork";
 import { BELL, FIREFLIES, height } from "./layout";
 
-// La vida de The Twisted Moon: luciérnagas amarillas por toda la isla y
-// murciélagos que dan vueltas, lejos, alrededor de la torre. Todo lo mueve el
-// sombreador: no hay nada que actualizar en cada fotograma salvo los ejes de
-// la cámara (las luciérnagas son manchas de cara a ella).
-
-// Manchas de cara a la cámara, una por copia, en una sola llamada de dibujo.
 function billboards(count, attributes) {
  const plane = new THREE.PlaneGeometry(1, 1);
  const geometry = new THREE.InstancedBufferGeometry();
@@ -36,10 +30,7 @@ function useCameraBasis() {
  return basis;
 }
 
-// ── Luciérnagas ─────────────────────────────────────────────────────────────
-// Cada una ronda su sitio dibujando lazos lentos, sube y baja, y se enciende y
-// se apaga a su ritmo. Amarillas, por encima del umbral del resplandor.
-const NEAR = 3; // m: más cerca de la cámara que esto, no se ven
+const NEAR = 3;
 export function Fireflies() {
  const glow = useMemo(() => createGlowTexture(), []);
  const basis = useCameraBasis();
@@ -56,11 +47,8 @@ export function Fireflies() {
   one.userData.flat = true;
   const t = uniforms.uTime.mul(0.35).add(attribute("phase", "float"));
   const wander = vec3(sin(t.mul(1.3)).mul(0.9).add(sin(t.mul(0.47)).mul(0.6)), sin(t.mul(0.9)).mul(0.35), cos(t.mul(1.1)).mul(0.8).add(cos(t.mul(0.33)).mul(0.6)));
-  // Parpadeo: la mayor parte del tiempo, encendida; cada pocos segundos se apaga un momento.
   const blink = fract(t.mul(0.21));
   const on = float(1).sub(blink.sub(0.82).max(0).mul(9).min(1)).mul(0.6).add(sin(t.mul(7)).mul(0.1)).add(0.3);
-  // Pequeñas y casi sin halo: un punto de luz, no una bola. Y cerca de la
-  // cámara (a menos de 3 m) se apagan: no hay «polvo en la lente».
   const size = float(0.17);
   const centre = bendWorld(attribute("origin", "vec3").add(wander));
   one.positionNode = centre.add(basis.right.mul(positionGeometry.x.mul(size))).add(basis.up.mul(positionGeometry.y.mul(size)));
@@ -79,16 +67,10 @@ export function Fireflies() {
  return <mesh name="luciérnagas" geometry={geometry} material={material} frustumCulled={false} renderOrder={5} />;
 }
 
-// ── Murciélagos ─────────────────────────────────────────────────────────────
-// Siluetas oscuras y pequeñas que dan vueltas alrededor de lo alto de la torre,
-// cada una a su radio, altura y velocidad, aleteando.
 const BATS = 9;
 function createBat() {
- // Cuerpo y dos alas, mirando hacia +X (la dirección en que vuela).
  const positions = [
-  // Cuerpo
   0.14, 0, 0, -0.12, 0.03, 0, -0.12, -0.03, 0,
-  // Ala izquierda (+Z) y derecha (−Z), festoneadas
   0.06, 0, 0, -0.06, 0, 0, 0.02, 0.02, 0.36,
   -0.06, 0, 0, -0.1, 0.02, 0.3, 0.02, 0.02, 0.36,
   0.06, 0, 0, 0.02, 0.02, -0.36, -0.06, 0, 0,
@@ -120,13 +102,10 @@ export function Bats() {
   const one = new MeshBasicNodeMaterial({ color: "#150f22", side: THREE.DoubleSide });
   one.userData.flat = true;
   const angle = attribute("phase", "float").add(uniforms.uTime.mul(attribute("speed", "float")));
-  // (Al arrancar el reloj se espantan: el corro se abre y sube, y luego vuelven.)
   const r = attribute("ring", "float").mul(clockwork.scatter.mul(1.9).add(1));
-  // Aleteo: la punta del ala sube y baja.
   const p = positionGeometry;
   const flap = sin(uniforms.uTime.mul(13).add(attribute("phase", "float").mul(3))).mul(abs(p.z)).mul(0.9);
   const local = vec3(p.x, p.y.add(flap), p.z).mul(2.2);
-  // Mira hacia donde vuela (la tangente del círculo).
   const sign = attribute("speed", "float").sign();
   const yaw = angle.add(sign.mul(Math.PI / 2));
   const turned = vec3(local.x.mul(cos(yaw)).add(local.z.mul(sin(yaw))), local.y, local.z.mul(cos(yaw)).sub(local.x.mul(sin(yaw))));

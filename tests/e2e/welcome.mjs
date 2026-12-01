@@ -1,16 +1,3 @@
-// La pantalla previa al aterrizaje (el islote nocturno). Comprueba:
-//  · que la pantalla de carga no se retira hasta que el planeta está listo, de
-//    modo que al verse la portada ya se puede entrar;
-//  · la indicación de entrada (texto y flecha de galones, sin botón), y que se
-//    entra con un clic en ella, en cualquier parte y con Enter;
-//  · el tiempo entre el clic y la respuesta (objetivo: < 100 ms): desde el
-//    objetivo 27, el astronauta salta primero de la hamaca y el descenso empieza
-//    al acabar el salto (la entrada se alarga, como mucho, medio segundo);
-//  · la luna (mayor, gira), el planeta de destino (gira), luciérnagas, polvo y
-//    estrellas fugaces cada 4–8 s.
-// Y saca capturas: escritorio, móvil, ocho fotogramas seguidos con flecha,
-// estrella fugaz y planeta, y recortes de la luna y del planeta.
-//   node tests/e2e/welcome.mjs [etiqueta]
 import puppeteer from "puppeteer-core";
 import { CHROME, GPU_ARGS } from "../chrome.mjs";
 import { BASE, check as report, out, wait } from "./common.mjs";
@@ -25,8 +12,6 @@ const browser = await puppeteer.launch({ executablePath: CHROME, headless: "new"
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 
-// Abre la página y vigila, desde antes de que arranque, el instante en que la
-// pantalla de carga empieza a retirarse y cómo estaba la entrada en ese momento.
 async function open(viewport, { watch = true } = {}) {
  const page = await browser.newPage();
  await page.setViewport(viewport);
@@ -38,7 +23,6 @@ async function open(viewport, { watch = true } = {}) {
    localStorage.clear();
    localStorage.setItem("woody-consejos", "off");
   } catch {
-   // Sin almacenamiento no hay nada que limpiar.
   }
   if (!watch) return;
   window.__leave = null;
@@ -55,24 +39,17 @@ async function open(viewport, { watch = true } = {}) {
  return { page, logs };
 }
 
-// Mide, dentro de la página, lo que pasa entre el gesto de entrar y el inicio
-// del descenso: el instante del evento, el primer fotograma en que la cámara ya
-// ha empezado a bajar (`rig.intro` < 1) y la tarea más larga de ese tramo.
 const armLatency = (page) =>
  page.evaluate(() => {
   const w = window.__world;
   const result = (window.__latency = { event: null, moved: null, descent: null, frames: [], tasks: [] });
-  // Las tareas largas se anotan todas: el navegador las comunica con retraso.
   new PerformanceObserver((list) => list.getEntries().forEach((entry) => result.tasks.push([entry.startTime, entry.duration]))).observe({ entryTypes: ["longtask"] });
   const onGesture = (event) => {
    if (result.event !== null || (event.type === "keydown" && event.key !== "Enter")) return;
    result.event = event.timeStamp;
-   // (El reloj se lee al ejecutarse el fotograma: la marca que pasa el navegador
-   // es la del inicio del fotograma y no cuenta lo que el hilo estuviera ocupado.)
    const frame = () => {
     const now = performance.now();
     result.frames.push(now);
-    // Responde: el astronauta salta de la hamaca (o, sin hamaca, la cámara baja).
     if (result.moved === null && (w.rig.intro < 1 || w.hammock?.lying === false)) result.moved = now;
     if (result.descent === null && w.rig.intro < 1) result.descent = now;
     if (result.frames.length < 40 || result.descent === null) requestAnimationFrame(frame);
@@ -82,9 +59,6 @@ const armLatency = (page) =>
   window.addEventListener("click", onGesture, true);
   window.addEventListener("keydown", onGesture, true);
  });
-// Devuelve: ms hasta el primer fotograma en que la cámara ya baja; la tarea
-// larga (si la hay) que cae antes de ese fotograma; y, ya en pleno descenso, el
-// mayor hueco entre fotogramas y la mayor tarea del primer medio segundo.
 async function latency(page) {
  await page.waitForFunction(() => window.__latency.frames.length >= 40 && window.__latency.descent !== null, { timeout: 8000 });
  await wait(300);
@@ -99,13 +73,12 @@ async function latency(page) {
 }
 const told = (r) => `${r.ms.toFixed(0)} ms; el descenso, a los ${r.descent.toFixed(0)} (ninguna tarea larga antes de ese fotograma: ${r.blocking === 0}; después, mayor hueco entre fotogramas en el primer medio segundo: ${r.gap.toFixed(0)} ms${r.after.length ? `; tareas largas ya en descenso: ${r.after.join(", ")}` : ""})`;
 
-// ── Escritorio: la carga espera al planeta; la indicación; el cielo ──────────
 {
  const { page, logs } = await open(DESKTOP);
  const leave = await page.evaluate(() => window.__leave);
  check(leave?.enabled && leave.player, `la pantalla de carga no empieza a retirarse hasta que se puede entrar: en ese instante (${leave?.at.toFixed(0)} ms) la entrada está habilitada (${leave?.enabled}) y el planeta montado (${leave?.player})`);
  check(leave?.text === "Haz clic para aterrizar" && leave.arrow, `y la portada nunca muestra «Preparando el planeta…»: lo primero que se lee es «${leave?.text}», con la flecha`);
- await wait(900); // el fundido de la carga
+ await wait(900);
 
  const hint = await page.evaluate(() => {
   const enter = document.querySelector(".overlay__enter");
@@ -129,14 +102,12 @@ const told = (r) => `${r.ms.toFixed(0)} ms; el descenso, a los ${r.descent.toFix
  check(hint.background === "rgba(0, 0, 0, 0)" && hint.shadow === "none", `ya no hay botón naranja en forma de píldora: la indicación no tiene fondo (${hint.background}) ni sombra (${hint.shadow})`);
  check(hint.chevrons === 3 && hint.below && hint.stroke === "rgb(255, 107, 44)" && hint.animation === "landing-fall" && new Set(hint.delays).size === 3, `debajo del texto, tres galones naranjas (${hint.stroke}) que bajan en bucle con desvanecido, uno cada medio segundo (${hint.delays.join(", ")})`);
  check(hint.halo === "landing-halo", "y un halo suave detrás, que late");
- // Los galones se mueven: su posición y opacidad cambian entre dos lecturas.
  const sample = () => page.evaluate(() => [...document.querySelectorAll(".landing__chevron")].map((one) => `${one.getBoundingClientRect().top.toFixed(1)}/${(+getComputedStyle(one).opacity).toFixed(2)}`).join(" "));
  const first = await sample();
  await wait(350);
  const second = await sample();
  check(first !== second, `la flecha se mueve (y/opacidad de cada galón: ${first} → ${second})`);
 
- // El cielo: luna, planeta, luciérnagas, polvo.
  const sky = () =>
   page.evaluate(() => {
    const w = window.__world;
@@ -165,7 +136,6 @@ const told = (r) => `${r.ms.toFixed(0)} ms; el descenso, a los ${r.descent.toFix
  await cut("luna", a.moon, 1.5);
  await cut("planeta", a.globe, 1.9);
 
- // Estrellas fugaces: se cuentan las que salen en 25 s y se mide cada cuánto.
  const seen = [];
  const started = Date.now();
  let last = (await sky()).shooting;
@@ -180,7 +150,6 @@ const told = (r) => `${r.ms.toFixed(0)} ms; el descenso, a los ${r.descent.toFix
  const gaps = seen.slice(1).map((time, i) => time - seen[i]);
  check(seen.length >= 3 && gaps.every((gap) => gap > 3.7 && gap < 8.4), `estrellas fugaces cada 4–8 s: ${seen.length} en 25 s, separadas ${gaps.map((gap) => gap.toFixed(1)).join(", ")} s`);
 
- // Ocho fotogramas seguidos, empezando justo cuando sale una estrella fugaz.
  await page.waitForFunction((count) => window.__world.shooting.count > count, { timeout: 12000, polling: "raf" }, last);
  let starSeen = 0;
  for (let i = 0; i < 8; i++) {
@@ -192,7 +161,6 @@ const told = (r) => `${r.ms.toFixed(0)} ms; el descenso, a los ${r.descent.toFix
  check(starSeen >= 3, `la estrella fugaz está en vuelo en ${starSeen} de los 8 fotogramas`);
  check(logs.length === 0, logs.length ? `consola: ${logs.join(" | ")}` : "sin errores ni avisos en consola");
 
- // Clic sobre la indicación (pulsación de 90 ms, como la de una persona).
  await armLatency(page);
  await page.click(".overlay__enter", { delay: 90 });
  const clicked = await latency(page);
@@ -200,11 +168,7 @@ const told = (r) => `${r.ms.toFixed(0)} ms; el descenso, a los ${r.descent.toFix
  await page.close();
 }
 
-// ── Cero espera: clic nada más verse la portada, en cualquier parte, y Enter ──
 const times = [];
-// Una persona tarda unos 60–120 ms entre pulsar y soltar; ahí se crea el contexto
-// de audio (~80 ms la primera vez), antes de que llegue el clic. El último caso
-// es el peor posible: pulsar y soltar en el mismo instante, como hace un programa.
 for (const [how, act] of [
  ["clic en cualquier parte, nada más retirarse la carga", (page) => page.mouse.click(1100, 300, { delay: 90 })],
  ["tecla Enter, nada más retirarse la carga", (page) => page.keyboard.press("Enter")],
@@ -223,7 +187,6 @@ for (const [how, act] of [
 }
 console.log(`     tiempos medidos entre el gesto y la respuesta (inicio del descenso): ${times.map((ms) => ms.toFixed(0)).join(", ")} ms`);
 
-// ── Móvil vertical ───────────────────────────────────────────────────────────
 {
  const page = await browser.newPage();
  await page.setUserAgent("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1");

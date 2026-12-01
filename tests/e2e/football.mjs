@@ -1,8 +1,3 @@
-// Fútbol jugable, de principio a fin: entrar con E, chutar con el ratón, y un
-// tiro de cada clase con su resultado real —gol, poste, larguero, fuera, alto,
-// corto, parada del portero, bloqueo de la barrera, diana—, el marcador, el
-// reinicio, los logros, los sonidos y la salida. Guarda fotogramas de todo.
-//   node tests/e2e/football.mjs
 import { open, check, wait } from "./common.mjs";
 import { PITCH } from "../../src/worlds/living/layout.js";
 
@@ -19,11 +14,8 @@ const state = () =>
   const b = match.ball.position;
   return { active: match.active, phase: match.phase, mode: match.mode, stats: { ...match.stats }, ball: [b.x, b.y, b.z], power: match.power, wall: match.wall.map((one) => ({ on: one.on, y: one.y })), keeper: { on: match.keeper.on, z: match.keeper.z, lean: match.keeper.lean } };
  });
-// Chuta con los valores dados (sin la dispersión aleatoria) y espera el resultado.
-// Devuelve lo que pasó y saca fotogramas por el camino.
 async function shoot(name, shot, { frames = 5, every = 230, keeper = false } = {}) {
  await page.waitForFunction(() => window.__world.football.match.phase === "aim", { timeout: 9000 });
- // Sin portero (o con uno infalible), para que el resultado dependa solo del tiro.
  await t.evaluate((keeper) => window.__world.football.setKeeper(Boolean(keeper), keeper || 0.7), keeper);
  await t.evaluate(() => {
   const w = window.__world;
@@ -61,7 +53,6 @@ async function shoot(name, shot, { frames = 5, every = 230, keeper = false } = {
  });
 }
 
-// ── Entrar con E ─────────────────────────────────────────────────────────────
 await t.put(GOAL.x + 9.5, cz + 1.2, { settle: 1300 });
 check(/Jugar al fútbol/.test((await t.hint()) ?? ""), `junto al campo aparece la indicación: "${await t.hint()}"`);
 await t.shot("futbol-0-fuera");
@@ -78,12 +69,10 @@ check(s.active && s.phase === "aim" && cam.frozen && cam.hud, "E entra en el jue
 check(cam.behind > 2.5, `la cámara de lanzamiento se pone a la espalda del balón, mirando a la portería (${cam.behind.toFixed(1)} m por detrás)`);
 check(cam.flat === 0, "no hay marcador 2D en pantalla: el único es el de madera del campo");
 {
- // El marcador de madera: entero dentro de la pantalla y con los rótulos completos.
  const board = await t.evaluate(() => ({ shown: window.__world.football.board(), corners: window.__world.football.boardCorners() }));
  const corners = [];
  for (const corner of board.corners) corners.push(await t.screen(...corner));
  const inside = corners.every(([x, y]) => x > 0 && x < 1440 && y > 56 && y < 900);
- // …y sin que lo tapen los botones del juego (arriba a la izquierda) ni el menú (arriba).
  const bar = await t.evaluate(() => { const r = document.querySelector(".football__top").getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom]; });
  const left = Math.min(...corners.map(([x]) => x)), top = Math.min(...corners.map(([, y]) => y));
  check(left > bar[1] || top > bar[3], `los botones del juego no lo tapan (botones hasta x ${bar[1].toFixed(0)}; el marcador empieza en x ${left.toFixed(0)})`);
@@ -92,7 +81,6 @@ check(cam.flat === 0, "no hay marcador 2D en pantalla: el único es el de madera
  check(labels.join("|") === "INTENTOS|GOLES|PUNTOS|QUEDAN" && board.shown.widest <= board.shown.room, `sus rótulos caben enteros en su casilla (${labels.join(" · ")}; el más ancho mide ${board.shown.widest.toFixed(0)} de ${board.shown.room.toFixed(0)} px, letra de ${board.shown.labelSize} px)`);
  check(board.shown.title === "PENALTIS" && board.shown.cells.map(([, value]) => value).join("|") === "0|0|0|5", `y empieza a cero (${board.shown.cells.map(([, value]) => value).join(" · ")})`);
 }
-// Woody no interrumpe el juego: lo que estuviera diciendo espera.
 await t.evaluate(() => (window.__world.ui3d.speech = { text: "Esto lo digo luego.", age: 0, life: 4 }));
 await wait(1200);
 {
@@ -106,7 +94,6 @@ await wait(1200);
 }
 await t.shot("futbol-1-listo");
 
-// ── Un tiro con el ratón: apuntar, cargar, soltar ────────────────────────────
 {
  const [ax, ay] = await t.screen(GOAL.x, 1.0, cz - 1.5);
  await page.mouse.move(ax, ay);
@@ -139,7 +126,6 @@ const mode = async (name) => {
  await wait(500);
 };
 
-// ── Gol ──────────────────────────────────────────────────────────────────────
 await mode("Digit1");
 let r = await shoot("gol", { y: 1.0, z: cz + 1.3, power: 0.6, curl: 0 });
 s = await state();
@@ -151,17 +137,14 @@ check(r.woodyCheer, "Woody celebra el gol");
 check(r.woodySwing > 0.08, `y sigue el balón con la cabeza (gira ${r.woodySwing.toFixed(2)} rad)`);
 check(await has("primer-gol"), "logro «Primer gol» al marcar");
 
-// ── Poste ────────────────────────────────────────────────────────────────────
 check(!(await has("al-palo")), "«Al palo» aún no está: no se ha dado en la madera");
 r = await shoot("poste", { y: 1.1, z: cz + 2.46, power: 0.6, curl: 0 });
 check(r.tags.includes("post") && r.result === "poste", `poste: choque real con el poste y no es gol (resultado «${r.result}», golpe de ${r.impacts.find((i) => i.tag === "post")?.impact} m/s)`);
 check(await has("al-palo"), "logro «Al palo» tras el impacto en el poste");
 
-// ── Larguero ─────────────────────────────────────────────────────────────────
 r = await shoot("larguero", { y: 2.24, z: cz - 0.4, power: 0.6, curl: 0 });
 check(r.tags.includes("crossbar") && r.result === "larguero", `larguero: choque real con el larguero y no es gol (resultado «${r.result}»)`);
 
-// ── Fuera, alto y corto ──────────────────────────────────────────────────────
 r = await shoot("fuera", { y: 1.0, z: cz + 3.5, power: 0.6, curl: 0 });
 check(r.result === "fuera", `tiro desviado: fuera (resultado «${r.result}»)`);
 r = await shoot("alto", { y: 1.9, z: cz, power: 1, curl: 0 });
@@ -175,10 +158,8 @@ await t.shot("futbol-reinicio");
 r = await shoot("corto", { y: 1.0, z: cz, power: 0.06, curl: 0 }, { frames: 4, every: 450 });
 check(r.result === "corto" && r.ball[0] > GOAL.x + 1, `con poca potencia el balón no llega (resultado «${r.result}», se para a ${(r.ball[0] - GOAL.x).toFixed(1)} m de la línea)`);
 
-// ── Efecto ───────────────────────────────────────────────────────────────────
 r = await shoot("efecto", { y: 1.0, z: cz, power: 0.6, curl: 1 }, { frames: 3 });
 {
- // Cuánto se aparta el vuelo de la recta que une el balón con donde cruza la línea.
  const bend = (path) => {
   const [ax, az] = path[0], [bx, bz] = path[path.length - 1];
   const length = Math.hypot(bx - ax, bz - az);
@@ -192,20 +173,16 @@ r = await shoot("efecto", { y: 1.0, z: cz, power: 0.6, curl: 1 }, { frames: 3 })
  check(miss < 0.35, `y aun así el balón llega a donde se apunta (cruza a ${miss.toFixed(2)} m del punto; resultado «${r.result}»)`);
  const other = await shoot("efecto-contrario", { y: 1.0, z: cz, power: 0.6, curl: -1 }, { frames: 3 });
  const back = bend(other.path.filter(([x]) => x > GOAL.x));
- // (La curva medida baila entre 0,29 y 0,39 m según en qué instantes cae el muestreo: el umbral, 0,25.)
  check(Math.sign(back) === -Math.sign(curve) && Math.abs(back) > 0.25, `con el efecto al otro lado, la curva es la contraria (${back.toFixed(2)} m frente a ${curve.toFixed(2)} m)`);
 }
 
-// ── Parada del portero ───────────────────────────────────────────────────────
 r = await shoot("parada", { y: 1.0, z: cz + 0.9, power: 0.55, curl: 0 }, { keeper: 1 });
 check(r.tags.includes("keeper") && r.result === "parada", `el portero se desplaza y para el tiro (resultado «${r.result}», se inclina ${r.keeperLean.toFixed(2)} rad)`);
 {
- // A la escuadra: tiene que estirarse entero.
  const far = await shoot("estirada", { y: 1.7, z: cz + 2.2, power: 0.55, curl: 0 }, { keeper: 1 });
  check(far.keeperStretch > 0.6 && far.keeperLean > 0.5, `y se estira para llegar a un tiro a la escuadra (${(far.keeperStretch * 100).toFixed(0)} % de su estirada, ${far.keeperLean.toFixed(2)} rad; «${far.result}»)`);
 }
 {
- // A la espera no se está quieto: recorre la portería.
  const zs = [];
  for (let i = 0; i < 14; i++) {
   zs.push(await t.evaluate(() => window.__world.football.match.keeper.z));
@@ -214,12 +191,10 @@ check(r.tags.includes("keeper") && r.result === "parada", `el portero se desplaz
  check(Math.max(...zs) - Math.min(...zs) > 0.9, `el portero se mueve bajo los palos mientras espera (${(Math.max(...zs) - Math.min(...zs)).toFixed(2)} m de un lado a otro)`);
 }
 
-// ── Barrera ──────────────────────────────────────────────────────────────────
 await mode("Digit2");
 s = await state();
 check(s.mode === "faltas" && s.wall.every((one) => one.on), "tiros libres: sale la barrera de tres maniquíes");
 await t.shot("futbol-barrera");
-// El marcador se lee desde todos los puntos de tiro libre: entero en pantalla y fuera de la portería.
 {
  const seen = [];
  for (let i = 0; i < 5; i++) {
@@ -239,7 +214,6 @@ await t.shot("futbol-barrera");
 }
 const wallAim = await t.evaluate(() => {
  const { match } = window.__world.football;
- // El punto de la portería que queda justo detrás del maniquí del centro.
  const one = match.wall[1];
  const k = (window.__world.football.GOAL.x - match.spot.x) / (one.x - match.spot.x);
  return match.spot.z + (one.z - match.spot.z) * k;
@@ -252,12 +226,10 @@ await t.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { code:
 await wait(300);
 s = await state();
 check(s.wall.every((one) => !one.on), "la barrera se puede quitar");
-// Falta directa sin barrera ni portero: cuenta para «Especialista».
 r = await shoot("falta", { y: 1.2, z: cz - 1.2, power: 0.6, curl: 0 });
 check(r.result === "gol" && (await saved()).counts?.especialista === 1 && !(await has("especialista")), `gol de falta: «Especialista» lleva 1 de 3 y aún no está (resultado «${r.result}»)`);
 await t.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyB" })));
 
-// ── Precisión: dianas ────────────────────────────────────────────────────────
 await mode("Digit3");
 s = await state();
 check(s.mode === "precision" && !s.keeper.on, "precisión: dianas en la portería y sin portero");
@@ -270,7 +242,6 @@ s = await state();
 check(r.result === "sin diana" && s.stats.score === 150, `entrar sin dar en ninguna no puntúa (resultado «${r.result}», puntos ${s.stats.score})`);
 check(!(await has("dianas")), "«Dianas» no se da por una sola");
 
-// ── Contrarreloj ─────────────────────────────────────────────────────────────
 await mode("Digit4");
 r = await shoot("crono", { y: 0.9, z: cz - 1, power: 0.6, curl: 0 }, { frames: 2 });
 await wait(1500);
@@ -286,7 +257,6 @@ check(s.mode === "contrarreloj" && s.stats.time < 44.5 && s.stats.time > 30, `co
  await t.shot("futbol-marcador");
 }
 
-// ── Sonidos ──────────────────────────────────────────────────────────────────
 {
  const played = await t.evaluate(() => ({ ...window.__world.audio.played }));
  const ids = ["ball-kick", "ball-grass", "ball-woodwork", "ball-crossbar", "ball-goalnet", "ball-wall", "ball-save", "football-goal"];
@@ -294,7 +264,6 @@ check(s.mode === "contrarreloj" && s.stats.time < 44.5 && s.stats.time > 30, `co
  check(played["ball-grass"] < 60 && played["ball-goalnet"] < 12, `sin repetirse en contactos continuos (césped ${played["ball-grass"]}, red ${played["ball-goalnet"]} en ${s.stats.attempts + 12} tiros)`);
 }
 
-// ── Salir ────────────────────────────────────────────────────────────────────
 await page.waitForFunction(() => window.__world.football.match.phase === "aim", { timeout: 9000 });
 await t.evaluate(() => {
  const w = window.__world;
@@ -327,7 +296,6 @@ const after = await t.pos();
 check(after.z > before.z + 1.5, `los controles vuelven: el astronauta anda (${(after.z - before.z).toFixed(1)} m)`);
 check(/Jugar al fútbol/.test((await t.hint()) ?? ""), "y se puede volver a entrar");
 
-// ── Vitrina del trofeo ───────────────────────────────────────────────────────
 await t.put(PITCH.x0 + 6.2, PITCH.z0 - 0.3, { withWoody: false, settle: 1500 });
 check(/trofeo/i.test((await t.hint()) ?? ""), `junto a la vitrina: "${await t.hint()}"`);
 await t.shot("trofeo-0");

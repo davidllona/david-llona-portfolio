@@ -1,20 +1,8 @@
-// Colisiones comunes a todos los mundos. Cada mundo aporta:
-//  · colliders: obstáculos fijos vistos desde arriba. Tres formas:
-//      círculo   { x, z, r }
-//      cápsula   { x, z, bx, bz, r }   un tramo con grosor (barandillas, vallas)
-//      polígono  { poly: [[x, z], …], r } convexo y macizo (edificios, rocas)
-//    Cualquiera puede llevar `active: false` para dejar de contar.
-//  · blocked(x, z, fromY, agent): si el terreno impide estar ahí (agua profunda,
-//    un escalón demasiado alto…).
-
 export const PLAYER_RADIUS = 0.42;
 
-// Distancia de (px, pz) al obstáculo sin contar su grosor `r` (negativa dentro
-// de un polígono) y, en `normal`, hacia dónde hay que salir.
 const normal = { x: 0, z: 0 };
 function separation(c, px, pz) {
  if (c.poly) {
-  // Envoltura: lejos del polígono no hace falta mirar sus lados.
   const reach = c.reach ?? bound(c);
   const fx = px - c.cx, fz = pz - c.cz;
   if (fx * fx + fz * fz > (reach + 2) * (reach + 2)) return Infinity;
@@ -31,7 +19,6 @@ function separation(c, px, pz) {
     bx = qx;
     bz = qz;
    }
-   // (Los vértices van en el sentido en que el interior queda a la izquierda.)
    if (ex * (pz - az) - ez * (px - ax) < 0) inside = false;
   }
   const d = Math.sqrt(best);
@@ -61,7 +48,6 @@ function separation(c, px, pz) {
  normal.z = d > 1e-6 ? dz / d : 0;
  return d;
 }
-// Centro y radio de la envoltura de un polígono; se calcula una vez.
 function bound(c) {
  let cx = 0, cz = 0;
  for (const [x, z] of c.poly) {
@@ -75,12 +61,10 @@ function bound(c) {
 }
 export const distanceTo = (c, px, pz) => separation(c, px, pz);
 
-// Saca un círculo de dentro de los obstáculos fijos. Devuelve true si tocó alguno.
 export function pushOut(world, position, radius) {
  let touched = false;
  for (const c of world.colliders) {
   if (c.active === false) continue;
-  // Descarte rápido de los círculos, que son la mayoría.
   if (!c.poly && c.bx === undefined) {
    const reach = c.r + radius;
    if (Math.abs(position.x - c.x) >= reach || Math.abs(position.z - c.z) >= reach) continue;
@@ -95,10 +79,6 @@ export function pushOut(world, position, radius) {
  return touched;
 }
 
-// Mueve a un personaje (dx, dz): resbala por los obstáculos y respeta el
-// terreno. Devuelve una máscara: bit 1 si avanzó en X, bit 2 si en Z.
-// `agent` se pasa tal cual a world.blocked (por ejemplo, Woody no se mete en
-// agua tan honda como el astronauta).
 export function moveAgent(world, position, dx, dz, radius = PLAYER_RADIUS, agent) {
  const fromX = position.x;
  const fromZ = position.z;
@@ -120,8 +100,7 @@ export function moveAgent(world, position, dx, dz, radius = PLAYER_RADIUS, agent
   }
  }
  pushOut(world, position, radius);
- pushOut(world, position, radius); // segunda pasada: rincones entre dos obstáculos
- // Si un obstáculo lo ha empujado a terreno vedado, no se mueve.
+ pushOut(world, position, radius);
  if (!free(position.x, position.z)) {
   position.x = fromX;
   position.z = fromZ;

@@ -1,10 +1,6 @@
 import { useEffect } from "react";
 import { emit, releaseMovement, ui } from "../experience/state";
 
-// Comportamiento común de las ventanas que se abren sobre el juego: mientras
-// están abiertas el astronauta no recibe controles, Esc las cierra, el foco
-// entra en ellas, no se escapa con Tab y al cerrar vuelve a donde estaba.
-// `container`: ref del elemento que contiene la ventana.
 export function useDialog(container, onClose) {
  useEffect(() => {
   releaseMovement();

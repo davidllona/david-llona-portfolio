@@ -1,7 +1,3 @@
-// Capturas de las cartas (objetivo 26): cada carta de cada mundo, en escritorio
-// y en móvil. No comprueba nada (eso, cards.mjs).
-//   node tests/e2e/cartas.mjs <carpeta> [escritorio,movil] [mundo1,mundo2,mundo3]
-// Las maquetas de referencia se capturan con tests/e2e/maquetas.mjs.
 import fs from "node:fs";
 import { open, wait } from "./common.mjs";
 import { CONTACT, CV_KIOSK, LAB_TOTEMS, PROJECT_CABINS } from "../../src/worlds/living/layout.js";
@@ -15,14 +11,12 @@ const worlds = pick(process.argv[4], ["mundo1", "mundo2", "mundo3"]);
 fs.mkdirSync(folder, { recursive: true });
 
 const menu = (label) => (t) => t.evaluate((label) => window.__world.section(label), label);
-// Con el reloj en marcha, la puerta de la torre abre «Mi recorrido».
 const clockOn = () => {
  const q = window.__world.quest;
  ["alquimista", "casa-arbol", "casita", "invernadero"].forEach((id) => q.collect(id));
  q.start();
 };
 const machineOn = (id) => [(id) => window.__world.lab.quest.switchOn(id), id];
-// Cada carta: dónde se pulsa la E (o cómo se abre) y qué hay que preparar antes. `movil`: también en móvil.
 const CARDS = {
  mundo1: {
   query: "",
@@ -69,7 +63,6 @@ for (const view of views) {
   const { query, cards } = CARDS[world];
   const t = await open({ ...VIEWS[view], query });
   await t.enter();
-  // (Sin el aviso del primer logro por medio.)
   await t.put(3, 9, { withWoody: false, settle: 5200 });
   for (const card of cards) {
    if (view === "movil" && !card.movil) continue;
@@ -87,7 +80,6 @@ for (const view of views) {
    await t.page.screenshot({ path: `${folder}${world}-${card.name}-${view}.jpg`, type: "jpeg", quality: 90 });
    await t.page.keyboard.press("Escape");
    await wait(card.hold ?? 1200);
-   // (Woody no se pone a guiar entre carta y carta.)
    await t.evaluate(() => window.__world.woodyBrain.mode === "guide" && window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyG" })));
   }
   if (t.pageErrors.length) console.log(world, view, t.pageErrors.join("\n"));

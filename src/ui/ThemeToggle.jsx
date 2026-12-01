@@ -2,14 +2,10 @@ import { useEffect, useState } from "react";
 import { emit, events } from "../experience/state";
 import { nextTheme, theme } from "../experience/theme";
 
-// Botón del momento del día. Al entrar, el mundo sigue la hora del visitante;
-// con el botón (o la tecla N) se cambia a mano entre día, atardecer y noche, y
-// esa elección manda hasta que se recarga la página.
 const LABEL = { day: "día", dusk: "atardecer", night: "noche" };
 const NEXT = { day: "dusk", dusk: "night", night: "day" };
 export function ThemeToggle() {
  const [moment, setMoment] = useState(theme.name);
- // En un mundo de momento fijo (The Twisted Moon: siempre de noche) no hay nada que cambiar.
  const [fixed, setFixed] = useState(Boolean(theme.lock));
 
  const toggle = () => {
@@ -21,7 +17,6 @@ export function ThemeToggle() {
   const onKey = (event) => {
    if (event.code === "KeyN" && !event.repeat && !event.metaKey && !event.ctrlKey) toggle();
   };
-  // También puede cambiar desde el planeta (el telescopio), con la hora o al viajar a otro mundo.
   const onTheme = () => {
    setMoment(theme.name);
    setFixed(Boolean(theme.lock));
@@ -54,7 +49,6 @@ export function ThemeToggle() {
      <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
     ) : moment === "dusk" ? (
      <>
-      {/* Medio sol sobre el horizonte. */}
       <path d="M6.8 16.5a5.2 5.2 0 0 1 10.4 0" />
       <path d="M2.5 16.5h19M6 20h12M12 5.2v2.4M4.9 9.4l1.7 1.7M19.1 9.4l-1.7 1.7" />
      </>

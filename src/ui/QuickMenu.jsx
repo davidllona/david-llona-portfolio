@@ -10,18 +10,8 @@ import { world } from "../worlds";
 import { AboutPanel } from "./AboutPanel";
 import { AchievementsButton } from "./Achievements";
 
-// Barra superior, a la vista mientras se explora. Desde el objetivo 29 ya NO
-// lleva los botones de las secciones (Proyectos, Sobre mí, CV, Contacto): David
-// los quitó; a cada sitio se llega andando o con el menú de Woody. Quedan los
-// logros y, en su mundo, el contador de engranajes o de máquinas.
-// Lo que hacían aquellos botones sigue vivo por el evento "section" (lo usan
-// las pruebas, con `window.__world.section("Sobre mí")`): guiar con Woody si la
-// sección está en este mundo, ofrecer el viaje si está en otro, abrir el
-// contacto o el panel de «Sobre mí».
 export function QuickMenu({ onAchievements }) {
- // (Se vuelve a pintar al cambiar de mundo: cambia a dónde lleva cada botón.)
  const [, refresh] = useState(0);
- // «Sobre mí», entero, para leerlo sin pasear (en The Twisted Moon lo abre su botón; desde otro mundo, la ficha del viaje).
  const [about, setAbout] = useState(false);
  useEffect(() => {
   const onAbout = () => setAbout(true);
@@ -55,13 +45,12 @@ export function QuickMenu({ onAchievements }) {
    if (section) act.current(null, section);
   };
   events.addEventListener("section", onSection);
-  if (import.meta.env.DEV) window.__world.section = (label) => emit("section", { label }); // para las pruebas automáticas
+  if (import.meta.env.DEV) window.__world.section = (label) => emit("section", { label });
   return () => events.removeEventListener("section", onSection);
  }, []);
  if (about) return <AboutPanel onClose={() => setAbout(false)} onWalk={world.id === "twisted" ? () => (setAbout(false), emit("guide", { to: "casa-tronco", asked: true })) : null} />;
  return (
   <nav className="quick" aria-label="Logros y progreso">
-   {/* Solo en The Twisted Moon: los engranajes del reloj que se llevan. */}
    {world.id === "twisted" && (
     <span className={`quick__gears${quest.running() ? " quick__gears--done" : ""}`} title="Engranajes del reloj de la torre" aria-label={`${CLOCK.counter}: ${quest.count()} de ${quest.total}`}>
      <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -74,7 +63,6 @@ export function QuickMenu({ onAchievements }) {
      </b>
     </span>
    )}
-   {/* Solo en The Cosmic Lab: las máquinas encendidas. */}
    {world.id === "cosmic" && (
     <span className="quick__gears quick__energy" title="Máquinas encendidas del laboratorio" aria-label={`${LAB.counter}: ${lab.count()} de ${lab.total}`}>
      <svg viewBox="0 0 24 24" aria-hidden="true">

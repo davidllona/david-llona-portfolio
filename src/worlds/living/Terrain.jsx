@@ -16,32 +16,24 @@ import { Waterfall } from "./water/Waterfall";
 
 const GROUND_RADIUS = 64;
 
-// El suelo: una malla facetada, coloreada según lo que hay en cada punto.
 function createGround() {
  const SEGMENTS = 150, SIZE = 132;
  const side = SEGMENTS + 1;
- // Altura y tipo de suelo de cada vértice de la rejilla, una sola vez.
  const xs = new Float32Array(side), heights = new Float32Array(side * side), kinds = new Array(side * side);
  for (let i = 0; i < side; i++) xs[i] = (i / SEGMENTS - 0.5) * SIZE;
  for (let row = 0; row < side; row++) {
   for (let column = 0; column < side; column++) {
-   if (Math.hypot(xs[column], xs[row]) > GROUND_RADIUS + 1.5) continue; // fuera solo hay mar
+   if (Math.hypot(xs[column], xs[row]) > GROUND_RADIUS + 1.5) continue;
    const i = row * side + column;
    heights[i] = groundHeight(xs[column], xs[row]);
-   // (Sin los caminos: esos los pinta el material, con borde nítido.)
    kinds[i] = surface(xs[column], xs[row], false);
   }
  }
- // Dos triángulos por casilla, sin compartir vértices (para el facetado y el
- // color por cara). Se recorta en redondo: desde la nave debe verse una isla.
  const positions = [], colors = [];
  const tone = new THREE.Color();
  const triangle = (a, b, c) => {
   const cx = (xs[a[0]] + xs[b[0]] + xs[c[0]]) / 3, cz = (xs[a[1]] + xs[b[1]] + xs[c[1]]) / 3;
   if (Math.hypot(cx, cz) >= GROUND_RADIUS) return;
-  // El tono (mancha grande, y algún triángulo suelto distinto) es uno por
-  // cara; el tipo de suelo es el de cada esquina: así el borde entre hierba,
-  // camino y arena se funde dentro del triángulo en vez de hacer dientes.
   const odd = noise2(cx * 2.1, cz * 2.1) > 0.84;
   for (const [column, row] of [a, b, c]) {
    const i = row * side + column;
@@ -63,14 +55,13 @@ function createGround() {
  return geometry;
 }
 
-// ── Puente y adoquines ──────────────────────────────────────────────────────────
 function Bridges() {
  const plank = useMemo(() => new THREE.BoxGeometry(1, 0.12, 1), []);
  const wood = useMemo(() => new THREE.MeshLambertMaterial({ flatShading: true }), []);
  const items = useMemo(() => {
   const list = [];
   for (const bridge of BRIDGES) {
-   if (bridge.own) continue; // (el del jardín lo dibuja Garden.jsx)
+   if (bridge.own) continue;
    const [ax, az] = bridge.from;
    const [bx, bz] = bridge.to;
    const length = Math.hypot(bx - ax, bz - az);
@@ -80,9 +71,7 @@ function Bridges() {
     const t = (i + 0.5) / count;
     const y = bridgeArc(bridge, t);
     const slope = Math.atan(bridgeSlope(bridge, t) / length);
-    // Tablones a lo ancho, siguiendo el arco.
     list.push({ position: [ax + (bx - ax) * t, y - 0.07, az + (bz - az) * t], rotation: [0, yaw, slope], scale: [0.54, 1, bridge.width + 0.5], color: i % 2 ? "#b9824f" : "#a87343" });
-    // Postes de la barandilla, uno de cada dos tablones.
     if (i % 2 === 0) {
      for (const side of [-1, 1]) {
       const nx = (-(bz - az) / length) * side * (bridge.width / 2 + 0.2);
@@ -91,7 +80,6 @@ function Bridges() {
      }
     }
    }
-   // Pasamanos: dos largueros que siguen el arco por tramos.
    for (const side of [-1, 1]) {
     for (let i = 0; i < 6; i++) {
      const t = (i + 0.5) / 6;
@@ -104,31 +92,22 @@ function Bridges() {
   }
   return list;
  }, []);
- return <Instances name="puente" geometry={plank} material={wood} items={items} colored castShadow receiveShadow />; // (sigue el arco del puente, no el terreno)
+ return <Instances name="puente" geometry={plank} material={wood} items={items} colored castShadow receiveShadow />;
 }
 
-// Piedras encajadas en la tierra a la salida de la plataforma del cohete: los
-// primeros metros de cada camino que nace de ella. No son baldosas: cada una
-// tiene su contorno (las celdas de un reparto de puntos descolocados), casan
-// unas con otras con una junta fina y van a ras de suelo (asoman dos
-// centímetros). Hacia fuera faltan cada vez más. En el resto de los caminos, tierra.
 const STONE_TONES = ["#b9c0cb", "#a9b1bd", "#c6ccd5", "#9fa8b5", "#b2b7c0", "#bdb8b0"];
 function createPadStones() {
  const random = randomFrom(0.713);
  const parts = [];
  const tone = new THREE.Color();
  for (const path of PATHS) {
-  // Solo los caminos que arrancan junto a la plataforma.
   const [ax, az] = path[0];
   const [bx, bz] = path[1];
   if (Math.hypot(ax - PAD.x, az - PAD.z) > PAD.padRadius + 1.5) continue;
   const length = Math.hypot(bx - ax, bz - az);
   const dx = (bx - ax) / length, dz = (bz - az) / length;
   const REACH = 3.7, HALF = 0.98, STEP = 0.52, JOINT = 0.022;
-  // Empieza donde acaba la losa de la plataforma, sea donde sea que arranque el camino.
   const start = PAD.padRadius + 0.05 - Math.hypot(ax - PAD.x, az - PAD.z);
-  // Puntos descolocados: u a lo largo del camino, v a su través. Los de fuera
-  // del camino no se dibujan, pero dan su contorno a los del borde.
   const seeds = [];
   for (let u = -STEP; u < REACH + STEP * 1.5; u += STEP) {
    for (let v = -HALF - STEP; v < HALF + STEP * 1.5; v += STEP) {
@@ -139,7 +118,6 @@ function createPadStones() {
   }
   for (const seed of seeds) {
    if (!seed.real) continue;
-   // Su celda: lo que queda más cerca de este punto que de ningún otro.
    let cell = [[seed.u - 1, seed.v - 1], [seed.u + 1, seed.v - 1], [seed.u + 1, seed.v + 1], [seed.u - 1, seed.v + 1]];
    for (const other of seeds) {
     if (other === seed || Math.hypot(other.u - seed.u, other.v - seed.v) > 1.6) continue;
@@ -165,7 +143,6 @@ function createPadStones() {
    const top = spot.y + 0.02 + random() * 0.012;
    const points = [];
    for (const [u, v] of cell) {
-    // Encogida lo que mide la junta; la cara de arriba, un poco más (canto matado).
     const away = Math.hypot(u - cu, v - cv) || 1;
     const edge = (inset) => toWorld(cu + (u - cu) * (1 - inset / away), cv + (v - cv) * (1 - inset / away));
     const [x0, z0] = edge(JOINT), [x1, z1] = edge(JOINT + 0.035);
@@ -197,16 +174,11 @@ function PadSlabs() {
  return <mesh name="adoquín de la plataforma" geometry={geometry} material={material} receiveShadow />;
 }
 
-// El suelo se pinta con el color de cada vértice, salvo los caminos: esos se
-// calculan en cada píxel a partir de la distancia a su borde (horneada en la
-// textura del terreno), así que el borde sale nítido por grande que sea la
-// malla. Tierra clara, más pisada en el centro, y un reborde oscuro y fino.
 function createGroundMaterial() {
  const { color: map } = terrainTextures();
- const material = new MeshLambertNodeMaterial({ flatShading: true }) // (el color de vértice entra por `colorNode`: con `vertexColors` se multiplicaría dos veces);
+ const material = new MeshLambertNodeMaterial({ flatShading: true })
  const at = positionLocal.xz;
- const lane = texture(map, at.div(SPAN).add(0.5)).a.sub(0.5).mul(4); // metros al borde; negativo = dentro
- // El borde tiembla un poco más de cerca de lo que da la textura.
+ const lane = texture(map, at.div(SPAN).add(0.5)).a.sub(0.5).mul(4);
  const edge = lane.add(texture(noiseTexture, at.mul(0.41)).r.sub(0.5).mul(0.14));
  const blotch = texture(noiseTexture, at.mul(0.06)).g;
  const earth = mix(color("#e2c692"), color("#f0dcae"), smoothstep(-0.25, -0.8, edge).mul(0.7).add(blotch.mul(0.3)));

@@ -22,28 +22,12 @@ import { Triples } from "./Triples";
 import { merge, piece } from "./kit/geometry";
 import { Halos } from "./props/Halos";
 
-// Pista de baloncesto. Se coge el balón, se acerca uno a la canasta y se tira
-// en suspensión: al mantener pulsado el astronauta salta, y el balón sale al
-// soltar. En lo más alto del salto, el tiro es perfecto; antes se queda corto y
-// después se pasa. Hay dos defensas: uno delante del aro, que salta a taponar, y
-// otro que marca al jugador. Una valla metálica rodea la pista: el balón rebota
-// en ella y no se sale nunca.
-
-// ── Balón ───────────────────────────────────────────────────────────────────
-// Tiene tres estados claros, y solo uno a la vez:
-//  · "stand": quieto en su soporte;
-//  · "held": en las manos del astronauta (y, si está tirando, `shot`);
-//  · "free": suelto, con física.
-// El tiro (`shot`) pasa por: "dip" (se agacha), "jump" (pide el salto), "air"
-// (sube con el balón: aquí se suelta), "released" (acompaña el tiro mientras
-// cae) y "landing".
 function Ball() {
  const mesh = useRef(null);
  const shadow = useRef(null);
  const meter = useRef(null);
  const fill = useRef(null);
  const texture = useMemo(() => createBasketballTexture(), []);
- // El último balón de cada carro del concurso de triples, de otro color.
  const skins = useMemo(() => ({ plain: new THREE.MeshLambertMaterial({ map: texture }), money: new THREE.MeshLambertMaterial({ map: createBasketballTexture(MONEY_COLOR) }) }), [texture]);
  useEffect(
   () => () => {
@@ -60,19 +44,17 @@ function Ball() {
   position: new THREE.Vector3(...HOME),
   velocity: new THREE.Vector3(),
   idle: 0,
-  untouchable: 0, // s sin chocar con el jugador, tras tirar
+  untouchable: 0,
   scoreLock: 0,
-  shot: null, // { stage, t, takeoff }
-  timing: 0, // cuándo se soltó: −1 al despegar, 0 arriba del todo, +1 al caer
-  live: false, // hay un tiro en el aire, aún sin resolver
-  cheer: false, // el tiro en vuelo salió de un salto: si entra, se celebra
-  empty: false, // concurso de triples: manos vacías (entre balón y balón)
-  money: false, // concurso: el balón que lleva es el de color
+  shot: null,
+  timing: 0,
+  live: false,
+  cheer: false,
+  empty: false,
+  money: false,
   streak: 0,
  });
- // Teclas y botones que se están manteniendo: el balón sale cuando se sueltan.
  const held = useRef({ key: false, pointer: false });
- // El bote con el balón en la mano: en qué punto del ciclo va, cuánto se ha recogido (en el aire) y dónde está.
  const dribble = useMemo(() => ({ phase: 0.5, lift: 0, at: new THREE.Vector3() }), []);
  const spin = useMemo(() => ({ axis: new THREE.Vector3(), turn: new THREE.Quaternion() }), []);
  const what = useMemo(() => ({ scored: false, floor: false, rim: 0, blocked: false }), []);
@@ -102,7 +84,6 @@ function Ball() {
   emit("sound", { id: "ball-grab" });
  };
 
- // Se acabó la racha: el tiro no ha entrado.
  const miss = (text) => {
   const b = ball.current;
   b.live = false;
@@ -114,7 +95,6 @@ function Ball() {
   }
  };
 
- // Empieza el tiro: se agacha y salta (o, si ya iba por el aire, tira desde ahí).
  const beginShot = () => {
   const b = ball.current;
   if (b.mode !== "held") {
@@ -132,37 +112,28 @@ function Ball() {
   if (!player.grounded) markerReacts();
  };
 
- // Suelta el balón. `timing`: −1 (nada más despegar) … 0 (en lo más alto: tiro
- // perfecto) … +1 (ya cayendo). Pronto se queda corto; tarde, se pasa; y cuanto
- // peor, más se desvía. `exact`: sin dispersión ni aviso (pruebas).
  const release = (timing, exact = false) => {
   const b = ball.current;
   if (b.mode !== "held" || b.empty) return;
   const feet = player.position;
-  // (Sin gesto —pruebas—, sale de encima de la cabeza.)
   if (!b.shot) b.position.set(feet.x, feet.y + 2.05, feet.z);
   const distance = Math.hypot(RIM.x - b.position.x, RIM.z - b.position.z);
-  // En el concurso, la ventana es más estrecha (y aún más en las esquinas).
   const allowed = play.contest ? shotWindow(triples.rack) : PERFECT;
-  const off = Math.max(0, Math.abs(timing) - allowed) / (1 - allowed); // 0 = perfecto … 1 = lo peor
+  const off = Math.max(0, Math.abs(timing) - allowed) / (1 - allowed);
   let spread = exact || off === 0 ? 0 : (0.04 + off * 0.3) * (0.4 + distance * 0.09);
   let targetX = RIM.x + (Math.random() - 0.5) * 2 * spread;
   let targetZ = RIM.z + (Math.random() - 0.5) * 2 * spread;
   let power = off === 0 ? 1 : 1 + Math.sign(timing) * (0.03 + off * 0.2);
   if (play.contest) {
-   // Concurso: entra o no según la probabilidad de soltar en ese punto del salto
-   // (game/triples.js). Si entra, va limpio al aro; si no, al hierro o fuera
-   // (a 34–50 cm del centro, hacia donde lleve el error: corto si fue pronto).
-   // (Pruebas —exact—: entra si está dentro de la ventana, sin azar.)
    const makes = exact ? off === 0 : Math.random() < shotChance(timing, triples.rack);
-   if (import.meta.env.DEV) (window.__world.contestShots ??= []).push({ timing, rack: triples.rack, makes, money: b.money }); // para las pruebas automáticas
+   if (import.meta.env.DEV) (window.__world.contestShots ??= []).push({ timing, rack: triples.rack, makes, money: b.money });
    spread = 0;
    power = 1;
    targetX = RIM.x;
    targetZ = RIM.z;
    if (!makes) {
     const toRimX = (RIM.x - b.position.x) / distance, toRimZ = (RIM.z - b.position.z) / distance;
-    const along = timing < 0 ? -1 : timing > 0 ? 1 : Math.sign(Math.random() - 0.5); // pronto, corto; tarde, largo
+    const along = timing < 0 ? -1 : timing > 0 ? 1 : Math.sign(Math.random() - 0.5);
     const side = (Math.random() - 0.5) * 1.4;
     const miss = 0.34 + Math.random() * 0.16;
     const length = Math.hypot(along, side);
@@ -170,13 +141,10 @@ function Ball() {
     targetZ += ((toRimZ * along + toRimX * side) / length) * miss;
    }
   }
-  // Parábola alta: cuanto más lejos, más tiempo en el aire.
   const time = THREE.MathUtils.clamp(0.62 + distance * 0.115, 0.85, 1.7);
   b.velocity.set((targetX - b.position.x) / time, (RIM.y + 0.03 - b.position.y + 0.5 * BALL_GRAVITY * time * time) / time, (targetZ - b.position.z) / time).multiplyScalar(power);
   faceRim();
   if (play.launch) {
-   // Concurso de triples: el balón soltado se lo queda el concurso (puede haber varios
-   // en el aire) y las manos quedan vacías hasta que dé el siguiente.
    play.launch(b.position, b.velocity, timing, b.money);
    Object.assign(b, { empty: true, timing });
    if (b.shot) Object.assign(b.shot, { stage: "released", t: 0 });
@@ -186,7 +154,6 @@ function Ball() {
   Object.assign(b, { mode: "free", untouchable: 0.5, idle: 0, live: true, timing, cheer: Boolean(b.shot) });
   play.holding = false;
   if (b.shot) Object.assign(b.shot, { stage: "released", t: 0 });
-  // El defensa del aro salta, con un respiro de reacción y más o menos impulso.
   guard.wait = 0.1 + Math.random() * 0.12;
   guard.power = 3.9 + Math.random() * 1.1;
   emit("sound", { id: "ball-throw" });
@@ -201,13 +168,12 @@ function Ball() {
   enabled: () => ball.current.mode !== "held" && !play.contest,
   action: grab,
  });
- // Con el balón en la mano, la acción es tirar: se mantiene y se suelta.
  useInteractable({
   position: () => player.position,
   radius: 1,
   priority: 1,
   hint: () => (inRange() ? "Tirar a canasta: mantén pulsado y suelta en lo más alto del salto" : "Acércate a la canasta para tirar"),
-  enabled: () => ball.current.mode === "held" && !ball.current.shot, // (tirando, el letrero no tapa el medidor)
+  enabled: () => ball.current.mode === "held" && !ball.current.shot,
   action: beginShot,
  });
 
@@ -216,10 +182,6 @@ function Ball() {
   const keys = held.current;
   const onKeyDown = (event) => event.code === "KeyE" && (keys.key = true);
   const onKeyUp = (event) => event.code === "KeyE" && (keys.key = false);
-  // Con el ratón o el dedo: pulsar sobre la escena salta; soltar, tira. (El
-  // botón «Usar» de la pantalla táctil también cuenta como pulsación mantenida.)
-  // (Objetivo 29: solo cuenta el dedo que pulsa la escena o el botón de usar. Antes contaba cualquiera
-  // —también el pulgar del joystick— y el tiro no se soltaba hasta levantar los dos.)
   let pressing = null;
   const onPointerDown = (event) => {
    const scene = event.target instanceof HTMLCanvasElement;
@@ -239,10 +201,8 @@ function Ball() {
   window.addEventListener("pointerup", onPointerUp);
   window.addEventListener("pointercancel", onPointerUp);
   window.addEventListener("blur", onPointerUp);
-  // Lo que la pista ofrece a quien la dirige desde fuera (el concurso de triples).
   Object.assign(play, { ball: b, grab, toStand, release });
   if (import.meta.env.DEV) {
-   // Para las pruebas automáticas.
    window.__world.ball = b;
    window.__world.court = { blocker: guard, marker, rim, play, RIM, fence, perfect: PERFECT, shoot: (timing = 0) => release(timing, true), shootLive: (timing = 0) => release(timing), home: toStand };
   }
@@ -269,8 +229,6 @@ function Ball() {
   b.scoreLock = Math.max(0, b.scoreLock - dt);
 
   if (b.mode !== "held") player.dribble = null;
-  // Woody, mientras se juega (objetivo 29): a un lado, junto a la valla del fondo, mirando; no en mitad de la pista.
-  // (En el concurso de triples su sitio lo pone Triples.jsx.)
   const playing = !play.contest && b.mode !== "stand" && !player.hidden && feet.x > COURT_FENCE.x0 && feet.x < COURT_FENCE.x1 && feet.z > COURT_FENCE.z0 && feet.z < COURT_FENCE.z1;
   if (playing && (!woody.post || woody.post.court) && !woody.guideTo) woody.post = WOODY_SIDE;
   else if (woody.post?.court && (!playing || woody.guideTo)) woody.post = null;
@@ -279,7 +237,6 @@ function Ball() {
     shot.t += dt;
     faceRim();
     if (shot.stage === "dip") {
-     // Anticipación: se agacha un instante y pide el salto de siempre.
      player.shot = JUMP_SHOT.dip * Math.min(1, shot.t / DIP_TIME);
      if (shot.t >= DIP_TIME) {
       Object.assign(shot, { stage: "jump", t: 0 });
@@ -289,14 +246,12 @@ function Ball() {
      if (!player.grounded) {
       Object.assign(shot, { stage: "air", t: 0, takeoff: Math.max(1, player.velocity.y) });
       markerReacts();
-     } else if (shot.t > 0.25) endShot(); // (no ha podido saltar: hay una carta abierta, un gesto…)
+     } else if (shot.t > 0.25) endShot();
     }
     if (shot.stage === "air") {
-     // Sube con el balón: los brazos van arriba según se acerca a lo más alto.
      b.timing = THREE.MathUtils.clamp(-player.velocity.y / shot.takeoff, -1, 1);
      const up = THREE.MathUtils.smoothstep(b.timing, -1, 0);
      player.shot = JUMP_SHOT.dip + (JUMP_SHOT.set - JUMP_SHOT.dip) * up;
-     // Sale al soltar; y si se llega al suelo sin soltar, tarde y mal.
      if (player.grounded) release(1);
      else if (!held.current.key && !held.current.pointer) release(b.timing);
     }
@@ -306,7 +261,6 @@ function Ball() {
     const forwardZ = -Math.cos(player.facing);
     const sockets = player.sockets;
     if (b.shot && sockets?.RightHand_PropSocket && sockets.LeftHand_PropSocket) {
-     // Tirando: entre las dos manos (que lleva la animación), algo por delante.
      sockets.RightHand_PropSocket.getWorldPosition(hands[0]);
      sockets.LeftHand_PropSocket.getWorldPosition(hands[1]);
      p.copy(hands[0]).add(hands[1]).multiplyScalar(0.5);
@@ -314,9 +268,6 @@ function Ball() {
      p.y += 0.12;
      p.z += forwardZ * 0.14;
     } else {
-     // Botándolo (objetivo 29): a su derecha y algo por delante, del suelo a la mano y vuelta. Sale de la
-     // mano hacia abajo, bota y sube frenándose (una parábola por bote); andando o corriendo, más deprisa.
-     // En el aire (un salto) se recoge a la altura de la mano. La mano lo acompaña (ver Astronaut.jsx).
      const moving = Math.hypot(player.velocity.x, player.velocity.z);
      const before = dribble.phase;
      dribble.phase = (dribble.phase + dt * (DRIBBLE.rate + Math.min(1, moving / 5) * DRIBBLE.hurry)) % 1;
@@ -324,19 +275,16 @@ function Ball() {
      const px = feet.x + forwardX * DRIBBLE.ahead + Math.cos(player.facing) * DRIBBLE.side, pz = feet.z + forwardZ * DRIBBLE.ahead - Math.sin(player.facing) * DRIBBLE.side;
      const floor = Math.max(terrainHeight(px, pz), feet.y - 0.4) + BALL_RADIUS;
      const top = feet.y + DRIBBLE.hand;
-     const bounce = 1 - (2 * dribble.phase - 1) ** 2; // 0 en el suelo, 1 en la mano
+     const bounce = 1 - (2 * dribble.phase - 1) ** 2;
      p.set(px, floor + (top - floor) * (bounce + (1 - bounce) * dribble.lift), pz);
-     // El golpe contra el suelo, al dar la vuelta el ciclo.
      if (dribble.phase < before && dribble.lift < 0.5) emit("sound", { id: "ball-floor", x: px, z: pz, strength: 0.34 });
      dribble.at.copy(p);
      player.dribble = dribble.at;
     }
     if (b.shot) player.dribble = null;
-    // Si te lo llevas lejos o subes a la nave, vuelve a su sitio.
     if (player.hidden || Math.hypot(feet.x - center.x, feet.z - center.z) > MAX_DISTANCE) toStand();
    }
   } else if (b.mode === "free") {
-   // Pasos cortos para que no atraviese el aro.
    const steps = Math.ceil(dt / (1 / 120));
    for (let i = 0; i < steps; i++) {
     what.scored = what.floor = what.blocked = false;
@@ -344,7 +292,7 @@ function Ball() {
     stepBall(p, b.velocity, dt / steps, what);
     if (what.rim > 0) {
      emit("net", { amount: 0.3, x: b.velocity.x, z: b.velocity.z });
-     rim.speed += Math.min(1, what.rim) * 2.6; // el aro cede con el golpe
+     rim.speed += Math.min(1, what.rim) * 2.6;
     }
     if (what.scored && b.scoreLock <= 0) {
      b.scoreLock = 1;
@@ -357,7 +305,6 @@ function Ball() {
      emit("score", { score: game.score });
      emit("basket", { score: game.score, streak: b.streak, timing: b.timing });
      if (!play.contest) emit("toast", { text: b.streak > 1 ? `¡Canasta! ${game.score} · racha de ${b.streak}` : `¡Canasta! ${game.score}`, at: { x: RIM.x - 0.4, y: RIM.y + 2.2, z: RIM.z } });
-     // Una celebración pequeña, si está quieto y con los pies en el suelo.
      if (b.cheer && !play.contest && player.grounded && !player.gesture && !ui.open && Math.hypot(player.velocity.x, player.velocity.z) < 1.5) {
       endShot();
       player.act?.("Astro_CelebrateSmall", { fade: 0.15 });
@@ -367,8 +314,6 @@ function Ball() {
     else if (b.live && what.floor) miss(play.contest ? null : b.timing < -PERFECT ? "Corto: has soltado pronto" : b.timing > PERFECT ? "Largo: has soltado tarde" : "¡Casi!");
    }
 
-   // El astronauta lo empuja al chocar: solo le da velocidad, sin recolocarlo
-   // de golpe (eso lo hacía temblar cuando quedaba entre el jugador y algo fijo).
    if (b.untouchable <= 0 && !player.hidden) {
     const dx = p.x - feet.x;
     const dz = p.z - feet.z;
@@ -386,7 +331,6 @@ function Ball() {
     }
    }
 
-   // Si se queda parado lejos de ti, vuelve solo a su soporte.
    const speed = b.velocity.length();
    b.idle = speed < 0.3 ? b.idle + dt : 0;
    const nearPlayer = Math.hypot(p.x - feet.x, p.z - feet.z) < GRAB_DISTANCE + 1;
@@ -399,7 +343,6 @@ function Ball() {
    }
   }
 
-  // El gesto sigue después de soltar: golpe de muñeca, acompaña mientras cae y aterriza.
   if (b.shot && (b.shot.stage === "released" || b.shot.stage === "landing")) {
    const now = b.shot;
    now.t += dt;
@@ -415,7 +358,6 @@ function Ball() {
   mesh.current.position.copy(p);
   mesh.current.visible = !b.empty;
   mesh.current.material = b.money ? skins.money : skins.plain;
-  // Sombra de contacto: se encoge y aclara cuanto más alto está.
   const ground = Math.max(terrainHeight(p.x, p.z), WATER_LEVEL);
   const height = Math.max(0, p.y - BALL_RADIUS - ground);
   shadow.current.visible = b.mode === "free";
@@ -423,9 +365,6 @@ function Ball() {
   shadow.current.scale.setScalar(1 + height * 0.3);
   shadow.current.material.opacity = 0.4 / (1 + height * 1.4);
 
-  // Medidor de tiro: una barra junto al astronauta, de cara a la cámara. Sube
-  // con el salto; la franja verde del centro es lo más alto: ahí hay que soltar.
-  // (En el concurso de triples no hay barra: se juzga solo por el salto.)
   const aiming = b.mode === "held" && !b.empty && Boolean(b.shot) && !play.contest;
   meter.current.visible = aiming;
   if (aiming) {
@@ -442,7 +381,6 @@ function Ball() {
   <>
    <mesh ref={mesh} name="balón" material={skins.plain} castShadow>
     <sphereGeometry args={[BALL_RADIUS, 24, 16]} />
-    {/* Zona de clic bastante mayor que el balón: en pantalla es pequeño. */}
     <mesh {...grabClick}>
      <sphereGeometry args={[0.6, 10, 8]} />
      <meshBasicMaterial transparent opacity={0} depthWrite={false} />
@@ -469,10 +407,8 @@ function Ball() {
   </>
  );
 }
-// La barra del medidor.
 const METER = { width: 0.16, height: 1.3 };
 
-// ── Canasta ─────────────────────────────────────────────────────────────────
 function createScoreTexture() {
  const canvas = document.createElement("canvas");
  canvas.width = 640;
@@ -508,17 +444,14 @@ function createScoreTexture() {
 
 const HOOP_URL = "/models/living/court/canasta.glb";
 useGLTF.preload(HOOP_URL);
-const NET_DEPTH = 1.64; // lo que cuelga la red, en radios de aro
+const NET_DEPTH = 1.64;
 
-// La canasta es el modelo «Basketball 3D Icons» (docs/CREDITOS.md), reducido:
-// poste, tablero y aro en una malla y la red en otra, que se mueve al entrar el
-// balón (y tiembla un poco cuando da en el aro).
 function Hoop() {
  const { scene } = useGLTF(HOOP_URL);
  const flash = useRef(0);
  const score = useMemo(createScoreTexture, []);
- const swish = useMemo(() => uniform(new THREE.Vector3()), []); // hacia dónde (x, z) y cuánto
- const tilt = useMemo(() => uniform(0), []); // lo que cede el aro (rad)
+ const swish = useMemo(() => uniform(new THREE.Vector3()), []);
+ const tilt = useMemo(() => uniform(0), []);
  const hinge = useRef(null);
  const parts = useMemo(() => {
   const found = {};
@@ -531,14 +464,10 @@ function Hoop() {
   return found;
  }, [scene]);
  const material = useMemo(() => {
-  // El aro cede por su bisagra (el lado del tablero): lo demás del modelo no se mueve.
-  // (En el modelo el aro es de radio 1, centrado, con el tablero hacia −x.)
   const lever = positionLocal.x.add(1).max(0);
   const onRim = smoothstep(1.2, 1.35, positionLocal.xz.length()).oneMinus().mul(smoothstep(0.15, 0.3, positionLocal.y.abs()).oneMinus());
   const frame = lambert();
   frame.positionNode = positionLocal.sub(vec3(0, tilt.mul(lever).mul(onRim), 0));
-  // La red cuelga del aro: arriba no se mueve; abajo se va con el balón, se
-  // estira y se sacude.
   const net = new MeshLambertNodeMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
   const hang = positionLocal.y.negate().div(NET_DEPTH).clamp(0, 1);
   const sway = hang.mul(hang).mul(swish.z);
@@ -553,7 +482,6 @@ function Hoop() {
    score.draw(event.detail.score, event.detail.streak);
    if (event.detail.streak > 0) flash.current = 1;
   };
-  // La red se va hacia donde lleva el balón (el modelo mira al revés: gira media vuelta).
   const onNet = (event) => {
    const { amount, x, z } = event.detail;
    const speed = Math.hypot(x, z) || 1;
@@ -571,9 +499,7 @@ function Hoop() {
  }, [score, parts, material, swish]);
 
  useFrame((_, delta) => {
-  // La sacudida de la red se apaga sola; al encestar, el aro destella.
   swish.value.z *= Math.exp(-delta * 2.4);
-  // El aro: un muelle con freno (cede, rebota un par de veces y se queda quieto).
   const dt = Math.min(delta, 0.05);
   rim.speed += (-520 * rim.angle - 9 * rim.speed) * dt;
   rim.angle = THREE.MathUtils.clamp(rim.angle + rim.speed * dt, -0.06, 0.2);
@@ -589,13 +515,11 @@ function Hoop() {
     <mesh geometry={parts.aro} material={material.frame} castShadow />
     <mesh name="red de la canasta" geometry={parts.red} material={material.net} />
    </group>
-   {/* Un filo naranja sobre el aro del modelo: es lo que destella al encestar. */}
    <group ref={hinge} position={[RIM.x + RIM_RADIUS, RIM.y, RIM.z]}>
     <mesh name="filo del aro" position={[-RIM_RADIUS, 0.01, 0]} rotation-x={Math.PI / 2} material={material.rim}>
      <torusGeometry args={[RIM_RADIUS, 0.022, 6, 24]} />
     </mesh>
    </group>
-   {/* Marcador, sobre el tablero e inclinado hacia la cámara. */}
    <mesh position={[RIM.x + 0.75, RIM.y + 1.72, RIM.z]} rotation-x={-0.5}>
     <planeGeometry args={[3.0, 0.75]} />
     <meshBasicMaterial map={score.texture} toneMapped={false} fog={false} />
@@ -604,8 +528,6 @@ function Hoop() {
  );
 }
 
-// Un maniquí de entrenamiento con los brazos en alto. Los dos defensas son el
-// mismo, cada uno con su color.
 function Mannequin({ color, groupRef, ...props }) {
  const body = <meshLambertMaterial color={color} flatShading />;
  const dark = <meshLambertMaterial color="#2c2f36" flatShading />;
@@ -643,7 +565,6 @@ function Mannequin({ color, groupRef, ...props }) {
  );
 }
 
-// El salto de un defensa: espera su tiempo de reacción y sube.
 function hop(one, dt) {
  if (one.wait >= 0) {
   one.wait -= dt;
@@ -656,12 +577,6 @@ function hop(one, dt) {
  }
 }
 
-// Los dos defensas. El del aro se mueve de lado para tapar la línea de tiro. El
-// que marca se pone entre el jugador con balón y la canasta y va con él, pero
-// tarde (persigue el sitio donde el jugador estaba hace un momento) y más
-// despacio de lo que el jugador anda: un cambio de dirección lo deja atrás. Ni
-// se pisan entre ellos ni se echan encima del jugador. En el concurso de
-// triples se apartan los dos a la banda.
 function Defenders() {
  const guardGroup = useRef(null);
  const markerGroup = useRef(null);
@@ -670,7 +585,6 @@ function Defenders() {
   const feet = player.position;
   const away = play.contest;
 
-  // El del aro: en la línea entre el tirador y el aro, sin alejarse de él.
   const line = away ? GUARD_ASIDE.z : RIM.z + THREE.MathUtils.clamp((feet.z - RIM.z) * 0.32, -1.1, 1.1);
   const post = away ? GUARD_ASIDE.x : GUARD_X;
   if (guard.y === 0) {
@@ -679,28 +593,23 @@ function Defenders() {
   }
   hop(guard, dt);
 
-  // El que marca.
   let tx = MARK_HOME.x, tz = MARK_HOME.z;
   if (away) (tx = MARK_ASIDE.x), (tz = MARK_ASIDE.z);
   else if (play.holding && onCourt()) {
    const dx = RIM.x - feet.x, dz = RIM.z - feet.z;
    const d = Math.hypot(dx, dz) || 1;
-   // A un paso largo por delante; cerca del aro, se queda pegado (ahí ya está el otro).
    const gap = THREE.MathUtils.clamp(d - 2.5, 0.95, MARK_GAP);
    tx = feet.x + (dx / d) * gap;
    tz = feet.z + (dz / d) * gap;
   }
-  // Va hacia donde el jugador estaba hace un momento…
   const lag = 1 - Math.exp(-dt / MARK_LAG);
   marker.aimX += (tx - marker.aimX) * lag;
   marker.aimZ += (tz - marker.aimZ) * lag;
   if (marker.y === 0) {
-   // …y a su paso.
    const mx = marker.aimX - marker.x, mz = marker.aimZ - marker.z;
    const far = Math.hypot(mx, mz);
    const step = Math.min(far, MARK_SPEED * dt);
    if (far > 1e-4) (marker.x += (mx / far) * step), (marker.z += (mz / far) * step);
-   // No se pisan: se separa del otro defensa y del jugador.
    for (const [ox, oz, room] of [[guard.x, guard.z, 0.95], [feet.x, feet.z, PLAYER_RADIUS + DEFENDER.radius + 0.12]]) {
     const sx = marker.x - ox, sz = marker.z - oz;
     const s = Math.hypot(sx, sz);
@@ -721,10 +630,8 @@ function Defenders() {
   markerCollider.z = marker.z;
   guardGroup.current.position.set(guard.x, 0.06 + guard.y, guard.z);
   markerGroup.current.position.set(marker.x, 0.06 + marker.y, marker.z);
-  // Se encogen un poco antes de saltar.
   guardGroup.current.scale.y = guard.wait >= 0 && guard.y === 0 ? 0.93 : 1;
   markerGroup.current.scale.y = marker.wait >= 0 && marker.y === 0 ? 0.93 : 1;
-  // El que marca mira al jugador.
   let turn = Math.atan2(feet.x - marker.x, feet.z - marker.z) - markerGroup.current.rotation.y;
   turn = Math.atan2(Math.sin(turn), Math.cos(turn));
   markerGroup.current.rotation.y += turn * Math.min(1, dt * 8);
@@ -737,8 +644,6 @@ function Defenders() {
  );
 }
 
-// ── Valla ───────────────────────────────────────────────────────────────────
-// Malla metálica: un rombo que se repite (lo demás, transparente).
 function createMeshTexture() {
  const canvas = document.createElement("canvas");
  canvas.width = canvas.height = 64;
@@ -755,25 +660,19 @@ function createMeshTexture() {
  return texture;
 }
 const STEEL = "#77818d";
-const CELL = 0.3; // m de cada rombo
+const CELL = 0.3;
 
-// Valla alta alrededor de toda la pista, hecha a mano: postes de tubo cada
-// pocos metros, tres largueros y paños de malla. En el lado norte, la puerta:
-// se abre hacia fuera al acercarse y se cierra sola. (El balón no pasa ni con
-// la puerta abierta.)
 function Fence() {
  const door = useRef(null);
  const swing = useRef(0);
  const { x0, x1, z0, z1, height, gate } = fence;
  const gateFrom = gate.x - gate.width / 2, gateTo = gate.x + gate.width / 2;
- // Tramos de valla: [x, z, x, z], con el hueco de la puerta en el norte.
  const runs = useMemo(() => [[x0, z0, gateFrom, z0], [gateTo, z0, x1, z0], [x1, z0, x1, z1], [x1, z1, x0, z1], [x0, z1, x0, z0]], [x0, x1, z0, z1, gateFrom, gateTo]);
  const geometry = useMemo(() => ({ post: new THREE.CylinderGeometry(0.055, 0.055, 1, 6).translate(0, 0.5, 0), rail: new THREE.BoxGeometry(1, 0.05, 0.05), panel: new THREE.PlaneGeometry(1, 1) }), []);
  const texture = useMemo(createMeshTexture, []);
  const material = useMemo(
   () => ({
    steel: new THREE.MeshLambertMaterial({ color: STEEL, flatShading: true }),
-   // Cada paño repite la malla según su tamaño (ver `uvScale`).
    mesh: (wide, tall) => {
     const map = texture.clone();
     map.repeat.set(wide / CELL, tall / CELL);
@@ -793,7 +692,6 @@ function Fence() {
    for (const y of [0.16, height * 0.52, height - 0.03]) rails.push({ position: [(ax + bx) / 2, y, (az + bz) / 2], rotation: [0, yaw, 0], scale: [length, 1, 1] });
    panels.push({ position: [(ax + bx) / 2, 0.16 + (height - 0.19) / 2, (az + bz) / 2], yaw, wide: length, tall: height - 0.19, material: material.mesh(length, height - 0.19) });
   }
-  // Dintel sobre la puerta.
   rails.push({ position: [gate.x, height - 0.03, z0], scale: [gate.width, 1, 1] }, { position: [gate.x, 2.3, z0], scale: [gate.width, 1, 1] });
   panels.push({ position: [gate.x, 2.3 + (height - 2.33) / 2, z0], yaw: 0, wide: gate.width, tall: height - 2.33, material: material.mesh(gate.width, height - 2.33) });
   return { posts, rails, panels, door: material.mesh(gate.width - 0.1, 2.16) };
@@ -809,7 +707,6 @@ function Fence() {
  );
 
  useFrame((_, delta) => {
-  // La puerta se abre cuando el astronauta está delante (por dentro o por fuera).
   const near = !player.hidden && Math.abs(player.position.x - gate.x) < 2.2 && Math.abs(player.position.z - z0) < 2.6;
   swing.current += ((near ? 1 : 0) - swing.current) * Math.min(1, delta * 5);
   door.current.rotation.y = swing.current * 1.75;
@@ -822,7 +719,6 @@ function Fence() {
    {built.panels.map((panel, i) => (
     <mesh key={i} name="valla de la pista" geometry={geometry.panel} material={panel.material} position={panel.position} rotation-y={panel.yaw} scale={[panel.wide, panel.tall, 1]} />
    ))}
-   {/* La puerta: gira sobre su poste del oeste, hacia fuera. */}
    <group ref={door} name="puerta de la pista" position={[gateFrom, 0, z0]}>
     <mesh geometry={geometry.post} material={material.steel} position={[gate.width - 0.06, 0.04, 0]} scale={[0.8, 2.22, 0.8]} />
     {[0.1, 1.15, 2.24].map((y) => (
@@ -834,7 +730,6 @@ function Fence() {
  );
 }
 
-// La pista y sus líneas.
 function CourtFloor() {
  const width = court.x1 - court.x0;
  const depth = court.z1 - court.z0;
@@ -853,7 +748,6 @@ function CourtFloor() {
     <boxGeometry args={[keyLength, 0.005, 3.7]} />
     <meshLambertMaterial color="#c8643c" flatShading />
    </mesh>
-   {/* Bordillo de piedra alrededor. */}
    {[
     [cx, court.z0 - 0.16, width + 0.64, 0.32],
     [cx, court.z1 + 0.16, width + 0.64, 0.32],
@@ -866,7 +760,6 @@ function CourtFloor() {
     </mesh>
    ))}
    <group position-y={0.07}>
-    {/* Borde de la pista. */}
     {[court.z0 + 0.1, court.z1 - 0.1].map((z) => (
      <mesh key={z} position={[cx, 0, z]} rotation-x={-Math.PI / 2}>
       <planeGeometry args={[width - 0.2, 0.1]} />
@@ -879,7 +772,6 @@ function CourtFloor() {
       {line}
      </mesh>
     ))}
-    {/* Línea y semicírculo de tiro libre. */}
     <mesh position={[freeThrowX, 0, cz]} rotation-x={-Math.PI / 2}>
      <planeGeometry args={[0.1, 3.7]} />
      {line}
@@ -908,21 +800,14 @@ function BallStand() {
  );
 }
 
-// Focos de la pista: dos postes altos por fuera de la valla norte, cada uno con
-// su brazo y su proyector vuelto hacia la pista. De noche se encienden: lente
-// con halo, luz de verdad (de las cálidas que se reparten por cercanía) y una
-// mancha de claridad sobre el suelo, que está siempre aunque esas luces anden
-// ocupadas en otro sitio.
 const FLOOD = { height: 5.6, reach: 1.5, xs: [court.x0 + 1.1, court.x1 - 1.1], z: fence.z0 - 0.42 };
 function createFloodlight() {
  const steel = "#59626e", dark = "#2f343c";
  return merge([
   piece(new THREE.CylinderGeometry(0.2, 0.26, 0.3, 8), { color: dark, position: [0, 0.15, 0] }),
   piece(new THREE.CylinderGeometry(0.07, 0.1, FLOOD.height, 7), { bottom: dark, top: steel, position: [0, FLOOD.height / 2, 0] }),
-  // Brazo hacia la pista y su tirante.
   piece(new THREE.BoxGeometry(0.09, 0.09, FLOOD.reach), { color: steel, position: [0, FLOOD.height - 0.1, FLOOD.reach / 2] }),
   piece(new THREE.BoxGeometry(0.05, 0.05, 1.3), { color: dark, position: [0, FLOOD.height - 0.62, 0.52], rotation: [-0.82, 0, 0] }),
-  // Proyector: caja con visera, inclinada hacia abajo.
   piece(new THREE.BoxGeometry(0.92, 0.26, 0.5), { bottom: dark, top: steel, position: [0, FLOOD.height - 0.2, FLOOD.reach], rotation: [0.5, 0, 0] }),
   piece(new THREE.BoxGeometry(1.0, 0.05, 0.3), { color: dark, position: [0, FLOOD.height - 0.02, FLOOD.reach + 0.3], rotation: [0.5, 0, 0] }),
  ]);
@@ -952,7 +837,6 @@ function Floodlights() {
      <mesh position={[0, FLOOD.height - 0.34, FLOOD.reach + 0.07]} rotation-x={0.5} material={material.lens}>
       <boxGeometry args={[0.8, 0.04, 0.4]} />
      </mesh>
-     {/* La claridad que deja en la pista. */}
      <mesh position={[(court.x0 + court.x1) / 2 - x > 0 ? 3.1 : -3.1, 0.09, court.z0 - FLOOD.z + 4.6]} rotation-x={-Math.PI / 2} material={material.pool} renderOrder={1}>
       <planeGeometry args={[13, 12]} />
      </mesh>
@@ -963,12 +847,8 @@ function Floodlights() {
  );
 }
 
-// Dónde espera Woody mientras se juega: en la banda del oeste (el lado contrario al aro), pegado a la valla,
-// lejos de la puerta y del balonero. Mira al jugador.
 const WOODY_SIDE = { x: COURT.x0 + 0.5, z: COURT.z0 + 2.6, look: player.position, court: true };
 
-// Bote con el balón en la mano: botes por segundo parado (`rate`) y lo que se suman corriendo (`hurry`),
-// a qué altura queda el centro del balón en la mano (sobre los pies), y dónde bota: a la derecha y por delante.
 const DRIBBLE = { rate: 1.9, hurry: 0.9, hand: 0.74, side: 0.36, ahead: 0.34 };
 
 export function Court() {

@@ -13,28 +13,18 @@ import { randomFrom } from "../living/kit/geometry";
 import { travelTo } from "../travel";
 import { createAlienWorld, createTwistedWorld } from "./worldModels";
 
-// El cielo de la órbita, común a todos los mundos: estrellas por todo
-// alrededor, la luna y, a lo lejos, los otros mundos del porfolio como
-// destinos. Los que están abiertos se eligen desde aquí: un clic (o un toque)
-// sobre el astro o su rótulo, o su tecla (V el primero; B el segundo, si hay
-// dos abiertos), y la nave viaja hasta él. Los que aún no existan llevarían
-// «Próximamente» y no harían nada.
-const FLAT = { flat: true }; // (lo que no se curva con el mundo)
+const FLAT = { flat: true };
 const MODELS = { living: createGlobe, twisted: createTwistedWorld, cosmic: createAlienWorld };
 const smooth = (a, b, x) => {
  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
  return t * t * (3 - 2 * t);
 };
 
-// Dónde va cada astro en la vista de la órbita: grados a la derecha y hacia
-// arriba del centro de la pantalla, a qué distancia de la cámara y su radio.
-// (La cámara de la órbita está en `ORBIT_VIEW`, en experience/state.js.)
 export const SPOTS = {
  moon: { right: -22, up: 10.5, far: 1500, radius: 58 },
  upperRight: { right: 23.5, up: 8.5, far: 1750, radius: 66 },
  lowerLeft: { right: -21, up: -11.5, far: 1650, radius: 60 },
 };
-// Hacia dónde mira esa cámara, y qué es «derecha» y «arriba» en su pantalla.
 const VIEW = (() => {
  const camera = new THREE.Vector3(...ORBIT_VIEW.camera);
  const forward = new THREE.Vector3(...ORBIT_VIEW.focus).sub(camera).normalize();
@@ -48,8 +38,6 @@ function placeInView({ right, up, far }) {
 const LIGHT = [-0.42, 0.78, 0.46];
 const touch = () => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
 
-// Rótulo de un mundo: su nombre y, debajo, una pastilla: «Próximamente» si
-// sigue cerrado o cómo viajar a él si está abierto. En la letra del juego.
 function createWorldLabel(name, pill, open) {
  const canvas = document.createElement("canvas");
  canvas.width = 1024;
@@ -62,14 +50,12 @@ function createWorldLabel(name, pill, open) {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   if ("letterSpacing" in ctx) ctx.letterSpacing = "6px";
-  // (Margen fijo de 47 px a los lados; la letra se reduce hasta caber.)
   fitText(ctx, name, { width: 930, height: 150, max: 112, min: 60, lines: 1, font: (px) => `800 ${px}px "Bricolage Grotesque", system-ui, sans-serif`, where: "nombre en la órbita" });
   ctx.fillStyle = "#ffffff";
   ctx.fillText(name, 512, 104);
   if ("letterSpacing" in ctx) ctx.letterSpacing = open ? "7px" : "10px";
   ctx.font = '700 58px "Bricolage Grotesque", system-ui, sans-serif';
   const wide = ctx.measureText(pill).width + 84;
-  // Abierto: pastilla clara, como un botón. Cerrado: la naranja de siempre.
   ctx.fillStyle = open ? "rgba(255, 255, 255, 0.96)" : "rgba(255, 178, 56, 0.95)";
   ctx.beginPath();
   ctx.roundRect(512 - wide / 2, 186, wide, 96, 48);
@@ -83,9 +69,6 @@ function createWorldLabel(name, pill, open) {
  return texture;
 }
 
-// Estrellas de la órbita: por todo alrededor (las del cielo del planeta solo
-// están arriba; desde la nave se mira hacia abajo). Una sola malla con
-// instancias, lejos, detrás de todo.
 function OrbitStars({ shown, count = 900 }) {
  const mesh = useRef(null);
  const material = useMemo(() => {
@@ -116,7 +99,6 @@ function OrbitStars({ shown, count = 900 }) {
  );
 }
 
-// Un mundo a lo lejos, con su rótulo debajo. `open`: se puede viajar a él.
 function Destination({ id, spot, open, labels, spin, hotkey = "V" }) {
  const body = useRef(null);
  const label = useRef(null);
@@ -138,7 +120,6 @@ function Destination({ id, spot, open, labels, spin, hotkey = "V" }) {
   [texture, geometry, material],
  );
  const at = useMemo(() => new THREE.Vector3(), []);
- // Sale hacia él la nave, si está en órbita y no hay ya un viaje en marcha.
  const go = useMemo(
   () => () => {
    if (!open || !voyage.canLeave) return;
@@ -160,7 +141,6 @@ function Destination({ id, spot, open, labels, spin, hotkey = "V" }) {
    <group rotation={[0.3, 0, 0.35]}>
     <mesh ref={body} geometry={geometry} material={material} scale={spot.radius} {...click} />
    </group>
-   {/* El rótulo, debajo del astro en la pantalla. */}
    <mesh ref={label} position={VIEW.above.clone().multiplyScalar(-spot.radius * 1.75)} {...click}>
     <planeGeometry args={[spot.radius * 3.5, (spot.radius * 3.5 * 320) / 1024]} />
     <meshBasicMaterial map={texture} transparent opacity={0} depthWrite={false} fog={false} toneMapped={false} userData={FLAT} />
@@ -169,8 +149,6 @@ function Destination({ id, spot, open, labels, spin, hotkey = "V" }) {
  );
 }
 
-// `destinations`: [{ id, spot, open, spin, hotkey }]; `onSky`: recibe el grupo del
-// cielo (para las pruebas).
 export function OrbitSky({ destinations, onSky }) {
  const sky = useRef(null);
  const moon = useRef(null);
@@ -194,12 +172,10 @@ export function OrbitSky({ destinations, onSky }) {
  );
  useEffect(() => {
   onSky?.(sky.current);
-  // Cada mundo abierto, con su tecla (V o B).
   const onKey = (event) => {
    if (event.repeat || event.metaKey || event.ctrlKey) return;
    labels.find((entry) => entry.open && entry.code === event.code)?.go();
   };
-  // Viaje pedido desde fuera (el menú): la nave necesita saber hacia dónde queda.
   voyage.spot = (id) => labels.find((entry) => entry.id === id)?.body.getWorldPosition(new THREE.Vector3()) ?? null;
   window.addEventListener("keydown", onKey);
   return () => {
@@ -210,22 +186,17 @@ export function OrbitSky({ destinations, onSky }) {
 
  useFrame(({ camera, clock }) => {
   const space = rig.space;
-  // El cielo de la órbita acompaña a la cámara cuando esta rodea el planeta:
-  // luna y mundos lejanos se quedan en su sitio de la pantalla y lo que gira es el planeta.
   sky.current.rotation.y = rig.viewYaw ?? 0;
   const far = smooth(0.55, 1, space);
-  // (De noche ya están las del cielo del planeta por arriba: estas completan el resto.)
   starlight.value = far * 0.9;
   stars.current.position.copy(camera.position);
   moonMaterial.opacity = far;
   moon.current.rotation.y = clock.elapsedTime * 0.01;
-  // Los rótulos miran a la cámara (son hijos del cielo, que gira: se deshace ese giro).
   facing.copy(sky.current.quaternion).invert().multiply(camera.quaternion);
   for (const entry of labels) {
    entry.material.opacity = far;
    entry.mesh.quaternion.copy(facing);
    entry.mesh.material.opacity = smooth(0.8, 1, space);
-   // El destino abierto late un poco: se nota que se puede pulsar.
    entry.mesh.scale.setScalar(entry.open ? 1 + Math.sin(clock.elapsedTime * 2.4) * 0.035 : 1);
   }
  });

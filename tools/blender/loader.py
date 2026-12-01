@@ -38,12 +38,11 @@ PREVIEW = "prueba" in ARGS
 ONLY = next((a.split("=")[1] for a in ARGS if a.startswith("solo=")), None)
 TMP = os.environ.get("LOADER_PRUEBA") or tempfile.mkdtemp(prefix="loader-")
 
-R = 3.6  # radio del planeta, en metros (el astronauta mide algo más de uno)
-PPM = 250  # píxeles por metro en las tiras de los personajes
-WORLD_PPM = 150  # y en la imagen del planeta (es grande y se ve más suave)
-RIM = 2.15  # lo que sobresale del planeta el árbol más alto, con margen
+R = 3.6
+PPM = 250
+WORLD_PPM = 150
+RIM = 2.15
 
-# Colores del juego (src/characters/looks.js); el resto viene del GLB.
 PALETTE = {
     "Astro_Visor": "#15131f", "Astro_Teal": "#1fb3a4", "Astro_Yellow": "#ffb21f",
     "Woody_Fur": "#3a3943", "Woody_FurSoft": "#4b4a56", "Woody_Chest": "#f2efe6", "Woody_Nose": "#0d0d10", "Woody_Eye": "#6b4a26",
@@ -127,7 +126,7 @@ def new_scene(ambient="#2a3270", strength=0.18):
     scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in engines else "BLENDER_EEVEE"
     scene.render.film_transparent = True
     scene.render.resolution_percentage = 100
-    scene.render.fps = 30  # los clips están hechos a 30
+    scene.render.fps = 30
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
     scene.render.image_settings.file_format = "PNG"
@@ -192,7 +191,6 @@ def save_webp(name, pixels, quality):
     return os.path.getsize(path)
 
 
-# ── Personajes: tira de fotogramas de un clip, de perfil ─────────────────────
 def walker(name, glb, clip, frames, quality, fill=1.0, rim=1.0):
     scene = new_scene("#5a4a8c", 0.55)
     before = set(bpy.data.objects)
@@ -212,7 +210,7 @@ def walker(name, glb, clip, frames, quality, fill=1.0, rim=1.0):
     for obj in objects:
         if obj.parent is None:
             obj.parent = holder
-    holder.rotation_euler = (0, 0, math.radians(90))  # de perfil, andando hacia la derecha (+X)
+    holder.rotation_euler = (0, 0, math.radians(90))
 
     start, end = action.frame_range
     times = [start + (end - start) * i / frames for i in range(frames)]
@@ -221,12 +219,9 @@ def walker(name, glb, clip, frames, quality, fill=1.0, rim=1.0):
         scene.frame_set(int(time), subframe=time - int(time))
         bpy.context.view_layer.update()
 
-    # Encuadre holgado y fijo; después se recorta a lo que ocupa el personaje en todo el ciclo.
     width, height, bottom = 2.4, 1.9, -0.15
     ortho_camera(scene, (0, bottom + height / 2), width, height, PPM)
 
-    # Atardecer: el sol, cálido, viene de delante (hacia donde andan) y de detrás
-    # de la escena, y les perfila el contorno; por el lado de la cámara, un relleno frío.
     light("SUN", "Sol", (6, 5, 3.2), "#ffb46e", 5.5, aim=(0, 0, 0.6), angle=math.radians(4))
     light("SUN", "Borde", (-2, 6, 5), "#ff9a6a", 1.6 * rim, aim=(0, 0, 0.6))
     light("SUN", "Filo", (1.5, 7, 7), "#ffc890", 2.4 * rim, aim=(0, 0, 0.5))
@@ -239,8 +234,6 @@ def walker(name, glb, clip, frames, quality, fill=1.0, rim=1.0):
         path = os.path.join(TMP, f"{name}-{index:02d}.png")
         render(path)
         cells.append(read_pixels(path))
-    # Recorte común a todos los fotogramas (las filas van de abajo arriba), con un
-    # margen transparente para que una casilla no se manche con la vecina.
     solid = np.max(np.stack([cell[:, :, 3] for cell in cells]), axis=0) > 0.02
     rows, columns = np.nonzero(solid.any(axis=1))[0], np.nonzero(solid.any(axis=0))[0]
     margin = 8
@@ -251,15 +244,14 @@ def walker(name, glb, clip, frames, quality, fill=1.0, rim=1.0):
         "frames": frames,
         "cell_px": (int(x1 - x0), int(y1 - y0)),
         "cell_m": (round((x1 - x0) / PPM, 3), round((y1 - y0) / PPM, 3)),
-        "feet_m": round((-bottom * PPM - y0) / PPM, 3),  # altura del suelo sobre el borde inferior de la casilla
-        "middle_m": round((width / 2 * PPM - x0) / PPM, 3),  # dónde cae el origen del personaje, desde la izquierda
+        "feet_m": round((-bottom * PPM - y0) / PPM, 3),
+        "middle_m": round((width / 2 * PPM - x0) / PPM, 3),
         "cycle_s": round((end - start) / scene.render.fps, 3),
         "bytes": size,
     }
 
 
-# ── El planeta ───────────────────────────────────────────────────────────────
-DUSK = (0.2, 0.2, 0.44)  # penumbra azulada del atardecer (el sol está detrás del planeta)
+DUSK = (0.2, 0.2, 0.44)
 
 
 def sky_lit(name, base=None, attribute=None, low=0.42, high=1.0, grade=DUSK):
@@ -326,7 +318,6 @@ def globe():
     mesh = obj.data
     for vertex in mesh.vertices:
         p = vertex.co
-        # Relieve suave, pero ninguno en la franja de la senda (y ≈ 0): ahí pisan.
         relief = smooth(0.45, 1.5, abs(p.y)) * (wobble(p, 1.1) * 0.13 + wobble(p, 2.6, 4) * 0.05)
         vertex.co = p.normalized() * (R + relief)
     layer = mesh.color_attributes.new("Col", "FLOAT_COLOR", "CORNER")
@@ -337,7 +328,6 @@ def globe():
         c = polygon.center
         colour = mix(meadow, lush, smooth(-0.2, 0.5, wobble(c, 0.9, 2)))
         colour = mix(colour, dry, smooth(0.35, 0.8, wobble(c, 0.55, 9)))
-        # Senda de borde irregular a lo largo del círculo por el que caminan.
         half = 0.3 + wobble(c, 2.2, 6) * 0.09
         side = abs(c.y + wobble(c, 1.4, 11) * 0.08)
         colour = mix(colour, edge, 1 - smooth(half, half + 0.22, side))
@@ -386,12 +376,11 @@ def tree(folder, number, materials):
     ys = [v.co.y for v in obj.data.vertices]
     zs = [v.co.z for v in obj.data.vertices]
     low = min(zs)
-    # El pie del tronco: el centro de los vértices más bajos.
     foot = [v.co for v in obj.data.vertices if v.co.z < low + (max(zs) - low) * 0.06]
     cx, cy = sum(p.x for p in foot) / len(foot), sum(p.y for p in foot) / len(foot)
     height = max(zs) - low
     for vertex in obj.data.vertices:
-        vertex.co = Vector(((vertex.co.x - cx) / height, (vertex.co.y - cy) / height, (vertex.co.z - low) / height))  # 1 m de alto
+        vertex.co = Vector(((vertex.co.x - cx) / height, (vertex.co.y - cy) / height, (vertex.co.z - low) / height))
     for polygon in obj.data.polygons:
         polygon.use_smooth = False
     for slot in obj.material_slots:
@@ -457,9 +446,6 @@ def world():
     ortho_camera(scene, (0, 0), span, span, WORLD_PPM)
     globe()
 
-    # Los árboles pasan por detrás de los caminantes: van en un verde salvia de
-    # valor medio (ya con la luz del atardecer, sin la penumbra del suelo) para que
-    # Woody, que es negro, y el astronauta, que es claro, se recorten siempre.
     leaf = sky_lit("Hoja", base=srgb("#5f9482"), low=0.62, high=1.06, grade=None)
     leaf_dark = sky_lit("Hoja_oscura", base=srgb("#528676"), low=0.62, high=1.06, grade=None)
     bark = sky_lit("Tronco", base=srgb("#7a6270"), low=0.7, high=1.0, grade=None)
@@ -469,33 +455,30 @@ def world():
     stem = sky_lit("Tallo", base=srgb("#4c8f4e"), low=0.8, high=1.0)
     petals = [sky_lit(f"Petalo_{i}", base=srgb(c), low=0.75, high=1.05) for i, c in enumerate(("#ffd166", "#ff8fa3", "#f4f1e8", "#ff9f5a"))]
 
-    # Árboles: detrás de la senda (y > 0), repartidos por todo el contorno y de
-    # tamaños distintos, con hueco de cielo entre ellos. Ninguno a menos de 0,9 m
-    # de la senda: no se cruzan con los caminantes más que por detrás.
     leafy = tree("low-poly-green-tree-asset", 15, {"hijau": leaf, "coklat": bark})
     round_tree = tree("low-poly-green-tree-object", 13, {"hijau": leaf_dark, "coklat": bark})
     bush = tree("low-poly-bush-cluster", 10, {"hijau_4": leaf_warm, "hijau_3": sky_lit("Mata", base=srgb("#3f8f58"), low=0.5, high=1.08)})
     random.seed(21)
-    trees = [  # (ángulo en grados, separación, altura en m, modelo)
+    trees = [
         (30, 1.45, 1.7, leafy), (84, 1.2, 1.2, round_tree), (133, 1.5, 1.85, round_tree), (187, 1.25, 1.35, leafy),
         (238, 1.5, 1.75, leafy), (289, 1.2, 1.25, round_tree), (338, 1.45, 1.6, round_tree),
     ]
     for degrees, y, height, model in trees:
         stand(copy_of(model), math.radians(degrees + random.uniform(-4, 4)), y, spin=random.uniform(0, 6.28), sink=0.05, scale=height)
-    for i in range(16):  # matas bajas, detrás y delante
+    for i in range(16):
         behind = i % 3 != 0
         y = random.uniform(0.75, 1.5) if behind else -random.uniform(1.0, 1.9)
         stand(copy_of(bush), math.radians(i * 22.5 + random.uniform(-7, 7)), y, spin=random.uniform(0, 6.28), sink=0.03, scale=random.uniform(0.3, 0.5) if behind else random.uniform(0.2, 0.3))
-    for i in range(18):  # rocas
+    for i in range(18):
         behind = i % 2 == 0
         rock = boulder(40 + i, stone)
         y = random.uniform(0.6, 1.3) if behind else -random.uniform(0.7, 2.2)
         stand(rock, math.radians(i * 20 + random.uniform(-8, 8)), y, spin=random.uniform(0, 6.28), sink=0.02, scale=random.uniform(0.1, 0.24) if behind else random.uniform(0.08, 0.16))
     grass = tuft(blade)
-    for i in range(150):  # briznas a los lados de la senda
+    for i in range(150):
         y = random.choice((1, -1)) * random.uniform(0.42, 1.7)
         stand(copy_of(grass), random.uniform(0, 6.283), y, spin=random.uniform(0, 6.28), scale=random.uniform(0.1, 0.2) if y > 0 else random.uniform(0.07, 0.12))
-    for i in range(44):  # flores
+    for i in range(44):
         y = random.choice((1, -1, -1)) * random.uniform(0.5, 2.0)
         bloom = flower(stem, petals[i % len(petals)])
         stand(bloom, random.uniform(0, 6.283), y, spin=random.uniform(0, 6.28), scale=random.uniform(0.2, 0.3) if y > 0 else random.uniform(0.1, 0.16))
@@ -535,7 +518,6 @@ def planet():
     for polygon in ring.data.polygons:
         polygon.use_smooth = False
     ring.data.materials.append(flat_material("Anillo", srgb("#f6dcc0")))
-    # El sol del atardecer le da desde abajo a la derecha, como en la página.
     light("SUN", "Sol_planeta", (5, -5, -2.5), "#ffd9a8", 3.4, aim=(0, 0, 0))
     scene.render.resolution_x = scene.render.resolution_y = 240
     data = bpy.data.cameras.new("Camara")

@@ -1,6 +1,3 @@
-// Piezas que comparten las tres cartas: la X de cerrar, la flecha del botón y
-// el botón principal (como mucho uno por carta), que sale del contenido.
-
 export const Cross = () => (
  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
   <path d="M6 6l12 12M18 6L6 18" />
@@ -12,16 +9,12 @@ export const Arrow = ({ down = false }) => (
  </svg>
 );
 
-// La X: una sola por carta. Cada variante le da su aspecto con `className`.
 export const CloseButton = ({ className, close }) => (
  <button type="button" className={`modal__close ${className}`} aria-label="Cerrar" title="Cerrar (E o Esc)" onClick={close}>
   <Cross />
  </button>
 );
 
-// El botón principal. Según lo que traiga la carta: un enlace, un viaje a otro
-// mundo en el cohete, o que Woody lleve a un sitio. Si no trae nada, no hay botón.
-// `act`: { voyage(mundo), guide(sitio), about() } (lo pone Modal.jsx).
 export function MainAction({ content, act, className = "" }) {
  if (content.link) {
   return (
@@ -46,7 +39,6 @@ export function MainAction({ content, act, className = "" }) {
  }
  return null;
 }
-// Segunda opción, discreta (un enlace de texto, no otro botón): «Leerlo aquí».
 export const SideAction = ({ content, act, className = "" }) =>
  content.about ? (
   <button type="button" className={`modal__about ${className}`} onClick={act.about}>
@@ -54,5 +46,4 @@ export const SideAction = ({ content, act, className = "" }) =>
   </button>
  ) : null;
 
-// Una imagen de la carta: la foto o captura si la hay; si no, su marcador dibujado.
 export const Picture = ({ src, alt, children }) => (src ? <img className="marker" src={src} alt={alt ?? ""} /> : children);

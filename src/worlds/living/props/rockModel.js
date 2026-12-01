@@ -3,17 +3,11 @@ import { ConvexGeometry } from "three/examples/jsm/geometries/ConvexGeometry.js"
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { randomFrom } from "../kit/geometry";
 
-// Roca: un bloque de planos amplios con los cantos biselados. Sale de la
-// envoltura convexa de una caja desigual a la que se le han matado las ocho
-// esquinas (tres puntos por esquina): seis caras grandes, doce biseles y ocho
-// chaflanes, nada de bolas arrugadas. Piedra gris azulada, más clara en los
-// cantos (donde se gasta) y con musgo en lo que mira al cielo.
 export const BLUESTONE = { dark: "#5f6a7a", mid: "#8793a3", light: "#aab5c3", edge: "#c3ccd8" };
 export const WET_STONE = { dark: "#454d5a", mid: "#626c7a", light: "#7f8a98", edge: "#97a2b0" };
-const MOSS = { deep: "#4d7f34", mid: "#6f9c3a", light: "#93b548" }; // más amarillo y apagado que la hierba: se distingue de ella
+const MOSS = { deep: "#4d7f34", mid: "#6f9c3a", light: "#93b548" };
 
 const SHAPES = {
- // medio ancho, medio fondo, alto sobre el suelo, cuánto se estrecha arriba
  chunk: { x: 0.9, z: 0.74, top: 0.86, taper: 0.8 },
  slab: { x: 1.0, z: 0.8, top: 0.5, taper: 0.88 },
  tall: { x: 0.68, z: 0.62, top: 1.22, taper: 0.7 },
@@ -23,20 +17,15 @@ export const ROCK_SHAPES = Object.keys(SHAPES);
 
 const hex = (value) => new THREE.Color(value);
 
-// Devuelve la geometría del bloque con posición y color (sin normales: las
-// pone `merge` o quien la use, ya facetadas). El suelo queda en y = 0 y el
-// bloque baja un tercio por debajo, para ir medio enterrado.
-//  · moss: 0 (pelada) … 1 (toda la coronación verde).
 export function createBlock(seed, { shape = "chunk", moss = 1, stone = BLUESTONE, position, rotation, scale } = {}) {
  const random = randomFrom(seed);
  const s = SHAPES[shape];
- const bottom = -0.62; // va hondo: en una cuesta, el lado de abajo no queda al aire
+ const bottom = -0.62;
  const tiltX = (random() - 0.5) * 0.3 + (s.tilt ?? 0), tiltZ = (random() - 0.5) * 0.24;
  const points = [], tops = [], feet = [];
  for (const sy of [0, 1]) {
   for (const sx of [-1, 1]) {
    for (const sz of [-1, 1]) {
-    // Cada esquina, con su propio desplazamiento: ningún lado queda paralelo a otro.
     const narrow = sy ? s.taper * (0.9 + random() * 0.2) : 1;
     const cx = sx * s.x * narrow * (0.86 + random() * 0.24);
     const cz = sz * s.z * narrow * (0.86 + random() * 0.24);
@@ -55,14 +44,13 @@ export function createBlock(seed, { shape = "chunk", moss = 1, stone = BLUESTONE
  const tone = new THREE.Color();
  for (let i = 0; i < place.count; i += 3) {
   const nx = normal.getX(i), ny = normal.getY(i), nz = normal.getZ(i);
-  // Cara grande (mira casi de lleno a un eje) o bisel.
   const broad = Math.max(Math.abs(nx), Math.abs(ny), Math.abs(nz)) > 0.9;
   const vary = 0.94 + random() * 0.12;
   for (let k = 0; k < 3; k++) {
    const y = place.getY(i + k);
    const up = Math.min(1, Math.max(0, (y - bottom) / (s.top - bottom)));
    if (ny > 0.72) tone.copy(light).lerp(edge, 0.35);
-   else if (!broad && ny > -0.2) tone.copy(light).lerp(edge, 0.3 + up * 0.5); // canto gastado, más claro
+   else if (!broad && ny > -0.2) tone.copy(light).lerp(edge, 0.3 + up * 0.5);
    else tone.copy(dark).lerp(mid, up * 0.9 + 0.1);
    tone.multiplyScalar(vary);
    tone.toArray(colors, (i + k) * 3);
@@ -73,24 +61,18 @@ export function createBlock(seed, { shape = "chunk", moss = 1, stone = BLUESTONE
  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
  let whole = geometry;
  if (moss > 0) {
-  // Musgo: una capa de polígonos pequeños que tapa la coronación —abombada, no
-  // un plano— y cae por los cuatro lados en un fleco desigual. Se hace con una
-  // rejilla sobre la cara de arriba: cada vértice sube lo suyo, una esquina se
-  // queda en piedra y, por el borde, cada tramo baja un trecho distinto pegado
-  // a la pared. Va un dedo por fuera de la piedra.
   const N = 5;
   const lerp4 = (c, u, v) => c[0].clone().lerp(c[2], u).lerp(c[1].clone().lerp(c[3], u), v);
   const centre = lerp4(tops, 0.5, 0.5);
-  const bare = [random() < 0.5 ? 0 : N, random() < 0.5 ? 0 : N]; // la esquina pelada
-  const reach = 1.5 + random() * 1.1; // hasta dónde llega la calva, en celdas
+  const bare = [random() < 0.5 ? 0 : N, random() < 0.5 ? 0 : N];
+  const reach = 1.5 + random() * 1.1;
   const grid = [];
   for (let j = 0; j <= N; j++) {
    for (let i = 0; i <= N; i++) {
     const rim = i === 0 || i === N || j === 0 || j === N;
-    // Por dentro los vértices se descolocan; en el borde solo resbalan a lo largo de él.
     const u = (i + (i > 0 && i < N ? (random() - 0.5) * 0.5 : 0)) / N, v = (j + (j > 0 && j < N ? (random() - 0.5) * 0.5 : 0)) / N;
     const p = lerp4(tops, u, v);
-    p.y += 0.04 + (rim ? random() * 0.03 : 0.05 + random() * 0.11); // abombado: más alto por dentro
+    p.y += 0.04 + (rim ? random() * 0.03 : 0.05 + random() * 0.11);
     if (rim) p.addScaledVector(new THREE.Vector3(p.x - centre.x, 0, p.z - centre.z).normalize(), 0.05);
     grid.push({ p, u, v, gone: Math.hypot(i - bare[0], j - bare[1]) < reach });
    }
@@ -98,7 +80,6 @@ export function createBlock(seed, { shape = "chunk", moss = 1, stone = BLUESTONE
   const at = (i, j) => grid[j * (N + 1) + i];
   const place3 = [], tones = [];
   const up = new THREE.Vector3(0, 1, 0), ab = new THREE.Vector3(), ac = new THREE.Vector3(), face = new THREE.Vector3();
-  // Un triángulo, mirando hacia `towards`, con su matiz.
   const add = (a, b, c, towards, colour) => {
    face.crossVectors(ab.subVectors(b, a), ac.subVectors(c, a));
    const order = face.dot(towards) < 0 ? [a, c, b] : [a, b, c];
@@ -111,15 +92,13 @@ export function createBlock(seed, { shape = "chunk", moss = 1, stone = BLUESTONE
   for (let j = 0; j < N; j++) {
    for (let i = 0; i < N; i++) {
     const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
-    if (q.filter((one) => one.gone).length > 1) continue; // la calva
+    if (q.filter((one) => one.gone).length > 1) continue;
     const pick = random();
     const colour = tone.copy(pick < 0.45 ? mossLight : pick < 0.85 ? mossMid : mossDeep).clone();
-    // La diagonal, a un lado o al otro: que no se lea la rejilla.
     if ((i + j) % 2) (add(q[0].p, q[1].p, q[2].p, up, colour), add(q[0].p, q[2].p, q[3].p, up, colour.clone().lerp(mossMid, 0.4)));
     else (add(q[0].p, q[1].p, q[3].p, up, colour), add(q[1].p, q[2].p, q[3].p, up, colour.clone().lerp(mossMid, 0.4)));
    }
   }
-  // El fleco: por cada lado, lo que cae de cada vértice del borde.
   const sides = [
    Array.from({ length: N + 1 }, (_, i) => at(i, 0)),
    Array.from({ length: N + 1 }, (_, i) => at(N, i)),
@@ -127,7 +106,7 @@ export function createBlock(seed, { shape = "chunk", moss = 1, stone = BLUESTONE
    Array.from({ length: N + 1 }, (_, i) => at(0, N - i)),
   ];
   for (const side of sides) {
-   const long = 0.5 + random() * 0.9; // hay lados por los que cae más
+   const long = 0.5 + random() * 0.9;
    const hem = side.map((one) => {
     const foot = lerp4(feet, one.u, one.v);
     const out = new THREE.Vector3(one.p.x - centre.x, 0, one.p.z - centre.z).normalize();
@@ -161,7 +140,6 @@ export function createBlock(seed, { shape = "chunk", moss = 1, stone = BLUESTONE
  return whole;
 }
 
-// Un bloque listo para dibujar (con sus normales).
 export function createRock(seed, options) {
  const geometry = createBlock(seed, options);
  geometry.computeVertexNormals();

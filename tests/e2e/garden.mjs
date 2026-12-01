@@ -1,6 +1,3 @@
-// Jardín japonés: están el torii, la casa de té, el puente, los faroles, los
-// kois y los cerezos; el puente se cruza andando; el cartel dice JARDÍN.
-//   node tests/e2e/garden.mjs
 import { open, check, wait } from "./common.mjs";
 
 const t = await open();
@@ -22,7 +19,6 @@ check(found.torii === 1 && found["casa de té"] === 1 && found["puente rojo"] ==
 check(found.koi >= 6 && found["farol japonés"] === GARDEN.lamps.length && found["piedra del estanque"] > 15, `kois (${found.koi}), faroles (${found["farol japonés"]}) y piedras del estanque (${found["piedra del estanque"]}), con instancias`);
 check(L.signs.includes("JARDÍN") && L.cherries >= 3, `cartel «JARDÍN» y cerezos alrededor (${L.cherries})`);
 
-// El puente se cruza andando, de norte a sur, subiendo por su lomo.
 const [fx, fz] = GARDEN.bridge.from, [, tz] = GARDEN.bridge.to;
 await t.put(fx, fz - 0.9, { withWoody: false, settle: 500 });
 await t.page.keyboard.down("KeyS");
@@ -35,7 +31,6 @@ await t.page.keyboard.up("KeyS");
 const end = await t.pos();
 check(end.z > tz - 0.3 && top > 0.25, `el puente se cruza andando (llega a z ${end.z}; sube ${top.toFixed(2)} m en el lomo)`);
 
-// Los kois nadan.
 const koiAt = () => t.evaluate(() => { let p = null; window.__world.scene.traverse((o) => { if (o.name === "koi") { const m = new o.matrix.constructor(); o.getMatrixAt(0, m); p = [m.elements[12], m.elements[14]]; } }); return p; });
 const a = await koiAt();
 await wait(1500);

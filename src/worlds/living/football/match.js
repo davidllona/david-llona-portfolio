@@ -4,25 +4,16 @@ import { bulge, createPanel, stepPanel } from "../../../game/cloth";
 import { emit } from "../../../experience/state";
 import { PITCH, height as terrainHeight } from "../layout";
 
-// El partido de fútbol: reglas y simulación, sin nada de dibujo (eso es
-// Football.jsx). Aquí viven el balón físico, la portería con su red de tela,
-// el portero, la barrera, las dianas, los cuatro modos y el marcador.
-//
-// El campo va de este a oeste: la portería está en el lado oeste y se chuta
-// hacia −x. Todo lo que pasa con el balón sale de la física (game/ballPhysics
-// y game/cloth): un gol es que el balón cruce entero la línea entre los postes
-// y bajo el larguero; un poste es un choque real con el poste.
-
 const cz = (PITCH.z0 + PITCH.z1) / 2;
 export const GOAL = { x: PITCH.x0 + 2.3, z: cz, half: 2.4, height: 2.2, depth: 1.5, post: 0.07 };
 export const BALL_RADIUS = 0.22;
-export const TURF = 0.065; // altura de la superficie del campo
+export const TURF = 0.065;
 const GRAVITY = 14;
 const SUBSTEP = 1 / 240;
 const KEEPER_X = GOAL.x + 0.5;
-const KEEPER_TALL = 1.7; // de los pies a los hombros; los brazos alargan el alcance
+const KEEPER_TALL = 1.7;
 const WALL_DISTANCE = 4.6;
-export const TARGET_PLANE = GOAL.x - 0.08; // las dianas cuelgan justo en la boca de la portería
+export const TARGET_PLANE = GOAL.x - 0.08;
 
 export const MODES = {
  penaltis: { name: "Penaltis", shots: 5, keeper: 0.78, wall: false, goal: 100 },
@@ -31,7 +22,6 @@ export const MODES = {
  contrarreloj: { name: "Contrarreloj", time: 45, keeper: 0.6, wall: false, goal: 100 },
 };
 
-// Desde dónde se chuta en cada modo (metros delante de la portería, desvío lateral).
 const SPOTS = {
  penaltis: [[7.4, 0]],
  faltas: [[11.4, -2.6], [11.6, 2.9], [10.4, 0.6], [11.2, -1], [10.8, 3.6]],
@@ -48,8 +38,8 @@ const TARGETS = [
 ];
 
 export const powerToSpeed = (power) => 6 + 22 * power;
-export const SWEET = 0.6; // potencia con la que el balón va justo a donde se apunta
-const CURL_SPIN = 190; // rad/s de giro sobre la vertical con el efecto al máximo: exagerado, para que la curva se vea en un tiro de 8 m
+export const SWEET = 0.6;
+const CURL_SPIN = 190;
 
 const ground = (x, z) => (x > PITCH.x0 - 0.3 && x < PITCH.x1 + 0.3 && z > PITCH.z0 - 0.3 && z < PITCH.z1 + 0.3 ? TURF : Math.max(terrainHeight(x, z), -0.25));
 const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 0.75;
@@ -63,20 +53,19 @@ export function createMatch() {
   active: false,
   mode: "penaltis",
   wallOn: true,
-  phase: "idle", // idle | aim | charge | strike | flight | result | over
+  phase: "idle",
   ball: createBall(BALL_RADIUS),
   spot: new THREE.Vector3(),
-  toGoal: new THREE.Vector3(-1, 0, 0), // dirección horizontal del balón al centro de la portería
+  toGoal: new THREE.Vector3(-1, 0, 0),
   aim: { y: 1, z: GOAL.z },
   power: 0,
   curl: 0,
-  kick: null, // lo que se ha pedido chutar, hasta el impacto
-  shot: null, // { time, tags, result, … } del tiro en curso
+  kick: null,
+  shot: null,
   stats: { attempts: 0, goals: 0, score: 0, time: 0, left: 0, streak: 0, last: "" },
   timer: 0,
   next: 0,
-  noise: 1, // 0 en las pruebas: los tiros salen exactos
-  // Marco: postes y larguero (los que cuentan como «palo») y el armazón de la red.
+  noise: 1,
   statics: [
    capsule("post", [GOAL.x, 0, z0], [GOAL.x, top, z0], GOAL.post, { restitution: 0.62, friction: 0.25 }),
    capsule("post", [GOAL.x, 0, z1], [GOAL.x, top, z1], GOAL.post, { restitution: 0.62, friction: 0.25 }),
@@ -87,7 +76,6 @@ export function createMatch() {
    capsule("frame", [GOAL.x, top, z0], [back, top, z0], 0.04, frame),
    capsule("frame", [GOAL.x, top, z1], [back, top, z1], 0.04, frame),
   ],
-  // Red: fondo, techo y dos costados, atados al marco por todo su borde.
   net: [
    createPanel([[back, 0, z0], [back, 0, z1], [back, top, z1], [back, top, z0]], 20, 9),
    createPanel([[GOAL.x, top, z0], [GOAL.x, top, z1], [back, top, z1], [back, top, z0]], 20, 6),
@@ -109,9 +97,6 @@ export function createMatch() {
  return match;
 }
 
-// ── Sonidos y avisos ─────────────────────────────────────────────────────────
-// Un mismo tipo de golpe no vuelve a sonar hasta pasado un instante: un balón
-// que rueda o se queda apoyado en algo no repiquetea.
 const SOUND = { grass: "ball-grass", post: "ball-woodwork", crossbar: "ball-crossbar", keeper: "ball-save", wall: "ball-wall", frame: "ball-woodwork", net: "ball-goalnet" };
 function sound(match, tag, strength, gap = 0.16) {
  if ((match.sounded[tag] ?? -1) + gap > match.clock) return;
@@ -121,7 +106,6 @@ function sound(match, tag, strength, gap = 0.16) {
 const notify = (match, type, detail = {}) => emit("football", { type, mode: match.mode, ...detail });
 const publish = (match) => notify(match, "stats", { stats: match.stats, phase: match.phase, wallOn: match.wallOn });
 
-// ── Portero ──────────────────────────────────────────────────────────────────
 function placeKeeper(keeper, dt) {
  const dirY = Math.cos(keeper.lean), dirZ = Math.sin(keeper.lean);
  const set = (collider, from, to) => {
@@ -133,12 +117,10 @@ function placeKeeper(keeper, dt) {
   collider.to.copy(w);
  };
  set(keeper.body, 0.25, KEEPER_TALL);
- // Al estirarse, los brazos llegan más lejos (y el cuerpo se alarga con ellos: lo dibuja Football.jsx).
  set(keeper.arms, KEEPER_TALL, KEEPER_TALL + 0.62 + keeper.stretch * 0.42);
  keeper.body.active = keeper.arms.active = keeper.on;
 }
 
-// Dónde cruzará el balón la línea del portero, según va ahora (lo que «lee» el portero).
 function predict(match) {
  const ghost = createBall(BALL_RADIUS);
  ghost.position.copy(match.ball.position);
@@ -152,13 +134,10 @@ function updateKeeper(match, dt) {
  const keeper = match.keeper;
  if (!keeper.on) return;
  keeper.timer += dt;
- // A la espera no se está quieto: va de un palo a otro a pasitos, botando
- // sobre las puntas, y se centra un poco cuando el tiro está al caer.
  const sway = match.phase === "charge" ? 0.45 : 0.95;
  let wantZ = GOAL.z + Math.sin(match.clock * 1.25) * sway + Math.sin(match.clock * 2.9) * 0.16, wantLean = 0, wantStretch = 0, speed = 1.9;
  if (keeper.state === "ready" && keeper.y === 0 && Math.sin(match.clock * 5.2) > 0.985) keeper.vy = 1.15;
  if (keeper.state === "react" && keeper.timer >= keeper.reaction) {
-  // Se decide: lee el tiro con algo de error y se lanza.
   const read = predict(match);
   if (read) {
    const miss = (1 - keeper.skill) * 1.1;
@@ -166,7 +145,6 @@ function updateKeeper(match, dt) {
    keeper.state = "dive";
    keeper.timer = 0;
    const reach = keeper.target.z - keeper.z;
-   // Lo que tiene que cubrir desde donde está: de eso depende cuánto se estira.
    keeper.cover = Math.max(Math.abs(reach), (keeper.target.y - 1.3) * 1.2);
    if (keeper.target.y > 1.75 || Math.abs(reach) > 1.1) keeper.vy = 2.6 + Math.min(1.6, Math.abs(reach) * 0.5);
   } else keeper.state = "ready";
@@ -174,10 +152,8 @@ function updateKeeper(match, dt) {
  if (keeper.state === "dive") {
   const { y, z } = keeper.target;
   const reach = z - keeper.z;
-  // Cerca, se queda de pie; lejos, se tumba hacia ese lado hasta llegar con las manos.
   wantLean = Math.abs(reach) < 0.42 ? 0 : THREE.MathUtils.clamp(Math.atan2(reach, Math.max(0.25, y - keeper.y)), -1.4, 1.4);
   wantZ = z - Math.sin(wantLean) * 1.5;
-  // Cuanto más lejos le queda, más se estira para llegar.
   wantStretch = THREE.MathUtils.clamp(((keeper.cover ?? 0) - 0.3) / 0.9, 0, 1) * (keeper.timer < 0.9 ? 1 : 0);
   speed = 2.6 + keeper.skill * 3.2;
   if (keeper.timer > 1.25) {
@@ -200,10 +176,8 @@ function updateKeeper(match, dt) {
  placeKeeper(keeper, dt);
 }
 
-// ── Barrera ──────────────────────────────────────────────────────────────────
 function placeWall(match) {
  const on = match.active && MODES[match.mode].wall && match.wallOn;
- // En línea, cruzada al tiro, a unos pasos del balón y tapando el centro de la portería.
  const side = new THREE.Vector3(-match.toGoal.z, 0, match.toGoal.x);
  match.wall.forEach((one, i) => {
   one.on = on;
@@ -221,7 +195,6 @@ function placeWall(match) {
 function updateWall(match, dt) {
  for (const one of match.wall) {
   if (!one.on) continue;
-  // Cada maniquí salta por su cuenta, un instante distinto tras el golpeo.
   if (match.shot && !one.jumped && match.shot.time >= one.delay) {
    one.jumped = true;
    one.vy = 3.4 + Math.random() * 1.6;
@@ -235,7 +208,6 @@ function updateWall(match, dt) {
  }
 }
 
-// ── Rondas ───────────────────────────────────────────────────────────────────
 export function placeBall(match, index = match.stats.attempts) {
  const spots = SPOTS[match.mode];
  const [ahead, aside] = match.mode === "contrarreloj" ? spots[Math.floor(Math.random() * spots.length)] : spots[index % spots.length];
@@ -274,7 +246,6 @@ export function leave(match) {
  match.phase = "idle";
  match.kick = match.shot = null;
  match.wall.forEach((one) => (one.on = one.body.active = false));
- // El balón se queda en el punto de penalti, para quien pase por allí.
  match.ball.position.set(GOAL.x + 7.4, TURF + BALL_RADIUS, GOAL.z);
  match.ball.velocity.set(0, 0, 0);
  match.ball.spin.set(0, 0, 0);
@@ -288,7 +259,6 @@ export function toggleWall(match) {
  publish(match);
 }
 
-// ── Chutar ───────────────────────────────────────────────────────────────────
 export function setAim(match, y, z) {
  match.aim.y = THREE.MathUtils.clamp(y, 0.15, 3.6);
  match.aim.z = THREE.MathUtils.clamp(z, GOAL.z - 4.2, GOAL.z + 4.2);
@@ -306,7 +276,6 @@ export function startCharge(match) {
  return true;
 }
 
-// Suelta la carga: queda pedido el chut, que sale en el impacto de la pierna.
 export function release(match, shot = {}) {
  if (match.phase !== "charge" && !(match.phase === "aim" && shot.power !== undefined)) return false;
  match.kick = { power: THREE.MathUtils.clamp(shot.power ?? match.power, 0.03, 1), curl: THREE.MathUtils.clamp(shot.curl ?? match.curl, -1, 1), y: shot.y ?? match.aim.y, z: shot.z ?? match.aim.z };
@@ -316,16 +285,6 @@ export function release(match, shot = {}) {
  return true;
 }
 
-// Con qué velocidad y qué giro sale un chut desde `from`. Con la potencia justa
-// va a donde se apunta; con menos se queda corto y con más sale alto y menos
-// preciso.
-//
-// El efecto es giro sobre la vertical: el aire empuja el balón de lado durante
-// todo el vuelo (Magnus, en game/ballPhysics.js). Para que la curva sirva de
-// algo, el balón sale abierto hacia el lado contrario y el efecto lo trae de
-// vuelta al punto al que se apunta: así se puede rodear la barrera o buscar el
-// palo por fuera. Cuánto abrirlo se averigua probando el tiro con un balón de
-// ensayo, no con una fórmula.
 const trial = createBall(BALL_RADIUS);
 function fly(from, velocity, spin) {
  trial.position.copy(from);
@@ -343,21 +302,19 @@ export function launch(from, { power, curl, y, z }, noise = 0, out = { velocity:
   const rise = y - from.y;
   const root = reference ** 4 - GRAVITY * (GRAVITY * distance * distance + 2 * rise * reference * reference);
   let angle = root > 0 ? Math.atan((reference * reference - Math.sqrt(root)) / (GRAVITY * distance)) : Math.PI / 4;
-  angle += 0.0019 * distance; // lo que le quita el aire
+  angle += 0.0019 * distance;
   angle += Math.max(0, power - 0.8) * 0.6;
   const yaw = Math.atan2(dz, dx);
   out.velocity.set(Math.cos(yaw) * Math.cos(angle) * speed, Math.sin(angle) * speed, Math.sin(yaw) * Math.cos(angle) * speed);
-  // Giro sobre la vertical (el efecto) y algo de giro hacia atrás.
   out.spin.set(0, -curl * CURL_SPIN, 0).addScaledVector(v.set(-Math.sin(yaw), 0, Math.cos(yaw)), -speed * 0.35);
   return { angle, yaw };
  };
  let aimZ = z;
  let shot = set(aimZ);
  if (Math.abs(curl) > 0.02) {
-  // Dos ensayos: se mira por dónde cruzaría y se corrige la salida.
   for (let i = 0; i < 2; i++) {
    const end = fly(from, out.velocity, out.spin);
-   if (end.x > GOAL.x) break; // no llega: no hay nada que corregir
+   if (end.x > GOAL.x) break;
    aimZ += z - end.z;
    shot = set(aimZ);
   }
@@ -369,8 +326,6 @@ export function launch(from, { power, curl, y, z }, noise = 0, out = { velocity:
  return out;
 }
 
-// Por dónde irá el tiro que se está preparando: `count` puntos de su vuelo,
-// escritos en `points` (x, y, z seguidos). Devuelve cuántos ha escrito.
 const ghost = createBall(BALL_RADIUS);
 const planned = { velocity: new THREE.Vector3(), spin: new THREE.Vector3() };
 export function preview(match, kick, points, count) {
@@ -393,7 +348,6 @@ export function preview(match, kick, points, count) {
  return written;
 }
 
-// El pie toca el balón: aquí nace el tiro.
 export function strike(match) {
  if (match.phase !== "strike" || !match.kick) return;
  const { power } = match.kick;
@@ -442,7 +396,6 @@ function report(match, tag, impact, collider) {
   shot.tags.add(tag);
   shot.impacts.push({ tag, impact: +impact.toFixed(1), time: +shot.time.toFixed(2) });
  }
- // Al palo: un golpe de verdad contra poste o larguero.
  if ((tag === "post" || tag === "crossbar") && impact > 2.5) notify(match, "woodwork", { part: tag, impact });
  void collider;
 }
@@ -452,7 +405,6 @@ function stepFlight(match, dt) {
  const before = ball.position.x;
  const beforeY = ball.position.y, beforeZ = ball.position.z;
  stepBall(ball, dt, { gravity: GRAVITY, ground, colliders: match.colliders, report: (tag, impact, collider) => report(match, tag, impact, collider) });
- // Red: solo se calcula si el balón anda cerca o si aún se está moviendo.
  const near = ball.position.x < GOAL.x + 0.6 && ball.position.x > GOAL.x - GOAL.depth - 0.8 && Math.abs(ball.position.z - GOAL.z) < GOAL.half + 0.8 && ball.position.y < GOAL.height + 0.8;
  let touched = 0;
  for (const panel of match.net) if (near || panel.awake > 0) touched += stepPanel(panel, dt, near ? ball : null);
@@ -463,7 +415,6 @@ function stepFlight(match, dt) {
  if (!shot || shot.result) return;
  shot.nearest = Math.min(shot.nearest, ball.position.x - GOAL.x);
  const x = ball.position.x;
- // Dianas: el balón atraviesa su plano por dentro del disco.
  if (MODES[match.mode].targets && before > TARGET_PLANE && x <= TARGET_PLANE) {
   const k = (before - TARGET_PLANE) / (before - x || 1);
   const y = beforeY + (ball.position.y - beforeY) * k, z = beforeZ + (ball.position.z - beforeZ) * k;
@@ -476,20 +427,17 @@ function stepFlight(match, dt) {
    notify(match, "target", { points: target.points, cleared: match.targets.every((one) => one.hit) });
   }
  }
- // Gol: el balón entero ha cruzado la línea, entre los postes y bajo el larguero.
  const line = GOAL.x - BALL_RADIUS;
  if (before > line && x <= line) {
   const k = (before - line) / (before - x || 1);
   const y = beforeY + (ball.position.y - beforeY) * k, z = beforeZ + (ball.position.z - beforeZ) * k;
   const inside = Math.abs(z - GOAL.z) < GOAL.half - GOAL.post && y < GOAL.height - GOAL.post;
   shot.cross = { y, z };
-  // (En precisión no hay goles: cuenta la diana, o nada.)
   if (inside) finish(match, MODES[match.mode].targets ? (shot.target ? "diana" : "sin diana") : "gol");
   else shot.crossed = y >= GOAL.height - GOAL.post && Math.abs(z - GOAL.z) < GOAL.half + 0.4 ? "alto" : "fuera";
  }
 }
 
-// Cómo acabó un tiro que no fue gol.
 function verdict(shot) {
  if (shot.target) return "diana";
  if (shot.tags.has("keeper")) return "parada";
@@ -500,8 +448,6 @@ function verdict(shot) {
  return shot.nearest > 1 ? "corto" : "fuera";
 }
 
-// Avanza el partido. Se llama en cada fotograma, esté o no jugándose (el balón
-// suelto y la red siguen teniendo física).
 export function update(match, delta) {
  const steps = Math.max(1, Math.ceil(delta / SUBSTEP));
  const dt = delta / steps;
@@ -512,11 +458,9 @@ export function update(match, delta) {
  if (match.active) {
   if (match.phase === "charge") match.power = Math.min(1, match.power + delta / 1.35);
   if (match.phase === "strike") {
-   // Por si la animación no llegara a avisar del impacto.
    match.timer += delta;
    if (match.timer > 0.6) strike(match);
   }
-  // Contrarreloj: el tiempo corre desde el primer chut.
   if (rules.time && stats.attempts > 0 && match.phase !== "over") {
    const previous = Math.ceil(stats.time);
    stats.time = Math.max(0, stats.time - delta);
@@ -535,7 +479,6 @@ export function update(match, delta) {
 
  const { shot } = match;
  if (match.phase === "flight" && shot && !shot.result) {
-  // El tiro se acaba cuando el balón se para, se va lejos o pasa demasiado tiempo.
   const speed = ball.velocity.length();
   shot.still = speed < 0.6 ? shot.still + delta : 0;
   const out = ball.position.x < GOAL.x - GOAL.depth - 3 || ball.position.x > PITCH.x1 + 4 || Math.abs(ball.position.z - GOAL.z) > 11;
@@ -558,10 +501,8 @@ function endRound(match) {
  publish(match);
 }
 
-// Cuánto se embolsa la red ahora mismo (metros): para dibujarla y para las pruebas.
 export const netBulge = (match) => Math.max(...match.net.map(bulge));
 
-// Pone o quita al portero (lo usan las pruebas para tiros sin oposición).
 export function setKeeper(match, on, skill = match.keeper.skill) {
  match.keeper.on = on;
  match.keeper.skill = skill;

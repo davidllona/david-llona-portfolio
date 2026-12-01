@@ -1,6 +1,3 @@
-// Experiencia solo 3D: el menú superior lleva a cada zona dentro del mundo (no
-// abre ninguna página aparte), no queda porfolio legible, el CV se anuncia como
-// pendiente mientras no haya PDF y, sin WebGL, solo sale un aviso con contacto.
 import { open, check, wait } from "./common.mjs";
 import { CONTACT_LINKS, EMAIL } from "../../src/content/contact.js";
 import { CV } from "../../src/content/cv.js";
@@ -9,17 +6,13 @@ import { living } from "../../src/worlds/living/layout.js";
 const count = (t, selector) => t.evaluate((selector) => document.querySelectorAll(selector).length, selector);
 const press = (t, label) => t.evaluate((label) => window.__world.section(label), label);
 
-// ── Escritorio ──────────────────────────────────────────────────────────────
 let t = await open();
 let { page } = t;
 check((await count(t, ".overlay__direct")) === 0 && !/sin jugar/i.test(await t.text(".overlay")), "la bienvenida no tiene botón «sin jugar»");
 await t.enter();
 const labels = await t.evaluate(() => [...document.querySelectorAll(".quick button")].map((b) => b.textContent));
-// (Objetivo 29: David quitó los botones de las secciones; arriba quedan solo los logros.)
 check(labels.length === 1 && /^Logros/.test(labels[0]) && !labels.some((label) => /Proyectos|Sobre mí|^CV|Contacto/.test(label)), `arriba a la derecha ya no hay menú de secciones: solo ${labels.join(" · ")}`);
 
-// Cada botón pide a Woody que guíe hasta su zona; siguiéndole, se llega.
-// («Contacto», no: lo abre aquí mismo, en cualquier mundo; ver contacto.mjs.)
 const PLACES = [["Proyectos", "proyectos"], ["CV", "cv"]];
 for (const [label, place] of PLACES) {
  await t.put(0, 7.5, { settle: 900 });
@@ -40,7 +33,6 @@ for (const [label, place] of PLACES) {
  await t.shot(`menu-${place}-llegada`);
 }
 
-// «Sobre mí» no tiene sitio en este mundo (vive en The Twisted Moon): su botón ofrece el viaje, sin mover a nadie.
 await t.put(0, 7.5, { settle: 900 });
 await press(t, "Sobre mí");
 await wait(600);
@@ -51,7 +43,6 @@ await wait(500);
 check((await count(t, ".modal")) === 0, "Esc la cierra");
 check(!living.guide.places.some((place) => place.id === "sobre-mi"), "Woody ya no guía a «Sobre mí»");
 
-// Con una ficha abierta no se mueve; al cerrarla, se sigue jugando.
 await t.put(living.guide.nodes.cv[0] + 0.4, living.guide.nodes.cv[1] - 0.4, { withWoody: false, settle: 900 });
 check(/CV/.test((await t.hint()) ?? ""), `junto al atril: "${await t.hint()}"`);
 await page.keyboard.press("KeyE");
@@ -72,7 +63,6 @@ await t.hold("KeyA", 500);
 check((await t.pos()).x < before.x - 0.5, "al cerrar, vuelve el control");
 await t.done();
 
-// ── Móvil (emulado) ─────────────────────────────────────────────────────────
 t = await open({ mobile: true });
 ({ page } = t);
 await page.tap(".overlay__enter");
@@ -89,7 +79,6 @@ check((await count(t, ".sheet, .modal")) === 0 && (await t.woody()).mode === "gu
 await t.shot("menu-movil");
 await t.done();
 
-// ── Sin WebGL ───────────────────────────────────────────────────────────────
 t = await open({ query: "?webgl=0" });
 const links = await t.evaluate(() => [...document.querySelectorAll(".fallback a")].map((a) => a.getAttribute("href")));
 const linkedin = CONTACT_LINKS.find((link) => link.label === "LinkedIn").href;

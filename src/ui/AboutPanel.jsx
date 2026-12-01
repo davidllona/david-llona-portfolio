@@ -3,10 +3,6 @@ import { aboutText } from "../content/about";
 import { FUTURE, STOPS, STOP_ORDER, STORY, TIMELINE } from "../content/twisted";
 import { useDialog } from "./useDialog";
 
-// «Sobre mí», entero y de una vez: todo lo que cuenta The Twisted Moon —las
-// paradas, el recorrido y lo que viene—, para quien prefiera leerlo sin
-// pasear por la isla. Se abre desde el menú superior. Los textos son los
-// mismos que los de las paradas (content/twisted.js y content/about.js).
 export function AboutPanel({ onClose, onWalk }) {
  const card = useRef(null);
  useDialog(card, onClose);

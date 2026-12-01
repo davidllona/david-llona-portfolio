@@ -2,8 +2,6 @@ import * as THREE from "three";
 import { drawLines, fitText } from "./fitText";
 import { fontReady } from "../ui/fonts";
 
-// Texturas generadas en canvas: no se descarga ningún archivo.
-
 function canvasTexture(width, height, draw) {
  const canvas = document.createElement("canvas");
  canvas.width = width;
@@ -14,7 +12,6 @@ function canvasTexture(width, height, draw) {
  return texture;
 }
 
-// Mancha de luz redonda y suave: halos y charcos de luz en el suelo.
 export function createGlowTexture() {
  return canvasTexture(128, 128, (ctx, w, h) => {
   const gradient = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
@@ -28,11 +25,6 @@ export function createGlowTexture() {
 
 const LABEL_FONT = '"Bricolage Grotesque"';
 
-// Rótulo de texto. El tamaño de letra se ajusta para que el texto quepa siempre.
-// `plate`: lo dibuja en blanco sobre una placa oscura con una franja del color
-// del ala, para que se lea sobre cualquier fondo (rótulos de las puertas).
-// `title`: con la letra del título de la portada (estrecha, sin contorno), para
-// los carteles de madera.
 export function createLabelTexture(text, color, { plate = false, title = false } = {}) {
  const canvas = document.createElement("canvas");
  canvas.width = 1024;
@@ -50,7 +42,6 @@ export function createLabelTexture(text, color, { plate = false, title = false }
   if ("letterSpacing" in ctx) ctx.letterSpacing = title ? "2px" : "8px";
   if ("fontStretch" in ctx) ctx.fontStretch = title ? "condensed" : "normal";
 
-  // Margen fijo; la letra se reduce hasta caber y, si no cabe legible, dos renglones (fitText).
   const room = width - (plate ? 150 : 90);
   const font = (px) => `800 ${px}px ${LABEL_FONT}, system-ui, sans-serif`;
   const fit = fitText(ctx, text, plate ? { width: room, height: height - 90, max: 150, min: 84, min2: 64, font, lineHeight: 1.0, where: "rótulo" } : title ? { width: room, height: height - 40, max: 190, min: 110, min2: 70, font, lineHeight: 0.92, where: "placa" } : { width: room, height: height - 40, max: 128, min: 84, min2: 72, font, lineHeight: 1.0, where: "rótulo" });
@@ -67,7 +58,6 @@ export function createLabelTexture(text, color, { plate = false, title = false }
    ctx.fillStyle = "#ffffff";
    drawLines(fit, width / 2 + 12, height / 2 + 8, (line, x, y) => ctx.fillText(line, x, y));
   } else if (title) {
-   // Como pintado sobre la madera: una sombra corta debajo y la letra encima.
    drawLines(fit, width / 2, height / 2 + 10, (line, x, y) => {
     ctx.fillStyle = "rgba(58, 36, 22, 0.55)";
     ctx.fillText(line, x + 4, y + 6);
@@ -75,7 +65,6 @@ export function createLabelTexture(text, color, { plate = false, title = false }
     ctx.fillText(line, x, y);
    });
   } else {
-   // Contorno oscuro: se lee igual sobre paneles claros que sobre el espacio.
    ctx.lineJoin = "round";
    ctx.lineWidth = 18;
    ctx.strokeStyle = "rgba(9, 11, 16, 0.92)";
@@ -89,13 +78,10 @@ export function createLabelTexture(text, color, { plate = false, title = false }
  };
 
  draw();
- // La fuente web puede llegar después del primer dibujado.
  fontReady(`800 120px ${LABEL_FONT}`).then(draw);
  return texture;
 }
 
-// Iconos de los carteles: siluetas gruesas, en crema sobre un disco naranja.
-// Se dibujan en un cuadrado de lado 2 centrado en el origen.
 const SIGN_ICONS = {
  rocket: (c) => {
   c.beginPath();
@@ -219,7 +205,6 @@ const SIGN_ICONS = {
   c.fill();
  },
  lab: (c) => {
-  // Matraz.
   c.beginPath();
   c.moveTo(-0.2, -0.72);
   c.lineTo(0.2, -0.72);
@@ -234,7 +219,6 @@ const SIGN_ICONS = {
   c.globalCompositeOperation = "source-over";
  },
  garden: (c) => {
-  // Torii.
   c.beginPath();
   c.moveTo(-0.78, -0.62);
   c.quadraticCurveTo(0, -0.44, 0.78, -0.62);
@@ -258,9 +242,6 @@ const SIGN_ICONS = {
  },
 };
 
-// Cara de un cartel indicador: tablón claro de tres tablas, el icono de la
-// zona en un disco naranja y el nombre en letra oscura y gruesa. Opaca: es a
-// la vez el color y la luz propia del cartel de noche.
 export function createSignTexture(text, icon) {
  const canvas = document.createElement("canvas");
  canvas.width = 1024;
@@ -272,7 +253,6 @@ export function createSignTexture(text, icon) {
  const draw = () => {
   const ctx = canvas.getContext("2d");
   const { width, height } = canvas;
-  // Tablas: tres, cada una de un tono, con la junta oscura y un par de vetas.
   ["#f4e4bf", "#efdcb2", "#f6e8c8"].forEach((tone, i) => {
    ctx.fillStyle = tone;
    ctx.fillRect(0, (i * height) / 3, width, height / 3 + 1);
@@ -281,11 +261,9 @@ export function createSignTexture(text, icon) {
   for (const i of [1, 2]) ctx.fillRect(0, (i * height) / 3 - 2, width, 4);
   ctx.fillStyle = "rgba(120, 84, 48, 0.13)";
   for (const [x, y, w] of [[90, 38, 260], [560, 70, 330], [300, 150, 420], [40, 250, 300], [640, 268, 280]]) ctx.fillRect(x, y, w, 3);
-  // Clavos en las esquinas.
   ctx.fillStyle = "#6b4630";
   for (const x of [26, width - 26]) for (const y of [34, height - 34]) (ctx.beginPath(), ctx.arc(x, y, 8, 0, 7), ctx.fill());
 
-  // Icono.
   const size = 232, cx = 64 + size / 2, cy = height / 2;
   ctx.fillStyle = "#e8662a";
   ctx.beginPath();
@@ -300,8 +278,6 @@ export function createSignTexture(text, icon) {
   SIGN_ICONS[icon]?.(g);
   ctx.drawImage(glyph, cx - size / 2, cy - size / 2);
 
-  // Nombre: con margen fijo (40 px tras el icono, 64 al borde y 46 arriba y
-  // abajo), tan grande como quepa; si no cabe legible, en dos renglones.
   const left = 64 + size + 40, room = width - left - 64;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -314,12 +290,10 @@ export function createSignTexture(text, icon) {
  };
 
  draw();
- // La fuente web puede llegar después del primer dibujado.
  fontReady(`800 120px ${LABEL_FONT}`).then(draw);
  return texture;
 }
 
-// Panel de texto para las paredes: antetítulo, titular en dos colores y párrafos.
 export function createTextPanelTexture({ eyebrow, headline, paragraphs, color }) {
  const canvas = document.createElement("canvas");
  canvas.width = 1024;
@@ -354,7 +328,6 @@ export function createTextPanelTexture({ eyebrow, headline, paragraphs, color })
   });
   y += 8;
 
-  // Letra grande: el panel se lee desde el centro de la sala.
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
   ctx.font = `500 45px ${LABEL_FONT}, sans-serif`;
   ctx.fillStyle = "#d3d6de";
@@ -381,12 +354,10 @@ export function createTextPanelTexture({ eyebrow, headline, paragraphs, color })
  return texture;
 }
 
-// Balón de baloncesto: naranja con las costuras. Proyección equirrectangular.
 export function createBasketballTexture(color = "#d9641e") {
  return canvasTexture(512, 256, (ctx, w, h) => {
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, w, h);
-  // Granulado de la piel.
   for (let i = 0; i < 2600; i++) {
    ctx.fillStyle = `rgba(60, 20, 0, ${0.05 + Math.random() * 0.1})`;
    ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
@@ -398,10 +369,9 @@ export function createBasketballTexture(color = "#d9641e") {
    points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
    ctx.stroke();
   };
-  line([[0, h / 2], [w, h / 2]]); // ecuador
-  line([[w * 0.25, 0], [w * 0.25, h]]); // dos meridianos opuestos
+  line([[0, h / 2], [w, h / 2]]);
+  line([[w * 0.25, 0], [w * 0.25, h]]);
   line([[w * 0.75, 0], [w * 0.75, h]]);
-  // Las dos costuras curvas, a cada lado.
   for (const center of [0, w / 2, w]) {
    for (const sign of [-1, 1]) {
     const points = [];
@@ -415,7 +385,6 @@ export function createBasketballTexture(color = "#d9641e") {
  });
 }
 
-// Tablero de la canasta, con el recuadro de tiro.
 export function createBackboardTexture(color) {
  return canvasTexture(512, 300, (ctx, w, h) => {
   ctx.fillStyle = "#eef0f4";

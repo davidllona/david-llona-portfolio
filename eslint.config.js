@@ -23,8 +23,8 @@ export default [
   },
   rules: {
    ...reactHooks.configs.recommended.rules,
-   // Sin eslint-plugin-react, los componentes usados solo en JSX parecen sin usar.
    "no-unused-vars": ["error", { varsIgnorePattern: "^[A-Z_]" }],
+   "no-empty": ["error", { allowEmptyCatch: true }],
    "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
   },
  },

@@ -7,10 +7,6 @@ import { BEACONS, FENCES, LAMPS, height } from "./layout";
 import { glass, pool, solid } from "./materials";
 import { BEACON_TIP, LAMP_GLASS, LAMP_GLASS_SIZE, WARM, createBeacon, createBentLamp, createFences } from "./models";
 
-// Lo plantado por alguien: farolas dobladas, las balizas de la zona de
-// aterrizaje y la verja. Las farolas alumbran de verdad (las más cercanas al
-// astronauta; ver experience/WarmLights.jsx), con su halo alrededor del
-// cristal y un charco de luz cálida, bien marcado, en el suelo.
 const turnedPoint = ([px, py, pz], item, y) => [item.x + px * Math.cos(item.turn) + pz * Math.sin(item.turn), y + py, item.z - px * Math.sin(item.turn) + pz * Math.cos(item.turn)];
 
 export function Fixtures() {

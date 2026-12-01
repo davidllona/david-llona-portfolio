@@ -1,15 +1,3 @@
-# Edificios del planeta: convierte los modelos descargados (assets-externos/modelos/,
-# ver docs/CREDITOS.md) en GLB pequeños.
-#
-#   "C:/Program Files/Blender Foundation/Blender 5.0/blender.exe" -b -P tools/assets/buildings.py            # todos
-#   … -- mirar            solo imprime qué trae cada uno (mallas, triángulos, medidas, materiales)
-#   … -- casa-campo       solo ese
-#
-# De cada modelo sale una sola malla, sin materiales ni texturas: el color de
-# cada material (o el color medio de su textura) pasa a color de vértice, plano.
-# Se reduce al presupuesto de triángulos de su ficha, se apoya en el suelo
-# (y = 0), se centra en planta y se escala para que su lado mayor en planta
-# mida 1: el juego le da el tamaño. Imprime las medidas finales.
 import bpy, os, sys
 import numpy as np
 from mathutils import Vector
@@ -17,7 +5,6 @@ from mathutils import Vector
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 SOURCE = os.path.join(ROOT, "assets-externos", "modelos")
 OUT = os.path.join(ROOT, "public", "models", "living", "buildings")
-# nombre → (archivo, triángulos)
 MODELS = {
     "casa-campo": ("small-country-house-with-green-roof-and-fireplace/cottage house.blend", 5200),
     "casa-bosque": ("small-house-with-blue-roof/forest house.blend", 5200),
@@ -27,29 +14,16 @@ MODELS = {
     "casa-arbol": ("cartoon-treehouse-with-ladder-access/Treehouse.glb", 7000),
     "observatorio": ("small-observatory-with-telescope-dome/OBSERVATORY.glb", 6000),
     "trofeo": ("world-cup-trophy-football/World Cup Trophy.glb", 4500),
-    # Jardín japonés.
     "torii": ("torii-gate/Torii Gate.blend", 1200),
     "farol-japones": ("japan-lamp/Lamp.glb", 900),
     "koi": ("orange-and-white-koi/[BLEND] koi_fish/koi_fish.blend", 420),
 }
-# Las casas vienen como dioramas: una peana de terreno con la casa, árboles y
-# piedras encima. La peana y los árboles se quitan (el terreno y los árboles
-# son los del planeta).
 DIORAMAS = {"casa-campo", "casa-bosque", "casa-roja", "casa-balcones", "casa-te"}
-# La casa del árbol trae un plano de suelo: fuera también (el árbol es parte del modelo y se queda).
 GROUNDED = DIORAMAS | {"casa-arbol"}
-# Formas redondas: sin la pasada de «caras en un mismo plano», que las deja a jirones.
 ROUND = {"trofeo", "farol-japones", "koi"}
-# («Stylized Arched Road Bridge» no se convierte: es un puente de carretera, con
-# bolardos y sin barandillas; el puente del jardín va hecho a mano en Garden.jsx.)
-# El tejadillo del torii viene negro: bermellón, con el remate de arriba en granate oscuro.
-# (modelo, material) → (color de lo que mira hacia arriba, color del resto)
 FACING_PAINT = {("torii", "Roof"): ((0.3, 0.065, 0.05), (0.83, 0.17, 0.07))}
 TREES = ("daun", "kayu pohon")
-# Lo que en el original no es un material de color (emisión, cristal) son las
-# ventanas: se pintan de este color exacto, y el juego lo enciende de noche.
 GLASS = (1.0, 0.82, 0.5)
-# Colores que se cambian a mano: (modelo, material) → color.
 REPAINT = {("torii", "Red"): (0.74, 0.1, 0.06), ("torii", "Red Key"): (0.55, 0.06, 0.04), ("torii", "White"): (0.9, 0.88, 0.82), ("farol-japones", "Material.004"): GLASS, ("farol-japones", "Material.001"): (0.74, 0.1, 0.06), ("farol-japones", "Material.005"): (0.6, 0.08, 0.05), ("casa-te", "Material.052"): GLASS, ("koi", "koi_material"): (1, 1, 1), ("koi", "koi_eye_material"): (0.05, 0.05, 0.06), ("trofeo", "body"): (0.92, 0.62, 0.12), ("trofeo", "Material.009"): (0.04, 0.3, 0.14), ("observatorio", "kaca.005"): GLASS, ("observatorio", "Material.003"): (0.93, 0.92, 0.88)}
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 look = "mirar" in args
@@ -70,7 +44,6 @@ def triangles(mesh):
 
 
 def image_colour(image, cache={}):
-    # Color medio de una textura (en lineal).
     if image.name not in cache:
         try:
             w, h = image.size
@@ -84,7 +57,6 @@ def image_colour(image, cache={}):
 
 
 def material_colour(material):
-    # El color de base del material; si viene de una textura, el medio de la textura.
     if material is None:
         return (0.6, 0.6, 0.6), "sin material"
     if (current, material.name) in REPAINT:
@@ -108,7 +80,6 @@ for name in wanted:
     file, budget = MODELS[name]
     things = load(os.path.join(SOURCE, file))
     if name in GROUNDED:
-        # Fuera la peana (lo que ocupa toda la planta y es bajo) y los árboles.
         box = lambda o: [o.matrix_world @ Vector(c) for c in o.bound_box]
         every = [p for o in things for p in box(o)]
         span = [max(p[k] for p in every) - min(p[k] for p in every) for k in range(3)]
@@ -117,7 +88,6 @@ for name in wanted:
             b = box(o)
             size = [max(p[k] for p in b) - min(p[k] for p in b) for k in range(3)]
             base = size[0] > span[0] * 0.8 and size[1] > span[1] * 0.8 and size[2] < span[2] * 0.3
-            # (Árbol: todo él es hoja o tronco. Una pared con hiedra no lo es.)
             names = [slot.material.name for slot in o.material_slots if slot.material]
             tree = name in DIORAMAS and len(names) > 0 and all(one.startswith(TREES) for one in names)
             if not (base or tree):
@@ -139,7 +109,6 @@ for name in wanted:
         print(f"     … {len(used)} materiales; imágenes: {[(i.name, tuple(i.size)) for i in bpy.data.images][:8]}")
         continue
 
-    # ── Unir y reducir, con los materiales aún puestos (así no se mezclan colores) ──
     for thing in things:
         if thing.data.users > 1:
             thing.data = thing.data.copy()
@@ -163,8 +132,6 @@ for name in wanted:
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     before = triangles(whole.data)
     if before > budget and name in ROUND:
-        # Viene como triángulos sueltos: se sueldan los vértices que coinciden
-        # para que la reducción no abra agujeros.
         import bmesh
         soup = bmesh.new()
         soup.from_mesh(whole.data)
@@ -177,7 +144,6 @@ for name in wanted:
         modifier.ratio = budget / before
         bpy.ops.object.modifier_apply(modifier=modifier.name)
     elif before > budget:
-        # Primero lo que no se nota: caras que están en un mismo plano (sin cruzar materiales).
         flat = whole.modifiers.new("aplanar", "DECIMATE")
         flat.decimate_type = "DISSOLVE"
         flat.angle_limit = 0.035
@@ -190,7 +156,6 @@ for name in wanted:
             modifier = whole.modifiers.new("reducir", "DECIMATE")
             modifier.ratio = budget / middle
             bpy.ops.object.modifier_apply(modifier=modifier.name)
-    # ── Pintar: el color de cada material, a color de vértice ──
     mesh = whole.data
     for attribute in list(mesh.color_attributes):
         mesh.color_attributes.remove(attribute)
@@ -205,7 +170,6 @@ for name in wanted:
         for loop in polygon.loop_indices:
             layer.data[loop].color = (*tone, 1)
     mesh.materials.clear()
-    # ── Al suelo, centrado y con el lado mayor en planta = 1 ──
     points = np.array([v.co[:] for v in whole.data.vertices])
     low, high = points.min(axis=0), points.max(axis=0)
     side = max(high[0] - low[0], high[1] - low[1])

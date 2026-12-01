@@ -3,14 +3,6 @@ import { PhoneSketch, Silhouette, UiSketch } from "./Markers";
 import { CloseButton, MainAction, Picture, SideAction } from "./Parts";
 import { FitTitle } from "./FitTitle";
 
-// Las tres cartas (objetivo 26). Cada una es un objeto de su mundo, copiado de
-// la maqueta aprobada por David (docs/referencias/cartas/): mismas medidas,
-// colores, sombras y giros. Todo lo que pintan viene en `content` (ver
-// content/cards.js): aquí no hay textos de ningún proyecto.
-// Estructura común: dos imágenes torcidas a la izquierda (la de abajo montada
-// sobre la de arriba), el texto a la derecha, una sola X y, como mucho, un botón.
-
-// Los títulos largos van más pequeños (las medidas de la maqueta son para un nombre corto).
 const titleClass = (title = "") => `modal__title${title.length > 16 ? " modal__title--largo" : title.length > 8 ? " modal__title--medio" : ""}`;
 const Paragraphs = ({ list }) =>
  list?.map((paragraph) => (
@@ -18,7 +10,6 @@ const Paragraphs = ({ list }) =>
    {paragraph}
   </p>
  )) ?? null;
-// Línea de tiempo: hitos de arriba abajo.
 const Timeline = ({ items }) =>
  items ? (
   <ol className="modal__timeline">
@@ -30,7 +21,6 @@ const Timeline = ({ items }) =>
    ))}
   </ol>
  ) : null;
-// Lista numerada (el tablón de puntuaciones): posición, nombre y puntos.
 const Ranking = ({ rows, empty }) =>
  rows ? (
   rows.length ? (
@@ -48,9 +38,6 @@ const Ranking = ({ rows, empty }) =>
   )
  ) : null;
 
-// ── Mundo 1 · cartel de madera ──────────────────────────────────────────────
-// Vetas, juntas y clavos de la cara de tablones: tres vetas onduladas por
-// tablón (48 px), la junta entre tablones y un clavo a cada lado. Siempre igual.
 function Planks({ width }) {
  const lines = useMemo(() => {
   const noise = (i) => {
@@ -76,7 +63,6 @@ function Planks({ width }) {
   </svg>
  );
 }
-// Un papel blanco clavado con chinchetas rojas (una o dos); `fold`: con la esquina doblada.
 const Paper = ({ className, pins, fold, children }) => (
  <div className={`cartel__paper ${className}`}>
   <div className="cartel__sheet">
@@ -159,8 +145,6 @@ export function WoodSign({ content, close, act, mobile }) {
  );
 }
 
-// ── Mundo 2 · cartel colgante torcido ───────────────────────────────────────
-// Una polaroid clavada con chinchetas doradas, con su nota manuscrita.
 const Polaroid = ({ className, pins, src, drawing, caption, label }) => (
  <div className={`colgante__polaroid ${className}`}>
   <div className="colgante__print">
@@ -178,7 +162,6 @@ export function HangingSign({ content, close, act, mobile }) {
  const photos = Boolean(content.images);
  return (
   <div className={`colgante${photos ? "" : " colgante--solo"}`}>
-   {/* De qué cuelga: en escritorio, el brazo de hierro con sus espirales, las cadenas y el farolillo; en móvil, un gancho. */}
    {mobile ? (
     <svg className="colgante__hook" aria-hidden="true" width="120" height="70" viewBox="0 0 120 70">
      <path d="M60 0v20q0 14 14 14q12 0 12-12q0-10-10-10q-8 0-8 8" fill="none" stroke="#151020" strokeWidth="7" strokeLinecap="round" />
@@ -253,14 +236,11 @@ export function HangingSign({ content, close, act, mobile }) {
  );
 }
 
-// ── Mundo 3 · máquina del laboratorio ───────────────────────────────────────
-// Un móvil holográfico flotando sobre su emisor, con el cono de luz que lo proyecta.
 const HoloPhone = ({ className, src, video, label }) => (
  <div className={`maquina__phone ${className}`}>
   <div className="maquina__cone" aria-hidden="true" />
   <div className="maquina__glass">
    {video ? (
-    // (Silenciado y en bucle; solo existe con la carta abierta: no se descarga al entrar en el mundo.)
     <video className="marker" src={video} muted loop playsInline autoPlay preload="metadata" />
    ) : (
     <Picture src={src} alt={`${label}, captura`}>
@@ -290,7 +270,6 @@ export function LabMachine({ content, close, act }) {
    <div className="maquina__dome" aria-hidden="true" />
    <div className="maquina__mast" aria-hidden="true" />
    <div className="maquina__ball" aria-hidden="true" />
-   {/* El tubo de líquido lima, con burbujas que suben. */}
    <div className="maquina__tube" aria-hidden="true">
     <div className="maquina__liquid">
      <svg className="maquina__bubbles" width="56" height="760" viewBox="0 0 56 760">

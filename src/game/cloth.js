@@ -1,15 +1,7 @@
 import * as THREE from "three";
 
-// Tela simulada para la red de la portería: una rejilla de nudos unidos por
-// hilos (integración de Verlet y restricciones de distancia). Los nudos del
-// borde van atados al marco. El balón la empuja de verdad: cada nudo que toca
-// sale a su superficie y le devuelve el empujón, así que la red se embolsa,
-// frena el balón y lo deja caer; no hay animación escrita.
-
 const to = new THREE.Vector3();
 
-// Paño rectangular entre cuatro esquinas (a → b a lo ancho, a → d a lo alto).
-// `pin(i, j, cols, rows)`: si ese nudo va atado (por defecto, todo el borde).
 export function createPanel(corners, cols, rows, { pin = (i, j, c, r) => i === 0 || j === 0 || i === c || j === r, slack = 1.06 } = {}) {
  const [a, b, , d] = corners.map((corner) => new THREE.Vector3(...corner));
  const count = (cols + 1) * (rows + 1);
@@ -23,7 +15,6 @@ export function createPanel(corners, cols, rows, { pin = (i, j, c, r) => i === 0
    to.toArray(panel.before, k * 3);
    to.toArray(panel.home, k * 3);
    panel.pinned[k] = pin(i, j, cols, rows) ? 1 : 0;
-   // Hilos algo más largos que la separación: la red cuelga floja.
    if (i < cols) panel.links.push(k, k + 1, stepX.length() * slack);
    if (j < rows) panel.links.push(k, k + cols + 1, stepY.length() * slack);
   }
@@ -31,11 +22,8 @@ export function createPanel(corners, cols, rows, { pin = (i, j, c, r) => i === 0
  return panel;
 }
 
-// Lo que puede embolsarse un paño antes de quedar tenso del todo (metros).
 const reachOf = (panel) => panel.give ?? 0.6;
 
-// Avanza la tela. `ball`: { position, velocity, radius } o null. Devuelve
-// cuántos nudos ha tocado el balón en este paso.
 export function stepPanel(panel, dt, ball, { gravity = 6, damping = 0.985, share = 0.016 } = {}) {
  const { now, before, pinned, links, count } = panel;
  let touched = 0;
@@ -55,7 +43,7 @@ export function stepPanel(panel, dt, ball, { gravity = 6, damping = 0.985, share
    const p = links[l] * 3, q = links[l + 1] * 3, rest = links[l + 2];
    const dx = now[q] - now[p], dy = now[q + 1] - now[p + 1], dz = now[q + 2] - now[p + 2];
    const length = Math.hypot(dx, dy, dz);
-   if (length <= rest || length < 1e-6) continue; // el hilo solo tira, no empuja
+   if (length <= rest || length < 1e-6) continue;
    const pull = (length - rest) / length;
    const fixedP = pinned[links[l]], fixedQ = pinned[links[l + 1]];
    const wp = fixedP ? 0 : fixedQ ? 1 : 0.5, wq = fixedQ ? 0 : fixedP ? 1 : 0.5;
@@ -67,7 +55,6 @@ export function stepPanel(panel, dt, ball, { gravity = 6, damping = 0.985, share
    now[q + 2] -= dz * pull * wq;
   }
   if (!ball) continue;
-  // El balón: los nudos que quedan dentro salen a su superficie y lo frenan.
   const reach = ball.radius + 0.03;
   const { position: b, velocity: v } = ball;
   for (let k = 0; k < count; k++) {
@@ -79,8 +66,6 @@ export function stepPanel(panel, dt, ball, { gravity = 6, damping = 0.985, share
    const nx = dx / d, ny = dy / d, nz = dz / d;
    const depth = reach - d;
    touched += 1;
-   // Cuanto más lejos está el nudo de su sitio, más tensa está ahí la red y
-   // más se opone: floja cede casi sin frenar; embolsada, para el balón.
    const { home } = panel;
    const stretch = pinned[k] ? 1 : Math.min(1, Math.hypot(now[i] - home[i], now[i + 1] - home[i + 1], now[i + 2] - home[i + 2]) / reachOf(panel));
    const firm = stretch * stretch;
@@ -91,7 +76,6 @@ export function stepPanel(panel, dt, ball, { gravity = 6, damping = 0.985, share
    b.x -= nx * depth * yieldBall;
    b.y -= ny * depth * yieldBall;
    b.z -= nz * depth * yieldBall;
-   // Reparto de cantidad de movimiento: lo que el balón traía hacia el nudo.
    const into = v.x * nx + v.y * ny + v.z * nz;
    if (into > 0) {
     const give = into * (share + 0.5 * firm);
@@ -102,7 +86,6 @@ export function stepPanel(panel, dt, ball, { gravity = 6, damping = 0.985, share
   }
  }
  if (touched) {
-  // Rozamiento con la malla: el balón pierde velocidad mientras la toca.
   ball.velocity.multiplyScalar(Math.exp(-3.2 * dt));
   ball.spin.multiplyScalar(Math.exp(-6 * dt));
   panel.awake = 2.5;
@@ -111,14 +94,12 @@ export function stepPanel(panel, dt, ball, { gravity = 6, damping = 0.985, share
  return touched;
 }
 
-// Cuánto se ha movido la tela respecto a su sitio (metros, el nudo que más).
 export function bulge(panel) {
  let most = 0;
  for (let i = 0; i < panel.count * 3; i += 3) most = Math.max(most, Math.hypot(panel.now[i] - panel.home[i], panel.now[i + 1] - panel.home[i + 1], panel.now[i + 2] - panel.home[i + 2]));
  return most;
 }
 
-// Índices de las líneas de la malla (para dibujarla con LineSegments).
 export function panelLines(panel, offset = 0) {
  const out = [];
  for (let l = 0; l < panel.links.length; l += 3) out.push(panel.links[l] + offset, panel.links[l + 1] + offset);

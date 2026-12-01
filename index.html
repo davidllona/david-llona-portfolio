@@ -17,29 +17,19 @@
   <meta property="og:url" content="https://davidllona.com/" />
   <meta property="og:image" content="https://davidllona.com/images/projects/portfolio.png" />
 
-  <!-- Las capas de la pantalla de carga se piden antes que nada: se pintan de inmediato. -->
   <link rel="preload" as="image" href="/loader/astronauta.webp" type="image/webp" fetchpriority="high" />
   <link rel="preload" as="image" href="/loader/woody.webp" type="image/webp" fetchpriority="high" />
   <link rel="preload" as="image" href="/loader/mundo.webp" type="image/webp" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- La tipografía no bloquea el primer pintado: la escena de carga sale de inmediato y sus
-       textos aparecen en cuanto llega la letra (nunca con otra). display=block: en el resto de
-       la página el texto también espera a la tipografía. -->
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=block" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=block" rel="stylesheet"></noscript>
   <script>
-    // El dispositivo de GPU se pide ya, antes de que se pinte nada: crearlo deja parado el
-    // proceso de gráficos del navegador unos 150 ms (en Direct3D), y si eso ocurre con la
-    // pantalla de carga ya a la vista, su animación da un tirón. Lo recoge Experience.jsx.
-    // (Mismas opciones que usaría three: nivel «compatibility» y todo lo que ofrezca el adaptador.)
     window.__gpuDevice = (function () {
       if (!navigator.gpu || /[?&](webgl=0|backend=webgl)/.test(location.search)) return Promise.resolve(null);
       return navigator.gpu.requestAdapter({ powerPreference: "high-performance", featureLevel: "compatibility" })
         .then(function (adapter) { return adapter ? adapter.requestDevice({ requiredFeatures: Array.from(adapter.features) }) : null; })
         .then(function (device) {
-          // Y la primera copia de una imagen a una textura, que compila por dentro otro
-          // programa (uno por formato): se hace ahora con un lienzo de 1 px.
           if (device) try {
             var dot = document.createElement("canvas"); dot.width = dot.height = 1; dot.getContext("2d").fillRect(0, 0, 1, 1);
             ["rgba8unorm", "rgba8unorm-srgb"].forEach(function (format) {
@@ -47,38 +37,24 @@
               [false, true].forEach(function (flipY) { device.queue.copyExternalImageToTexture({ source: dot, flipY: flipY }, { texture: texture, premultipliedAlpha: false }, [1, 1]); });
             });
             return device.queue.onSubmittedWorkDone().then(function () { return device; }, function () { return device; });
-          } catch (error) { /* se hará más tarde, al subir la primera textura */ }
+          } catch (error) {  }
           return device;
         })
         .catch(function () { return null; });
     })();
-  </script>
+ </script>
   <script>
-    // Los textos de la carga se enseñan cuando la letra está lista (o a los 2 s, si no llega).
     (function () {
       var show = function () { document.documentElement.classList.add("has-font"); };
       var wait = function () { document.fonts.load('800 1em "Bricolage Grotesque"').then(function (found) { found.length ? show() : setTimeout(wait, 60); }, show); };
       if (document.fonts && document.fonts.load) wait(); else show();
       setTimeout(show, 2000);
     })();
-  </script>
+ </script>
 </head>
 
 <body>
-  <!-- Pantalla de carga. Va aquí, con su estilo en línea, para que se pinte antes de que
-       llegue el JavaScript: el astronauta y Woody caminan de perfil sobre un planeta pequeño
-       que gira bajo sus pies, al atardecer. El cielo, el sol, las estrellas y la
-       luz son CSS (las nubes, SVG en línea); los personajes y el planeta son renders de Blender de los modelos reales
-       del juego (tools/blender/loader.py, que imprime las medidas en metros que se usan aquí).
-       Todo se mueve con transform y opacity: sigue fluido aunque el hilo principal esté
-       ocupado cargando el juego. La controla src/ui/loaderControl.js. -->
   <style>
-    /* --m: píxeles por metro de la escena. --h: altura del horizonte (donde pisan).
-       --v: lo que tarda el suelo en avanzar un metro; de ahí salen el giro del planeta y los
-       dos ciclos de paso, para que los pies no patinen:
-         planeta     2π · 3,6 m de contorno → 22,62 m
-         astronauta  0,347 m por ciclo de Astro_Walk (0,52 m/s × 0,667 s)
-         Woody       0,709 m por ciclo de Woody_Trot (1,33 m/s × 0,533 s) */
     #loader { --m: min(14.5vh, 25vw); --h: 57vh; --v: 1.28s; --sun-x: 2.05;
       position: fixed; inset: 0; z-index: 100; overflow: hidden;
       background:
@@ -93,13 +69,13 @@
     .ld-brand span { color: #ff6b2c; }
     .ld-brand, .ld-info { opacity: 0; transition: opacity .3s ease; }
     .has-font .ld-brand, .has-font .ld-info { opacity: 1; }
-    /* Estrellas de tres tamaños que parpadean; se apagan hacia el horizonte. */
+
     .ld-night { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to bottom, #000 22%, transparent 54%); mask-image: linear-gradient(to bottom, #000 22%, transparent 54%); }
     .ld-stars { position: absolute; left: 0; top: 0; width: 1px; height: 1px; border-radius: 50%; animation: ld-twinkle 3.4s ease-in-out infinite; }
     .ld-stars--a { box-shadow: 62.3vw 68.2vh 0 0px #ffe9c9, 94.2vw 68.1vh 0 0px #ffe9c9, 2.9vw 42.8vh 0 0px #ffffff, 64.9vw 82.9vh 0 0px #ffffff, 37.2vw 79.9vh 0 0px #dfe8ff, 54.4vw 52.8vh 0 0px #ffffff, 73.1vw 37.5vh 0 0px #ffffff, 91.6vw 70.4vh 0 0px #ffffff, 76.2vw 6.6vh 0 0px #ffe9c9, 61.7vw 11.7vh 0 0px #ffffff, 97.2vw 0.5vh 0 0px #ffffff, 96.0vw 15.3vh 0 0px #ffffff, 28.9vw 88.5vh 0 0px #ffe9c9, 87.6vw 57.6vh 0 0px #ffffff, 94.1vw 63.5vh 0 0px #dfe8ff, 29.9vw 33.2vh 0 0px #ffffff, 93.6vw 24.3vh 0 0px #dfe8ff, 30.1vw 55.5vh 0 0px #ffffff, 59.6vw 65.1vh 0 0px #ffffff, 31.0vw 75.3vh 0 0px #dfe8ff, 69.6vw 17.0vh 0 0px #dfe8ff, 70.5vw 5.2vh 0 0px #ffffff, 94.9vw 32.9vh 0 0px #dfe8ff, 1.8vw 72.5vh 0 0px #dfe8ff, 37.6vw 77.4vh 0 0px #dfe8ff, 4.7vw 16.6vh 0 0px #ffffff, 11.9vw 22.6vh 0 0px #dfe8ff, 34.4vw 32.6vh 0 0px #ffe9c9, 25.1vw 42.6vh 0 0px #ffe9c9, 74.8vw 73.3vh 0 0px #dfe8ff, 3.7vw 87.0vh 0 0px #ffffff, 20.8vw 47.2vh 0 0px #dfe8ff, 91.8vw 31.3vh 0 0px #ffe9c9, 54.5vw 28.7vh 0 0px #dfe8ff, 30.6vw 73.5vh 0 0px #ffe9c9, 14.9vw 63.4vh 0 0px #dfe8ff, 16.2vw 4.5vh 0 0px #ffe9c9, 53.4vw 37.3vh 0 0px #ffffff, 74.1vw 31.6vh 0 0px #dfe8ff, 45.6vw 38.8vh 0 0px #ffffff, 97.9vw 58.7vh 0 0px #dfe8ff, 33.4vw 19.0vh 0 0px #ffe9c9, 56.4vw 12.2vh 0 0px #dfe8ff, 10.7vw 40.0vh 0 0px #ffffff, 5.9vw 38.7vh 0 0px #ffffff, 45.3vw 91.9vh 0 0px #ffffff; opacity: .8; }
     .ld-stars--b { box-shadow: 97.6vw 41.7vh 0 0.6px #dfe8ff, 68.9vw 29.2vh 0 0.6px #dfe8ff, 29.1vw 37.1vh 0 0.6px #ffffff, 11.3vw 75.6vh 0 0.6px #ffe9c9, 96.0vw 57.7vh 0 0.6px #dfe8ff, 86.8vw 16.6vh 0 0.6px #dfe8ff, 27.2vw 71.9vh 0 0.6px #ffe9c9, 36.1vw 72.3vh 0 0.6px #dfe8ff, 69.5vw 61.1vh 0 0.6px #dfe8ff, 36.3vw 64.8vh 0 0.6px #dfe8ff, 83.5vw 24.4vh 0 0.6px #ffe9c9, 71.6vw 88.0vh 0 0.6px #dfe8ff, 65.0vw 53.4vh 0 0.6px #ffffff, 47.4vw 71.2vh 0 0.6px #dfe8ff, 67.2vw 42.6vh 0 0.6px #ffe9c9, 64.7vw 73.4vh 0 0.6px #dfe8ff, 27.4vw 31.8vh 0 0.6px #dfe8ff, 35.0vw 77.5vh 0 0.6px #ffe9c9, 45.0vw 33.5vh 0 0.6px #dfe8ff, 51.8vw 48.7vh 0 0.6px #ffffff, 19.9vw 33.3vh 0 0.6px #dfe8ff, 28.3vw 7.3vh 0 0.6px #ffe9c9; animation-duration: 4.6s; animation-delay: -1.7s; }
     .ld-stars--c { box-shadow: 73.0vw 15.8vh 0 1.1px #ffe9c9, 51.6vw 86.2vh 0 1.1px #dfe8ff, 62.4vw 71.3vh 0 1.1px #ffe9c9, 27.1vw 91.6vh 0 1.1px #ffffff, 16.0vw 40.6vh 0 1.1px #ffe9c9, 18.1vw 69.8vh 0 1.1px #ffffff, 63.1vw 3.9vh 0 1.1px #dfe8ff, 98.0vw 15.2vh 0 1.1px #ffffff, 11.1vw 89.1vh 0 1.1px #dfe8ff; animation-duration: 2.7s; animation-delay: -.9s; }
-    /* Lo que pasa despacio por el cielo, en tres capas: cuanto más lejos, más pequeño y más lento. */
+
     .ld-drift { position: absolute; left: 0; top: 0; width: 100%; animation: ld-drift linear infinite; }
     .ld-drift > * { position: absolute; }
     .ld-drift--far { animation-duration: 190s; animation-delay: -118s; }
@@ -111,43 +87,39 @@
       box-shadow: 0 0 calc(var(--m) * .12) rgba(255, 190, 160, .35); }
     .ld-moon::after { content: ""; position: absolute; left: 24%; top: 30%; width: 22%; aspect-ratio: 1; border-radius: 50%; background: rgba(90, 50, 110, .35);
       box-shadow: calc(var(--m) * .09) calc(var(--m) * .06) 0 calc(var(--m) * -.012) rgba(90, 50, 110, .3); }
-    /* Nubes low poly: bolas facetadas unidas, como las copas de los árboles (SVG en línea, sin
-       descargas: los <symbol> de abajo). Cada faceta lleva uno de seis tonos según hacia dónde
-       mira: arriba, el melocotón del atardecer; abajo, sombra morada; la base, recortada en plano.
-       Los tonos son variables: las lejanas, más claras y con menos contraste.
-       Siempre por encima de las cabezas (la más baja acaba 1,4 m sobre el suelo). */
+
     .ld-cloud { left: 0; width: calc(var(--m) * var(--w, 2)); height: calc(var(--m) * var(--w, 2) * .33); overflow: visible;
       --k0: #563a7a; --k1: #74488a; --k2: #9d5891; --k3: #cf7690; --k4: #f19f90; --k5: #ffcaa6;
-      /* Entran con un fundido cuando arranca la animación: no cuentan en el primer pintado. */
+
       opacity: 0; transition: opacity 1.6s ease; }
     .is-live .ld-cloud { opacity: var(--o, 1); }
     .k0 { fill: var(--k0); stroke: var(--k0); } .k1 { fill: var(--k1); stroke: var(--k1); } .k2 { fill: var(--k2); stroke: var(--k2); }
     .k3 { fill: var(--k3); stroke: var(--k3); } .k4 { fill: var(--k4); stroke: var(--k4); } .k5 { fill: var(--k5); stroke: var(--k5); }
     .ld-cloud--mid { --k0: #6d4b88; --k1: #875895; --k2: #ad6797; --k3: #d78596; --k4: #f3aa98; --k5: #ffd1ae; }
     .ld-cloud--far { --k0: #8d6a9e; --k1: #a27ba6; --k2: #bf8aa8; --k3: #dc9fab; --k4: #f2b7ad; --k5: #ffd7bd; }
-    /* El sol, grande, medio escondido tras el planeta. */
+
     .ld-sun { position: absolute; left: calc(50% + var(--m) * var(--sun-x)); top: calc(var(--h) + var(--m) * .5); width: calc(var(--m) * 4.3); aspect-ratio: 1;
       transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #fff6d2 0%, #ffe09a 34%, #ffb765 68%, #ff8f4a 100%); }
     .ld-sun::before { content: ""; position: absolute; inset: -34%; border-radius: 50%;
       background: radial-gradient(closest-side, rgba(255, 200, 124, .6) 56%, rgba(255, 168, 100, .3) 66%, rgba(255, 140, 90, .1) 82%, transparent 100%); animation: ld-glow 5s ease-in-out infinite; }
-    /* El planeta. Todo lo de dentro se coloca respecto a su centro. */
+
     .ld-world { position: absolute; left: 50%; top: calc(var(--h) + var(--m) * 3.6); width: 0; height: 0; }
     .ld-globe { position: absolute; left: calc(var(--m) * -5.75); top: calc(var(--m) * -5.75); width: calc(var(--m) * 11.5); height: calc(var(--m) * 11.5); max-width: none;
       animation: ld-spin calc(var(--v) * 22.62) linear infinite; will-change: transform; }
-    /* La luz, que no gira: borde cálido hacia el sol y penumbra hacia abajo (donde va el texto). */
+
     .ld-shade { position: absolute; left: calc(var(--m) * -3.6); top: calc(var(--m) * -3.6); width: calc(var(--m) * 7.2); height: calc(var(--m) * 7.2); border-radius: 50%;
       background:
         radial-gradient(circle at calc(50% + var(--m) * var(--sun-x) * .8) 1%, rgba(255, 190, 120, .5) 0%, rgba(255, 150, 100, .2) 16%, transparent 34%),
         linear-gradient(to bottom, transparent 3%, rgba(16, 10, 48, .34) 15%, rgba(10, 7, 38, .8) 36%);
       box-shadow: inset 0 calc(var(--m) * .05) calc(var(--m) * .1) rgba(255, 214, 160, .4); }
-    /* Caminantes: se llevan al punto del contorno que les toca (rotate) y ahí se apoyan. */
+
     .ld-walker { position: absolute; left: 0; top: 0; width: 0; height: 0; transform: rotate(var(--at)) translateY(calc(var(--m) * -3.6)); }
     .ld-walker::before { content: ""; position: absolute; left: calc(var(--m) * var(--sw) / -2); top: calc(var(--m) * -.05); width: calc(var(--m) * var(--sw)); height: calc(var(--m) * .12);
       border-radius: 50%; background: radial-gradient(closest-side, rgba(12, 6, 36, .55), transparent); }
     .ld-cell { position: absolute; overflow: hidden; }
     .ld-cell img { display: block; width: 1200%; height: 100%; max-width: none; animation: ld-frames var(--cycle) steps(12) infinite; will-change: transform; }
     .ld-astro { --at: -9deg; --sw: .62; }
-    /* (El astronauta se endereza un poco: del todo perpendicular parecía caerse de espaldas.) */
+
     .ld-astro .ld-cell { transform: rotate(3deg); transform-origin: 48% 96%; left: calc(var(--m) * -.324); bottom: calc(var(--m) * -.054); width: calc(var(--m) * .68); height: calc(var(--m) * 1.324); --cycle: calc(var(--v) * .347); }
     .ld-woody { --at: 12.5deg; --sw: .95; }
     .ld-woody .ld-cell { left: calc(var(--m) * -.78); bottom: calc(var(--m) * -.05); width: calc(var(--m) * 1.404); height: calc(var(--m) * .88); --cycle: calc(var(--v) * .709); }
@@ -163,9 +135,9 @@
     @keyframes ld-drift { from { transform: translateX(104%); } to { transform: translateX(-34%); } }
     @keyframes ld-twinkle { 50% { opacity: .3; } }
     @keyframes ld-glow { 50% { opacity: .72; transform: scale(1.04); } }
-    /* Vertical: el sol se acerca al centro para que no se salga, y el horizonte sube un poco. */
+
     @media (max-aspect-ratio: 1/1) { #loader { --h: 53vh; --sun-x: 1.25; } .ld-astro { --at: -8deg; } .ld-woody { --at: 11deg; } }
-    /* Quieta hasta que el arranque de la GPU ha pasado (ver el script de <head>). */
+
     html:not(.is-live) #loader *, html:not(.is-live) #loader *::before { animation-play-state: paused; }
     @media (prefers-reduced-motion: reduce) { #loader * { animation: none !important; } }
   </style>
@@ -190,8 +162,6 @@
     </div>
   </div>
   <script>
-    // La animación de la carga arranca cuando el arranque de la GPU ha pasado (ver <head>) y sus imágenes están
-    // decodificadas (o a los 1,5 s): hasta entonces se ve su primer fotograma, quieto.
     (function () {
       var live = function () {
         if (live.done) return; live.done = true;
@@ -204,7 +174,7 @@
       Promise.all([window.__gpuDevice, images()]).then(live, live);
       setTimeout(live, 1500);
     })();
-  </script>
+ </script>
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>

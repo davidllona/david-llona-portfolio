@@ -1,8 +1,3 @@
-// Cuestas: subir y bajar la rampa de la meseta, las colinas y el puente,
-// andando y corriendo, grabando cada fotograma del juego. Comprueba que los
-// pies van pegados al suelo, que no hay tirones ni atascos y saca la secuencia.
-//   node tests/e2e/hill.mjs            comprueba
-//   node tests/e2e/hill.mjs capturas   además guarda los fotogramas de la rampa
 import { open, check, wait, out } from "./common.mjs";
 
 const shots = process.argv.includes("capturas");
@@ -10,7 +5,6 @@ const t = await open();
 const { page } = t;
 await t.enter();
 
-// Graba cada fotograma: posición, suelo bajo los pies, si pisa y velocidad.
 const record = () => t.evaluate(() => {
  const w = window.__world;
  w.tape = [];
@@ -39,20 +33,13 @@ async function walk(name, from, keys, ms, { run = false, frames = 0 } = {}) {
  if (run) await page.keyboard.up("ShiftLeft");
  await wait(500);
  const tape = await stop();
- // Solo el tramo en que se mueve.
  const moving = tape.filter((f) => f.speed > 0.5);
  const gap = Math.max(...moving.map((f) => Math.abs(f.y - f.ground)));
  const air = moving.filter((f) => !f.grounded).length;
  const wanted = run ? 6.2 : 3.6;
- // Atasco: fotogramas, pasado el arranque, en que va a menos de la mitad de su velocidad.
  const t0 = tape[0].t;
  const cruising = tape.filter((f) => f.t > t0 + 600 && f.t < t0 + ms - 80);
  const slow = cruising.filter((f) => f.speed < wanted * 0.5).length;
- // Tirón: cambio brusco de la velocidad vertical entre fotogramas seguidos (m/s por fotograma).
- // La velocidad vertical se saca de la pendiente del tramo recorrido por la
- // velocidad del jugador, no de la hora del fotograma: el reloj de esta
- // grabación no es el del juego y, si un fotograma llega tarde, lo andado y el
- // tiempo no casan (daba tirones de 3 a 5 m/s bajando una pendiente constante).
  const rise = (from, to) => { const run = Math.hypot(to.x - from.x, to.z - from.z); return run > 1e-4 ? ((to.y - from.y) / run) * to.speed : 0; };
  let jerk = 0, at = null;
  for (let i = 2; i < cruising.length; i++) {

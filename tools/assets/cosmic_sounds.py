@@ -1,13 +1,3 @@
-# Sonidos de The Cosmic Lab (mundo 3): convierte los originales de Envato
-# (assets-externos/mundo3/, ver docs/CREDITOS.md) en los MP3 ligeros que usa
-# la web (public/sounds/cosmic) y escribe sus datos en
-# src/worlds/cosmic/soundData.json. Se descargan solo en el mundo 3.
-#
-#   "C:/Program Files/Blender Foundation/Blender 5.0/blender.exe" -b -P tools/assets/cosmic_sounds.py
-#   … -- mirar     solo dice cuánto dura cada original
-#
-# El mismo proceso que tools/assets/twisted_sounds.py (módulo de audio de
-# Blender: en el equipo no hay ffmpeg).
 import glob
 import json
 import os
@@ -83,7 +73,6 @@ def seamless(data, period, blend):
 
 
 def onsets(track, gap=0.25, share=0.3):
-    # Golpes: máximos de la envolvente separados `gap` s, por encima de `share` del máximo.
     win = int(0.01 * RATE)
     envelope = np.sqrt(np.convolve(track[:, 0] ** 2, np.ones(win) / win, mode="same"))
     threshold = envelope.max() * share
@@ -126,8 +115,6 @@ def emit(name, data, bitrate, **info):
     print(f"{name:16s} {size / 1000:7.1f} kB  {len(data) / RATE:6.2f} s")
 
 
-# ── Música: tres pistas para elegir de oído (?musica=1, 2 o 3) ─────────────────
-# Cada una entera (o su bucle), en bucle sin corte: la cola se funde 3 s con el principio.
 def music(name, pattern, rms=0.09, bitrate=96, blend=3.0):
     data = read(find(pattern))
     if data.shape[1] == 1:
@@ -137,8 +124,6 @@ def music(name, pattern, rms=0.09, bitrate=96, blend=3.0):
     emit(name, to_rms(data, rms), bitrate, loop=[LEAD, round(LEAD + period, 4)])
 
 
-# ── Música: tres pistas para elegir de oído (?musica=1, 2 o 3) ─────────────────
-# Cada una entera, en bucle sin corte: la cola se funde 3 s con el principio.
 def music(name, pattern, rms=0.085, bitrate=96, blend=3.0, most=None):
     data = read(find(pattern))
     if data.shape[1] == 1:
@@ -156,27 +141,20 @@ music("musica-3", "space-ambient/*.wav")
 
 
 def trimmed(pattern, most, lead=0.006, floor=0.03):
-    # Desde donde empieza a sonar, como mucho `most` segundos.
     data = mono(read(find(pattern)))
     loud = np.nonzero(np.abs(data[:, 0]) > np.abs(data).max() * floor)[0]
     return data[max(0, loud[0] - int(lead * RATE)) :][: int(most * RATE)]
 
 
-# ── Encendido de una máquina ──────────────────────────────────────────────────
 emit("encendido", fade(to_peak(trimmed("cartoon-sci-fi-power-up/*.wav", 2.4), 0.8), 0.004, 0.5), 80)
-# ── El rayo de energía ───────────────────────────────────────────────────────�
 emit("rayo", fade(to_peak(trimmed("futuristic-sci-fi-energy-beams/*.wav", 2.6), 0.8), 0.004, 0.9), 80)
-# ── Zumbido de máquina encendida, en bucle ─────────────────────────────────────
 data = mono(read(find("futuristic-sci-fi-machine-hum/*.wav")))
 span = min(9.0, len(data) / RATE - 2.6)
 emit("zumbido", to_rms(seamless(data[int(0.5 * RATE) :], span, 2), 0.08), 64, loop=[LEAD, LEAD + round(span, 4)])
-# ── Ambiente del planeta, en bucle (va muy bajo) ───────────────────────────────
 data = mono(read(find("sci-fi-lava-planet-background-ambience-loop-1/*.wav")))
 span = min(20.0, len(data) / RATE - 2.6)
 emit("ambiente", to_rms(seamless(data, span, 2), 0.07), 64, loop=[LEAD, LEAD + round(span, 4)])
-# ── Salto (va muy bajo) ──────────────────────────────────────────────────────�
 emit("salto", fade(to_peak(trimmed("cartoon-jump-boing/**/*.wav", 0.9), 0.75), 0.003, 0.2), 64)
-# ── Pitidos de telemetría: la antena ─────────────────────────────────────────�
 emit("antena", fade(to_peak(trimmed("telemetry-radio-transmission-type-beeps/*.wav", 3.2), 0.7), 0.004, 0.6), 64)
 
 with open(DATA, "w") as file:

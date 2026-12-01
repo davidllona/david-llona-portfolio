@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { play, setMuted, settings } from "../audio/engine";
 
-// Botón de sonido. También se cambia con la tecla M.
 export function SoundToggle() {
  const [muted, setMutedState] = useState(settings.muted);
 

@@ -4,9 +4,6 @@ import { setTips } from "../experience/speech";
 import { emit, events, woody } from "../experience/state";
 import { world } from "../worlds";
 
-// Menú de guía de Woody: pedirle que te lleve a un sitio, que vuelva a
-// acompañarte o que no dé consejos. Se abre con su botón o con la tecla G.
-// (Los textos están en content/woody.js.)
 export function WoodyMenu() {
  const [open, setOpen] = useState(false);
  const [, refresh] = useState(0);
@@ -37,7 +34,6 @@ export function WoodyMenu() {
   refresh((value) => value + 1);
  };
 
- // Solo los sitios a los que sabe llegar en este planeta.
  const known = new Set((world.guide?.places ?? []).map((place) => place.id));
  const places = MENU.filter((entry) => known.has(entry.place));
 

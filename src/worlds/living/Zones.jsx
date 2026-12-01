@@ -28,13 +28,11 @@ const CREAM = "#f6ead6";
 
 const Flat = ({ color }) => <meshLambertMaterial color={color} flatShading />;
 
-// Ventana que se enciende de noche.
 function Window({ position, size = [0.5, 0.5] }) {
  const mesh = useRef(null);
  const material = useMemo(() => new THREE.MeshLambertMaterial({ color: "#ffe2a6", emissive: "#ffb84d" }), []);
  useEffect(() => {
   const stopGlow = registerGlow(material, 0.15, 2.6);
-  // La ventana ilumina lo que tiene delante (hacia el sur, donde se abre).
   const at = mesh.current.getWorldPosition(new THREE.Vector3());
   const stopLight = addWarmSource({ x: at.x, y: at.y + 0.2, z: at.z + 0.9, power: 0.55, reach: 8, flicker: 0.02 });
   return () => {
@@ -49,7 +47,6 @@ function Window({ position, size = [0.5, 0.5] }) {
  );
 }
 
-// Tejado a dos aguas: un prisma triangular tumbado.
 function Roof({ width, depth, rise, color, y }) {
  const geometry = useMemo(() => {
   const shape = new THREE.Shape();
@@ -84,7 +81,6 @@ const TOTEM_SHAPES = [
  <octahedronGeometry key="c" args={[0.55, 0]} />,
 ];
 
-// Tótem de experimento: un poste de madera con una figura flotando encima.
 function LabTotem({ experiment, index, x, z }) {
  const shape = useRef(null);
  const tint = TOTEM_TINTS[index];
@@ -114,7 +110,6 @@ function LabTotem({ experiment, index, x, z }) {
     {TOTEM_SHAPES[index]}
     <meshLambertMaterial color={tint} emissive={tint} emissiveIntensity={0.45} flatShading />
    </mesh>
-   {/* Placa inclinada al pie, como la de un jardín botánico. */}
    <group position={[0, 0, 1.05]}>
     <mesh position-y={0.28} castShadow>
      <boxGeometry args={[0.1, 0.56, 0.1]} />
@@ -132,7 +127,6 @@ function LabTotem({ experiment, index, x, z }) {
  );
 }
 
-// Atril con el currículum, junto al cohete.
 function CvKiosk() {
  const { x, z } = CV_KIOSK;
  const click = useInteractable({ position: { x, z: z + 1 }, radius: 2.4, hint: "Ver el CV", anywhere: true, action: () => emit("open", { ...cvCard(), at: { x, y: 1.1, z, distance: 0.5 } }) });
@@ -146,7 +140,6 @@ function CvKiosk() {
     <boxGeometry args={[1.2, 0.08, 0.9]} />
     <Flat color={WOOD} />
    </mesh>
-   {/* Placa al frente, como las de los carteles. */}
    <group position={[0, 0.66, 0.115]}>
     <mesh>
      <boxGeometry args={[0.98, 0.36, 0.03]} />
@@ -154,7 +147,6 @@ function CvKiosk() {
     </mesh>
     <SignFace text="CV" icon="cv" width={0.94} position-z={0.018} />
    </group>
-   {/* La hoja; con una franja naranja si ya hay PDF. */}
    <mesh position={[0, 1.27, 0.08]} rotation-x={-0.6}>
     <boxGeometry args={[0.72, 0.03, 0.62]} />
     <Flat color={CREAM} />
@@ -167,7 +159,6 @@ function CvKiosk() {
  );
 }
 
-// Carillón de viento: tocarlo despierta al bosque (ver Fauna.jsx).
 function WindChime() {
  const tubes = useRef([]);
  const { x, z } = WIND_CHIME;
@@ -196,7 +187,6 @@ function WindChime() {
      </mesh>
     </group>
    ))}
-   {/* Zona de clic. */}
    <mesh position-y={1.6}>
     <cylinderGeometry args={[0.8, 0.8, 3.2, 6]} />
     <meshBasicMaterial transparent opacity={0} depthWrite={false} />
@@ -205,21 +195,19 @@ function WindChime() {
  );
 }
 
-// Campo de fútbol: el césped y sus líneas. El partido es football/Football.jsx.
 function Pitch() {
  const width = PITCH.x1 - PITCH.x0;
  const depth = PITCH.z1 - PITCH.z0;
  const cx = (PITCH.x0 + PITCH.x1) / 2;
  const cz = (PITCH.z0 + PITCH.z1) / 2;
  const line = <meshBasicMaterial color="#f4f8ee" />;
- const goalX = PITCH.x0 + 2.3; // la portería, separada del borde
+ const goalX = PITCH.x0 + 2.3;
  return (
   <group name="campo de fútbol" userData={{ rests: 0 }}>
    <mesh position={[cx, 0.03, cz]} receiveShadow>
     <boxGeometry args={[width, 0.06, depth]} />
     <Flat color="#4f9f4c" />
    </mesh>
-   {/* Bordillo de madera alrededor. */}
    {[
     [cx, PITCH.z0 - 0.14, width + 0.56, 0.28],
     [cx, PITCH.z1 + 0.14, width + 0.56, 0.28],
@@ -231,7 +219,6 @@ function Pitch() {
      <Flat color={i % 2 ? WOOD : "#b37a48"} />
     </mesh>
    ))}
-   {/* Franjas de siega. */}
    {Array.from({ length: 5 }, (_, i) => (
     <mesh key={i} position={[PITCH.x0 + (width / 9) * (i * 2 + 0.5), 0.062, cz]} receiveShadow>
      <boxGeometry args={[width / 9, 0.005, depth]} />
@@ -251,14 +238,12 @@ function Pitch() {
       {line}
      </mesh>
     ))}
-    {/* Área y punto de penalti. */}
     <mesh position={[goalX + 2.7, 0, cz - 3.6]} rotation-x={-Math.PI / 2}><planeGeometry args={[5.4, 0.1]} />{line}</mesh>
     <mesh position={[goalX + 2.7, 0, cz + 3.6]} rotation-x={-Math.PI / 2}><planeGeometry args={[5.4, 0.1]} />{line}</mesh>
     <mesh position={[goalX + 5.4, 0, cz]} rotation-x={-Math.PI / 2}><planeGeometry args={[0.1, 7.3]} />{line}</mesh>
     <mesh position={[goalX, 0, cz]} rotation-x={-Math.PI / 2}><planeGeometry args={[0.1, 7.3]} />{line}</mesh>
     <mesh position={[goalX + 7.4, 0, cz]} rotation-x={-Math.PI / 2}><circleGeometry args={[0.16, 12]} />{line}</mesh>
    </group>
-   {/* (La portería, la red, el balón y el juego los pone football/Football.jsx.) */}
   </group>
  );
 }

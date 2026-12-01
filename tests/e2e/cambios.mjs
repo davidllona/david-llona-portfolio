@@ -1,5 +1,3 @@
-// Objetivo 29 · capturas de cada punto, con el mismo encuadre para el antes y el después. No comprueba nada.
-//   node tests/e2e/cambios.mjs <carpeta> [qué]     qué: entrada, hamaca, movil, orbita, cancha, casa-arbol, logros…
 import fs from "node:fs";
 import { open, wait } from "./common.mjs";
 
@@ -9,7 +7,6 @@ const wanted = (name) => !pick || pick.includes(name);
 fs.mkdirSync(folder, { recursive: true });
 const shot = (page, name, clip) => page.screenshot({ path: `${folder}${name}.jpg`, type: "jpeg", quality: 90, ...(clip ? { clip } : {}) });
 
-// La pantalla de entrada: entera, y la hamaca de cerca (más píxeles: densidad 3).
 if (wanted("entrada")) {
  const t = await open({ viewport: { width: 1440, height: 900 } });
  await wait(2500);
@@ -20,7 +17,6 @@ if (wanted("hamaca")) {
  const t = await open({ viewport: { width: 1440, height: 900, deviceScaleFactor: 2 } });
  await wait(4000);
  await shot(t.page, "entrada-hamaca", { x: 960, y: 380, width: 340, height: 250 });
- // La isla entera y los dos astros, de cerca.
  await shot(t.page, "entrada-isla", { x: 600, y: 20, width: 840, height: 880 });
  await shot(t.page, "entrada-astros", { x: 380, y: 20, width: 330, height: 780 });
  await t.browser.close();
@@ -32,7 +28,6 @@ if (wanted("entrada-movil")) {
  await t.browser.close();
 }
 
-// El cohete en órbita: seis momentos de la vuelta, recortados alrededor de la nave (la llama tiene que seguir en la tobera).
 if (wanted("orbita")) {
  const t = await open({ viewport: { width: 1440, height: 900 } });
  await t.enter();
@@ -51,7 +46,6 @@ if (wanted("orbita")) {
  await t.browser.close();
 }
 
-// La pista: con el balón en la mano (botándolo) y Woody, que estaba al lado. Juego y de cerca, en tres momentos del bote.
 if (wanted("cancha")) {
  const { BASKET } = await import("../../src/worlds/living/layout.js");
  const t = await open({ viewport: { width: 1440, height: 900 } });
@@ -61,7 +55,6 @@ if (wanted("cancha")) {
  await t.page.keyboard.press("KeyE");
  await wait(500);
  await t.put(BASKET.center.x - 1.5, BASKET.center.z + 0.5, { settle: 300 });
- // (Woody, en mitad de la pista, como en la captura de David: a ver dónde se queda.)
  await t.evaluate((x, z) => window.__world.woody.position.set(x, 0, z), BASKET.center.x + 0.4, BASKET.center.z - 0.6);
  await wait(6500);
  await shot(t.page, "cancha-juego");
@@ -74,7 +67,6 @@ if (wanted("cancha")) {
  await t.browser.close();
 }
 
-// La casa del árbol: junto al banco (antes no hacía nada), sentado con la E, y de cerca.
 if (wanted("casa-arbol")) {
  const { TREEHOUSE } = await import("../../src/worlds/living/layout.js");
  const t = await open({ viewport: { width: 1440, height: 900 } });
@@ -96,9 +88,7 @@ if (wanted("casa-arbol")) {
  await t.browser.close();
 }
 
-// El escenario de los logros: llegando, de frente con dos conseguidos, de cerca, y con la vitrina abierta (E).
 if (wanted("logros")) {
- // (Con el código de antes no existía: el mismo punto, escrito.)
  const TROPHIES = (await import(process.env.CAMBIOS_LAYOUT ?? "../../src/worlds/living/layout.js")).TROPHIES ?? { x: 34, z: -6.9 };
  const t = await open({ viewport: { width: 1440, height: 900 } });
  await t.enter();
@@ -117,8 +107,6 @@ if (wanted("logros")) {
  await t.browser.close();
 }
 
-// Móvil: apaisado (844 × 390) y vertical (390 × 844). Jugando, con un aviso de «usar» cerca, una carta abierta,
-// la vitrina de logros y la pista con el balón.
 if (wanted("movil")) {
  const { PROJECT_CABINS, cabinParts, BASKET, TREEHOUSE } = await import("../../src/worlds/living/layout.js");
  for (const [name, viewport] of [["apaisado", { width: 844, height: 390, deviceScaleFactor: 2, isMobile: true, hasTouch: true, isLandscape: true }], ["vertical", { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }]]) {
@@ -149,7 +137,6 @@ if (wanted("movil")) {
  }
 }
 
-// La barra de arriba, recién llegado (antes llevaba Proyectos, Sobre mí, CV y Contacto).
 if (wanted("barra")) {
  const t = await open({ viewport: { width: 1440, height: 900 } });
  await t.enter();

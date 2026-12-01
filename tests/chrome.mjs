@@ -1,5 +1,3 @@
-// Dónde está Chrome y con qué opciones gráficas se lanza, según el sistema.
-// Lo usan todas las pruebas (e2e y perf). `CHROME` en el entorno manda.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -28,8 +26,6 @@ function find() {
 
 export const CHROME = find();
 
-// WebGPU en Chrome sin ventana. En Mac va sobre Metal; en Windows, sobre
-// Direct3D (el ANGLE por defecto); en Linux, sobre Vulkan.
 export const GPU_ARGS = [
  "--enable-gpu",
  "--ignore-gpu-blocklist",

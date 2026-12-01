@@ -1,8 +1,3 @@
-// Capturas de The Cosmic Lab (mundo 3). Abre directamente en ese mundo
-// (?world=cosmic, solo en desarrollo). No comprueba nada.
-//   node tests/e2e/lab.mjs <carpeta> [qué]
-//     qué: postal, puntos (llegada,nucleo,dosia,charca,fondo), maquina, salto, orbita, vuelta, tres; por defecto, todo menos «vuelta» y «tres»
-//     («tres»: una captura de juego de cada mundo, en el mismo sitio —recién llegado, junto al cohete—, para verlos lado a lado.)
 import fs from "node:fs";
 import { open, wait } from "./common.mjs";
 import { ANTENNA, CORE, MACHINES, POOLS } from "../../src/worlds/cosmic/layout.js";
@@ -21,14 +16,12 @@ const shot = (t, name) => t.page.screenshot({ path: `${folder}${name}.jpg`, type
 const HIDE = ".quick, .woody-menu, .sound-toggle, .theme-toggle { display: none !important; }";
 
 if (what.includes("postal")) {
- // Tres cuartos desde arriba: el llano entero, con el núcleo en medio.
  const t = await open({ viewport: { width: 1600, height: 1000 }, query: "?world=cosmic" });
  await t.enter();
  await t.page.addStyleTag({ content: HIDE });
  for (const [name, yaw, lift, distance] of [["postal", -0.5, 0.95, 2.35], ["postal-este", 0.6, 0.8, 2.25]]) {
   await t.evaluate((yaw, lift, distance, core) => {
    const w = window.__world;
-   // (Objetivo más abierto que el del juego, como en la postal del mundo 2: cabe el llano entero sin alejarse.)
    w.camera.fov = 58;
    w.camera.updateProjectionMatrix();
    w.player.position.set(-2.4, 0, 5.2);
@@ -61,7 +54,6 @@ if (what.includes("puntos")) {
  }
 }
 if (what.includes("salto")) {
- // La gravedad baja: tres fotogramas de un salto junto al núcleo.
  await t.put(3.4, -8.6, { settle: 1500 });
  await t.page.keyboard.press("Space");
  for (const [name, ms] of [["salto-1", 450], ["salto-2", 500], ["salto-3", 700]]) {
@@ -71,7 +63,6 @@ if (what.includes("salto")) {
  await wait(2500);
 }
 if (what.includes("maquina")) {
- // La máquina de Dosia: apagada, encendiéndose (con su rayo al núcleo), su panel y encendida.
  await t.evaluate(() => window.__world.lab.quest.reset());
  await t.put(POINTS.dosia[0], POINTS.dosia[1], { settle: 2600 });
  await shot(t, "maquina-apagada");

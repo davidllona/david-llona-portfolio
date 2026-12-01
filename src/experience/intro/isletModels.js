@@ -2,21 +2,14 @@ import * as THREE from "three";
 import { blade, blob, merge, piece, randomFrom, tube } from "../../worlds/living/kit/geometry";
 import { BARK, LEAF, ROCK, WOOD } from "../../worlds/living/kit/palette";
 
-// Modelos del islote de la bienvenida: el islote, lo que se le añade al árbol,
-// los farolillos, las rocas que flotan alrededor y la luna.
-
-// Contorno del islote: irregular, algo más largo hacia el fondo que a lo ancho.
 export const ISLET = { rx: 3.0, rz: 3.4, depth: 3.0 };
 const lobes = (angle) => 1 + 0.13 * Math.sin(angle * 2 + 0.7) + 0.09 * Math.sin(angle * 3 + 2.2) + 0.05 * Math.sin(angle * 5 + 4.1) + 0.03 * Math.sin(angle * 9 + 1.3);
-// Hasta dónde llega la hierba en una dirección (0–1 = dentro).
 export const isletEdge = (x, z) => {
  const angle = Math.atan2(z / ISLET.rz, x / ISLET.rx);
  return Math.hypot(x / ISLET.rx, z / ISLET.rz) / lobes(angle);
 };
 
 const SIDES = 30;
-// Un anillo del islote: `scale` respecto al contorno, a la altura `y`, con el
-// centro desplazado y los puntos descolocados (`rough` en horizontal, `wave` en vertical).
 function ring(scale, y, random, { rough = 0, wave = 0, shift = [0, 0] } = {}) {
  return Array.from({ length: SIDES }, (_, i) => {
   const angle = (i / SIDES) * Math.PI * 2;
@@ -25,7 +18,6 @@ function ring(scale, y, random, { rough = 0, wave = 0, shift = [0, 0] } = {}) {
  });
 }
 
-// Triángulos sueltos (cada cara con su matiz) entre dos anillos, o de un anillo a un punto.
 function builder() {
  const positions = [], colors = [];
  const a = new THREE.Color(), b = new THREE.Color(), c = new THREE.Color();
@@ -39,7 +31,6 @@ function builder() {
   }
  };
  return {
-  // `upper` queda arriba (o fuera): las caras miran hacia fuera.
   band(upper, lower, low, high, vary = 0.1) {
    const span = [Math.min(...lower.map((p) => p.y)), Math.max(...upper.map((p) => p.y))];
    for (let i = 0; i < SIDES; i++) {
@@ -65,39 +56,29 @@ function builder() {
  };
 }
 
-// El islote: césped con un borde que cuelga sobre la roca, una franja de tierra
-// y roca en estratos que se estrechan hasta una punta, con repisas entre ellos.
 export function createIslet() {
  const random = randomFrom(0.61);
  const build = builder();
- // Césped: centro, anillo interior algo abombado y borde.
  const inner = ring(0.55, 0.07, random, { rough: 0.05, wave: 0.03 });
  const edge = ring(1, 0, random, { rough: 0.03, wave: 0.03 });
  const middle = ring(0.8, 0.05, random, { rough: 0.04, wave: 0.025 });
  build.fan(inner, new THREE.Vector3(0.1, 0.1, 0.1), "#4f9d49", "#5aa94f", true);
  build.band(inner, middle, "#47964a", "#58a64d", 0.06);
- // (El canto, más claro: recorta la isla contra la noche.)
  build.band(middle, edge, "#5aa84f", "#6fbb58", 0.06);
- // El borde de hierba cae de forma desigual y vuelve hacia dentro por debajo.
  const drip = ring(1.035, -0.36, random, { rough: 0.02, wave: 0.16 });
  const under = ring(0.95, -0.3, random, { rough: 0.02, wave: 0.04 });
  build.band(edge, drip, "#3d8a45", "#52a04b", 0.09);
  build.band(drip, under, "#2a5c38", "#35763f", 0.06);
- // Tierra.
  const soil = ring(0.9, -0.72, random, { rough: 0.05, wave: 0.06 });
  build.band(under, soil, "#8a5f3e", "#b98852", 0.1);
- // Estratos de roca: [arriba, abajo, y de abajo, color bajo, color alto, desplazamiento].
  let last = soil;
  let y = -0.72;
  for (const [top, bottom, fall, low, high, shift] of [
-  // (Objetivo 29: piedra cálida —con la luz azul de la luna salía de un azul eléctrico— y cuatro estratos
-  // que se cierran en punta: antes era una losa ancha.)
   [0.95, 0.84, 0.5, "#8f8676", "#b9ae9c", [0.05, 0]],
   [0.74, 0.6, 0.5, "#7a7163", "#a29786", [-0.1, 0.1]],
   [0.52, 0.36, 0.5, "#665e53", "#8a8072", [-0.2, 0.08]],
   [0.3, 0.14, 0.45, "#544d45", "#70685d", [-0.32, 0.1]],
  ]) {
-  // Repisa: el estrato arranca más ancho o más estrecho que donde acabó el anterior.
   const start = ring(top, y - 0.04, random, { rough: 0.07, wave: 0.08, shift });
   build.band(last, start, low, high, 0.12);
   y -= fall;
@@ -108,7 +89,6 @@ export function createIslet() {
  build.fan(last, new THREE.Vector3(-0.45, -ISLET.depth, 0.15), "#463f38", "#5e574e", false, 0.12);
 
  const pieces = [build.geometry()];
- // Piedras que asoman por el borde y dos dentro del claro.
  for (let i = 0; i < 7; i++) {
   const angle = (i / 7) * Math.PI * 2 + random() * 0.6 + 0.4;
   const size = 0.22 + random() * 0.3;
@@ -119,7 +99,6 @@ export function createIslet() {
   piece(new THREE.DodecahedronGeometry(1, 0), { bottom: ROCK.dark, top: ROCK.light, jitter: 0.2, vary: 0.1, seed: 31, position: [-2.2, 0.12, 1.7], scale: [0.42, 0.3, 0.38] }),
   piece(blob(0), { bottom: ROCK.dark, top: ROCK.light, jitter: 0.2, vary: 0.1, seed: 32, position: [2.25, 0.08, 1.9], scale: [0.26, 0.19, 0.24] }),
  );
- // Lianas que cuelgan del borde.
  for (let i = 0; i < 11; i++) {
   const angle = (i / 11) * Math.PI * 2 + random() * 0.4;
   const r = lobes(angle) * 1.0;
@@ -127,7 +106,6 @@ export function createIslet() {
   const length = 0.4 + random() * 0.9;
   pieces.push(piece(blade([[x, -0.3, z], [x * 1.03, -0.3 - length * 0.5, z * 1.03], [x * 0.97, -0.3 - length, z * 0.97]], 0.09, { facing: angle + Math.PI / 2, tipWidth: 0.015 }), { bottom: "#7cc65c", top: "#3f8a45" }));
  }
- // Raíces que salen de la roca por debajo y se retuercen.
  for (let i = 0; i < 6; i++) {
   const angle = i * 1.13 + 0.5;
   const r = 0.62 - (i % 3) * 0.12;
@@ -139,7 +117,6 @@ export function createIslet() {
  return merge(pieces);
 }
 
-// Roca flotante: un pedrusco que se afila hacia abajo con un copete de hierba.
 export function createFloater(seed) {
  const random = randomFrom(seed);
  return merge([
@@ -149,8 +126,6 @@ export function createFloater(seed) {
  ]);
 }
 
-// Lo que se le añade al árbol (modelo «frondoso», a escala 1): raíces que se
-// agarran al suelo, más masas pequeñas en la copa y lianas colgando.
 export function createTreeExtras() {
  const random = randomFrom(0.37);
  const bark = BARK.old;
@@ -161,7 +136,6 @@ export function createTreeExtras() {
   const dx = Math.cos(angle), dz = Math.sin(angle);
   pieces.push(piece(tube([[dx * 0.05, 0.85, dz * 0.05], [dx * reach * 0.4, 0.34, dz * reach * 0.4], [dx * reach * 0.8, 0.1, dz * reach * 0.8], [dx * reach, -0.14, dz * reach]], (t) => 0.27 - t * 0.21, { sides: 5, segments: 6 }), { bottom: bark[0], top: bark[1], jitter: 0.02, vary: 0.08, seed: i }));
  }
- // Masas pequeñas: rellenan los huecos de la copa y rompen su contorno.
  const tones = [LEAF.poplar[1], LEAF.oak[1], LEAF.poplar[0], LEAF.birch[0]];
  [
   [-2.9, 3.1, -0.1, 0.5], [-2.6, 4.3, -0.9, 0.58], [-1.2, 5.1, -0.9, 0.55], [0.15, 4.85, -0.9, 0.6], [1.75, 4.25, -0.2, 0.52], [1.95, 3.3, -0.8, 0.55],
@@ -171,17 +145,14 @@ export function createTreeExtras() {
   const [bottom, top] = tones[i % tones.length];
   pieces.push(piece(blob(1), { bottom, top, jitter: 0.16, vary: 0.08, seed: i * 7 + 1, position: [x, y, z], rotation: [random() * 3, random() * 3, 0], scale: [size, size * 0.8, size] }));
  });
- // Lianas.
  [[0.84, 3.15, -0.3], [-2.03, 2.95, -0.4], [-0.39, 2.85, 0.3], [-1.7, 3.5, 0.6], [0.2, 3.05, -0.75], [-1.45, 2.85, -0.4], [1.4, 3.05, -0.8], [-2.6, 2.85, 0.0], [0.75, 2.85, 0.3]].forEach(([x, y, z], i) => {
   const length = 0.5 + random() * 1.0;
   pieces.push(piece(blade([[x, y + 0.1, z], [x + 0.05, y - length * 0.5, z], [x, y - length, z + 0.05]], 0.085, { facing: i * 1.3, tipWidth: 0.015 }), { bottom: "#9bd765", top: "#3f8f4a" }));
  });
  return merge(pieces);
 }
-// De dónde cuelgan los farolillos (en el árbol a escala 1): [x, y del farol, z, largo del hilo].
 export const TREE_LANTERNS = [[0.95, 2.72, -0.1, 0.55], [-2.05, 2.5, -0.2, 0.5], [-0.45, 2.38, 0.5, 0.45], [-1.55, 3.0, 0.85, 0.5]];
 
-// Armazón de un farolillo (sin el cristal): hilo, tapa, base y cuatro varillas.
 export function createLanternFrame(thread = 0.5) {
  const dark = "#2e2620";
  return merge([

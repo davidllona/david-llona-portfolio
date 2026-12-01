@@ -1,14 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
-// Muchas copias de una misma pieza en una sola llamada de dibujo.
-// `items`: [{ position, rotation?, scale?, color? }]. Las propiedades de malla
-// (castShadow, receiveShadow…) se pasan tal cual.
-//  · `rests`: estas copias van apoyadas en el suelo (0), sobre algo que levanta
-//    esos metros, o en el agua ("water"). Con `name`, la comprobación de
-//    tests/e2e/terrain.mjs vigila que ninguna flote ni quede hundida.
-//  · `sinks`: fracción de su altura que va enterrada a propósito (una roca
-//    que asoma: 0,5).
 export function Instances({ geometry, material, items, colored = false, rests, sinks, ...props }) {
  const mesh = useRef(null);
  const helper = useMemo(() => new THREE.Object3D(), []);
@@ -27,7 +19,6 @@ export function Instances({ geometry, material, items, colored = false, rests, s
   });
   mesh.current.instanceMatrix.needsUpdate = true;
   if (colored) mesh.current.instanceColor.needsUpdate = true;
-  // Las copias están repartidas por toda la isla: se calcula su envoltura real.
   mesh.current.computeBoundingSphere();
  }, [items, helper, colored]);
 

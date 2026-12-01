@@ -1,16 +1,3 @@
-// Prepara los árboles y el arbusto de slabdsgn (Envato; ver docs/CREDITOS.md)
-// para la web: assets-externos/modelos/*/N.gltf → public/models/living/flora/*.glb
-//
-//   node tools/assets/trees.mjs
-//
-// De cada modelo sale UNA malla (madera y hojas unidas), en metros, con el pie
-// en el origen, simplificada hasta su presupuesto de triángulos y comprimida
-// (cuantización + meshopt). No lleva materiales ni normales: el juego le pone
-// su material facetado. En el color de vértice va una máscara, no un color:
-//   r = altura dentro de su parte (0 abajo, 1 arriba) · g = 1 si es hoja ·
-//   b = un valor al azar por masa de hojas (para variar el tono de cada una).
-// La paleta se aplica al cargar (src/worlds/living/flora/useFlora.js), así se
-// cambia sin volver a exportar.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,8 +10,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const SOURCE = path.join(root, "assets-externos/modelos");
 const TARGET = path.join(root, "public/models/living/flora");
 
-// name: archivo de salida · height: altura final en metros · wood/leaf:
-// triángulos como mucho en cada parte (sin tope = se queda como viene).
 const MODELS = [
  { name: "frutal", file: "low-poly-fruit-tree-asset/11.gltf", height: 4.7, wood: 1100, leaf: 1800 },
  { name: "frondoso", file: "low-poly-green-tree-asset/15.gltf", height: 5.6, wood: 2000 },
@@ -36,7 +21,6 @@ const MODELS = [
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
 const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ "meshopt.decoder": MeshoptDecoder, "meshopt.encoder": MeshoptEncoder });
 
-// Une los vértices que coinciden: los modelos vienen con las caras sueltas.
 function weld(points, indices) {
  const seen = new Map();
  const remap = new Uint32Array(points.length / 3);
@@ -59,7 +43,6 @@ function weld(points, indices) {
  return { points: new Float32Array(kept), indices: new Uint32Array(welded) };
 }
 
-// Quita los vértices que ya no usa ningún triángulo.
 function compact({ points, indices }) {
  const remap = new Int32Array(points.length / 3).fill(-1);
  const kept = [];
@@ -74,14 +57,12 @@ function compact({ points, indices }) {
  return { points: new Float32Array(kept), indices: out };
 }
 
-// Reduce hasta `budget` triángulos conservando la silueta (meshoptimizer).
 function simplify(part, budget) {
  if (!budget || part.indices.length / 3 <= budget) return part;
  const [indices] = MeshoptSimplifier.simplify(part.indices, part.points, 3, budget * 3, 0.05, []);
  return compact({ points: part.points, indices });
 }
 
-// Islas de triángulos conectados: cada masa de hojas es una.
 function islands({ points, indices }) {
  const parent = Array.from({ length: points.length / 3 }, (_, i) => i);
  const find = (i) => {
@@ -106,7 +87,6 @@ for (const model of MODELS) {
   if (!mesh) continue;
   const m = node.getWorldMatrix();
   for (const primitive of mesh.listPrimitives()) {
-   // «coklat kayu» = madera; «hijau» = verde (los nombres vienen en indonesio).
    const part = /coklat|kayu/i.test(primitive.getMaterial()?.getName() ?? "") ? parts.wood : parts.leaf;
    const position = primitive.getAttribute("POSITION");
    const base = part.points.length / 3;
@@ -125,7 +105,6 @@ for (const model of MODELS) {
  const wood = simplify(weld(parts.wood.points, parts.wood.indices), model.wood);
  const leaf = simplify(weld(parts.leaf.points, parts.leaf.indices), model.leaf);
 
- // Pie en el origen, centrado en el tronco (o en el conjunto si no lo hay), y a su altura final.
  const all = [...wood.points, ...leaf.points];
  let low = Infinity, high = -Infinity;
  for (let i = 1; i < all.length; i += 3) (low = Math.min(low, all[i])), (high = Math.max(high, all[i]));
@@ -146,7 +125,6 @@ for (const model of MODELS) {
  place(wood);
  place(leaf);
 
- // Máscara de color.
  const mask = (part, isLeaf) => {
   const count = part.points.length / 3;
   const colors = new Uint8Array(count * 4);
@@ -158,8 +136,6 @@ for (const model of MODELS) {
    const r = range.get(group[i]) ?? [Infinity, -Infinity];
    range.set(group[i], [Math.min(r[0], y), Math.max(r[1], y)]);
   }
-  // Con una sola masa (copa de una pieza) el degradado va de abajo arriba de la
-  // copa; con varias, cada una lleva el suyo y un tono propio.
   for (let i = 0; i < count; i++) {
    const [min, max] = range.get(group[i]);
    const t = (part.points[i * 3 + 1] - min) / Math.max(max - min, 1e-4);
@@ -173,7 +149,6 @@ for (const model of MODELS) {
  const offset = wood.points.length / 3;
  const indices = new Uint32Array([...wood.indices, ...Array.from(leaf.indices, (i) => i + offset)]);
 
- // Medidas que usa el juego (colisión, sombra, de dónde caen las hojas).
  let trunk = 0, crownLow = Infinity, spread = 0;
  for (let i = 0; i < wood.points.length; i += 3) if (wood.points[i + 1] < model.height * 0.14) trunk = Math.max(trunk, Math.hypot(wood.points[i], wood.points[i + 2]));
  for (let i = 0; i < leaf.points.length; i += 3) (crownLow = Math.min(crownLow, leaf.points[i + 1])), (spread = Math.max(spread, Math.hypot(leaf.points[i], leaf.points[i + 2])));

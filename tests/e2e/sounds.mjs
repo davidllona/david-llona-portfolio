@@ -1,8 +1,3 @@
-// Sonido, uno por uno: que cada muestra grabada se descarga después de entrar,
-// suena cuando y donde debe (se mide la señal real que sale de cada bucle y de
-// la salida general, no solo que «se pidió») y que el botón de sonido lo calla
-// todo. Graba además el recorrido entero en un archivo para poder escucharlo:
-//   node tests/e2e/sounds.mjs        → <capturas>/recorrido-sonido.webm
 import fs from "node:fs";
 import { open, check, wait, out } from "./common.mjs";
 import { PAD, PITCH, POND, STREAM, WATERFALL, shoreRadius } from "../../src/worlds/living/layout.js";
@@ -10,7 +5,6 @@ import { PAD, PITCH, POND, STREAM, WATERFALL, shoreRadius } from "../../src/worl
 const t = await open();
 const { page } = t;
 
-// ── Nada de sonido antes de entrar ───────────────────────────────────────────
 const requested = [];
 page.on("request", (request) => /\/sounds\//.test(request.url()) && requested.push(request.url().split("/").pop()));
 await wait(600);
@@ -23,7 +17,6 @@ const loaded = await audio(() => window.__world.audio.loaded());
 check(Object.keys(loaded).length === 14 && requested.length === 14, `después de entrar llegan las 14 muestras (${Object.keys(loaded).length} decodificadas, ${requested.length} pedidas): ${Object.entries(loaded).map(([name, s]) => `${name} ${s} s`).join(", ")}`);
 check((await audio(() => window.__world.audio.state())) === "running", "el contexto de audio está en marcha");
 
-// Graba la salida general mientras dura la prueba.
 await audio(() => {
  const w = window.__world;
  w.recorder = new MediaRecorder(w.audio.tap(), { mimeType: "audio/webm;codecs=opus", audioBitsPerSecond: 96000 });
@@ -36,7 +29,6 @@ const marks = [];
 const mark = async (text) => marks.push(`${((await audio(() => performance.now() - window.__world.recordedAt)) / 1000).toFixed(0).padStart(3)} s  ${text}`);
 
 const loops = () => audio(() => window.__world.audio.loops());
-// La señal de un bucle varía (un trino, una ola): se toma la media de un rato.
 async function heard(seconds = 1.6) {
  const sum = {};
  const n = Math.round(seconds / 0.08);
@@ -51,15 +43,12 @@ async function heard(seconds = 1.6) {
 const f = (value) => value.toFixed(4);
 const sampled = () => audio(() => ({ ...window.__world.audio.sampled }));
 
-// ── Ambiente de día: pájaros sí, grillos no ──────────────────────────────────
 await mark("aterrizaje, de día: pájaros");
 await wait(2500);
 let now = await heard(2.4);
 check(now.pajaros.heard > 0.004 && now.grillos.heard < 0.0005, `de día suenan los pájaros (señal ${f(now.pajaros.heard)}) y no los grillos (${f(now.grillos.heard)})`);
 check(now.cascada.heard < 0.002 && now.mar.heard < 0.002, `junto al cohete no llega la cascada (${f(now.cascada.heard)}) ni el mar (${f(now.mar.heard)})`);
 
-// ── Pasos sobre hierba ───────────────────────────────────────────────────────
-// Un prado despejado: se busca un tramo de 9 m de hierba hacia el sur.
 const meadow = await audio(() => {
  const world = window.__world.world();
  for (let x = -14; x <= 14; x += 1) for (let z = 9; z <= 16; z += 1) {
@@ -76,7 +65,6 @@ await mark("andando sobre hierba");
 await t.hold("KeyS", 2600);
 let after = await sampled();
 const walked = (after["pasos-hierba"] ?? 0) - (before["pasos-hierba"] ?? 0);
-// (El trote da 4,3 pisadas por segundo: unas 11 en 2,6 s.)
 check(walked >= 9 && walked <= 13, `al andar por la hierba suena un paso grabado por pisada (${walked} en 2,6 s)`);
 await t.put(meadow[0], meadow[1], { settle: 600 });
 await mark("corriendo sobre hierba");
@@ -88,7 +76,6 @@ const kinds = Object.keys(await audio(() => ({ ...window.__world.audio.steps }))
 check(ran >= 4 && ran <= 9 && ran / 1.5 > walked / 2.6, `al correr, más seguidos (${ran} en 1,5 s)`);
 check(kinds >= 7, `y van cambiando de muestra (${kinds} de las 16 distintas en ${walked + ran} pasos)`);
 
-// ── Cascada: fuerte al pie, floja a media distancia, nada lejos; y del lado que toca ──
 await t.put(POND.x - POND.r - 0.4, POND.z - 1, { settle: 500 });
 await mark("junto a la cascada (a su izquierda)");
 const near = await heard(2);
@@ -100,7 +87,6 @@ const other = await heard(1);
 check(near.cascada.heard > 0.012 && mid.cascada.heard < near.cascada.heard * 0.4 && mid.cascada.heard > 0.0008, `la cascada se atenúa con la distancia: señal ${f(near.cascada.heard)} a ${Math.hypot(POND.r + 0.4 - (WATERFALL.x - POND.x), WATERFALL.z + 1.2 - POND.z + 1).toFixed(0)} m, ${f(mid.cascada.heard)} a 15 m, ${f(now.cascada.heard)} junto al cohete`);
 check(near.cascada.side > 0.15 && other.cascada.side < -0.15, `y se oye del lado en que queda: a la derecha desde el oeste (${near.cascada.side}) y a la izquierda desde el este (${other.cascada.side})`);
 
-// ── Arroyo: el de la meseta y el río ─────────────────────────────────────────
 await t.put(STREAM[1][0] + 0.9, STREAM[1][1], { settle: 500 });
 await mark("junto al arroyo de la meseta");
 const brook = await heard(2);
@@ -109,7 +95,6 @@ await mark("junto al río");
 const river = await heard(2);
 check(brook.arroyo.heard > 0.01 && river.arroyo.heard > 0.01 && now.arroyo.heard < 0.002, `el arroyo suena en la meseta (${f(brook.arroyo.heard)}) y junto al río (${f(river.arroyo.heard)}), no junto al cohete (${f(now.arroyo.heard)})`);
 
-// ── Mar en la orilla, y chapuzón al entrar ───────────────────────────────────
 const shore = shoreRadius(Math.PI / 2);
 await t.put(0, shore - 3, { withWoody: false, settle: 500 });
 await mark("en la orilla del sur");
@@ -122,7 +107,6 @@ after = await sampled();
 const y = (await t.pos()).y;
 check((after.chapuzon ?? 0) > (before.chapuzon ?? 0), `al entrar en el agua suena el chapuzón (${(after.chapuzon ?? 0) - (before.chapuzon ?? 0)} vez; el astronauta está a y ${y})`);
 
-// ── Interfaz: «pop» ──────────────────────────────────────────────────────────
 await t.put(PAD.x + 2, PAD.z + 7.5, { settle: 600 });
 before = await sampled();
 await mark("interfaz: menú de Woody (abrir y cerrar)");
@@ -133,8 +117,6 @@ await wait(500);
 after = await sampled();
 check((after.pop ?? 0) - (before.pop ?? 0) === 2, `cada botón de la interfaz hace «pop» (${(after.pop ?? 0) - (before.pop ?? 0)} en dos clics)`);
 
-// ── De noche: grillos; fundido con los pájaros ───────────────────────────────
-// ── Al atardecer: los dos a la vez ───────────────────────────────────────────
 await mark("atardece: pájaros y grillos a la vez");
 await t.moment("dusk", 3200);
 const dusk = await heard(2.4);
@@ -156,7 +138,6 @@ console.log(`     fundido pájaros/grillos cada 0,45 s: ${fadeLevels.join(" → 
  check(steps.some(([birds, crickets]) => birds > 0.05 && crickets > 0.05), "el cambio es un fundido: hay un tramo en que suenan los dos");
 }
 
-// ── El botón de sonido lo calla todo ─────────────────────────────────────────
 await mark("silencio (botón de sonido)");
 await page.click(".sound-toggle");
 await wait(700);
@@ -172,9 +153,8 @@ await wait(900);
 const back = await audio(() => ({ master: window.__world.audio.master(), level: window.__world.audio.level() }));
 check(back.master > 0.5 && back.level > 0.001, `al activarlo vuelve todo (volumen ${back.master.toFixed(2)}, señal ${f(back.level)})`);
 await mark("sonido de vuelta");
-await t.moment("day", 1500); // otra vez de día
+await t.moment("day", 1500);
 
-// ── Fútbol: poste y red ──────────────────────────────────────────────────────
 const cz = (PITCH.z0 + PITCH.z1) / 2;
 await t.put(PITCH.x0 + 2.3 + 9.5, cz + 1.2, { settle: 1300 });
 await page.keyboard.press("KeyE");
@@ -205,7 +185,6 @@ check(goal === "gol" && net >= 1, `gol: suena el balón en la red (resultado «$
 await page.keyboard.press("Escape");
 await wait(1200);
 
-// ── Cohete: rugido desde el encendido y silbido al levantarse ────────────────
 await t.put(PAD.x, PAD.z + PAD.padRadius + 1.2, { settle: 1200 });
 before = await sampled();
 await mark("cohete: encendido (rugido)");
@@ -230,7 +209,6 @@ await page.waitForFunction(() => window.__world.ship.flight.phase === "idle", { 
 await wait(1500);
 await mark("fin");
 
-// ── La grabación ─────────────────────────────────────────────────────────────
 const base64 = await audio(
  () =>
   new Promise((resolve) => {

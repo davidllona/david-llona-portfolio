@@ -1,9 +1,3 @@
-# Vista previa de los GLB ya convertidos (color de vértice, sin materiales):
-# una imagen por modelo, desde el sur y desde arriba, como la cámara del juego.
-#
-#   "C:/Program Files/Blender Foundation/Blender 5.0/blender.exe" -b -P tools/assets/preview.py -- <carpeta de salida> <glb> [<glb> …]
-#
-# En la imagen, +X queda a la derecha y el frente (+Z del juego) hacia quien mira.
 import bpy, os, sys, math
 from mathutils import Vector
 
@@ -37,7 +31,6 @@ for path in files:
     scene.collection.objects.link(camera)
     camera.data.type = "ORTHO"
     camera.data.ortho_scale = size * 1.5
-    # El juego: +Z hacia la cámara = −Y de Blender. Se mira desde el sur, 40° por encima.
     tilt = math.radians(40)
     camera.location = centre + Vector((size * 0.6, -math.cos(tilt) * size * 4, math.sin(tilt) * size * 4))
     direction = centre - camera.location

@@ -1,10 +1,3 @@
-// The Twisted Moon, sin navegador: ¿se puede llegar andando a todas partes?
-// Recorre la isla en una rejilla fina desde el punto de llegada, con las
-// mismas reglas que los personajes (terreno vedado, acantilados, puentes que
-// solo se toman por sus extremos y colisiones), y comprueba que se alcanza
-// cada sitio: puertas, miradores, extremos de escaleras y puentes y todos los
-// puntos por los que guía Woody. También que los acantilados no se trepan.
-//   node tests/e2e/twisted-walk.mjs [mapa]     «mapa» dibuja la isla en texto
 import twisted, { BRIDGES, BUILDINGS, FERNS, FLOWERS, HOUSE_DOOR, LEVELS, MUSHROOMS, QUEST_STOPS, STAIRS, STORY_DOOR, TUFTS, VIEWPOINTS, VINES, GREENHOUSE, bridgeDeck, ground, height, stairHeight } from "../../src/worlds/twisted/layout.js";
 import { distanceTo } from "../../src/worlds/collision.js";
 
@@ -18,7 +11,6 @@ const CELL = 0.25, HALF = 34, SIZE = Math.round((HALF * 2) / CELL), OFFSET_Z = -
 const RADIUS = 0.42;
 const at = (i, j) => [-HALF + (i + 0.5) * CELL, OFFSET_Z - HALF + (j + 0.5) * CELL];
 const cell = (x, z) => [Math.floor((x + HALF) / CELL), Math.floor((z - OFFSET_Z + HALF) / CELL)];
-// ¿Cabe un personaje en este punto? (Sin contar de dónde viene.)
 const solid = new Uint8Array(SIZE * SIZE);
 for (let j = 0; j < SIZE; j++) {
  for (let i = 0; i < SIZE; i++) {
@@ -26,7 +18,6 @@ for (let j = 0; j < SIZE; j++) {
   if (twisted.colliders.some((c) => c.active !== false && c !== twisted.shipCollider && distanceTo(c, x, z) < c.r + RADIUS)) solid[j * SIZE + i] = 1;
  }
 }
-// Se anda de una casilla a la vecina si el destino no está vedado viniendo de esta altura.
 const reached = new Float32Array(SIZE * SIZE).fill(NaN);
 const [si, sj] = cell(twisted.spawn.x, twisted.spawn.z);
 const queue = [[si, sj]];
@@ -40,7 +31,6 @@ while (queue.length) {
   const [x, z] = at(ni, nj);
   if (twisted.blocked(x, z, y)) continue;
   const next = height(x, z);
-  // (Un paso de 25 cm no salva más de medio metro: lo demás es caerse o trepar.)
   if (Math.abs(next - y) > 0.5) continue;
   reached[nj * SIZE + ni] = next;
   queue.push([ni, nj]);
@@ -76,23 +66,19 @@ for (const [name, x, z, level] of places) {
 }
 check(lost.length === 0, `andando desde la llegada se alcanzan los ${places.length} sitios (puertas, miradores, escaleras, puentes y puntos de guía)${lost.length ? ":\n       " + lost.join("\n       ") : ""}`);
 
-// Las cuatro alturas se pisan, y no hay más superficie andable que la esperada.
 const area = LEVELS.map((level) => reached.reduce((sum, y) => sum + (Math.abs(y - level) < 0.6 ? 1 : 0), 0) * CELL * CELL);
 check(area.every((one) => one > 12), `se pisan las cuatro alturas: ${area.map((one, i) => `${LEVELS[i].toFixed(1)} m → ${one.toFixed(0)} m²`).join(" · ")}`);
 
-// Los acantilados no se trepan: de una terraza a otra solo se pasa por escalera o puente.
 const climbs = [];
 for (let j = 0; j < SIZE - 1; j++) {
  for (let i = 0; i < SIZE - 1; i++) {
   const a = reached[j * SIZE + i];
   for (const b of [reached[j * SIZE + i + 1], reached[(j + 1) * SIZE + i]]) {
-   // (Bajo un puente colgante hay suelo, mucho más abajo: no es un escalón, es otro piso.)
    if (!Number.isNaN(a) && !Number.isNaN(b) && Math.abs(a - b) > 0.9 && Math.abs(a - b) < 2.6) climbs.push(`(${at(i, j).map((v) => v.toFixed(1)).join(", ")}) ${a.toFixed(1)} → ${b.toFixed(1)}`);
   }
  }
 }
 check(climbs.length === 0, `entre dos casillas vecinas alcanzadas nunca hay un escalón de más de 90 cm (el costado bajo de una escalera) (${climbs.length})${climbs.length ? ": " + climbs.slice(0, 5).join(" · ") : ""}`);
-// En las escaleras la altura no da saltos (ni en los codos): se anda por todo su ancho sin rincones donde quedarse clavado.
 {
  let jumps = 0, cells = 0;
  for (const stair of STAIRS) {
@@ -107,13 +93,10 @@ check(climbs.length === 0, `entre dos casillas vecinas alcanzadas nunca hay un e
    }
   }
  }
- // (En el canto mismo del codo, donde no se pisa —es borde de acantilado—, puede quedar alguno suelto.)
  check(cells > 2000 && jumps <= 2, `en las ${STAIRS.length} escaleras la altura es continua, codos incluidos (${cells} puntos; ${jumps} saltos de más de 25 cm en 10 cm, en el canto)`);
 }
-// Nadie acaba en el mar.
 const wet = reached.reduce((sum, y) => sum + (y < twisted.waterLevel + 0.5 ? 1 : 0), 0);
 check(wet === 0, `ninguna casilla alcanzada está en el mar (${wet})`);
-// Las rutas de Woody: cada tramo se puede andar en línea (casi) recta.
 const hops = [];
 for (const [from, to] of twisted.guide.links) {
  const [ax, az] = twisted.guide.nodes[from], [bx, bz] = twisted.guide.nodes[to];
@@ -128,13 +111,8 @@ for (const [from, to] of twisted.guide.links) {
 }
 check(hops.length === 0, `los ${twisted.guide.links.length} tramos de la red de guía de Woody están despejados${hops.length ? ": cortados " + hops.join(", ") : ""}`);
 
-// ── Puentes (objetivo 28) ───────────────────────────────────────────────────
-// Ninguno atraviesa el terreno ni las escaleras: los colgantes solo se comban sobre
-// el vacío, y donde hay tierra debajo el tablero va a ras de ella. Nada crece debajo
-// ni pegado. Y se entra y se sale sin saltos de altura.
 for (const bridge of BRIDGES) {
  const point = (d, side = 0) => [bridge.from[0] + bridge.ux * d - bridge.uz * side, bridge.from[1] + bridge.uz * d + bridge.ux * side];
- // Lo más que el suelo sube sobre el canto bajo de las tablas (12 cm bajo el tablero), en el eje y a los dos lados.
  let pierced = -Infinity, onStair = false;
  for (let d = 0; d <= bridge.length; d += 0.1) {
   for (const side of [-bridge.width / 2 - 0.1, 0, bridge.width / 2 + 0.1]) {
@@ -143,7 +121,6 @@ for (const bridge of BRIDGES) {
    onStair ||= stairHeight(x, z) !== null;
   }
  }
- // (Sobre tierra firme las tablas del umbral se apoyan en el suelo: hasta 13 cm es estar posado, no atravesar.)
  check(pierced < 0.13 && !onStair, `el puente «${bridge.id}» no atraviesa el terreno ni pisa una escalera (el suelo sube como mucho ${(pierced * 100).toFixed(0)} cm sobre el canto bajo de las tablas)`);
  if (bridge.rope) {
   const [a, b] = bridge.span, low = Math.min(...Array.from({ length: 21 }, (_, k) => bridgeDeck(bridge, a + ((b - a) * k) / 20)));
@@ -155,7 +132,6 @@ for (const bridge of BRIDGES) {
   return along > -0.9 && along < bridge.length + 0.9 && across < bridge.width / 2 + 1;
  });
  check(under.length === 0, `nada crece debajo de «${bridge.id}» ni pegado a él (${under.length} plantas)`);
- // Andando por su eje, desde 1,2 m antes hasta 1,2 m después: la altura no da saltos.
  let jump = 0, before = height(...point(-1.2));
  for (let d = -1.15; d <= bridge.length + 1.2; d += 0.05) {
   const y = height(...point(d));

@@ -1,12 +1,8 @@
-// Currículum. `file` es la ruta pública del PDF (por ejemplo "/cv/david-llona.pdf",
-// con el archivo en public/cv/). Mientras sea null, la interfaz lo muestra como
-// pendiente y no ofrece ninguna descarga.
 export const CV = {
  file: "/cv/CV_David_Llona_ES.pdf",
- updated: "noviembre de 2026", // fecha de la última versión, en texto
+ updated: "noviembre de 2026",
 };
 
-// Ficha que se abre al pedir el CV. Sin PDF, lo dice y no ofrece descarga.
 export function cvCard() {
  if (!CV.file) {
   return {

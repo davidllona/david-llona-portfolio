@@ -1,29 +1,16 @@
-// Concurso de triples sin barra y más difícil (objetivo 27, B2).
-//  · Durante el concurso no sale la barra del tiro (fuera de él, sí: basket.mjs).
-//  · La ventana del tiro bueno es más estrecha que la de siempre, y más en las
-//    esquinas; aun soltando bien, a veces se sale; cuanto peor, más se falla.
-//  · Lo que se decide al soltar es lo que pasa: cada balón «que entra» entra
-//    por el aro y cada fallo se queda fuera (física de siempre), y los puntos
-//    del marcador son los de esas canastas.
-//  · Los números de la dificultad, simulados con la misma función del juego.
-//  · Las reglas de Firestore aceptan la puntuación máxima del concurso.
-//   node tests/e2e/concurso.mjs [etiqueta] [solo-captura]
 import fs from "node:fs";
 import { check, open, out, wait } from "./common.mjs";
 import { TRIPLES_SIGN } from "../../src/worlds/living/layout.js";
-// (Importado así: la captura del «antes» corre con el código anterior, que no tenía estas funciones.)
 const { CONTEST_SHOT, TRIPLES, shotChance, shotWindow } = await import("../../src/game/triples.js");
 
 const tag = process.argv[2] ?? "ahora";
 const onlyShot = process.argv.includes("solo-captura");
 
 if (!onlyShot) {
- // ── Los números (sin navegador) ────────────────────────────────────────────
  check(shotWindow(0) < shotWindow(2) && shotWindow(4) < shotWindow(2) && shotWindow(2) < 0.2, `ventana del tiro bueno: ±${shotWindow(2) * 400} ms en las alas y el centro, ±${shotWindow(0) * 400} ms en las esquinas (fuera del concurso, ±80)`);
  check(shotChance(0, 2) < 1 && shotChance(0, 2) > 0.7, `aun soltando en lo más alto, entra el ${(shotChance(0, 2) * 100).toFixed(0)} %`);
  const curve = [0, 0.15, 0.2, 0.3, 0.45, 0.6].map((t) => shotChance(t, 2));
  check(curve.every((p, i) => i === 0 || p <= curve[i - 1]) && curve.at(-1) === 0, `y cuanto peor se suelta, menos: ${[0, 60, 80, 120, 180, 240].map((ms, i) => `${ms} ms → ${(curve[i] * 100).toFixed(0)} %`).join(", ")}`);
- // Partidas simuladas: error típico al soltar (ms) → puntos.
  let seed = 7;
  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
  const gauss = () => Math.sqrt(-2 * Math.log(random() || 1e-9)) * Math.cos(2 * Math.PI * random());
@@ -41,13 +28,11 @@ if (!onlyShot) {
  const good = table.filter((row) => row.sigma === 60 || row.sigma === 80);
  check(good.every((row) => row.mean >= TRIPLES.max * 0.5 && row.mean <= TRIPLES.max * 0.67), `una buena partida (60–80 ms de error) ronda la mitad o dos tercios del máximo: ${good.map((row) => row.mean.toFixed(1)).join(" y ")} de ${TRIPLES.max}`);
  check(table.every((row) => row.full < 0.005) && CONTEST_SHOT.inside ** 25 < 0.005, `el máximo es rarísimo: ${(CONTEST_SHOT.inside ** 25 * 100).toFixed(2)} % aun soltando siempre perfecto`);
- // Las reglas de Firestore (copia de las publicadas) aceptan el máximo del concurso.
  const rules = fs.readFileSync("firestore.rules", "utf8");
  const cap = Number(rules.match(/score\s*<=\s*(\d+)/)?.[1]);
  check(cap === TRIPLES.max, `el máximo real del concurso es ${TRIPLES.max} (5 carros × (4 + 2)) y las reglas de Firestore aceptan hasta ${cap}: no hay que tocarlas`);
 }
 
-// ── En el juego ────────────────────────────────────────────────────────────
 const t = await open({ viewport: { width: 1440, height: 900 }, query: "?marcador=local" });
 const { page } = t;
 await t.enter();
@@ -68,7 +53,6 @@ await page.keyboard.press("KeyE");
 await until("w.triples.state.phase === 'play'", 6000);
 await until("w.ball.mode === 'held' && !w.ball.empty && !w.player.auto", 6000);
 await wait(300);
-// Un tiro de verdad, con la tecla: se mantiene, salta, y en lo más alto se fotografía.
 await page.keyboard.down("KeyE");
 await until("w.ball.shot && w.ball.shot.stage === 'air' && w.ball.timing > -0.08", 3000);
 const meter = await t.evaluate(() => {
@@ -82,7 +66,6 @@ if (!onlyShot) check(!meter, "en el concurso no sale la barra del tiro: se suelt
 await wait(400);
 
 if (!onlyShot) {
- // El resto de la partida, soltando siempre en lo más alto pero con la suerte de verdad.
  for (let i = 0; i < 30; i++) {
   if (!(await until("(w.ball.mode === 'held' && !w.ball.empty && !w.player.auto && w.triples.state.phase === 'play') || w.triples.state.phase !== 'play'", 8000))) break;
   if ((await t.evaluate(() => window.__world.triples.state.phase)) !== "play") break;

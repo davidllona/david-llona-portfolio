@@ -1,27 +1,11 @@
-# Canasta de la pista: convierte «Basketball 3D Icons» (assets-externos/modelos/,
-# ver docs/CREDITOS.md) en un GLB pequeño.
-#
-#   "C:/Program Files/Blender Foundation/Blender 5.0/blender.exe" -b -P tools/assets/hoop.py
-#
-# El original es un icono: una peana con un trozo de pista, el poste, el
-# tablero, el aro, la red y un balón (107.000 triángulos; el balón solo, 80.000).
-# Aquí se quitan el balón y la peana (la pista y el balón ya son los del juego),
-# se reduce lo demás y se pasa el color de cada material a color de vértice, con
-# la gama del planeta. Salen dos mallas:
-#  · «aro»: poste, soporte, tablero y aro;
-#  · «red»: la red, aparte, para que el juego pueda moverla.
-# Todo queda medido desde el centro del aro, con el aro de radio 1 y el poste
-# alargado hasta el suelo: el juego lo escala al radio de su aro y lo cuelga a
-# su altura.
 import bpy, os, sys
 from mathutils import Vector
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 SOURCE = os.path.join(ROOT, "assets-externos", "modelos", "basketball-3d-icons", "05_Basketball.glb")
 OUT = os.path.join(ROOT, "public", "models", "living", "court", "canasta.glb")
-RIM_HEIGHT = 3.0 / 0.37  # altura del aro en el juego, en radios de aro
+RIM_HEIGHT = 3.0 / 0.37
 BUDGET = {"red": 700, "aro": 1500}
-# Color de cada material del original → gama del planeta.
 PAINT = {
     "white": (0.93, 0.92, 0.88),
     "black": (0.09, 0.09, 0.11),
@@ -72,11 +56,9 @@ for part, names in keep.items():
     joined = bpy.context.view_layer.objects.active
     joined.name = part
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    # Al centro del aro y con el aro de radio 1.
     for vertex in joined.data.vertices:
         vertex.co = (vertex.co - centre) / radius
     if part == "aro":
-        # El poste, hasta el suelo: lo más bajo del conjunto se estira hacia abajo.
         low = min(v.co.z for v in joined.data.vertices)
         for vertex in joined.data.vertices:
             if vertex.co.z < low + 0.05:

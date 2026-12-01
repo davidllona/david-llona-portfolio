@@ -10,11 +10,7 @@ import { sunDirection } from "../../experience/theme";
 import { WORLD_NAMES } from "../index";
 import { OrbitSky, SPOTS } from "../orbit/OrbitSky";
 
-// The Cosmic Lab visto desde la nave. Como en los otros dos mundos, el planeta
-// es el mundo: al subir se curva hasta cerrarse en una esfera. Aquí va lo que
-// le falta a esa esfera —la sombra del lado al que no llega el sol y un halo
-// turquesa— y el cielo de la órbita, desde el que se vuelve a los otros dos.
-const AIR = 11; // m sobre el suelo hasta donde llega la sombra: por encima de hongos y cúpulas
+const AIR = 11;
 const FLAT = { flat: true };
 const smooth = (a, b, x) => {
  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -50,13 +46,12 @@ export function Orbit() {
  );
  const onSky = useMemo(
   () => (sky) => {
-   if (import.meta.env.DEV) window.__world.space = { group: group.current, sky, radius: PLANET.radius, bendPoint, names: DESTINATIONS.map((one) => WORLD_NAMES[one.id].name.toUpperCase()), open: DESTINATIONS.filter((one) => one.open).map((one) => one.id) }; // para las pruebas automáticas
+   if (import.meta.env.DEV) window.__world.space = { group: group.current, sky, radius: PLANET.radius, bendPoint, names: DESTINATIONS.map((one) => WORLD_NAMES[one.id].name.toUpperCase()), open: DESTINATIONS.filter((one) => one.open).map((one) => one.id) };
   },
   [],
  );
 
  useFrame(({ camera }) => {
-  // Solo existe en vuelo.
   group.current.visible = rig.space > 0.004 || rig.bend > 0;
   if (!group.current.visible) return;
   const closing = smooth(0.6, 1, rig.bend);
@@ -65,7 +60,6 @@ export function Orbit() {
   shade.current.position.y = air.current.position.y = -radius;
   shade.current.scale.setScalar(radius + AIR);
   shaded.value = closing;
-  // (La luz viene de muy arriba: para la sombra se tumba, y así cae por el borde contrario al sol.)
   shadeFrom.value.set(sunDirection.x, 0.3, sunDirection.z).normalize();
   air.current.scale.setScalar(radius * 2.75);
   air.current.quaternion.copy(camera.quaternion);

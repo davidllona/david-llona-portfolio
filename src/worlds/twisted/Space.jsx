@@ -10,12 +10,7 @@ import { sunDirection } from "../../experience/theme";
 import { WORLD_NAMES } from "../index";
 import { OrbitSky, SPOTS } from "../orbit/OrbitSky";
 
-// The Twisted Moon visto desde la nave. Como en el primer mundo, el planeta es
-// la isla: al subir se curva hasta cerrarse en una esfera, con su laguna negra
-// alrededor. Aquí va lo que le falta a esa esfera —la sombra del lado al que no
-// llega la luna y un halo violeta— y el cielo de la órbita, desde el que se
-// vuelve a The Living World.
-const AIR = 12; // m sobre el suelo hasta donde llega la sombra: por encima de árboles y tejados
+const AIR = 12;
 const FLAT = { flat: true };
 const smooth = (a, b, x) => {
  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -51,13 +46,12 @@ export function Space() {
  );
  const onSky = useMemo(
   () => (sky) => {
-   if (import.meta.env.DEV) window.__world.space = { group: group.current, sky, radius: PLANET.radius, bendPoint, names: DESTINATIONS.map((one) => WORLD_NAMES[one.id].name.toUpperCase()), open: DESTINATIONS.filter((one) => one.open).map((one) => one.id) }; // para las pruebas automáticas
+   if (import.meta.env.DEV) window.__world.space = { group: group.current, sky, radius: PLANET.radius, bendPoint, names: DESTINATIONS.map((one) => WORLD_NAMES[one.id].name.toUpperCase()), open: DESTINATIONS.filter((one) => one.open).map((one) => one.id) };
   },
   [],
  );
 
  useFrame(({ camera }) => {
-  // Solo existe en vuelo.
   group.current.visible = rig.space > 0.004 || rig.bend > 0;
   if (!group.current.visible) return;
   const closing = smooth(0.6, 1, rig.bend);
@@ -66,7 +60,6 @@ export function Space() {
   shade.current.position.y = air.current.position.y = -radius;
   shade.current.scale.setScalar(radius + AIR);
   shaded.value = closing;
-  // (La luna está muy baja: para la sombra se levanta algo, y así cae por el borde contrario.)
   shadeFrom.value.set(sunDirection.x, 0.45, sunDirection.z).normalize();
   air.current.scale.setScalar(radius * 2.8);
   air.current.quaternion.copy(camera.quaternion);

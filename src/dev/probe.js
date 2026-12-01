@@ -1,5 +1,3 @@
-// Sonda de desarrollo (no entra en producción): rayos contra la escena real,
-// para que las pruebas comparen lo que se ve con lo que choca.
 import * as THREE from "three";
 import { distanceTo } from "../worlds/collision";
 
@@ -7,7 +5,6 @@ const w = window.__world;
 const ray = new THREE.Raycaster();
 const from = new THREE.Vector3(), dir = new THREE.Vector3();
 
-// Nombre legible de una malla: su nombre o los de sus antepasados.
 const label = (object) => {
  const names = [];
  for (let o = object; o && names.length < 4; o = o.parent) if (o.name) names.unshift(o.name);
@@ -18,8 +15,6 @@ const down = new THREE.Vector3(0, -1, 0);
 const COLUMN = [[0, 0], [0.22, 0], [-0.22, 0], [0, 0.22], [0, -0.22]];
 
 w.probe = {
- // Huella de unas mallas a la altura del cuerpo: filas de texto, una por cada
- // `cell` metros de norte a sur; «#» donde hay algo entre `low` y `high`.
  footprint(ids, { cell = 0.3, low = 0.3, high = 1.5, margin = 0.6, bounds } = {}) {
   const world = w.world();
   const set = new Set(ids), targets = [];
@@ -40,11 +35,6 @@ w.probe = {
   }
   return { x0, z0, cell, rows };
  },
- // Recorre el mapa en una rejilla de `step` metros. Celdas a las que se puede
- // llegar andando desde `start` (mismas reglas que el jugador: terreno vedado
- // y colisionadores, con su radio) y, en ellas, si la columna que ocupa el
- // cuerpo (de `low` a `high` sobre el suelo, cinco rayos) toca alguna malla de
- // `ids`. Devuelve las celdas atravesadas: [{ x, z, label, id, instance }].
  sweep({ step = 0.3, ids, radius = 0.42, low = 0.3, high = 1.5, start, extent = 50, agent }) {
   const world = w.world();
   const set = new Set(ids), targets = [];
@@ -81,8 +71,6 @@ w.probe = {
     if (!reached[i + j * n]) continue;
     cells += 1;
     const x = at(i), z = at(j), y = world.height(x, z);
-    // En un cortado no se está: se cae por él. (Ahí la columna puede rozar la
-    // copa de un árbol que crece al pie.)
     if (Math.hypot(world.height(x + 0.25, z) - world.height(x - 0.25, z), world.height(x, z + 0.25) - world.height(x, z - 0.25)) / 0.5 > 1.25) continue;
     for (const [dx, dz] of COLUMN) {
      from.set(x + dx, y + high, z + dz);
@@ -96,7 +84,6 @@ w.probe = {
   return { cells, hits };
  },
 
- // Todas las mallas visibles de la escena, con lo que hace falta para clasificarlas.
  meshes() {
   const list = [];
   w.scene.traverseVisible((o) => {
@@ -107,8 +94,6 @@ w.probe = {
   });
   return list;
  },
- // Rayo de `a` a `b` contra las mallas cuyo id está en `ids`. Devuelve el
- // primer choque: { label, id, instance, x, y, z, d } o null.
  cast(a, b, ids) {
   const targets = (this._cache ??= new Map());
   const key = ids.join(",");

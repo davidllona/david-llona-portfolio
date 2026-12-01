@@ -1,6 +1,3 @@
-// Gráfica de la mirada de Woody, antes y después (objetivo 27, B5): el giro de
-// la cabeza respecto al cuerpo durante 10 s, de las grabaciones de mirada.mjs.
-//   node tests/e2e/grafica-mirada.mjs salida.jpg antes.json despues.json [título]
 import fs from "node:fs";
 import puppeteer from "puppeteer-core";
 import { CHROME } from "../chrome.mjs";

@@ -10,20 +10,17 @@ import { current, registerGlow, sunDirection, theme, uniforms } from "./theme";
 
 const FLAT = { flat: true };
 
-// Generador con semilla: las estrellas salen siempre en el mismo sitio.
 function seeded(seed) {
  let state = seed;
  return () => ((state = (state * 16807) % 2147483647) / 2147483647);
 }
 
-// Estrellas: plaquitas repartidas por la cúpula, mirando al centro. Solo se
-// ven de noche. Cada una parpadea un poco, a su ritmo (lo calcula el sombreador).
 function Stars({ count }) {
  const mesh = useRef(null);
  const { material, shown } = useMemo(() => {
   const shown = uniform(0);
   const material = unlit({ transparent: true, depthWrite: false, fog: false });
-  material.userData.flat = true; // (el cielo no se curva con el mundo: ver environment/bend.js)
+  material.userData.flat = true;
   const seed = hash(instanceIndex);
   const twinkle = sin(uniforms.uTime.mul(seed.mul(1.7).add(0.5)).add(seed.mul(60))).mul(0.3).add(0.7);
   material.colorNode = vec3(0.86, 0.9, 1.0);
@@ -34,7 +31,6 @@ function Stars({ count }) {
   const random = seeded(4242);
   const helper = new THREE.Object3D();
   for (let i = 0; i < count; i++) {
-   // Solo en la mitad alta del cielo.
    const angle = random() * Math.PI * 2;
    const up = 0.04 + random() * 0.96;
    const flat = Math.sqrt(1 - up * up);
@@ -45,7 +41,7 @@ function Stars({ count }) {
    mesh.current.setMatrixAt(i, helper.matrix);
   }
   mesh.current.instanceMatrix.needsUpdate = true;
-  const stop = registerGlow(shown, 0, 1, "value", { by: "night" }); // (al atardecer aún no hay estrellas)
+  const stop = registerGlow(shown, 0, 1, "value", { by: "night" });
   return () => {
    stop();
    material.dispose();
@@ -58,11 +54,6 @@ function Stars({ count }) {
  );
 }
 
-// Cielo: una cúpula con degradado del horizonte al cenit, las estrellas, y el
-// sol o la luna con su halo allí de donde viene la luz. Sigue a la cámara, así
-// que nunca se llega a su borde. Desde el suelo apenas se ve (la cámara mira
-// hacia abajo); luce al despegar con el cohete. Va muy lejos (3,5 km): el
-// planeta entero y los astros de la órbita quedan por delante.
 export function Sky({ stars = 3000 }) {
  const group = useRef(null);
  const orb = useRef(null);
@@ -88,16 +79,12 @@ export function Sky({ stars = 3000 }) {
   halo.current.position.copy(orb.current.position);
   orb.current.quaternion.copy(camera.quaternion);
   halo.current.quaternion.copy(camera.quaternion);
-  // De día es un sol cálido y grande; al atardecer, más grande y naranja; de noche, una luna fría.
   const night = theme.mix, dusk = theme.dusk;
   orb.current.material.color.setRGB(2.4 - night * 0.9 + dusk * 0.5, 2.1 - night * 0.3 - dusk * 0.9, 1.5 + night * 0.9 - dusk * 1.0);
   halo.current.material.color.copy(current.sun);
   halo.current.material.opacity = 0.5 - night * 0.15 + dusk * 0.3;
   orb.current.scale.setScalar((30 - night * 8 + dusk * 12) * 5);
-  // El cielo acompaña a la cámara cuando rodea el planeta en órbita: las estrellas no se arremolinan.
   group.current.rotation.y = rig.space > 0 ? rig.viewYaw : 0;
-  // En la bienvenida la luna es la del islote (Welcome.jsx): esta no se ve.
-  // (Y hay mundos que traen su propia luna: The Twisted Moon.)
   orb.current.visible = halo.current.visible = rig.intro < 1 && !world.ownMoon;
  });
 

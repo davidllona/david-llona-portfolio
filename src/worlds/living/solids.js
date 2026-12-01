@@ -1,7 +1,3 @@
-// Obstáculos fijos de The Living World, horneados de la escena real por
-// `node tests/e2e/collisions.mjs hornear` (no editar a mano): la huella de todo
-// lo sólido a la altura del cuerpo. Círculos { x, z, r } y polígonos convexos
-// { poly, r }; ver src/worlds/collision.js.
 export const SOLIDS = [
  {"poly":[[1.35,-48.15],[3,-49.05],[3.3,-48.75],[3.45,-48.45],[2.85,-46.95],[2.4,-46.8],[1.95,-46.8]],"r":0.1},
  {"x":9.02,"z":-47.21,"r":0.35},

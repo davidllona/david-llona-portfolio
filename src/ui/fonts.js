@@ -1,6 +1,3 @@
-// La hoja de la tipografía ya no bloquea el primer pintado (index.html): puede
-// llegar después que este código. `document.fonts.load` resuelve vacío si la
-// letra aún no está declarada, así que se insiste hasta que exista (o 4 s).
 export function fontReady(spec) {
  if (!document.fonts?.load) return Promise.resolve();
  const started = performance.now();

@@ -1,7 +1,3 @@
-// Objetivo 28 · hoja final: los cinco puntos, antes y después con el mismo
-// encuadre, y la postal junto a las referencias. Monta las capturas que saca
-// tests/e2e/pulido2.mjs (carpetas `antes/` y `despues/`). No comprueba nada.
-//   node tests/e2e/hoja28.mjs [carpeta]      (por defecto, capturas/35-pulido-mundo2)
 import fs from "node:fs";
 import puppeteer from "puppeteer-core";
 import { CHROME } from "../chrome.mjs";
@@ -14,7 +10,6 @@ const POINTS = [
  ["4 · Las cascadas", ["4-cascada-a-arriba", "4-cascada-b-lado", "4-cascada-b-abajo", "4-cascada-c-lado"]],
  ["5 · El invernadero y la parada «Aventurero»", ["5-invernadero-parada", "5-invernadero-acercandose", "5-invernadero-cerca", "5-invernadero-frente"]],
 ];
-// Lo que solo existe después: el reloj en marcha, el manantial y el rincón del explorador.
 const EXTRAS = [
  ["Capturas extra (solo después)", ["2-torre-en-marcha-a", "4-cascada-a-manantial", "5-rincon", "5-mesa", "5-maleta", "5-farolillo-encendido", "5-mesa-encendida", "5-invernadero-este"]],
 ];
@@ -45,6 +40,5 @@ await page.setContent(html);
 const box = await page.evaluate(() => [Math.ceil(document.body.scrollWidth), Math.ceil(document.body.scrollHeight)]);
 await page.setViewport({ width: box[0], height: box[1] });
 await page.screenshot({ path: `${root}hoja-final.jpg`, type: "jpeg", quality: 86 });
-// (Y una por punto, más manejable.)
 await browser.close();
 console.log(`hoja: ${root}hoja-final.jpg (${box[0]} × ${box[1]})`);

@@ -1,7 +1,5 @@
 import { useEffect, useRef } from "react";
 
-// Pequeñas ilustraciones de cada control, dibujadas con HTML y SVG.
-
 const Key = ({ children, wide }) => <kbd className={`key${wide ? " key--wide" : ""}`}>{children}</kbd>;
 
 const MoveKeys = () => (
@@ -58,8 +56,6 @@ const TOUCH_CONTROLS = [
  { action: "Correr", art: <StickIcon pushed /> },
 ];
 
-// Controles al pie de la bienvenida: teclas dibujadas con su etiqueta. Con
-// pantalla táctil, los gestos equivalentes.
 const WheelIcon = () => (
  <svg className="legend__icon" viewBox="0 0 28 40" aria-hidden="true">
   <rect x="3" y="2" width="22" height="36" rx="11" />
@@ -114,20 +110,13 @@ const Legend = ({ touch }) => (
  </ul>
 );
 
-// Pantalla de inicio y de pausa. Un toque o un clic en cualquier punto entra.
-// `onPointerDown` permite saber si se entró con el dedo o con el ratón.
-//  · intro: es la bienvenida (el islote se ve detrás, sin velo); si no, es la pausa.
 export function StartOverlay({ visible, intro, ready, touch, onPointerDown, onEnter }) {
  const controls = touch ? TOUCH_CONTROLS : MOUSE_CONTROLS;
  const note = touch
   ? "Pulgar izquierdo para moverte; toca los objetos para usarlos. Mejor en horizontal."
   : "También valen las flechas. E usa lo que tengas cerca, N cambia entre día y noche y Esc pausa.";
- // Mientras se desvanece conserva el aspecto con el que se vio: al entrar, la
- // bienvenida se funde como bienvenida (y no cambia a la pausa a medio fundido).
  const shown = useRef(intro);
  if (visible) shown.current = intro;
- // Enter también entra (y sigue, en la pausa). El espacio y Enter sobre el propio
- // botón ya lo hacen por ser un botón; esto vale con el foco en cualquier parte.
  useEffect(() => {
   if (!visible) return undefined;
   const onKey = (event) => {
@@ -147,9 +136,6 @@ export function StartOverlay({ visible, intro, ready, touch, onPointerDown, onEn
       David <span>Llona</span>
      </h1>
      <p className="overlay__lead">Un planeta para explorar con Woody. Dentro está mi trabajo.</p>
-     {/* La indicación de entrada: el texto y, debajo, tres galones que bajan en
-         bucle (se aterriza). Va con el título; en vertical, al pie. Todo el
-         bloque se pulsa, igual que cualquier punto de la pantalla y la tecla Enter. */}
      <div className="intro__hint">
       <button type="button" className={`overlay__enter landing${ready ? "" : " landing--waiting"}`} tabIndex={visible ? 0 : -1} disabled={!ready}>
        <span className="landing__text">{!ready ? "Preparando el planeta…" : touch ? "Toca para aterrizar" : "Haz clic para aterrizar"}</span>

@@ -1,12 +1,8 @@
-// Capturas del agua y de la vida ambiental, para comparar a ojo: río, estanque,
-// cascada, costa y mar, de día y de noche. No comprueba nada.
-//   node tests/e2e/water.mjs [etiqueta] [filtro de nombre]
 import { open, wait } from "./common.mjs";
 import { POND, WATERFALL } from "../../src/worlds/living/layout.js";
 
 const tag = process.argv[2] ?? "ahora";
 const only = process.argv[3];
-// [nombre, x, z del jugador, punto al que mira la cámara (x, y, z) o null, distancia]
 const spots = [
  ["rio", 17.5, -3.2, null, 1],
  ["rio-cerca", 22, -6, [21, 0, -3.5], 0.5],
@@ -22,7 +18,7 @@ const t = await open();
 await t.enter();
 await t.put(0, 12, { settle: 300 });
 await t.hold("KeyS", 500);
-await wait(6500); // que se retire el logro de «Primeros pasos»
+await wait(6500);
 for (const night of [false, true]) {
  await t.moment(night ? "night" : "day");
  for (const [name, x, z, look, distance] of spots) {

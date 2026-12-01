@@ -1,7 +1,3 @@
-// El descenso de la bienvenida al planeta, fotograma a fotograma: una captura
-// cada 200 ms desde el clic hasta después de aterrizar. No comprueba nada salvo
-// que no haya errores en consola.
-//   node tests/e2e/descent.mjs [etiqueta]
 import { open, out, wait } from "./common.mjs";
 
 const tag = process.argv[2] ?? "ahora";

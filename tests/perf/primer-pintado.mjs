@@ -1,8 +1,3 @@
-// Primer pintado de la pantalla de carga (objetivo 27): cuánto tarda el
-// navegador en pintar la escena, sin el código del juego (se retiene: solo
-// cuentan el HTML, su estilo en línea —con las nubes SVG— y sus imágenes).
-// Mediana de N cargas, sin caché. Para comparar dos versiones de index.html.
-//   node tests/perf/primer-pintado.mjs [cargas=15] [url]
 import puppeteer from "puppeteer-core";
 import { CHROME, GPU_ARGS } from "../chrome.mjs";
 
@@ -24,7 +19,7 @@ for (let i = 0; i < runs; i++) {
  await page.waitForFunction(() => performance.getEntriesByType("paint").some((entry) => entry.name === "first-contentful-paint"), { timeout: 15000 });
  await new Promise((resolve) => setTimeout(resolve, 600));
  const r = await page.evaluate(() => ({ fcp: performance.getEntriesByType("paint").find((entry) => entry.name === "first-contentful-paint").startTime, lcp: window.__lcp, bytes: document.documentElement.outerHTML.length }));
- if (i > 0) (firsts.push(r.fcp), largest.push(r.lcp)); // (la primera calienta el servidor)
+ if (i > 0) (firsts.push(r.fcp), largest.push(r.lcp));
  if (i === 0) console.log(`HTML: ${(r.bytes / 1000).toFixed(1)} kB`);
  await page.close();
 }

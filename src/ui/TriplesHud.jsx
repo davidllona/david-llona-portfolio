@@ -2,11 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { emit, events } from "../experience/state";
 import { TRIPLES, triples } from "../game/triples";
 
-// Interfaz del concurso de triples, solo mientras se juega: tiempo, puntos y
-// carro, la cuenta atrás «3, 2, 1» y el botón de salir. El reloj se escribe por
-// ref en cada fotograma, sin renders.
 export function TriplesHud() {
- const [view, setView] = useState(null); // { phase, score, rack, ball } mientras hay partida
+ const [view, setView] = useState(null);
  const time = useRef(null);
  const count = useRef(null);
 

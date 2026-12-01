@@ -1,7 +1,3 @@
-// Pájaros: capturas de cerca de uno posado en el suelo, uno en lo alto de un
-// cartel, uno recién espantado y una bandada. Comprueba además que hay
-// pájaros posados en alto y que la malla es una sola con instancias.
-//   node tests/e2e/birds.mjs [carpeta]
 import fs from "node:fs";
 import { open, check, wait } from "./common.mjs";
 
@@ -9,10 +5,8 @@ const folder = (process.argv[2] ?? "capturas/23-pulido/3-pajaros") + "/";
 fs.mkdirSync(folder, { recursive: true });
 const t = await open({ viewport: { width: 1600, height: 900 } });
 await t.enter();
-// Lejos de todos, para que ninguno se espante mientras se mira.
 await t.put(40, 20, { settle: 600 });
 
-// Enfoca un punto con la cámara cerca y baja.
 const look = (x, y, z, distance = 0.3, lift = 0.5) =>
  t.evaluate(
   (x, y, z, distance, lift) => {
@@ -42,7 +36,6 @@ await look(high[0].x, high[0].y + 0.1, high[0].z, 0.34, 0.45);
 await wait(1800);
 await shot("cartel");
 
-// Al acercarse a uno, echa a volar: se le sigue en el aire.
 await t.put(low[1].x + 1.2, low[1].z + 1.2, { withWoody: false, settle: 100 });
 let flying = null;
 for (let i = 0; i < 40 && !flying; i++) {
@@ -63,7 +56,6 @@ if (flying) {
   await shot(`vuelo-${i}`);
  }
 }
-// La bandada del sur, desde la cámara de juego algo alejada.
 await look(-8, 9, 9, 2.2, 0.9);
 await wait(1500);
 await shot("bandada");

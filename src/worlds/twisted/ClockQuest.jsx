@@ -12,14 +12,6 @@ import { QUEST_STOPS, SPAWN, TELESCOPE, TOWER_DOOR, ground } from "./layout";
 import { createGear } from "./models";
 import { GEARS, quest } from "../../game/moonQuest";
 
-// El juego del reloj, en la escena: los cuatro engranajes que flotan ante su
-// parada, el aviso «E» de cada una (abre su panel; al cerrarlo, se gana el
-// engranaje), la puerta de la torre (arranca el reloj cuando se tienen los
-// cuatro y, después, abre «Mi recorrido») y el observatorio («Lo que viene», con el botón que lleva a The Cosmic Lab).
-// Woody va delante: al llegar explica qué pasa y, tras cada engranaje, echa a
-// andar hacia la parada siguiente. Los textos, en content/twisted.js.
-
-// La parada sin engranaje que queda más cerca de quien juega.
 function nearestMissing() {
  let best = null;
  for (const id of quest.missing()) {
@@ -28,17 +20,13 @@ function nearestMissing() {
  }
  return best?.id ?? null;
 }
-// Woody echa a andar hacia un sitio (si no se le han silenciado los consejos) y dice por qué.
 function lead(node, line) {
  if (!woody.tips) return;
  emit("guide", { to: node });
  if (line) say(line);
 }
 
-// Ficha de una parada: la cámara se acerca a su edificio y se abre el panel.
-// (El cartel colgante de la parada: ver content/cards.js y ui/Modal.jsx.)
 const cardOf = (id, text, spot, extra) => ({ ...taleCard(id, text), at: { x: spot.focus[0], y: ground(spot.focus[0], spot.focus[2]) + spot.focus[1], z: spot.focus[2], distance: spot.distance ?? 0.85 }, ...extra });
-// A dónde lleva «Siguiente parada» desde una parada: a la que falte más cerca (sin contar esa) o, con todas, a la torre.
 const nextFrom = (id) => {
  const left = quest.missing().filter((one) => one !== id);
  if (!left.length) return "torre";
@@ -61,13 +49,12 @@ function Stop({ id, onOpen }) {
  return null;
 }
 
-const GEAR_LIFT = 1.55; // m sobre el suelo a los que flota cada engranaje
+const GEAR_LIFT = 1.55;
 export function Quest() {
- const pending = useRef(null); // parada cuyo panel está abierto
+ const pending = useRef(null);
  const gears = useRef([]);
  const shown = useRef(GEARS.map((id) => (quest.has(id) ? 0 : 1)));
  const model = useMemo(() => createGear(9), []);
- // Latón encendido: brilla por sí mismo, por encima del umbral del resplandor.
  const material = useMemo(() => new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.45, 1.2, 0.8), toneMapped: false }), []);
  const power = useMemo(() => GEARS.map(() => ({ value: 1 })), []);
  const spots = useMemo(
@@ -86,7 +73,6 @@ export function Quest() {
   [model, material],
  );
 
- // Al cerrar el panel de una parada, se gana su engranaje.
  useEffect(() => {
   const onClose = () => {
    const id = pending.current;
@@ -110,9 +96,6 @@ export function Quest() {
   return () => events.removeEventListener("close", onClose);
  }, []);
 
- // Usar una parada: primero se ve lo que pasa en ella (las notas que se ordenan,
- // el farolillo que se enciende, lo que hay al otro lado del telescopio) y luego
- // se abre su panel. Mientras, sin controles.
  const showing = useRef(null);
  const present = (id, spot, card) => {
   pending.current = id;
@@ -142,10 +125,8 @@ export function Quest() {
   },
   [],
  );
- // (Con su engranaje atornillado al lateral —«3/4»: cuál es de los cuatro— y el botón que lleva a la siguiente.)
  const open = (id) => present(id, QUEST_STOPS[id], cardOf(id, STOPS[id], QUEST_STOPS[id], { gear: `${GEARS.indexOf(id) + 1}/${quest.total}`, guide: nextFrom(id), guideLabel: CLOCK.next }));
 
- // ── La puerta de la torre ──
  const timeline = () => {
   pending.current = "torre";
   emit("open", { ...taleCard("torre", TIMELINE), timeline: TIMELINE.milestones, guide: "luna-observatorio", guideLabel: CLOCK.next, at: { x: TOWER_DOOR.focus[0], y: ground(TOWER_DOOR.focus[0], TOWER_DOOR.focus[2]) + TOWER_DOOR.focus[1], z: TOWER_DOOR.focus[2], distance: 1.25 } });
@@ -166,11 +147,9 @@ export function Quest() {
     if (next) lead(QUEST_STOPS[next].node, WOODY_CLOCK.doorMissing);
     return undefined;
    }
-   // Arranque: la cámara se va a la fachada, los engranajes encajan, suenan
-   // las campanadas, las esferas se encienden y, al acabar, «Mi recorrido».
    clockwork.begin();
    quest.start();
-   ui.open += 1; // sin controles mientras dura
+   ui.open += 1;
    const y = ground(TOWER_DOOR.focus[0], TOWER_DOOR.focus[2]);
    rig.focus = { x: TOWER_DOOR.focus[0], y: y + 7.4, z: TOWER_DOOR.focus[2] };
    rig.distance = 1.5;
@@ -190,7 +169,6 @@ export function Quest() {
  });
  useEffect(
   () => () => {
-   // (Si se sale del mundo a media secuencia, no se queda nada a medias.)
    if (sequence.current === null) return;
    window.clearTimeout(sequence.current);
    ui.open -= 1;
@@ -201,7 +179,6 @@ export function Quest() {
   [],
  );
 
- // ── El observatorio: el final ──
  useInteractable({
   position: TELESCOPE,
   radius: 2.4,
@@ -214,7 +191,6 @@ export function Quest() {
   },
  });
 
- // Woody, al llegar: cuenta lo del reloj y echa a andar hacia la primera parada.
  useEffect(() => {
   let told = false;
   const timer = window.setInterval(() => {
@@ -223,7 +199,6 @@ export function Quest() {
    if (Math.hypot(player.position.x - SPAWN.x, player.position.z - SPAWN.z) < 1.2) return;
    if (!told) {
     told = true;
-    // (Lleva el mismo «una sola vez» que la frase de la zona de la nave: la sustituye.)
     say(WOODY_CLOCK.arrival, { once: "zona:luna-nave", tip: true });
     return;
    }
@@ -235,7 +210,6 @@ export function Quest() {
   return () => window.clearInterval(timer);
  }, []);
 
- // Los engranajes giran despacio y suben y bajan; el recogido se encoge y desaparece.
  useFrame(({ clock }, delta) => {
   const t = clock.elapsedTime;
   GEARS.forEach((id, i) => {
@@ -250,7 +224,7 @@ export function Quest() {
    mesh.position.y = spots[i][1] + Math.sin(t * 1.6 + i) * 0.1;
    power[i].value = k;
   });
-  if (import.meta.env.DEV) window.__world.quest = quest; // para las pruebas automáticas
+  if (import.meta.env.DEV) window.__world.quest = quest;
  });
 
  return (

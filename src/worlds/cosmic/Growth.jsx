@@ -12,14 +12,6 @@ import { floating, glassy, growing, solid } from "./materials";
 import { createBulb, createDome, createFloater, createGiantMushroom, createSprout, createStone, createTentacles } from "./models";
 import { preloadLabModel, useLabModel } from "./useLabModel";
 
-// Lo que crece en The Cosmic Lab y lo que flota: hongos gigantes, racimos de
-// cristales y corales (modelos convertidos, recoloreados por copia; ver
-// docs/CREDITOS.md), bulbos que laten, tentáculos que se mecen, brotes, piedras
-// redondas y rocas que flotan. Todo con instancias: una llamada de dibujo por forma, y
-// el movimiento lo hace el sombreador. Lo mismo, más grande y más suelto, cubre
-// el resto del planeta (con alguna cúpula de cristal): eso solo se dibuja entero en vuelo.
-
-// Copias apoyadas en el suelo.
 const seat = (list, { sink = 0, turned = true, size = 1 } = {}) =>
  list.map((one) => ({
   position: [one.x, ground(one.x, one.z) - sink * one.scale + (one.lift ?? 0), one.z],
@@ -29,9 +21,6 @@ const seat = (list, { sink = 0, turned = true, size = 1 } = {}) =>
  }));
 
 const helper = { matrix: new THREE.Matrix4(), turn: new THREE.Matrix4(), wide: new THREE.Matrix4(), size: new THREE.Vector3(), color: new THREE.Color() };
-// Copias repartidas por el resto del planeta. Cada una se ensancha de través lo
-// que el mundo, al cerrarse, la va a encoger en su sitio (en tierra, nada); y
-// andando solo se dibujan las cercanas, que van las primeras.
 function Beyond({ layers }) {
  const meshes = useRef([]);
  const state = useRef({ curve: -1, flying: null });
@@ -41,7 +30,7 @@ function Beyond({ layers }) {
    layer.items.forEach((one, k) => meshes.current[i].setColorAt(k, helper.color.set(one.tint)));
    meshes.current[i].instanceColor.needsUpdate = true;
   });
-  if (import.meta.env.DEV) window.__world.beyond = { layers, meshes: meshes.current }; // para las pruebas automáticas
+  if (import.meta.env.DEV) window.__world.beyond = { layers, meshes: meshes.current };
  }, [layers]);
  useFrame(() => {
   const flying = rig.space > 0.004 || rig.bend > 0, curve = uCurve.value;
@@ -70,10 +59,8 @@ function Beyond({ layers }) {
  return layers.map((layer, i) => <instancedMesh key={layer.name} ref={(mesh) => (meshes.current[i] = mesh)} name={layer.name} args={[layer.geometry, layer.material, layer.items.length]} frustumCulled={false} renderOrder={layer.order ?? 0} />);
 }
 
-// Tamaño de los modelos convertidos (vienen con el lado mayor = 1): m de lado a escala 1.
 const CRYSTAL_SIZE = 1.5, CORAL_SIZE = 1.9;
 export function Growth() {
- // (Emiten un poco por entero: se ven encendidos sin llegar a deslumbrar.)
  const crystal = useLabModel("cristal", { lit: 0.42 });
  const coral = useLabModel("coral", { lit: 0.16 });
  const models = useMemo(() => ({ mushroom: createGiantMushroom(), bulb: createBulb(), tentacles: createTentacles(), sprout: createSprout(), stone: createStone(), floater: createFloater(), dome: createDome() }), []);
@@ -86,7 +73,6 @@ export function Growth() {
    sprout: withWind(lambert({ side: THREE.DoubleSide }), { flex: 0.6, power: 1.5, cap: 0.3, trail: 0.5 }),
    stone: solid(),
    floater: floating(),
-   // (Lo de lejos no se recorta alrededor del astronauta: nunca lo tapa.)
    far: growing({ gain: 1.2 }),
    glass: glassy("#9ff5ee", { body: 0.16, rim: 0.6 }),
   }),
@@ -106,7 +92,6 @@ export function Growth() {
    crystals: seat(CRYSTALS, { sink: 0.03, size: CRYSTAL_SIZE }),
    corals: seat(CORALS, { sink: 0.03, size: CORAL_SIZE }),
    stones: seat(STONES, { sink: 0.06 }),
-   // (Sin girar: su latido se calcula en las medidas del modelo; ver materials.js.)
    bulbs: seat(BULBS, { turned: false }),
    tentacles: seat(TENTACLES, { sink: 0.02 }),
    sprouts: seat(SPROUTS),

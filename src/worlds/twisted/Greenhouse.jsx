@@ -9,14 +9,6 @@ import { GREENHOUSE, ground } from "./layout";
 import { glass, moonlit, pool, solid } from "./materials";
 import { WARM } from "./models";
 
-// El invernadero (ver glasshouse.js): piedra y hierro, cristal casi
-// transparente, plantas dentro y dos luces que salen por los cristales —la
-// cálida del farol que cuelga del techo y la violeta de lo que florece— y caen
-// al suelo alrededor.
-
-// El cristal: apenas un velo verdoso que deja ver lo de dentro. Se ve más de
-// refilón (ahí refleja el cielo) y lleva unas bandas de brillo en diagonal;
-// los paños empañados (`tone`) son lechosos y a manchas.
 function createGlassMaterial() {
  const material = unlit({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
  const tone = attribute("tone", "float");
@@ -32,12 +24,10 @@ function createGlassMaterial() {
 export function Greenhouse() {
  const model = useMemo(() => createGreenhouse(GREENHOUSE), []);
  const material = useMemo(() => {
-  // Lo que brilla: por encima del umbral del resplandor (cada flor, con su color).
   const glow = unlit({ toneMapped: false });
   glow.colorNode = attribute("color", "vec3").mul(2.1);
   return {
    frame: moonlit(solid(), 0.04, 0.16),
-   // (Lo que crece lleva algo de luz propia: dentro, entre hierros, no le llega la luna.)
    green: moonlit(solid({ side: THREE.DoubleSide }), 0.42, 0.25),
    glass: createGlassMaterial(),
    glow,
@@ -48,7 +38,6 @@ export function Greenhouse() {
  }, []);
  const y = ground(GREENHOUSE.x, GREENHOUSE.z);
  const plane = useMemo(() => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), []);
- // De los ejes del invernadero a los del mundo.
  const at = useMemo(() => {
   const c = Math.cos(GREENHOUSE.turn), s = Math.sin(GREENHOUSE.turn);
   return (px, py, pz) => [GREENHOUSE.x + px * c + pz * s, y + py, GREENHOUSE.z - px * s + pz * c];
@@ -73,7 +62,6 @@ export function Greenhouse() {
     <mesh name="farol del invernadero" geometry={model.lamp} material={material.lamp.material} />
     <mesh name="cristales del invernadero" geometry={model.glass} material={material.glass} renderOrder={2} />
    </group>
-   {/* La luz que sale por los cristales y cae al suelo: cálida por delante, violeta por detrás. */}
    <mesh geometry={plane} material={material.warm.material} position={front} scale={[GREENHOUSE.width + 4.6, 1, GREENHOUSE.depth + 1.5]} rotation-y={GREENHOUSE.turn} renderOrder={2} />
    <mesh geometry={plane} material={material.violet.material} position={rear} scale={[GREENHOUSE.width + 3.6, 1, GREENHOUSE.depth + 1]} rotation-y={GREENHOUSE.turn} renderOrder={2} />
   </>

@@ -6,28 +6,12 @@ import { world } from "../worlds";
 import { requestVoyage } from "../worlds/travel";
 import { HangingSign, LabMachine, WoodSign } from "./cards/Objects";
 
-const APPROACH = 750; // ms que tarda la cámara en acercarse antes de abrir la carta
-const E_GUARD = 320; // ms tras abrirse en que la E aún no cierra (es la misma pulsación que la abrió)
-const MOBILE = 720; // px de ancho por debajo de los cuales la carta va en vertical
+const APPROACH = 750;
+const E_GUARD = 320;
+const MOBILE = 720;
 
-// La carta que se abre al usar un edificio o un objeto (evento "open"). Un solo
-// componente con tres variantes, una por mundo: cada carta es un OBJETO de su
-// mundo, copiado de la maqueta aprobada (docs/referencias/cartas/):
-//  · "cartel":   el cartel de madera del mundo 1, con dos papeles clavados;
-//  · "colgante": el cartel colgante torcido del mundo 2, con polaroids y una hoja;
-//  · "maquina":  la máquina del laboratorio del mundo 3, con móviles holográficos.
-// La variante viene en los datos (`variant`; ver content/cards.js) y, si no, es
-// la del mundo en que se está: los avisos de viaje, el CV o el núcleo usan el
-// mismo objeto, sin imágenes.
-// Lo común: un velo suave que deja ver el mundo, la carta crece desde el
-// objeto usado, E o Esc cierran, una sola X, el foco atrapado dentro, la
-// interfaz de juego retirada mientras tanto y «reducir movimiento» respetado.
-// Si el evento dice dónde está el objeto (`at`), la cámara se acerca primero.
 const OBJECTS = { cartel: WoodSign, colgante: HangingSign, maquina: LabMachine };
 
-// Las letras de las maquetas (Google Fonts). Se piden al entrar en el juego, no
-// con la portada, y las del mundo en que se está se dejan ya descargadas: la
-// primera carta no cambia de letra a la vista.
 const FONTS_URL = "https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@600;700;800;900&family=Mystery+Quest&family=Caveat:wght@600;700&family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@500&display=swap";
 const FACES = {
  cartel: ['1em "Titan One"', '700 1em "Nunito"', '900 1em "Nunito"'],
@@ -49,7 +33,6 @@ function warmFonts(variant) {
 }
 
 const point = new THREE.Vector3();
-// Dónde cae en la pantalla el objeto usado, en px desde el centro de la ventana.
 function originOf(at) {
  if (!at || !view.camera) return { x: 0, y: 0 };
  point.set(at.x, at.y ?? 0, at.z).project(view.camera);
@@ -66,7 +49,7 @@ export function Modal() {
  const card = useRef(null);
  const inner = useRef(null);
  const shownAt = useRef(0);
- const sticky = useRef(false); // la E no cierra esta carta (ver content/triples.jsx)
+ const sticky = useRef(false);
  sticky.current = Boolean(content?.sticky);
 
  useEffect(() => {
@@ -74,12 +57,10 @@ export function Modal() {
    setArrived(false);
    setContent(event.detail);
   };
-  // Las letras del mundo en que se está, ya; y las del siguiente, al llegar.
   const onWorld = () => warmFonts(WORLD_VARIANT[world.id]);
   onWorld();
   events.addEventListener("open", onOpen);
   events.addEventListener("world", onWorld);
-  // Para las pruebas y las capturas: cambia datos de la carta abierta.
   if (import.meta.env.DEV) window.__world.card = (patch) => setContent((now) => (now ? { ...now, ...patch } : now));
   return () => {
    events.removeEventListener("open", onOpen);
@@ -87,25 +68,21 @@ export function Modal() {
   };
  }, []);
 
- // Con la carta abierta (o la cámara de camino), el juego no recibe controles.
  const isOpen = Boolean(content);
  useEffect(() => {
   if (!isOpen) return undefined;
   releaseMovement();
   ui.open += 1;
-  // Esc la cierra desde el primer momento: también mientras la cámara aún se está acercando.
   const onEscape = (event) => event.key === "Escape" && setContent(null);
   window.addEventListener("keydown", onEscape);
   return () => {
    window.removeEventListener("keydown", onEscape);
    ui.open -= 1;
-   // (Si se cerró con la E, esa pulsación no vuelve a usar el objeto.)
    input.actionQueued = false;
    emit("close");
   };
  }, [isOpen]);
 
- // Acercamiento de la cámara al objeto.
  useEffect(() => {
   if (!content) return undefined;
   const at = content.at;
@@ -122,16 +99,13 @@ export function Modal() {
    rig.focus = null;
    rig.distance = 1;
   };
-  // (Solo al abrirse otra carta: cambiarle datos a la abierta no mueve la cámara.)
   // eslint-disable-next-line react-hooks/exhaustive-deps
  }, [content?.at, isOpen]);
 
- // Teclas, ya con la carta a la vista: la E también cierra; Tab no sale de la carta.
  const shown = Boolean(content) && arrived;
  useEffect(() => {
   if (!shown) return undefined;
   shownAt.current = performance.now();
-  // (La interfaz de juego se retira mientras tanto: ver cards.css.)
   document.documentElement.dataset.carta = "abierta";
   const previous = document.activeElement;
   const focusable = () => [...(card.current?.querySelectorAll("a[href], button:not([disabled]), input, video[controls]") ?? [])];
@@ -162,8 +136,6 @@ export function Modal() {
   };
  }, [shown]);
 
- // El objeto tiene las medidas de su maqueta y se encoge entero, a escala, hasta
- // caber en la ventana (en móvil, hasta caber a lo ancho: lo demás se desplaza).
  useLayoutEffect(() => {
   if (!shown) return undefined;
   const measure = () => {
@@ -185,20 +157,17 @@ export function Modal() {
   };
  }, [shown, mobile]);
 
- // De dónde sale: el sitio del objeto en la pantalla, al abrirse.
  const origin = useMemo(() => (shown ? originOf(content.at) : { x: 0, y: 0 }), [shown, content?.at]);
 
  if (!shown) return null;
  const variant = OBJECTS[content.variant] ? content.variant : (WORLD_VARIANT[world.id] ?? "cartel");
  const Body = OBJECTS[variant];
  const close = () => setContent(null);
- // Lo que puede hacer el botón de la carta (ver cards/Parts.jsx).
  const act = {
   voyage: (to) => {
    close();
    requestVoyage(to);
   },
-  // (Tras cerrarse: quien abrió la carta termina antes lo suyo —el engranaje ganado— y Woody echa a andar.)
   guide: (to) => {
    close();
    window.setTimeout(() => emit("guide", { to, asked: true }), 90);

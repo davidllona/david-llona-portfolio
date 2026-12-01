@@ -2,11 +2,7 @@ import { Component, useEffect } from "react";
 import { CONTACT_LINKS, EMAIL } from "../content/contact";
 import { dismissLoader } from "./loaderControl";
 
-// Aviso para los navegadores que no pueden dibujar el planeta (sin WebGPU ni
-// WebGL2) o si la escena falla: el porfolio es solo 3D, así que aquí solo se
-// dice y se deja cómo escribirme.
 export function Fallback() {
- // No hay escena que esperar: la pantalla de carga se retira ya.
  useEffect(dismissLoader, []);
  const linkedin = CONTACT_LINKS.find((link) => link.label === "LinkedIn");
  return (

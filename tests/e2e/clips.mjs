@@ -1,5 +1,3 @@
-// Hoja de poses de clips del astronauta, de cerca, para elegir y revisar animaciones.
-//   node tests/e2e/clips.mjs salida.jpg Clip1,Clip2 [puntos=0,0.33,0.66,1] [giro=0.9]
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";

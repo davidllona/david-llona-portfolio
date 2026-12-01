@@ -1,12 +1,3 @@
-// Primera visita y entrada al planeta, vistas y medidas. Dos pasadas, cada una
-// con un Chrome nuevo y sin caché:
-//   1. medida: hitos de carga, y tirones (huecos entre fotogramas y tareas
-//      largas) antes y después de pulsar para entrar; sin capturas, que estorban;
-//   2. capturas: a 0,5 / 1 / 2 / 4 / 8 s de abrir y una ráfaga tras el clic;
-//   3. despegue: se sube a la nave y se comprueba que durante el encendido y la
-//      subida no se compila nada en caliente (en desarrollo se cuentan los
-//      pipelines que crea el renderer) ni se salta ningún fotograma; con capturas.
-//   node tests/perf/entrada.mjs [url] [carpeta de capturas]
 import fs from "node:fs";
 import path from "node:path";
 import puppeteer from "puppeteer-core";
@@ -44,8 +35,6 @@ async function open() {
  });
  return { browser, page, logs };
 }
-// Cuenta los pipelines que el renderer crea a partir de ahora (solo en desarrollo,
-// que es donde la página expone el renderer). Devuelve si se ha podido.
 const countPipelines = (page) =>
  page.evaluate(() => {
   const pipelines = window.__world?.renderer?._pipelines;
@@ -64,7 +53,6 @@ const enabled = () => {
  return button && !button.disabled;
 };
 
-// 1. Medida.
 {
  const { browser, page, logs } = await open();
  const t0 = Date.now();
@@ -88,7 +76,6 @@ const enabled = () => {
  await browser.close();
 }
 
-// 2. Capturas.
 {
  const { browser, page } = await open();
  const t0 = Date.now();
@@ -113,14 +100,12 @@ const enabled = () => {
  console.log(`capturas en ${out}`);
 }
 
-// 3. Despegue.
 {
  const { browser, page, logs } = await open();
  await page.goto(url, { waitUntil: "load", timeout: 120000 });
  await page.waitForFunction(enabled, { timeout: 180000, polling: 50 });
  await page.mouse.click(720, 450);
- await wait(4200); // el descenso de la bienvenida
- // Se cuentan los pipelines que el renderer crea a partir de ahora (solo en desarrollo).
+ await wait(4200);
  const counting = await countPipelines(page);
  await page.keyboard.down("KeyW");
  await wait(700);

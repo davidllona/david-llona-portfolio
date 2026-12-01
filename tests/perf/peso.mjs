@@ -1,7 +1,3 @@
-// Peso descargado en una primera visita (build de producción servida con
-// `npx vite preview --port 5198`), separado en dos momentos: hasta que se puede
-// entrar y lo que llega después de entrar (el audio se pide entonces).
-//   node tests/perf/peso.mjs [url]
 import puppeteer from "puppeteer-core";
 import { CHROME, GPU_ARGS } from "../chrome.mjs";
 

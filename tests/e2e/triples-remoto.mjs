@@ -1,12 +1,3 @@
-// Puntuaciones en modo remoto, con Firestore SIMULADO: la prueba sustituye
-// src/game/scoresRemote.js (lo único que habla con Firebase) por uno falso que
-// guarda en memoria. Además, como en todas las pruebas, el servidor de
-// Firestore no resuelve: nada puede llegar a la base de datos real.
-//  1. Se lee el top 10 (ordenado, diez como mucho) sin aviso de «solo en este dispositivo».
-//  2. Se guarda: exactamente { name, score } (el sello de hora lo pone el SDK), botón desactivado mientras tanto.
-//  3. Si Firestore falla: se guarda en el navegador y se avisa con suavidad.
-//  4. Con el SDK de verdad (y sin red hasta Firestore): se carga solo al abrir el tablón y cae a local.
-//   node tests/e2e/triples-remoto.mjs
 import { open, check, wait } from "./common.mjs";
 import { TRIPLES_BOARD, TRIPLES_SIGN } from "../../src/worlds/living/layout.js";
 
@@ -39,7 +30,6 @@ const t = await open({
   await page.setRequestInterception(true);
   page.on("request", (request) => {
    requests.push(request.url());
-   // (Vite lo sirve por /src/... o por /@fs/<ruta absoluta>/src/...: se mira el final.)
    if (new URL(request.url()).pathname.endsWith("/src/game/scoresRemote.js")) request.respond({ status: 200, contentType: "application/javascript", body: FAKE });
    else request.continue();
   });
@@ -59,7 +49,6 @@ const until = (test, ms = 8000) => t.evaluate((test, ms) => new Promise((resolve
 check(!requests.some((url) => /scoresRemote|firebase/i.test(url)), "al cargar el portfolio no se pide nada de Firebase");
 check((await fake()).calls.length === 0, "ni se conecta");
 
-// 1. El tablón: lee el top 10 al abrirse.
 await t.put(TRIPLES_BOARD.x, TRIPLES_BOARD.z + 1.4, { withWoody: false, settle: 5200 });
 await page.keyboard.press("KeyE");
 await page.waitForSelector(".score-top", { timeout: 8000 }).catch(() => null);
@@ -76,7 +65,6 @@ check(painted > 1, "el tablón 3D se pinta con lo leído");
 await page.keyboard.press("Escape");
 await wait(400);
 
-// 2. Una partida corta (un carro: 6 puntos) y se guarda.
 await t.put(TRIPLES_SIGN.x, TRIPLES_SIGN.z + 1.3, { withWoody: false, settle: 400 });
 await page.keyboard.press("KeyE");
 await until("w.triples.state.phase === 'play'", 6000);
@@ -101,16 +89,14 @@ const added = calls.filter((call) => call.type === "add");
 check(added.length === 1 && JSON.stringify(added[0].fields) === JSON.stringify({ name: "Remota Uno", score: 6 }), `se envía solo nombre y puntos, enteros (${JSON.stringify(added[0]?.fields)}; la hora la pone serverTimestamp())`);
 let status = await t.evaluate(() => document.querySelector("#score-status")?.textContent);
 check(/puesto 10/.test(status), `y se relee el top: «${status}»`);
-// Un envío por partida: no se puede volver a mandar.
 await page.click(".score-form__save").catch(() => null);
 await wait(300);
 check((await fake()).calls.filter((call) => call.type === "add").length === 1, "un solo envío por partida");
 await page.keyboard.press("Escape");
 await wait(400);
 
-// 3. Firestore falla: se guarda en el navegador y se dice con suavidad.
 await t.evaluate(() => Object.assign(window.__fakeFirestore, { fail: true, slow: 0 }));
-await t.evaluate(() => localStorage.setItem("triples-ultimo-envio", "0")); // (sin esperar los 30 s)
+await t.evaluate(() => localStorage.setItem("triples-ultimo-envio", "0"));
 await t.put(TRIPLES_SIGN.x, TRIPLES_SIGN.z + 1.3, { withWoody: false, settle: 400 });
 await page.keyboard.press("KeyE");
 await until("w.triples.state.phase === 'play'", 6000);
@@ -140,9 +126,6 @@ await page.keyboard.press("Escape");
 check(!requests.some((url) => /firestore\.googleapis\.com/.test(url)), "ninguna petición a Firestore");
 await t.done();
 
-// 4. Con el SDK de verdad, sin poder llegar a Firestore (el nombre no resuelve):
-// se carga al abrir el tablón y no antes, y la lectura cae al modo local.
-// (Solo se abre el tablón: aquí no se guarda nada.)
 const real = [];
 const r = await open({ viewport: { width: 1280, height: 800 }, prepare: (page) => page.on("request", (request) => real.push(request.url())) });
 await r.enter();
@@ -154,7 +137,6 @@ const note = await r.evaluate(() => document.querySelector(".score-note")?.textC
 check(real.some((url) => /firebase_firestore_lite|firebase\/firestore\/lite|firestore.lite/i.test(url) || /scoresRemote/.test(url)), "al abrir el tablón se descarga el SDK (firebase/app + firestore/lite)");
 check(fell && /no se ha podido conectar/i.test(note ?? ""), `sin red hasta Firestore, el tablón cae a local: «${note}»`);
 await r.page.keyboard.press("Escape");
-// (Lo esperado sin red: el navegador no resuelve el nombre y el SDK lo anota. No son fallos del portfolio.)
 const expected = (line) => /ERR_NAME_NOT_RESOLVED|@firebase\/firestore/.test(line);
 check(r.logs.every((line) => expected(line)), `en consola, solo los avisos de la red cortada (${r.logs.filter((line) => !expected(line)).join(" | ") || "ninguno más"})`);
 r.logs.splice(0, r.logs.length);

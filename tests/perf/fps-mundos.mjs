@@ -1,5 +1,3 @@
-// Fps a 2880 × 1620 sin límite en cinco puntos de un mundo (o de varios).
-//   node tests/perf/fps-mundos.mjs [living] [twisted] [cosmic]      (por defecto, los tres)
 import { open } from "../e2e/common.mjs";
 
 const POINTS = {

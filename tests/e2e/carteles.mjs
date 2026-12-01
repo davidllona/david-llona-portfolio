@@ -1,20 +1,9 @@
-// Títulos de los carteles 3D y de las cartas (objetivo 27, B1). Regla: margen
-// interior fijo; el texto se reduce hasta caber y, si con la letra mínima
-// legible aún no cabe, pasa a dos renglones centrados.
-//  · Todo texto que se encaja con `fitText` (experience/fitText.js) queda
-//    apuntado en `window.__world.fitted`: se comprueba que cabe dentro de su
-//    margen y con letra legible, en los tres mundos.
-//  · Las cartas HTML (proyectos, paradas, máquinas): el título no se sale de su
-//    caja ni pasa de dos renglones.
-//  · Capturas de frente de los carteles que se cortaban.
-//   node tests/e2e/carteles.mjs [etiqueta] [solo-capturas]
 import { check, open, out, wait } from "./common.mjs";
 
 const { PROJECT_CABINS } = await import("../../src/worlds/living/layout.js");
 const { QUEST_STOPS } = await import("../../src/worlds/twisted/layout.js");
 const { MACHINES } = await import("../../src/worlds/cosmic/layout.js");
 const tag = process.argv[2] ?? "ahora";
-// Títulos de prueba: largo con espacios, larguísimo y una sola palabra larga.
 const LONG = ["Sistema de Diplomas 3D", "Configurador de alfombras personalizadas", "Electroencefalografía"];
 
 const useIt = async (t, [x, z]) => {
@@ -23,7 +12,6 @@ const useIt = async (t, [x, z]) => {
  await t.page.waitForSelector(".modal__card [data-fit-title]", { timeout: 12000 }).catch(() => {});
  await wait(700);
 };
-// El título de la carta abierta: dentro de su caja (sin salirse ni cortarse) y en uno o dos renglones.
 async function cardTitle(t, what) {
  await t.evaluate(() => document.fonts.ready);
  await wait(250);
@@ -45,7 +33,6 @@ async function stress(t, variant) {
 }
 const onlyShots = process.argv.includes("solo-capturas");
 
-// Encuadra de frente el plano con texto (textura de lienzo) más cercano a (x, z) y lo fotografía.
 async function frame(t, name, [x, z], { y = null, group = null } = {}) {
  const found = await t.evaluate(
   (x, z, y, group) => {
@@ -53,13 +40,11 @@ async function frame(t, name, [x, z], { y = null, group = null } = {}) {
    const THREE = w.THREE;
    let best = null;
    const at = new THREE.Vector3(), normal = new THREE.Vector3();
-   // (Con `group`, solo lo que cuelga de ese objeto de la escena.)
    let root = w.scene;
    if (group) w.scene.traverse((node) => node.name === group && (root = node));
    root.traverse((node) => {
     const map = node.material?.map;
     if (!node.isMesh || !map?.image || !(map.image instanceof HTMLCanvasElement) || node.geometry.type !== "PlaneGeometry") return;
-    // (Solo carteles: fuera los avisos flotantes de la interfaz 3D, que también son planos con lienzo.)
     if (node.geometry.parameters.width * node.getWorldScale(new THREE.Vector3()).x < 0.5 || !node.visible) return;
     node.getWorldPosition(at);
     const d = Math.hypot(at.x - x, at.z - z) + (y === null ? 0 : Math.abs(at.y - y));
@@ -79,7 +64,6 @@ async function frame(t, name, [x, z], { y = null, group = null } = {}) {
   group,
  );
  if (!found) return console.log(`     (no hay cartel cerca de ${x}, ${z})`);
- // Primero, como se ve jugando (el astronauta delante); luego de frente, sin él.
  await t.page.screenshot({ path: `${out}cartel-${name}-juego-${tag}.jpg`, type: "jpeg", quality: 86 });
  const corners = () =>
   t.evaluate(() => {
@@ -99,7 +83,6 @@ async function frame(t, name, [x, z], { y = null, group = null } = {}) {
   Object.assign(w.rig, { focus: w.__frame.focus, yaw: w.__frame.yaw, lift: 0.12, tilt: 0, distance: 0.5 });
   w.player.hidden = true;
  });
- // La distancia se ajusta hasta que el cartel ocupa el 45 % del ancho de la pantalla.
  let box;
  for (let i = 0; i < 4; i++) {
   await wait(1400);
@@ -122,7 +105,6 @@ const release = (t) =>
   window.__world.player.hidden = false;
  });
 
-// Lo apuntado por `fitText`.
 async function fitted(t, where) {
  const list = await t.evaluate(() => window.__world.fitted ?? null);
  if (onlyShots || !list) return;
@@ -133,7 +115,6 @@ async function fitted(t, where) {
  if (two.length) console.log(`     en dos renglones: ${[...new Set(two.map((one) => one.lines.join(" / ")))].join(" · ")}`);
 }
 
-// ── Mundo 1 ──────────────────────────────────────────────────────────────────
 {
  const t = await open({ viewport: { width: 1440, height: 900 } });
  await t.enter();
@@ -143,7 +124,6 @@ async function fitted(t, where) {
   "top10-triples": [-3.2, 9.5],
   "concurso-triples": [2.0, 9.5],
  };
- // (La pista: el tablón y el cartel están junto a la puerta, z = COURT.z0 + 0.7.)
  const court = await t.evaluate(() => {
   let found = null;
   window.__world.scene.traverse((node) => node.name === "tablón de triples" && (found = node.getWorldPosition(new window.__world.THREE.Vector3()).toArray()));
@@ -158,7 +138,6 @@ async function fitted(t, where) {
   await frame(t, name, spot, { group: GROUPS[name] ?? null });
   await release(t);
  }
- // Los carteles de las cabañas de proyecto (el nombre más largo) y los indicadores.
  const village = await t.evaluate(() => {
   const spots = [];
   const v = new window.__world.THREE.Vector3();
@@ -171,7 +150,6 @@ async function fitted(t, where) {
  }
  await release(t);
  await fitted(t, "mundo 1");
- // Las cartas de proyecto: el título dentro de su caja, en uno o dos renglones.
  if (!onlyShots) {
   for (const [i, cabin] of PROJECT_CABINS.entries()) {
    await useIt(t, [cabin.x + 0.4, cabin.z + 3.4]);
@@ -184,7 +162,6 @@ async function fitted(t, where) {
   await stress(t, "cartel");
   await t.page.keyboard.press("Escape");
  } else {
-  // (Solo capturas: la carta del proyecto 2, la del título largo, y una prueba de título larguísimo.)
   await useIt(t, [PROJECT_CABINS[1].x + 0.4, PROJECT_CABINS[1].z + 3.4]);
   await t.page.screenshot({ path: `${out}carta-proyecto-2-${tag}.jpg`, type: "jpeg", quality: 86 });
   await t.evaluate((title) => window.__world.card({ title }), LONG[1]);
@@ -195,7 +172,6 @@ async function fitted(t, where) {
  await t.done();
 }
 
-// ── Mundos 2 y 3 ─────────────────────────────────────────────────────────────
 for (const world of ["twisted", "cosmic"]) {
  const t = await open({ viewport: { width: 1440, height: 900 }, query: `?world=${world}` });
  await t.enter();

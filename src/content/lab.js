@@ -1,4 +1,3 @@
-// Experimentos del laboratorio. Los vídeos se sirven desde GitHub Releases.
 const ASSETS_BASE =
  "https://github.com/davidllona/david-llona-portfolio/releases/download/assets-v1";
 

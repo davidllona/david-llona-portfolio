@@ -1,17 +1,5 @@
-// Los textos de The Twisted Moon («quién soy»). TODO lo que se lee en ese mundo
-// —paneles de las paradas, la línea de tiempo, lo que dice Woody sobre el reloj,
-// avisos— sale de este archivo: para cambiar una frase, se cambia aquí y nada más.
-// («Mi historia», la casa sobre tronco, sigue en content/about.js.)
-
-// ── Pendiente de confirmar por David ────────────────────────────────────────
-// El nombre de la empresa actual. Se enseña tal cual hasta que lo confirme.
-// (Objetivo 26: lo pendiente no se enseña al visitante. Mientras siga en null, ese hito de la línea de
-// tiempo sale como «Ahora». Cuando David lo confirme —¿Adrava?—, se escribe aquí el nombre y sale solo.)
 export const CURRENT_COMPANY = null;
 
-// ── Las paradas que dan engranaje ───────────────────────────────────────────
-// `place`: cómo se llama el sitio (va encima del título); `hint`: lo que pone
-// el aviso de la E; `paragraphs`: el texto del panel, un párrafo por línea.
 export const STOPS = {
  alquimista: {
   place: "Casa del alquimista",
@@ -41,10 +29,8 @@ export const STOPS = {
   paragraphs: ["Soy muy aventurero y me gusta aprender cosas nuevas.", "El primer sitio de la lista: Japón. Todavía no he ido. Me engancha toda su cultura."],
  },
 };
-// En qué orden se cuentan (y se leen en el panel «Sobre mí»).
 export const STOP_ORDER = ["alquimista", "casa-arbol", "casita", "invernadero"];
 
-// ── La torre del reloj: «Mi recorrido» ──────────────────────────────────────
 export const TIMELINE = {
  place: "Torre del reloj",
  title: "Mi recorrido",
@@ -57,41 +43,32 @@ export const TIMELINE = {
  ],
 };
 
-// ── El observatorio: «Lo que viene» ─────────────────────────────────────────
 export const FUTURE = {
  place: "Observatorio",
  title: "Lo que viene",
  hint: "Lo que viene",
  paragraphs: ["Quiero llegar más lejos con el 3D.", "Con la IA, cualquiera puede tener una web. Lo difícil ahora es que alguien la recuerde. Por eso hago esto."],
- // El botón del final: el cohete lleva al tercer mundo.
  go: "Viajar a The Cosmic Lab",
  goTo: "cosmic",
 };
 
-// ── La casa sobre tronco: la introducción ───────────────────────────────────
 export const STORY = { place: "Casa sobre tronco", title: "Mi historia" };
 
-// ── El juego del reloj: avisos y contador ───────────────────────────────────
 export const CLOCK = {
  counter: "Engranajes",
  gear: (have, total) => `Engranaje ${have} de ${total}`,
  again: "Ya tienes este engranaje",
- // Lo que pone el aviso de la puerta de la torre.
  doorMissing: (have, total) => `El reloj está parado (${have}/${total} engranajes)`,
  doorReady: "Arrancar el reloj",
  doorRunning: "Mi recorrido",
  missing: (left) => (left === 1 ? "Falta un engranaje" : `Faltan ${left} engranajes`),
  started: "El reloj vuelve a andar",
  lantern: "Encender el farolillo",
- // El botón del cartel de cada parada.
  next: "Siguiente parada",
 };
 
-// ── Lo que dice Woody sobre el reloj ────────────────────────────────────────
 export const WOODY_CLOCK = {
- // Al llegar (sustituye a la frase de la zona de la nave).
  arrival: ["Esto es The Twisted Moon. Aquí siempre es de noche… pero yo llevo farol.", "¿Ves la torre? Su reloj está parado: le faltan cuatro engranajes.", "Hay uno en cada parada de la isla. Ven, te llevo al primero."],
- // Tras cada engranaje, hacia dónde queda el siguiente.
  next: {
   alquimista: "El siguiente está en la casa del alquimista, la de las ventanas moradas.",
   "casa-arbol": "El siguiente está en la casa del árbol, cruzando el puente colgante.",

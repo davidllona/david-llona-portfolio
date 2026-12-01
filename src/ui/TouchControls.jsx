@@ -3,31 +3,20 @@ import * as world from "../experience/state";
 
 const { input, queueAction, releaseMovement, ui3d } = world;
 
-const STICK_RADIUS = 60; // px que hay que arrastrar para empujar a fondo
-const DEAD = 0.1; // un toque mínimo no mueve
-// Lo que dice el botón de usar: lo mismo que el aviso de la escena, sin la letra pequeña (lo que va tras los dos puntos).
+const STICK_RADIUS = 60;
+const DEAD = 0.1;
 const short = (text) => text.split(":")[0].trim();
 
-// Controles táctiles (rehechos en el objetivo 29): joystick flotante en la
-// mitad izquierda —aparece donde se apoya el pulgar; empujado casi a fondo,
-// corre—, botón de salto y, cuando hay algo que usar cerca, un botón de acción
-// que dice QUÉ hace («Sentarse en el banco», «Coger el balón»…), como el aviso
-// de la escena. El resto de la pantalla queda libre para tocar los objetos.
-// Escriben en `input`, igual que el teclado. El joystick se mueve por ref, sin
-// renders en cada gesto.
 export function TouchControls({ onPause }) {
  const base = useRef(null);
  const knob = useRef(null);
- const finger = useRef(null); // { id, x, y } del dedo que lleva el joystick
+ const finger = useRef(null);
 
  useEffect(() => releaseMovement, []);
 
- // El botón de acción solo aparece cuando hay algo que usar cerca: se mira el aviso de la escena.
- // (Antes leía un dato que ya no existía y el botón no salía nunca: en móvil no se podía usar nada.)
  const [hint, setHint] = useState(ui3d.hint?.text ?? null);
- const [covered, setCovered] = useState(false); // hay una carta abierta: los controles se retiran
+ const [covered, setCovered] = useState(false);
  useEffect(() => {
-  // (Con una carta abierta no hay nada que usar: el botón se va.)
   const timer = window.setInterval(() => {
    setHint(world.ui.open ? null : (ui3d.hint?.text ?? null));
    setCovered(world.ui.open > 0);
@@ -43,7 +32,6 @@ export function TouchControls({ onPause }) {
   if (finger.current) return;
   event.currentTarget.setPointerCapture(event.pointerId);
   finger.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
-  // El joystick aparece donde se apoya el pulgar.
   base.current.style.left = `${event.clientX}px`;
   base.current.style.top = `${event.clientY}px`;
   base.current.classList.add("touch__stick--active");
@@ -62,7 +50,6 @@ export function TouchControls({ onPause }) {
   const push = Math.min(1, length / STICK_RADIUS);
   input.stick.x = push < DEAD ? 0 : dx / STICK_RADIUS;
   input.stick.y = push < DEAD ? 0 : dy / STICK_RADIUS;
-  // (A fondo se corre: el aro se enciende.)
   base.current.classList.toggle("touch__stick--run", push > 0.82);
  };
 

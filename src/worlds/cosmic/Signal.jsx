@@ -10,18 +10,8 @@ import { ANTENNA, TERMINALS, ground } from "./layout";
 import { powered } from "./materials";
 import { ENERGY, TERMINAL_SCREEN, createTerminal } from "./models";
 
-// El contacto en The Cosmic Lab (objetivo 27, bloque C): la antena del
-// laboratorio («Envía una señal», su E está en LabScene.jsx) y, delante de
-// ella, tres terminales redondos —turquesa, magenta y lima— para LinkedIn,
-// GitHub y el correo. Cada uno abre su carta de máquina, con su botón.
-//
-// Funciona SIEMPRE, con o sin las máquinas encendidas: el contacto nunca queda
-// bloqueado. Encender todas las que hay montadas solo añade la animación: la
-// antena se enciende, manda un haz al cielo y anillos de señal, y una onda de
-// luz recorre el planeta desde ella (`level()`: de 0, apagada, a 1).
-
-const RISE = 2.6; // s que tarda un anillo de señal en subir y apagarse
-const WAVE = 4.5; // s que tarda la onda en cruzar el planeta
+const RISE = 2.6;
+const WAVE = 4.5;
 
 function Terminal({ spot, geometry, material }) {
  const y = ground(spot.x, spot.z);
@@ -51,7 +41,6 @@ function Terminal({ spot, geometry, material }) {
 
 export function Signal({ level, top }) {
  const models = useMemo(() => Object.fromEntries(TERMINALS.map((spot) => [spot.id, createTerminal(spot.color)])), []);
- // (Encendidos siempre: el contacto funciona desde el primer momento.)
  const material = useMemo(() => powered(uniform(1), { gain: 2 }), []);
  const glow = useMemo(
   () => ({
@@ -79,7 +68,6 @@ export function Signal({ level, top }) {
   const delta = Math.min(rawDelta, 0.05);
   const on = level();
   const state = memo.current;
-  // La onda sale una vez, al activarse la antena.
   if (on > 0.5 && state.was <= 0.5) state.wave = 0;
   state.was = on;
   if (state.wave >= 0) {
@@ -90,7 +78,6 @@ export function Signal({ level, top }) {
    glow.wave.opacity = 0.75 * (1 - k);
    if (k >= 1) state.wave = -1;
   } else wave.current.visible = false;
-  // Anillos de señal que suben desde el plato, uno tras otro; y el haz al cielo.
   rings.current.forEach((mesh, i) => {
    if (!mesh) return;
    const phase = ((clock.elapsedTime + (i * RISE) / 3) % RISE) / RISE;
@@ -101,7 +88,7 @@ export function Signal({ level, top }) {
   });
   beam.current.visible = on > 0.01;
   glow.beam.opacity = on * (0.32 + 0.08 * Math.sin(clock.elapsedTime * 3));
-  if (import.meta.env.DEV) window.__world.signal = { level: on, rings: rings.current.filter((one) => one?.visible).length, beam: beam.current.visible, wave: state.wave }; // para las pruebas automáticas
+  if (import.meta.env.DEV) window.__world.signal = { level: on, rings: rings.current.filter((one) => one?.visible).length, beam: beam.current.visible, wave: state.wave };
  });
  return (
   <>

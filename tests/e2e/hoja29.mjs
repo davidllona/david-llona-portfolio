@@ -1,7 +1,3 @@
-// Objetivo 29 · hoja final: cada punto, antes y después con el mismo encuadre.
-// Monta las capturas que saca tests/e2e/cambios.mjs (carpetas `antes/` y
-// `despues/`). No comprueba nada.
-//   node tests/e2e/hoja29.mjs [carpeta]      (por defecto, capturas/36-cambios)
 import fs from "node:fs";
 import puppeteer from "puppeteer-core";
 import { CHROME } from "../chrome.mjs";
@@ -40,6 +36,5 @@ await page.setContent(html);
 const box = await page.evaluate(() => [Math.ceil(document.body.scrollWidth), Math.ceil(document.body.scrollHeight)]);
 await page.setViewport({ width: box[0], height: box[1] });
 await page.screenshot({ path: `${root}hoja-final.jpg`, type: "jpeg", quality: 86 });
-// (Y una por punto, más manejable.)
 await browser.close();
 console.log(`hoja: ${root}hoja-final.jpg (${box[0]} × ${box[1]})`);

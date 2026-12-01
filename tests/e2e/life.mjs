@@ -1,14 +1,8 @@
-// Partículas y vida ambiental: polvo al andar, correr y aterrizar; salpicadura
-// y aros al entrar en el agua; hojas, polen y luciérnagas montados; y el
-// evento «El bosque despierta» (la ráfaga suelta hojas, espanta a las aves en
-// cadena y el jugador conserva el control). Guarda fotogramas de todo.
-//   node tests/e2e/life.mjs
 import { open, check, wait } from "./common.mjs";
 import { POND, WIND_CHIME } from "../../src/worlds/living/layout.js";
 
 const t = await open();
 await t.enter();
-// Cuántas copias de cada efecto han nacido desde el instante `since` (reloj del juego).
 const born = (since) =>
  t.evaluate((since) => {
   const { pools } = window.__world.bursts;
@@ -21,8 +15,7 @@ const born = (since) =>
  }, since);
 const clock = () => t.evaluate(() => window.__world.clock());
 
-// ── Polvo ────────────────────────────────────────────────────────────────────
-await t.put(0, 11.5, { settle: 1200 }); // el camino del sur: despejado
+await t.put(0, 11.5, { settle: 1200 });
 let since = await clock();
 await t.page.keyboard.down("KeyS");
 await wait(900);
@@ -47,7 +40,6 @@ for (let i = 0; i < 6; i++) {
 const landing = await born(since);
 check(landing.dust >= 8, `al aterrizar de un salto sale una corona de polvo (${landing.dust} bocanadas)`);
 
-// ── Agua: salpicadura al entrar y aros al vadear ─────────────────────────────
 await t.put(POND.x - 1, POND.z + POND.r + 1.6, { withWoody: false, settle: 800 });
 since = await clock();
 await t.page.keyboard.down("KeyW");
@@ -61,7 +53,6 @@ const p = await t.pos();
 check(p.y < -0.3, `el astronauta está dentro del estanque (y = ${p.y})`);
 check(wading.drop >= 10 && wading.ring >= 2, `al entrar salpica y deja aros (${wading.drop} gotas, ${wading.ring} aros)`);
 
-// ── Hojas, polen y luciérnagas: montados y en GPU ────────────────────────────
 const ambient = await t.evaluate(() => {
  const found = {};
  window.__world.scene.traverse((mesh) => {
@@ -89,7 +80,6 @@ for (let i = 0; i < 3; i++) {
 await t.moment("day");
 await t.evaluate(() => (window.__world.rig.zoom = 1));
 
-// ── «El bosque despierta» ────────────────────────────────────────────────────
 await t.put(WIND_CHIME.x, WIND_CHIME.z + 1.3, { withWoody: false, settle: 900 });
 await t.evaluate(() => (window.__world.rig.zoom = 1.6));
 await wait(1600);
@@ -97,7 +87,7 @@ await t.shot("bosque-0-calma");
 const before = await t.evaluate(() => ({ gusts: window.__world.gusts ?? 0, flying: window.__world.birds.filter((bird) => bird.started).length }));
 await t.page.keyboard.press("KeyE");
 const start = await t.pos();
-await t.page.keyboard.down("KeyS"); // el jugador sigue mandando mientras dura
+await t.page.keyboard.down("KeyS");
 const flying = [];
 for (let i = 1; i <= 8; i++) {
  await wait(650);
@@ -112,8 +102,6 @@ check(Math.max(...flying) >= 3 && flying[0] < Math.max(...flying), `las aves des
 check(end.z > start.z + 4, `el jugador conserva el control durante el evento (avanza ${(end.z - start.z).toFixed(1)} m)`);
 await wait(9000);
 const calm = await t.evaluate(() => ({ front: window.__world.env.windGust.value.z, strength: window.__world.env.windGust.value.w }));
-// (El bosque lanza por su cuenta, de tarde en tarde, una ráfaga floja (0,6): si
-// coincide, no es que la del carillón (1) siga en marcha.)
 check(calm.strength < 1, `y la ráfaga del carillón termina (frente a ${Math.round(calm.front)} m, fuerza ${calm.strength})`);
 await t.shot("bosque-9-calma");
 await t.done();

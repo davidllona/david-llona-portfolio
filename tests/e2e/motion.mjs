@@ -1,7 +1,3 @@
-// Movimiento del entorno: que el viento mueve de verdad la pradera (y no todo
-// a la vez), que una ráfaga avanza por el terreno y que la hierba se aparta al
-// paso y se recupera. Guarda además una secuencia de fotogramas para verlo.
-//   node tests/e2e/motion.mjs [?backend=webgl]
 import { open, check, wait } from "./common.mjs";
 
 const t = await open({ query: process.argv[2] ?? "" });
@@ -9,7 +5,6 @@ const { page } = t;
 await t.enter();
 console.log("backend:", await t.evaluate(() => window.__world.backend));
 
-// Miniatura en grises de una zona de la pantalla (x0…x1, y0…y1 en fracción).
 const thumb = (x0, y0, x1, y1) =>
  t.evaluate(
   async (x0, y0, x1, y1) => {
@@ -29,7 +24,6 @@ const thumb = (x0, y0, x1, y1) =>
  );
 const difference = (a, b) => a.reduce((sum, value, i) => sum + Math.abs(value - b[i]), 0) / a.length;
 
-// Pradera abierta, quietos: lo único que se mueve es el viento.
 await t.put(-27, 12.5, { settle: 1500 });
 const left = [], right = [];
 for (let i = 0; i < 6; i++) {
@@ -42,7 +36,6 @@ const motionLeft = left.slice(1).map((frame, i) => difference(frame, left[i]));
 const motionRight = right.slice(1).map((frame, i) => difference(frame, right[i]));
 const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
 check(mean(motionLeft) > 0.15 && mean(motionRight) > 0.15, `la pradera se mueve con el viento (cambio medio por fotograma: ${mean(motionLeft).toFixed(2)} y ${mean(motionRight).toFixed(2)} sobre 255)`);
-// Variación espacial: dos zonas no se mueven al unísono.
 const correlation = (() => {
  const a = motionLeft, b = motionRight, ma = mean(a), mb = mean(b);
  const cov = a.reduce((s, v, i) => s + (v - ma) * (b[i] - mb), 0);
@@ -51,7 +44,6 @@ const correlation = (() => {
 })();
 console.log(`     movimiento izquierda ${motionLeft.map((v) => v.toFixed(2)).join(" ")} · derecha ${motionRight.map((v) => v.toFixed(2)).join(" ")} · correlación ${correlation.toFixed(2)}`);
 
-// El reloj del viento avanza y la ráfaga recorre el terreno.
 const clock = () => t.evaluate(() => ({ time: window.__world.env.windTime.value, strength: window.__world.env.windStrength.value, front: window.__world.env.windGust.value.z }));
 const before = await clock();
 await t.evaluate(() => window.__world.env.startGust(-40, 12, 1));
@@ -68,7 +60,6 @@ await wait(9000);
 const calm = await clock();
 check(calm.front > 1000 && Math.abs(calm.strength - before.strength) < 0.05, `y luego amaina (fuerza ${calm.strength.toFixed(2)})`);
 
-// Hierba al paso: deja rastro donde pisa, no más allá, y se recupera.
 await t.put(-27, 12.5, { withWoody: false, settle: 2600 });
 const trail = (x, z) => t.evaluate((x, z) => window.__world.env.trailAt(x, z), x, z);
 const start = await t.pos();
@@ -83,14 +74,10 @@ const behind = await trail((middle.x + end.x) / 2, end.z);
 const aside = await trail(end.x, end.z + 4);
 check(end.x < start.x - 2 && behind > 0.3 && aside < 0.02, `andar por la hierba deja rastro detrás (${behind.toFixed(2)}) y no a 4 m de lado (${aside.toFixed(2)})`);
 await t.shot("rastro-recien");
-// Se alejan los dos (quien se queda encima sigue pisando) y se espera.
 await t.put(-27, 22, { settle: 4500 });
 const healed = await trail((middle.x + end.x) / 2, end.z);
 check(healed < behind * 0.12, `la hierba se recupera sola: ${behind.toFixed(2)} → ${healed.toFixed(3)} en 4,5 s`);
 
-// Ninguna brizna sobre lo construido: la máscara que lee el césped (interpolada
-// como en la GPU) vale menos que el umbral de nacer (0,07) en toda la pista,
-// el campo, la plataforma del cohete, la plaza y el eje de los caminos.
 const hard = await t.evaluate(async () => {
  const w = window.__world, L = await import("/src/worlds/living/layout.js");
  const worst = { pista: 0, campo: 0, plataforma: 0, plaza: 0, caminos: 0 };
@@ -101,7 +88,6 @@ const hard = await t.evaluate(async () => {
  return worst;
 });
 check(Object.values(hard).every((v) => v < 0.07), `ninguna brizna sobre pista, campo, plataforma, plaza ni caminos (máscara máxima: ${Object.entries(hard).map(([k, v]) => `${k} ${v.toFixed(3)}`).join(" · ")})`);
-// Y la densidad cambia: tupida junto al camino, rala en los claros.
 const spread = await t.evaluate(() => {
  const w = window.__world;
  let low = 1, high = 0;

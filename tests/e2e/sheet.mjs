@@ -1,5 +1,3 @@
-// Monta varias capturas en una sola hoja numerada, para revisar una secuencia de un vistazo:
-//   node tests/e2e/sheet.mjs salida.jpg columnas ancho img1 img2 …
 import fs from "node:fs";
 import puppeteer from "puppeteer-core";
 import { CHROME } from "../chrome.mjs";

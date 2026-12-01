@@ -1,8 +1,3 @@
-// The Cosmic Lab (mundo 3): se elige desde la órbita de The Living World (tecla
-// B), se descarga solo entonces, se aterriza sin nada en caliente; allí la
-// gravedad es baja, Woody lleva escafandra, la máquina de Dosia se enciende y
-// manda su rayo al núcleo, y se vuelve a The Living World.
-//   node tests/e2e/cosmic.mjs
 import { open, check, wait } from "./common.mjs";
 import { APP_STATUS } from "../../src/content/cards.js";
 import { LAB, MACHINES as TEXT, MACHINE_ORDER } from "../../src/content/cosmic.js";
@@ -44,7 +39,6 @@ const modal = () =>
  });
 const labNow = () => t.evaluate(() => { const l = window.__world.lab; return { on: l.quest.isOn("dosia"), count: l.quest.count(), machine: l.machine, core: l.core, beam: l.beam, lamps: l.lamps, sequence: l.sequence }; });
 
-// ── El viaje de ida ─────────────────────────────────────────────────────────
 check((await loaded()) === 0, "al entrar en The Living World no se ha descargado nada de The Cosmic Lab");
 await t.enter();
 await t.put(0, 5.6, { withWoody: false, settle: 900 });
@@ -74,11 +68,9 @@ check(now.world === "cosmic" && now.moment === "day" && now.bend === 0 && (await
 const counter = () => t.evaluate(() => document.querySelector(".quick__energy")?.textContent.replace(/\s+/g, " ").trim() ?? null);
 check((await counter()) === `${LAB.counter} 0/${MACHINE_ORDER.length}`, `el menú lleva el contador: «${await counter()}»`);
 
-// ── Gravedad baja y la escafandra de Woody ──────────────────────────────────
 await t.put(3.4, -8.6, { settle: 2600 });
 const helmet = await t.evaluate(() => { const w = window.__world, h = w.helmet; return h ? { visible: h.visible, away: Math.hypot(h.position.x - w.woody.position.x, h.position.z - w.woody.position.z), up: h.position.y - w.woody.position.y } : null; });
 check(helmet?.visible && helmet.away < 0.9 && helmet.up > 0.2 && helmet.up < 1.4, `Woody lleva su escafandra, en la cabeza (a ${helmet?.away.toFixed(2)} m de él en planta y ${helmet?.up.toFixed(2)} m sobre el suelo)`);
-// (Woody, de pie: acaba de llegar junto al astronauta.)
 await t.evaluate(() => { const w = window.__world; w.woodyBrain.posture = "stand"; w.woodyBrain.rest = 0; });
 const ground = (await t.pos()).y;
 await t.page.keyboard.press("Space");
@@ -96,13 +88,11 @@ check(cosmic.gravity === GRAVITY && top > 2.4 && air > 1.6, `gravedad baja: el s
 check(dogTop > 0.6, `y Woody salta con el astronauta (${dogTop.toFixed(2)} m)`);
 await wait(1200);
 
-// ── El reborde cierra el llano ──────────────────────────────────────────────
 await t.put(-24, -14, { withWoody: false, settle: 600 });
 await t.hold("KeyA", 3200);
 const west = await t.pos();
 check(edge(west.x, west.z) > 0.5 && west.x < -24.5, `andando hacia fuera no se pasa del reborde (se queda a ${edge(west.x, west.z).toFixed(1)} m del borde del llano)`);
 
-// ── La máquina de Dosia ─────────────────────────────────────────────────────
 const dosia = MACHINES.dosia;
 await t.put(dosia.use.x + 0.4, dosia.use.z + 0.9, { settle: 2200 });
 let state0 = await labNow();
@@ -128,11 +118,9 @@ check(after.core > 0.15 && after.core < 0.4 && after.lamps[0] > 0.9 && after.lam
 check((await counter()) === `${LAB.counter} 1/${MACHINE_ORDER.length}` && (await t.hint()) === LAB.hintOn(TEXT.dosia.name), `el contador pasa a «${await counter()}» y la E vuelve a abrir «${await t.hint()}»`);
 check((await t.evaluate(() => JSON.parse(window.localStorage.getItem("planeta-logros") ?? "{}").unlocked?.["mente-inquieta"])) > 0, "logro «Mente inquieta» conseguido");
 check((await t.evaluate(() => JSON.parse(window.sessionStorage.getItem("lab-energia")).on.join())) === "dosia", "queda guardado en la visita");
-// El sonido del mundo 3: su arranque y su rayo han sonado, y solo se ha descargado la música elegida.
 const heard = await t.evaluate(() => ({ played: window.__world.audio.played, track: window.__world.cosmicSounds.track, files: performance.getEntriesByType("resource").map((entry) => entry.name).filter((name) => /sounds\/cosmic\//.test(name)).map((name) => name.split("/").pop()) }));
 check(heard.played["muestra:encendido"] >= 1 && heard.played["muestra:rayo"] >= 1 && heard.played["muestra:salto"] >= 1, `al encenderla suenan el arranque y el rayo, y al saltar, su salto (${["encendido", "rayo", "salto"].map((name) => `${name}: ${heard.played["muestra:" + name] ?? 0}`).join(", ")})`);
 check(heard.files.filter((name) => /^musica-/.test(name)).join() === `musica-${heard.track}.mp3` && ["ambiente.mp3", "zumbido.mp3", "antena.mp3"].every((name) => heard.files.includes(name)), `se descargan sus sonidos y, de las tres músicas, solo la elegida (${heard.files.filter((name) => /^musica-/.test(name)).join(", ")})`);
-// Las cinco máquinas: cada una con su luz de estado; la de los experimentos, apagada y sin carta.
 const lights = await t.evaluate(() => {
  const found = {};
  window.__world.scene.traverse((node) => {
@@ -144,7 +132,6 @@ const lights = await t.evaluate(() => {
 check(lights.dosia?.status === "published" && ["epidos", "chuchometro", "viajes"].every((id) => lights[id]?.status === "building" && lights[id].colour !== lights.dosia.colour) && !lights.experimentos, `cada máquina enseña su estado en el mundo: Dosia publicada (luz lima); Epidos, Chuchómetro y la app de viajes en construcción (ámbar); la de los experimentos, sin luz`);
 await t.put(MACHINES.experimentos.use.x, MACHINES.experimentos.use.z, { withWoody: false, settle: 1200 });
 check((await t.hint()) === null, "la máquina de los experimentos, sin contenido todavía, queda apagada: junto a ella no se ofrece nada");
-// Otra máquina, en construcción: se enciende igual y su carta lo dice.
 await t.put(MACHINES.epidos.use.x, MACHINES.epidos.use.z, { withWoody: false, settle: 1500 });
 check((await t.hint()) === LAB.hintOff(TEXT.epidos.name), `junto a la de Epidos: «${await t.hint()}»`);
 await t.page.keyboard.press("KeyE");
@@ -156,13 +143,11 @@ check((await t.evaluate(() => document.querySelector(".modal").textContent.inclu
 await t.page.keyboard.press("Escape");
 await wait(1200);
 check((await t.evaluate(() => window.__world.lab.all.epidos)).beam > 0.95, "y su rayo llega también al núcleo");
-// El núcleo.
 await t.put(CORE.x, CORE.z + CORE.r + 1.1, { withWoody: false, settle: 1500 });
 check((await t.hint()) === LAB.coreSome(2, MACHINE_ORDER.length), `el núcleo cuenta lo que le falta: «${await t.hint()}»`);
 compiled = await hot();
 check(compiled.length === 0, `0 pipelines en caliente en todo el paseo (salto, máquina, rayo, panel)${compiled.length ? ": " + compiled.join(", ") : ""}`);
 
-// ── La vuelta ───────────────────────────────────────────────────────────────
 await t.put(0, 5.6, { withWoody: false, settle: 1000 });
 await t.page.keyboard.press("KeyE");
 check(await until((s) => s.phase === "orbit", 20000), "se despega de The Cosmic Lab y se llega a la órbita");

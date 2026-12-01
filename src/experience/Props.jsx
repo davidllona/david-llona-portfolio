@@ -6,13 +6,9 @@ import { emit, player, rig } from "./state";
 import { world } from "../worlds";
 import { PLAYER_RADIUS, pushOut } from "../worlds/collision";
 
-// Objetos sueltos: cajas que se empujan y barriles que explotan. Su física es
-// muy simple: cada uno es un círculo visto desde arriba que se desliza por el
-// suelo, choca con el jugador, con los demás y con lo fijo, y se frena solo.
-
 const FRICTION = 2.4;
 const BLAST_RADIUS = 7.5;
-const CHAIN_RADIUS = 4; // un barril hace estallar a otro que esté así de cerca
+const CHAIN_RADIUS = 4;
 const RESPAWN_TIME = 4.5;
 
 function createBodies() {
@@ -25,12 +21,11 @@ function createBodies() {
   vz: 0,
   spin: 0,
   turn: (id * 1.7) % Math.PI,
-  gone: 0, // segundos que le quedan desaparecido tras explotar
-  appear: 1, // 0 → 1 al reaparecer
+  gone: 0,
+  appear: 1,
  }));
 }
 
-// ── Explosiones ─────────────────────────────────────────────────────────────
 const CHUNKS = 28;
 const BLASTS = 4;
 const FIRE = ["#fff1a8", "#ffb347", "#ff6b2c", "#ff3d2e", "#3b2a44"].map((c) => new THREE.Color(c));
@@ -53,7 +48,6 @@ function Explosions({ pool }) {
     return;
    }
    if (blast.fresh) {
-    // Arranque: cada trozo sale disparado en una dirección, con su color.
     blast.fresh = false;
     blast.chunks.forEach((chunk, i) => {
      const angle = Math.random() * Math.PI * 2;
@@ -84,7 +78,6 @@ function Explosions({ pool }) {
    });
    mesh.instanceMatrix.needsUpdate = true;
    mesh.visible = true;
-   // Fogonazo: una esfera que crece y se apaga enseguida.
    const burst = Math.max(0, (t - 0.72) / 0.28);
    flash.visible = burst > 0;
    flash.position.set(blast.x, blast.y + 0.8, blast.z);
@@ -116,7 +109,6 @@ function Crate({ body, register }) {
     <boxGeometry args={[0.96, 0.96, 0.96]} />
     <meshLambertMaterial color="#f2b25c" flatShading />
    </mesh>
-   {/* Listones oscuros en los bordes. */}
    {[
     [0, 0.92, 0, 1.04, 0.14, 1.04],
     [0, 0.08, 0, 1.04, 0.14, 1.04],
@@ -175,7 +167,7 @@ export function Props() {
    })),
   [],
  );
- const pending = useRef([]); // barriles que estallarán en cadena, con su retardo
+ const pending = useRef([]);
 
  const explode = (barrel) => {
   if (barrel.gone > 0) return;
@@ -185,7 +177,6 @@ export function Props() {
   rig.shake = Math.min(1.1, rig.shake + 0.8);
   emit("flash");
 
-  // Onda expansiva: empuja lo que haya cerca, jugador incluido.
   const push = (x, z) => {
    const dx = x - barrel.x;
    const dz = z - barrel.z;
@@ -210,7 +201,7 @@ export function Props() {
  };
 
  useEffect(() => {
-  if (import.meta.env.DEV) window.__world.bodies = bodies; // para las pruebas automáticas
+  if (import.meta.env.DEV) window.__world.bodies = bodies;
  }, [bodies]);
 
  useFrame((_, rawDelta) => {
@@ -234,7 +225,6 @@ export function Props() {
    }
    body.appear = Math.min(1, body.appear + dt * 3);
 
-   // El jugador lo empuja al chocar con él.
    if (!player.hidden && feet.y - world.height(feet.x, feet.z) < 0.9) {
     const dx = body.x - feet.x;
     const dz = body.z - feet.z;
@@ -255,7 +245,6 @@ export function Props() {
     }
    }
 
-   // Avance, rozamiento y choques con lo fijo y con el agua profunda.
    const fromX = body.x;
    const fromZ = body.z;
    body.x += body.vx * dt;
@@ -277,7 +266,6 @@ export function Props() {
    }
   }
 
-  // Choques entre objetos: se separan y se pasan el impulso.
   for (let i = 0; i < bodies.length; i++) {
    for (let j = i + 1; j < bodies.length; j++) {
     const a = bodies[i];
@@ -309,7 +297,6 @@ export function Props() {
    const node = nodes.current.get(body.id);
    if (!node || body.gone > 0) continue;
    node.visible = true;
-   // En el agua, flotan.
    const ground = world.height(body.x, body.z);
    node.position.set(body.x, Math.max(ground, world.waterLevel - 0.3), body.z);
    node.rotation.y = body.turn;

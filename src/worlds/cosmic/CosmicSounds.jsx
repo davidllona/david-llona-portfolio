@@ -5,23 +5,13 @@ import { lab } from "../../game/labQuest";
 import { CORE, MACHINES } from "./layout";
 import soundData from "./soundData.json";
 
-// El sonido de The Cosmic Lab (sus archivos se descargan solo aquí; ver
-// tools/assets/cosmic_sounds.py y docs/CREDITOS.md):
-//  · Música suave en bucle. Tres para elegir de oído: `?musica=1` (por defecto,
-//    «Pixels of Solar Energy»), `?musica=2` («Chill Ambient Space») y
-//    `?musica=3` («Space Ambient»). Entra fundiéndose al llegar y se funde al irse.
-//  · El ambiente del planeta, en bucle, muy bajo.
-//  · Al encender una máquina: su arranque y, cuando sale, el rayo de energía.
-//  · Un zumbido de máquina mientras haya alguna encendida, más fuerte cerca de ellas.
-//  · El salto (muy bajo) y, al usar la antena, sus pitidos de telemetría.
-// Todo pasa por la salida general: el botón de silencio lo calla.
 const asked = Number(new URLSearchParams(window.location.search).get("musica"));
 const TRACK = [1, 2, 3].includes(asked) ? asked : 1;
 const MUSIC = `musica-${TRACK}`;
 const MUSIC_VOLUME = 0.26;
 const AMBIENCE_VOLUME = 0.07;
 const HUM_VOLUME = 0.1;
-const BEAM_AT = 900; // ms desde el arranque hasta que sale el rayo (ver LabScene.jsx)
+const BEAM_AT = 900;
 
 export function CosmicSounds() {
  useEffect(() => {
@@ -37,7 +27,6 @@ export function CosmicSounds() {
     startExtraLoop("ambiente", AMBIENCE_VOLUME, 3);
    });
   };
-  // Al irse a otro mundo, todo se funde mientras la nave se aleja.
   const onVoyage = (event) => {
    if (event.detail?.phase !== "leaving") return;
    for (const name of [MUSIC, "ambiente", "zumbido"]) stopExtraLoop(name, 2);
@@ -51,16 +40,13 @@ export function CosmicSounds() {
     later(BEAM_AT, () => live && playSample("rayo", { x: (x + CORE.x) / 2, z: (z + CORE.z) / 2, gain: 0.5 }));
    } else if (type === "antenna") playSample("antena", { gain: 0.2 });
   };
-  // (El salto de siempre lo sintetiza el motor; aquí se le suma este, muy bajo.)
   const onSound = (event) => event.detail?.id === "jump" && !player.hidden && playSample("salto", { gain: 0.1, rate: 0.96 + Math.random() * 0.08 });
   events.addEventListener("voyage", onVoyage);
   events.addEventListener("lab", onLab);
   events.addEventListener("sound", onSound);
   const timer = window.setInterval(() => {
-   // El contexto de sonido se crea con el primer gesto: hasta entonces, nada.
    if (!isReady()) return;
    if (!started) begin();
-   // El zumbido: suena mientras haya alguna máquina encendida.
    const on = lab.count() > 0 && !player.hidden;
    if (on && !humming) humming = startExtraLoop("zumbido", HUM_VOLUME, 2);
    else if (!on && humming) {
@@ -68,7 +54,7 @@ export function CosmicSounds() {
     humming = false;
    }
   }, 300);
-  if (import.meta.env.DEV) window.__world.cosmicSounds = { track: TRACK }; // para las pruebas automáticas
+  if (import.meta.env.DEV) window.__world.cosmicSounds = { track: TRACK };
   return () => {
    live = false;
    window.clearInterval(timer);

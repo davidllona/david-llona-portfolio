@@ -11,15 +11,9 @@ import { moonlit, solid } from "./materials";
 import { createCurlyTree, createDryTuft, createSeaRock, createShard } from "./models";
 import { createBroadTree, createFlower, createMushroom, createSpiralTree, createVine, createWillow } from "./plants";
 
-// Lo que crece en The Twisted Moon: sauces llorones, árboles de copa ancha y
-// en espiral (morados y verde azulado), los árboles sin hojas de ramas
-// rizadas, helechos, setas que brillan, flores violetas, enredaderas con
-// rizos, matojos y lascas de piedra. Todo con instancias: una llamada de
-// dibujo por forma; el color de cada copia va en la instancia.
 const FERN_URL = "/models/twisted/helecho.glb";
-const FERN_SIZE = 1.7; // m de lado del helecho (el modelo viene con el lado mayor = 1)
+const FERN_SIZE = 1.7;
 
-// Geometría de un modelo convertido (una malla, con el color en los vértices).
 function useConverted(url) {
  const { scene } = useGLTF(url);
  const geometry = useMemo(() => {
@@ -40,7 +34,6 @@ function useConverted(url) {
  return geometry;
 }
 
-// Copias apoyadas en el suelo: posición, giro, tamaño y (si lo lleva) su color.
 const seat = (list, { sink = 0, size = 1, glow = 1 } = {}) =>
  list.map((one) => ({
   position: [one.x, height(one.x, one.z) - sink * (one.scale ?? 1), one.z],
@@ -55,12 +48,10 @@ export function Flora() {
  const material = useMemo(
   () => ({
    wood: moonlit(solid(), 0.12, 0.16),
-   // Las copas se mecen con el viento: el sauce, con sus tiras, mucho más que los demás.
    willow: withSeeThrough(withWind(moonlit(lambert({ side: THREE.DoubleSide }), 0.3, 0.18), { flex: 0.5, power: 2.2, cap: 5.4 })),
    crown: withSeeThrough(withWind(moonlit(lambert({ side: THREE.DoubleSide }), 0.28, 0.18), { flex: 0.14, power: 2, cap: 6 })),
    stone: moonlit(solid(), 0.1, 0.07),
    low: moonlit(lambert({ side: THREE.DoubleSide }), 0.16, 0),
-   // El sombrero de las setas brilla con su color (por encima del umbral del resplandor: lleva halo).
    glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
   }),
   [],
@@ -79,7 +70,6 @@ export function Flora() {
    big: Object.fromEntries(["willow", "broad", "spiral"].map((kind) => [kind, seat(BIG_TREES.filter((tree) => tree.kind === kind), { sink: 0.06 })])),
    tufts: seat(TUFTS, { sink: 0.02 }),
    shards: seat(SHARDS, { sink: 0.08 }),
-   // (Las rocas del mar nacen del fondo: lo que asoma es su altura sobre el agua.)
    islets: SEA_ROCKS.map(([x, z, r, top, turn]) => ({ position: [x, SEA_BED, z], rotation: [0, turn, 0], scale: [r * 1.5, top + (WATER_LEVEL - SEA_BED), r * 1.5] })),
    ferns: seat(FERNS, { size: FERN_SIZE, sink: 0.02 }),
    vines: seat(VINES, { sink: 0.02 }),

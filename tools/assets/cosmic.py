@@ -1,16 +1,3 @@
-# Máquinas, antena, cristales y coral de The Cosmic Lab (mundo 3): convierte los
-# modelos descargados (assets-externos/mundo3/, ver docs/CREDITOS.md) en GLB pequeños.
-#
-#   "C:/Program Files/Blender Foundation/Blender 5.0/blender.exe" -b -P tools/assets/cosmic.py            # todos
-#   … -- mirar        solo imprime qué trae cada uno (mallas, triángulos, medidas, materiales)
-#   … -- antena       solo ese
-#
-# El mismo proceso que tools/assets/twisted.py (mundo 2): de cada modelo sale
-# una sola malla, sin materiales ni texturas, con el color en los vértices,
-# plano por cara; reducida a su presupuesto de triángulos, apoyada en el suelo,
-# centrada en planta y con el lado mayor en planta = 1. Aquí los colores no se
-# leen de las texturas: cada modelo se repinta a la paleta del mundo (carcasas
-# crema lila, metal violeta, luces lima, turquesa y magenta), cara a cara.
 import bpy, os, sys
 import numpy as np
 from mathutils import Vector
@@ -19,7 +6,6 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 SOURCE = os.path.join(ROOT, "assets-externos", "mundo3")
 OUT = os.path.join(ROOT, "public", "models", "cosmic")
 LAB = "futuristic-research-lab-equipment-collection/"
-# nombre → (archivo, triángulos)
 MODELS = {
     "consola": (LAB + "[BLEND] sci_fi_control_panel/sci_fi_control_panel.blend", 2600),
     "consola-doble": (LAB + "[BLEND] sci_fi_control_panel_v2/sci_fi_control_panel_v2.blend", 2600),
@@ -30,8 +16,6 @@ MODELS = {
     "coral": ("coral-reef/Coral Reef.glb", 1900),
 }
 TEXTURES = {}
-# Piezas que se quitan (por nombre de objeto o de material, en minúsculas). De la cápsula, la figura de
-# dentro y el cristal (opaco, taparía el líquido); del coral, las piedras de su peana; de la antena, las ondas.
 DROP = {"capsula": ("alien", "glass"), "antena": ("sphere_sphere.004",), "coral": ("cylinder",)}
 GLASS = (1.0, 0.82, 0.5)
 REPAINT = {}
@@ -39,7 +23,6 @@ RETAG = {}
 
 
 def lin(hex_colour):
-    # Color sRGB "#rrggbb" → lineal (los colores de vértice van en lineal).
     out = []
     for i in (1, 3, 5):
         c = int(hex_colour[i:i + 2], 16) / 255
@@ -47,8 +30,6 @@ def lin(hex_colour):
     return tuple(out)
 
 
-# La paleta del mundo (worlds/cosmic/models.js). Lo que emite luz va en uno de
-# estos tres colores vivos: el juego lo reconoce por el color y lo enciende.
 SHELL_L, SHELL_M, SHELL_D = lin("#fffaf2"), lin("#e4dcf0"), lin("#b3a6c9")
 METAL_D, METAL_M, METAL_L = lin("#33285a"), lin("#55468a"), lin("#7a69b8")
 LIME, TURQ, MAGENTA = lin("#d8ff5c"), lin("#62f6e6"), lin("#ff4fb0")
@@ -56,7 +37,6 @@ PANE, ROSE, PILLOW = lin("#7fc4cc"), lin("#c13fa6"), lin("#c98ae6")
 
 
 def shell(polygon, top, foot=0.1):
-    # Carcasa: zócalo de metal, caras de arriba claras, el resto crema lila (alguna cara, un tono más oscuro).
     z = polygon.center.z / top
     if z < foot:
         return METAL_M
@@ -65,7 +45,6 @@ def shell(polygon, top, foot=0.1):
     return SHELL_D if polygon.index % 6 == 0 else SHELL_M
 
 
-# Cada cara, según su material y la pieza de la que viene («material@pieza», en minúsculas).
 def paint_console(polygon, material, top):
     if "emissive" in material:
         return LIME if "button" in material else TURQ
@@ -115,7 +94,6 @@ def paint_dish(polygon, material, top):
 
 
 def paint_pale(polygon, material, top):
-    # En gris claro, más oscuro abajo: cada copia se tiñe en el juego con su color.
     z = max(0.0, min(1.0, polygon.center.z / top))
     tone = 0.3 + 0.62 * z
     if "ungu" in material:
@@ -152,13 +130,11 @@ pixels_of = {}
 
 
 def image_pixels(image):
-    # Los píxeles de una textura, en lineal, como matriz alto × ancho × 3 (o None si no se puede leer).
     if image.name not in pixels_of:
         try:
             w, h = image.size
             if w * h == 0:
                 raise ValueError
-            # (A 256 de lado sobra: solo se lee un color por cara.)
             if max(w, h) > 256:
                 image.scale(256, 256)
                 w, h = image.size
@@ -170,7 +146,6 @@ def image_pixels(image):
 
 
 def material_source(material):
-    # De dónde sale el color de un material: ("color", rgb) o ("textura", imagen).
     if material is None:
         return ("color", (0.6, 0.6, 0.6))
     if (current, material.name) in REPAINT:
@@ -183,7 +158,6 @@ def material_source(material):
                     source = socket.links[0].from_node
                     if source.type == "TEX_IMAGE" and source.image and image_pixels(source.image) is not None:
                         return ("textura", source.image)
-                # (Hay archivos que traen la textura de color sin enchufar al material, o apuntando a donde no está.)
                 if current in TEXTURES:
                     image = bpy.data.images.load(os.path.join(SOURCE, TEXTURES[current]), check_existing=True)
                     if image_pixels(image) is not None:
@@ -213,7 +187,6 @@ for name in wanted:
         print(f"     imágenes: {[(i.name, tuple(i.size)) for i in bpy.data.images][:8]}")
         continue
 
-    # ── Unir ──
     for thing in things:
         if thing.data.users > 1:
             thing.data = thing.data.copy()
@@ -224,7 +197,6 @@ for name in wanted:
             thing.data.materials.append(bpy.data.materials.new(f"nada@{thing.name}".lower()))
         for (model, piece), tag in RETAG.items():
             if model == name and piece in thing.name.lower():
-                # (Solo lo que no es cristal: lo emisivo se queda como está.)
                 own = bpy.data.materials.get(tag) or bpy.data.materials.new(tag)
                 thing.data = thing.data.copy()
                 slots = [slot.material.name if slot.material else "" for slot in thing.material_slots]
@@ -253,7 +225,6 @@ for name in wanted:
     mesh = whole.data
     before = triangles(mesh)
 
-    # ── Pintar: el color de cada cara (de su material, o de su textura en el centro de la cara) ──
     sources = [material_source(slot.material) for slot in whole.material_slots] or [("color", (0.6, 0.6, 0.6))]
     uv = mesh.uv_layers.active
     for attribute in list(mesh.color_attributes):
@@ -278,7 +249,6 @@ for name in wanted:
             layer.data[loop].color = (*tone, 1)
     mesh.materials.clear()
 
-    # ── Reducir (con los colores ya en los vértices: la reducción los conserva) ──
     if before > budget:
         import bmesh
         soup = bmesh.new()
@@ -293,7 +263,6 @@ for name in wanted:
         modifier.ratio = budget / middle
         bpy.ops.object.modifier_apply(modifier=modifier.name)
 
-    # ── Al suelo, centrado y con el lado mayor en planta = 1 ──
     points = np.array([v.co[:] for v in whole.data.vertices])
     low, high = points.min(axis=0), points.max(axis=0)
     side = max(high[0] - low[0], high[1] - low[1])

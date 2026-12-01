@@ -10,30 +10,21 @@ import { current, uniforms } from "../../../experience/theme";
 import { merge } from "../kit/geometry";
 import { STREAM, STREAM_LEVEL, WATERFALL, WATER_LEVEL } from "../layout";
 
-// Agua que corre por una cinta: el arroyo de la meseta y las láminas de la
-// cascada. uv.x cruza la cinta y uv.y la recorre (0 arriba, 1 abajo).
-//  · fall: 0 = arroyo tumbado, 1 = lámina que cae (más blanca, borde dentado).
 function flowMaterial({ speed, length, width, fall = 0, white = 0, seed = 0 }) {
  const { uTime, uWaterShallow, uWaterDeep, uNight } = uniforms;
  const noise = (p) => texture(noiseTexture, p);
  const across = uv().x.sub(0.5);
  const along = uv().y.mul(length);
- // Hilos de agua: dos capas de ruido muy estiradas en el sentido de la
- // corriente, que bajan a distinto paso; donde se cruzan sale un hilo claro.
  const stretch = fall ? 0.034 : 0.05;
  const first = noise(vec2(uv().x.mul(width * 0.2).add(seed * 0.13), along.mul(stretch).sub(uTime.mul(speed * 0.12)))).r;
  const second = noise(vec2(uv().x.mul(width * 0.34).add(seed * 0.29 + 0.4), along.mul(stretch * 1.7).sub(uTime.mul(speed * 0.2)))).g;
  const lines = smoothstep(fall ? 0.07 : 0.03, 0.006, first.add(second).sub(1).abs());
  const clumps = smoothstep(0.35, 0.65, first);
- // Borde: en la cascada se deshilacha (entra y sale mientras cae); en el
- // arroyo es espuma contra la orilla.
  const ragged = noise(vec2(along.mul(0.1).sub(uTime.mul(speed * 0.28)), uv().x.mul(0.05).add(seed * 0.37))).r.sub(0.45).mul(0.34 * fall);
  const edge = across.abs().add(ragged);
  const rim = smoothstep(0.34, 0.48, edge);
- // Cuerpo de agua de color, en dos tonos, y por encima los hilos blancos.
  const base = mix(uWaterShallow, uWaterDeep, clumps.mul(0.2).add(fall ? 0.3 : 0.42));
  let foam = lines.mul(0.8).add(rim.mul(fall ? 0.3 : 0.6)).add(white);
- // La caída gana espuma en el último tramo y revienta al llegar.
  if (fall) foam = foam.add(smoothstep(0.62, 1, uv().y).mul(0.95)).add(smoothstep(0.08, 0, uv().y).mul(0.5));
  foam = foam.clamp(0, 1);
  const material = unlit({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
@@ -42,9 +33,6 @@ function flowMaterial({ speed, length, width, fall = 0, white = 0, seed = 0 }) {
  return material;
 }
 
-// Cinta que sigue una línea de puntos 3D; uv.y recorre su largo (0–1).
-// `columns`: divisiones a lo ancho; con `bulge` la cinta se abomba hacia fuera.
-//  · flare: cuánto se abre hacia el final (0 = ancho constante).
 function ribbon(points, width, { columns = 1, bulge = 0, flare = 0 } = {}) {
  const positions = [];
  const uvs = [];
@@ -78,8 +66,6 @@ function ribbon(points, width, { columns = 1, bulge = 0, flare = 0 } = {}) {
  return { geometry, length: total };
 }
 
-// Láminas de la cascada, de atrás adelante: [desplazamiento lateral, ancho,
-// cuánto sobresale, velocidad, blancura extra].
 const SHEETS = [
  [0, 1.12, 0, 1.25, 0],
  [-0.34, 0.46, 0.2, 1.6, 0.05],
@@ -88,38 +74,30 @@ const SHEETS = [
  [0.14, 0.24, 0.56, 2.45, 0.2],
  [-0.44, 0.16, 0.5, 2.7, 0.26],
 ];
-// La roca del salto: un canal oscuro y mojado por detrás del agua, bloques que
-// la encauzan a los lados, el labio del que cae y piedras donde rompe.
 function createRocks() {
  const { x, z } = WATERFALL;
  const drop = STREAM_LEVEL - WATER_LEVEL;
- const wet = WET_STONE; // piedra mojada, más oscura
- // Bloques de cantos biselados, como el resto de rocas (props/rockModel.js);
- // los secos, con musgo arriba.
+ const wet = WET_STONE;
  const stone = (seed, position, scale, colors) =>
   createBlock(((seed * 0.137) % 1 + 1) % 1 + 0.01, { shape: ROCK_SHAPES[Math.abs(seed) % ROCK_SHAPES.length], moss: colors ? 0 : 1, stone: colors ?? BLUESTONE, position: [position[0], position[1] - 0.25 * scale[1], position[2]], scale: scale.map((v) => v * 1.12), rotation: [0, seed * 2.1, (seed % 3 - 1) * 0.12] });
  const pieces = [];
- // Pared del fondo, en escalones que avanzan hacia abajo.
  for (let i = 0; i < 5; i++) {
   const t = i / 4;
   pieces.push(stone(i + 1, [x + (i % 2 ? 0.25 : -0.2), STREAM_LEVEL - 0.5 - drop * t * 0.9, z - 0.95 + t * 0.9], [1.75 - t * 0.25, 0.75, 0.75], wet));
  }
- // Columnas laterales que estrechan la caída, más altas arriba.
  for (const side of [-1, 1]) {
   for (let i = 0; i < 4; i++) {
    const t = i / 3;
    pieces.push(stone(10 + i + side, [x + side * (1.75 + (i % 2) * 0.3), STREAM_LEVEL - 0.2 - drop * t * 0.92, z - 0.5 + t * 1.3], [0.85 + (i % 2) * 0.25, 0.9, 0.85]));
   }
-  // Labio: dos piedras que sujetan el arroyo antes de saltar.
   pieces.push(stone(30 + side, [x + side * 1.5, STREAM_LEVEL + 0.12, z - 1.0], [0.6, 0.42, 0.7]));
  }
- // Piedra que parte el agua en lo alto y bloques donde rompe abajo.
  pieces.push(stone(41, [x + 0.35, STREAM_LEVEL - 0.05, z - 0.55], [0.34, 0.3, 0.4], wet));
  pieces.push(stone(42, [x - 1.25, WATER_LEVEL + 0.05, z + 1.2], [0.62, 0.42, 0.6], wet), stone(43, [x + 1.35, WATER_LEVEL + 0.02, z + 1.35], [0.5, 0.36, 0.55], wet), stone(44, [x + 0.15, WATER_LEVEL - 0.05, z + 0.75], [0.42, 0.3, 0.4], wet));
  return merge(pieces);
 }
 
-const PILLOWS = 14; // almohadas de espuma en la base
+const PILLOWS = 14;
 const DROPS = 46;
 const MIST = 12;
 
@@ -129,7 +107,6 @@ export function Waterfall() {
  const helper = useMemo(() => new THREE.Object3D(), []);
  const rocks = useMemo(createRocks, []);
  const rockMaterial = useMemo(() => lambert(), []);
- // Espuma con volumen: bultos blancos facetados que suben y bajan a destiempo.
  const pillows = useMemo(() => {
   const geometry = new THREE.IcosahedronGeometry(1, 0);
   const seeds = new Float32Array(PILLOWS).map((_, i) => i * 1.93 + 0.4);
@@ -169,12 +146,10 @@ export function Waterfall() {
 
  const parts = useMemo(() => {
   const list = [];
-  // Arroyo sobre la meseta, del manantial al borde, dentro de su cauce.
   const curve = new THREE.CatmullRomCurve3(STREAM.map(([x, z]) => new THREE.Vector3(x, STREAM_LEVEL, z)));
   const stream = ribbon(curve.getPoints(44), 2.3);
   list.push({ ...stream, material: flowMaterial({ speed: 0.42, length: stream.length, width: 2.3 }) });
 
-  // Cascada: sale del borde y cae en parábola hasta el estanque.
   const { x, z, top, width } = WATERFALL;
   const drop = STREAM_LEVEL - WATER_LEVEL;
   SHEETS.forEach(([shift, share, forward, speed, white], i) => {
@@ -203,7 +178,6 @@ export function Waterfall() {
  const baseZ = WATERFALL.z + 1.45;
  useFrame(({ camera }, rawDelta) => {
   const dt = Math.min(rawDelta, 0.05);
-  // Gotas que saltan del pie de la cascada.
   spray.forEach((drop, i) => {
    drop.life += dt * 1.1;
    if (drop.life > 1) {
@@ -220,7 +194,6 @@ export function Waterfall() {
   });
   drops.current.instanceMatrix.needsUpdate = true;
 
-  // Bruma: nubecillas que suben, se abren y se deshacen.
   const dim = 1 - current.glow * 0.55;
   puffs.forEach((puff, i) => {
    puff.life += dt * 0.22;
@@ -237,7 +210,6 @@ export function Waterfall() {
    sprite.material.opacity = Math.sin(t * Math.PI) * 0.3 * dim;
   });
 
-  // (Los anillos que se abren sobre el estanque los dibuja el propio agua: Water.jsx.)
  });
 
  return (
@@ -257,7 +229,6 @@ export function Waterfall() {
      <meshBasicMaterial map={glow} color="#eaf6ff" transparent opacity={0} depthWrite={false} fog={false} />
     </mesh>
    ))}
-   {/* Manantial del que nace el arroyo: una poza entre piedras. */}
    <mesh position={[STREAM[0][0], STREAM_LEVEL, STREAM[0][1]]} rotation-x={-Math.PI / 2} material={parts[0].material}>
     <circleGeometry args={[2.1, 12]} />
    </mesh>

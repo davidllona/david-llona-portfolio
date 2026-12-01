@@ -1,8 +1,5 @@
 import * as THREE from "three";
 
-// Iconos de las tres vías de contacto, dibujados aquí mismo: reconocibles pero
-// propios. Eran de la casita de contacto del mundo 1; desde el objetivo 27 los
-// llevan los terminales de la antena de The Cosmic Lab.
 function icon(draw, background) {
  const canvas = document.createElement("canvas");
  canvas.width = canvas.height = 256;
@@ -37,7 +34,6 @@ export const CONTACT_ICONS = {
   }, "#2867b2"),
  GitHub: () =>
   icon((ctx) => {
-   // Cabeza de gato con sus orejas: la silueta que todo el mundo reconoce.
    ctx.fillStyle = "#f4f1ea";
    ctx.beginPath();
    ctx.arc(128, 132, 74, 0, Math.PI * 2);

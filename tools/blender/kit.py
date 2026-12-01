@@ -1,13 +1,3 @@
-# Kit de modelado de los edificios del Planeta 1, para Blender en modo consola.
-#
-# Todo se escribe en las coordenadas del juego (x a la derecha, y arriba, z hacia
-# quien mira la fachada) y en metros. Cada pieza es una primitiva con sus aristas
-# biseladas, pintada en los colores de vértice (degradado vertical y un matiz
-# por cara) y añadida a una única malla. El resultado se exporta a GLB sin
-# materiales ni normales: el juego le pone su material facetado.
-#
-# Además de la malla se exportan «anclas» (vacíos con nombre): dónde van las
-# piezas que el juego monta aparte (cristales con luz, captura, rótulo, humo).
 import math
 import random
 
@@ -15,7 +5,6 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
-# Juego (x, y, z) -> Blender (x, -z, y).
 TO_BLENDER = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 TO_GAME = TO_BLENDER.inverted()
 
@@ -53,7 +42,6 @@ class Model:
         self.random = random.Random(seed)
         self.count = 0
 
-    # ── Colocación ────────────────────────────────────────────────────────
     @staticmethod
     def _rotation(rotation):
         """Giro como (rx, ry, rz) en radianes o como matriz ya compuesta."""
@@ -100,7 +88,6 @@ class Model:
         if width > 0:
             bmesh.ops.bevel(part, geom=list(part.edges), offset=width, offset_type="OFFSET", segments=segments, profile=0.5, affect="EDGES", clamp_overlap=True)
 
-    # ── Primitivas (tamaños en coordenadas del juego: ancho x, alto y, fondo z) ──
     def box(self, size, position, color, *, rotation=(0, 0, 0), bevel=0.03, vary=0.05, taper=1.0, jitter=0, segments=1):
         """Caja biselada. `taper`: cuánto se estrecha arriba (1 = nada)."""
         w, h, d = size
@@ -158,12 +145,10 @@ class Model:
         bmesh.ops.recalc_face_normals(part, faces=part.faces)
         self._add(part, color, vary, position, rotation, scale)
 
-    # ── Anclas ────────────────────────────────────────────────────────────
     def anchor(self, name, position, *, rotation=(0, 0, 0), size=(1, 1, 1)):
         """Vacío con nombre. `size` se guarda en su escala (ancho, alto, fondo)."""
         self.anchors.append((name, position, rotation, size))
 
-    # ── Salida ────────────────────────────────────────────────────────────
     def ground_shade(self, amount=0.16, height=0.7):
         """Oscurece lo que queda cerca del suelo, como si le llegara menos luz."""
         layer = self.bm.loops.layers.float_color["Color"]
@@ -185,8 +170,6 @@ class Model:
         bpy.context.scene.collection.objects.link(obj)
         for name, position, rotation, size in self.anchors:
             empty = bpy.data.objects.new(name, None)
-            # Las anclas guardan su orientación en ejes del juego: la conversión
-            # de ejes la hace el exportador para todo el archivo.
             rot = Model._rotation(rotation)
             empty.matrix_world = TO_BLENDER @ Matrix.Translation(position) @ rot @ Matrix.Diagonal((*size, 1)) @ TO_GAME
             bpy.context.scene.collection.objects.link(empty)

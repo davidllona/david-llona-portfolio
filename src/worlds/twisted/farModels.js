@@ -3,13 +3,8 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { blade, blob, merge, piece, randomFrom, tube } from "../living/kit/geometry";
 import { BARK, IRON, ROOF, STONE, WALL, WARM } from "./models";
 
-// Modelos de la tierra lejana (ver farland.js): los mismos motivos de la isla
-// —sauce, copa ancha, árbol en espiral, casita de tejado puntiagudo,
-// farolillo— reducidos a lo que se lee desde la órbita. Cien triángulos, no mil:
-// se ven a más de cien metros y hay cientos de copias.
 const FOLIAGE = { low: "#9d97ad", high: "#e6e1ef" };
 
-// Une unas piezas apagadas con otras que emiten luz: estas llevan `lit` = 1.
 function withLit(solid, lit) {
  const a = merge(solid), b = merge(lit);
  a.setAttribute("lit", new THREE.BufferAttribute(new Float32Array(a.attributes.position.count), 1));
@@ -21,7 +16,6 @@ function withLit(solid, lit) {
  return whole;
 }
 
-// Sauce: tronco torcido, una copa chata y una corona de tiras que cuelgan.
 export function createFarWillow() {
  const random = randomFrom(0.731);
  const parts = [
@@ -36,7 +30,6 @@ export function createFarWillow() {
  return merge(parts);
 }
 
-// Copa ancha: tronco y una seta de hojas, más oscura por debajo.
 export function createFarBroad() {
  return merge([
   piece(tube([[0, 0, 0], [-0.2, 1.4, 0.1], [0.1, 3.0, 0], [0, 4.2, 0]], (t) => 0.4 * (1 - t) + 0.14, { sides: 5, segments: 4 }), { bottom: BARK.dark, top: BARK.mid }),
@@ -46,7 +39,6 @@ export function createFarBroad() {
  ]);
 }
 
-// Espiral: un tubo enroscado alrededor de un cono, acabado en rizo.
 export function createFarSpiral() {
  const coil = [];
  for (let k = 0; k <= 16; k++) {
@@ -62,8 +54,6 @@ export function createFarSpiral() {
  ]);
 }
 
-// Casita: paredes de piedra, tejado de pizarra alto y vencido, chimenea y una
-// ventana encendida en cada cara (desde la órbita siempre se ve alguna).
 export function createFarHouse() {
  const window = (x, z, turn) => piece(new THREE.PlaneGeometry(0.62, 0.9), { color: WARM, position: [x, 1.25, z], rotation: [0, turn, 0] });
  return withLit(
@@ -76,7 +66,6 @@ export function createFarHouse() {
  );
 }
 
-// Farolillo: un poste de hierro y su luz.
 export function createFarLantern() {
  return withLit(
   [piece(new THREE.CylinderGeometry(0.05, 0.08, 1.9, 4).translate(0, 0.95, 0), { color: IRON }), piece(new THREE.ConeGeometry(0.3, 0.22, 4), { color: IRON, position: [0, 2.3, 0] })],

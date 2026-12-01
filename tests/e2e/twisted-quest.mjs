@@ -1,10 +1,3 @@
-// El juego de The Twisted Moon («arranca el reloj y conóceme»): al llegar el
-// reloj de la torre está parado y hay cuatro engranajes, uno ante cada parada.
-// Se recorren las cuatro (E abre su panel; al cerrarlo, se gana el engranaje),
-// se sube a la torre, se arranca el reloj (secuencia, campanadas, esferas
-// encendidas) y se abre «Mi recorrido». Después, el observatorio. El progreso
-// se guarda en la visita. Abre directamente en ese mundo (?world=twisted, solo en desarrollo).
-//   node tests/e2e/twisted-quest.mjs
 import { open, check, wait } from "./common.mjs";
 import { aboutText } from "../../src/content/about.js";
 import { TALE_CARDS } from "../../src/content/cards.js";
@@ -14,7 +7,6 @@ import { QUEST_STOPS, TELESCOPE, TOWER_DOOR } from "../../src/worlds/twisted/lay
 const t = await open({ query: "?world=twisted" });
 await t.enter();
 await wait(800);
-// Desde aquí se cuentan los pipelines que el renderer crea: jugando no debe compilarse nada.
 await t.evaluate(() => {
  const pipelines = window.__world.renderer._pipelines;
  window.__hot = [];
@@ -38,7 +30,6 @@ const modal = () =>
   if (!card) return null;
   return {
    eyebrow: card.querySelector(".modal__eyebrow")?.textContent ?? null,
-   // (El cartel colgante: la línea manuscrita bajo el título, el engranaje atornillado y el botón.)
    subtitle: card.querySelector(".colgante__subtitle")?.textContent ?? null,
    gear: card.querySelector(".colgante__gear text")?.textContent ?? null,
    next: card.querySelector(".modal__guide")?.textContent.trim() ?? null,
@@ -56,7 +47,6 @@ const close = async () => {
  await wait(700);
 };
 
-// ── Al llegar: reloj parado ─────────────────────────────────────────────────
 let state = await clock();
 const stoppedAngle = ((10 + 10 / 60) / 12) * Math.PI * 2;
 check(!state.running && state.level < 0.01 && state.cogs === 0, `al llegar el reloj está parado: esferas a media luz y ningún engranaje en la fachada (nivel ${state.level.toFixed(2)})`);
@@ -66,7 +56,6 @@ check(Math.abs((await clock()).minuteAngle - state.minuteAngle) < 1e-6, "y no se
 check((await counter()) === `${CLOCK.counter} 0/4`, `el contador, junto a los logros: «${await counter()}»`);
 check((await gearsSeen()) === 4, `hay cuatro engranajes a la vista, uno ante cada parada (${await gearsSeen()})`);
 
-// Lo que hay en las paradas (bloque D2): cada una, su detalle.
 const props = await t.evaluate(() => {
  const names = {};
  window.__world.scene.traverse((node) => node.name && (names[node.name] = (names[node.name] ?? 0) + 1));
@@ -77,14 +66,12 @@ check(expected.every((name) => props.names[name] === 1), `cada parada tiene su d
 check(props.stops.notes === 0 && props.stops.lantern < 0.01 && props.stops.scope < 0.01, "al llegar las notas están revueltas, el farolillo de papel apagado y el telescopio sin usar");
 check(props.stops.photo ? props.names["foto de Woody"] === 1 : props.names["silueta de Woody"] === 1, props.stops.photo ? "el marco lleva la foto de Woody (public/img/woody.jpg)" : "no hay public/img/woody.jpg: el marco lleva una silueta (y no se pide el archivo)");
 
-// Sin engranajes, la puerta de la torre no arranca nada.
 await t.put(TOWER_DOOR.x, TOWER_DOOR.z + 0.4, { settle: 1200 });
 check((await t.hint()) === CLOCK.doorMissing(0, 4), `la puerta de la torre avisa: «${await t.hint()}»`);
 await t.page.keyboard.press("KeyE");
 await wait(600);
 check((await t.toasts()).includes(CLOCK.missing(4)) && !(await clock()).running && !(await modal()), `sin engranajes no arranca: «${(await t.toasts()).join(" · ")}»`);
 
-// ── Las cuatro paradas ──────────────────────────────────────────────────────
 let have = 0;
 for (const id of STOP_ORDER) {
  const spot = QUEST_STOPS[id], text = STOPS[id];
@@ -105,7 +92,6 @@ for (const id of STOP_ORDER) {
  if (id === "alquimista") check((await t.evaluate(() => window.__world.stops.notes)) > 0.99, "al usarla, las notas del tablón han volado y están ordenadas en columnas");
  if (id === "invernadero") check((await t.evaluate(() => window.__world.stops.lantern)) > 0.9, "al usarla, el farolillo de papel se ha encendido");
  if (id === "casita") {
-  // Woody se va a su hueco, junto a la cama, y se tumba.
   await wait(7500);
   const dog = await t.woody();
   const hollow = await t.evaluate(() => window.__world.woody.post);
@@ -114,18 +100,15 @@ for (const id of STOP_ORDER) {
 }
 await wait(900);
 check((await gearsSeen()) === 0, `los engranajes recogidos ya no flotan ante las paradas (${await gearsSeen()})`);
-// Volver a una parada no da otro.
 await t.put(QUEST_STOPS.casita.x, QUEST_STOPS.casita.z, { settle: 900 });
 await t.page.keyboard.press("KeyE");
 await t.page.waitForSelector(".modal__card", { timeout: 5000 }).catch(() => {});
 await close();
 check((await t.evaluate(() => window.__world.quest.count())) === 4, "repetir una parada no suma engranajes");
-// El progreso queda guardado en la visita.
 const saved = await t.evaluate(() => JSON.parse(window.sessionStorage.getItem("luna-reloj") ?? "null"));
 check(saved?.gears?.length === 4 && saved.running === false, `el progreso se guarda en la visita: ${saved?.gears?.join(", ")}`);
 check((await t.evaluate(() => JSON.parse(window.localStorage.getItem("planeta-logros") ?? "{}").unlocked?.["cuatro-engranajes"])) > 0, "logro «Cuatro engranajes» conseguido");
 
-// ── Arrancar el reloj ───────────────────────────────────────────────────────
 const chimes = () => t.evaluate(() => window.__world.audio.sampled.campanada ?? 0);
 const rung = await chimes();
 await t.put(TOWER_DOOR.x, TOWER_DOOR.z + 0.4, { settle: 1200 });
@@ -152,7 +135,6 @@ await close();
 check((await t.hint()) === CLOCK.doorRunning, `después, la puerta abre «${await t.hint()}» cuando se quiera`);
 check((await t.evaluate(() => JSON.parse(window.sessionStorage.getItem("luna-reloj")).running)) === true, "y queda guardado que el reloj anda");
 
-// ── El observatorio: el final ───────────────────────────────────────────────
 await t.put(TELESCOPE.x, TELESCOPE.z, { settle: 1400 });
 const lastHint = await t.hint();
 await t.page.keyboard.press("KeyE");
@@ -164,7 +146,6 @@ check(lastHint === FUTURE.hint && card?.title === FUTURE.title && card.text.join
 check(card?.voyage && !card.voyage.disabled && !card.soon && card.voyage.text === FUTURE.go, `el botón del final ya funciona: «${card?.voyage?.text}»`);
 await close();
 
-// El panel «Sobre mí» del menú reúne todos los textos, sin pasear.
 await t.evaluate(() => window.__world.section("Sobre mí"));
 await wait(600);
 const about = await t.evaluate(() => {
@@ -180,7 +161,6 @@ await wait(500);
 const hot = await t.evaluate(() => [...new Set(window.__hot)]);
 check(hot.length === 0, `0 pipelines en caliente en todo el juego${hot.length ? ": " + hot.join(", ") : ""}`);
 
-// ── Al volver a entrar en la misma visita, sigue como estaba ────────────────
 await t.page.reload({ waitUntil: "load" });
 await t.page.waitForFunction(() => !document.querySelector("#loader"), { timeout: 90000 });
 await t.page.waitForFunction(() => { const enter = document.querySelector(".overlay__enter"); return !enter || !enter.disabled; }, { timeout: 90000 });
@@ -188,7 +168,6 @@ await t.enter();
 await wait(1500);
 state = await clock();
 check(state.running && state.level > 0.99 && state.cogs === 4 && (await counter()) === `${CLOCK.counter} 4/4` && (await gearsSeen()) === 0, `tras recargar en la misma visita el reloj sigue en marcha y el contador en «${await counter()}»`);
-// Y si el almacenamiento falla, no se rompe nada.
 const safe = await t.evaluate(() => {
  const original = Storage.prototype.setItem;
  Storage.prototype.setItem = () => { throw new Error("almacenamiento lleno"); };
@@ -204,7 +183,6 @@ const safe = await t.evaluate(() => {
 });
 check(safe.got === true && safe.count === 1, `con el almacenamiento roto el juego sigue (en memoria): ${JSON.stringify(safe)}`);
 
-// ── El botón del observatorio lleva de verdad a The Cosmic Lab (objetivo 24) ──
 await t.put(TELESCOPE.x, TELESCOPE.z, { settle: 1400 });
 await t.page.keyboard.press("KeyE");
 await t.page.waitForSelector(".modal__voyage", { timeout: 9000 }).catch(() => {});

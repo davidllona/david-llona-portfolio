@@ -1,10 +1,5 @@
-// Geometría del planeta en que se cierra el mundo al subir con la nave (ver
-// experience/environment/bend.js): 32 m de radio, con el eje en la plataforma.
-// Lo que queda lejos del eje se define sobre la esfera —distancias de verdad,
-// medidas sobre el planeta— y no sobre el plano, que allí se encoge al curvarse.
-// (Sin dependencias: lo leen también las pruebas, sin navegador.)
 export const RADIUS = 32;
-export const REACH = Math.PI * RADIUS; // m del eje al antípoda, sobre el suelo
+export const REACH = Math.PI * RADIUS;
 export const TAU = Math.PI * 2;
 
 export const smooth = (edge0, edge1, value) => {
@@ -12,7 +7,6 @@ export const smooth = (edge0, edge1, value) => {
  return t * t * (3 - 2 * t);
 };
 
-// Punto del plano → punto de la esfera (centro en el origen, polo en +Y).
 export function onSphere(x, z, out = [0, 0, 0]) {
  const flat = Math.hypot(x, z), d = Math.min(flat, REACH), a = d / RADIUS, s = flat > 1e-6 ? (Math.sin(a) * RADIUS) / flat : 0;
  out[0] = x * s;
@@ -20,14 +14,11 @@ export function onSphere(x, z, out = [0, 0, 0]) {
  out[2] = z * s;
  return out;
 }
-// Cuánto hay que ensanchar algo a `d` metros del eje, de través, para que al curvarse el mundo
-// (`curve` = 1 / radio de ese momento) conserve su ancho. Con tope: junto al antípoda se dispara.
 export const stretch = (d, curve = 1 / RADIUS) => {
  const a = Math.min(d, REACH) * curve;
  return a < 1e-3 ? 1 : Math.min(5, a / Math.max(Math.sin(a), 0.02));
 };
 
-// Ruido suave y repetible, en tres dimensiones (sobre la esfera no hay costuras).
 export function noise3(x, y, z) {
  const hash = (ix, iy, iz) => {
   const v = Math.sin(ix * 127.1 + iy * 311.7 + iz * 74.7) * 43758.5453;
@@ -40,10 +31,8 @@ export function noise3(x, y, z) {
  const face = (iz) => row(y0, iz) * (1 - sy) + row(y0 + 1, iz) * sy;
  return face(z0) * (1 - sz) + face(z0 + 1) * sz;
 }
-// El mismo ruido en un punto de la esfera, a la escala dada.
 export const noiseAt = (p, scale, shift = 0) => noise3(p[0] * scale + shift, p[1] * scale - shift * 0.7, p[2] * scale + shift * 1.3);
 
-// Generador aleatorio con semilla: el mundo sale igual en cada visita.
 export function createRandom(seed) {
  let state = seed;
  return () => {

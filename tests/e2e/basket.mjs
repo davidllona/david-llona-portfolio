@@ -1,7 +1,3 @@
-// Baloncesto: tiro en suspensión (salto, medidor, pronto, perfecto y tarde),
-// racha, aro que cede, los dos defensas, valla y puerta. Guarda capturas de la
-// pista de día y de noche.
-//   node tests/e2e/basket.mjs [carpeta]
 import fs from "node:fs";
 import { open, check, wait } from "./common.mjs";
 
@@ -36,7 +32,6 @@ const RIM_X = BASKET.hoop.x - 0.62;
 const spot = (back = 4.6, side = 0, settle = 300) => t.put(RIM_X - back, BASKET.hoop.z + side, { withWoody: false, settle });
 const defenders = (on) => t.evaluate((on) => { const c = window.__world.court; c.blocker.active = c.marker.active = on; }, on);
 const between = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-// Mantiene la E y la suelta cuando el salto llega a `until` (−1 al despegar, 0 arriba, +1 al caer).
 const jumpShot = async (until) => {
  await page.keyboard.down("KeyE");
  await t.evaluate((until) => new Promise((resolve) => {
@@ -52,10 +47,8 @@ const jumpShot = async (until) => {
  await wait(80);
 };
 
-// Los defensas, fuera de momento: primero se mide el tiro solo.
 await defenders(false);
 
-// 1. Con el balón, cerca: la indicación dice qué hacer.
 await t.put(BASKET.ballStand.x + 0.9, BASKET.ballStand.z + 0.6, { withWoody: false, settle: 500 });
 await page.keyboard.press("KeyE");
 await wait(300);
@@ -63,7 +56,6 @@ check((await state()).mode === "held", "se coge el balón");
 await spot();
 check(/mant[eé]n.*salto/i.test((await t.hint()) ?? ""), `con el balón, junto a la canasta: "${await t.hint()}"`);
 
-// 2. Mantener pulsado: se agacha, salta con el balón y sale el medidor. Soltar arriba: tiro perfecto, y entra.
 const jumps = (await state()).played.jump ?? 0;
 await page.keyboard.down("KeyE");
 await wait(90);
@@ -92,7 +84,6 @@ const scored = await state();
 check(scored.score === before.score + 1, `el tiro perfecto entra (canastas +${scored.score - before.score})`);
 check(landed.grounded && scored.pose === null, `después cae y el gesto termina (clip ${scored.clip})`);
 
-// 3. Pronto: corto. Tarde: largo. En su punto: canasta. Dos seguidas: racha.
 const tryShot = async (timing) => {
  await grab();
  await spot();
@@ -114,7 +105,6 @@ check(again.scored === 1 && again.streak === 2, `dos seguidas: racha de ${again.
 const broken = await tryShot(-0.85);
 check(broken.streak === 0, "al fallar, la racha vuelve a cero");
 check(((await state()).played["ball-net"] ?? 0) >= 2, `la red suena al entrar (${(await state()).played["ball-net"]} veces)`);
-// Desde lejos también entra el perfecto (la parábola llega).
 await grab();
 await spot(8.5, 2.5);
 const far = await state();
@@ -122,13 +112,11 @@ await t.evaluate(() => window.__world.court.shoot(0));
 await wait(3000);
 check((await state()).score === far.score + 1, "un tiro perfecto desde 9 m también entra");
 
-// 4. El aro cede con el golpe y vuelve a su sitio.
 await grab();
 await spot(3);
 const bend = await t.evaluate(async () => {
  const w = window.__world, c = w.court, b = w.ball;
  c.shoot(0);
- // Un balonazo al borde de delante del aro, desde arriba.
  b.position.set(c.RIM.x - 0.37, c.RIM.y + 1, c.RIM.z);
  b.velocity.set(0, -5, 0);
  let most = 0;
@@ -141,15 +129,13 @@ const bend = await t.evaluate(async () => {
 check(bend.most > 0.02 && Math.abs(bend.rest) < 0.01, `el aro cede al darle el balón (${(bend.most * 57.3).toFixed(1)}°) y se queda quieto después (${(bend.rest * 57.3).toFixed(2)}°)`);
 check(((await state()).played["ball-rim"] ?? 0) > 0, "y suena");
 
-// 5. El defensa del aro tapona un tiro tenso.
 await defenders(true);
 await grab();
 await spot(4.6);
-await wait(1300); // (el defensa vuelve a ponerse delante)
+await wait(1300);
 await t.evaluate(() => {
  const w = window.__world, c = w.court, b = w.ball;
  c.shoot(0);
- // Un tiro raso, directo al defensa del aro.
  b.velocity.set((c.blocker.x - b.position.x) / 0.5, 1.2, (c.blocker.z - b.position.z) / 0.5);
  c.marker.active = false;
 });
@@ -169,14 +155,12 @@ const jump = await t.evaluate(async () => {
 });
 check(jump > 0.6, `y salta (${jump.toFixed(2)} m)`);
 
-// 6. El segundo defensa: se pone entre el jugador con balón y el aro, y le sigue con retraso.
 await grab();
 await spot(7, -2, 2600);
 const set = await state();
 const ideal = (s) => { const dx = RIM_X - s.px, dz = BASKET.hoop.z - s.pz, d = Math.hypot(dx, dz); return { x: s.px + (dx / d) * 1.45, z: s.pz + (dz / d) * 1.45 }; };
 check(between(set.marker, ideal(set)) < 0.4, `con el balón, el segundo defensa se pone entre el jugador y el aro (a ${between(set.marker, ideal(set)).toFixed(2)} m de su sitio)`);
 await shot("defensas");
-// El jugador se va a otro lado: al principio el defensa se queda atrás; luego llega.
 await spot(6, 3, 350);
 const behind = await state();
 let closest = 9, apart = 9;
@@ -188,7 +172,6 @@ for (let i = 0; i < 12; i++) {
 }
 const caught = await state();
 check(between(behind.marker, ideal(behind)) > 2 && between(caught.marker, ideal(caught)) < 0.5, `le sigue con retraso: a los 0,35 s le faltan ${between(behind.marker, ideal(behind)).toFixed(1)} m; a los 2,7 s ya está (${between(caught.marker, ideal(caught)).toFixed(2)} m)`);
-// Pegado al aro, los tres caben: ni se pisan los defensas ni se echan encima del jugador.
 await spot(2.6, 0.3, 300);
 for (let i = 0; i < 12; i++) {
  await wait(200);
@@ -197,7 +180,6 @@ for (let i = 0; i < 12; i++) {
  apart = Math.min(apart, between(s.marker, s.guard));
 }
 check(apart > 0.85 && closest > 0.75, `los defensas no se pisan (mínimo ${apart.toFixed(2)} m entre ellos) ni se echan encima del jugador (${closest.toFixed(2)} m)`);
-// No se le atraviesa andando.
 await spot(7, 0, 2400);
 let through = 9;
 await page.keyboard.down("KeyD");
@@ -208,7 +190,6 @@ for (let i = 0; i < 9; i++) {
 }
 await page.keyboard.up("KeyD");
 check(through > 0.75, `y andando contra él tampoco se le atraviesa (mínimo ${through.toFixed(2)} m)`);
-// Tirando pegado a él, salta a taponar; soltando arriba, el balón le pasa por encima.
 await grab();
 await spot(6.5, 0, 2400);
 const close = await state();
@@ -225,13 +206,11 @@ await wait(1700);
 const over = await state();
 check(leap > 0.5, `tirando a ${between(close.marker, { x: close.px, z: close.pz }).toFixed(1)} m de él, salta a taponar (${leap.toFixed(2)} m)`);
 check(over.score === close.score + 1 || !(await t.toasts()).some((text) => /tap[oó]n/i.test(text)), `soltando arriba, el balón le pasa por encima (canastas +${over.score - close.score})`);
-// Sin balón, vuelve a su sitio junto a la zona.
 await t.evaluate(() => window.__world.court.home());
 await wait(3200);
 const home = await state();
 check(Math.abs(home.marker.x - (RIM_X - 4.4)) < 0.3 && Math.abs(home.marker.z - (BASKET.hoop.z + 2.6)) < 0.3, "sin balón en juego, el segundo defensa vuelve a su sitio");
 
-// 7. El balón rebota en la valla y no se sale, ni por la puerta.
 await defenders(false);
 const fenced = async (vx, vz, name) => {
  await t.evaluate((vx, vz, cx, cz) => { const b = window.__world.ball; b.mode = "free"; b.live = false; b.position.set(cx, 1.5, cz); b.velocity.set(vx, 3, vz); }, vx, vz, BASKET.center.x, BASKET.center.z);
@@ -252,7 +231,6 @@ await t.evaluate((x, z0, cz) => { const b = window.__world.ball; b.mode = "free"
 await wait(1500);
 check((await state()).z > FENCE.z0, "y tampoco se sale por la puerta");
 
-// 8. La puerta se abre al acercarse y deja pasar; por la valla no se pasa.
 const door = () => t.evaluate(() => { let turn = 0; window.__world.scene.traverse((o) => o.name === "puerta de la pista" && (turn = o.rotation.y)); return turn; });
 await t.put(FENCE.gate.x, FENCE.z0 - 6, { withWoody: false, settle: 900 });
 const shut = await door();
@@ -266,12 +244,10 @@ await t.put(FENCE.gate.x + 5, FENCE.z0 - 1.6, { withWoody: false, settle: 300 })
 await t.hold("KeyS", 1500);
 check((await t.pos()).z < FENCE.z0, `por la valla no se pasa (z ${(await t.pos()).z})`);
 
-// 9. Si se queda parado lejos, el balón vuelve solo.
 await t.evaluate((x, z) => { const b = window.__world.ball; b.mode = "free"; b.position.set(x, 0.2, z); b.velocity.set(0, 0, 0); b.idle = 6.5; }, FENCE.x0 + 1.5, FENCE.z1 - 1.5);
 await t.put(BASKET.hoop.x - 2, BASKET.hoop.z - 3, { withWoody: false, settle: 1500 });
 check((await state()).mode === "stand", "el balón parado lejos vuelve a su soporte");
 
-// Capturas de la pista entera, de día y de noche.
 await defenders(true);
 await t.put(BASKET.center.x + 1, BASKET.center.z + 2, { withWoody: false, settle: 800 });
 await shot("pista-dia");

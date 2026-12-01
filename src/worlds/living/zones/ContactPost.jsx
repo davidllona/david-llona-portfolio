@@ -12,12 +12,6 @@ import { CONTACT, height } from "../layout";
 import { SignFace } from "../props/Signpost";
 import { createRock } from "../props/rockModel";
 
-// Donde estaba la casita de contacto (objetivo 27, bloque C): el contacto se ha
-// ido a The Cosmic Lab, al final del recorrido. Queda un poste indicador de
-// madera, «CONTACTO» y, debajo, una flecha «THE COSMIC LAB →». Con la E abre su
-// cartel: ofrece el viaje y enseña el correo (y los perfiles) sin tener que ir.
-// Alrededor, unas flores y piedras: el claro no se queda vacío.
-
 const POST = CONTACT.post;
 const BOARD = { width: 1.9, height: 0.62, y: 2.05 };
 const ARROW = { width: 1.72, height: 0.52, y: 1.32, x: 0.12 };
@@ -27,9 +21,7 @@ function createPost() {
   piece(limb(0.1, 0.075, 2.55, 6), { bottom: WOOD.dark, top: WOOD.mid, vary: 0.08 }),
   piece(new THREE.CylinderGeometry(0.2, 0.27, 0.22, 6), { bottom: ROCK.dark, top: ROCK.light, position: [0, 0.11, 0] }),
   piece(new THREE.ConeGeometry(0.11, 0.16, 6), { color: WOOD.dark, position: [0, 2.6, 0] }),
-  // Tablón de arriba, con su marco.
   piece(new THREE.BoxGeometry(BOARD.width + 0.12, BOARD.height + 0.12, 0.08), { color: WOOD.dark, vary: 0.05, position: [0, BOARD.y, 0.07] }),
-  // La flecha: tabla con la punta hacia la derecha (hacia donde queda la nave).
   piece(new THREE.BoxGeometry(ARROW.width, ARROW.height + 0.1, 0.07), { color: WOOD.dark, vary: 0.05, position: [ARROW.x, ARROW.y, 0.07] }),
   piece(new THREE.CylinderGeometry(0, (ARROW.height + 0.1) / 2 / Math.cos(Math.PI / 6), 0.07, 3), { color: WOOD.dark, position: [ARROW.x + ARROW.width / 2 + 0.16, ARROW.y, 0.07], rotation: [Math.PI / 2, 0, -Math.PI / 2] }),
  ]);
@@ -47,7 +39,6 @@ export function ContactPost() {
   },
   [models],
  );
- // Flores y piedras alrededor del poste, colocadas a mano.
  const items = useMemo(() => {
   const at = (dx, dz) => [POST.x + dx, height(POST.x + dx, POST.z + dz) + 0.02, POST.z + dz];
   return {

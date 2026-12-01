@@ -1,16 +1,8 @@
-// Woody, tres minutos de recorrido por todas las zonas. El astronauta va con
-// piloto automático (teclas de verdad) por caminos, cuestas, puente, pistas,
-// entre casas, vadeando el río y saltando un cortado. Se graba a Woody 20
-// veces por segundo y se cuenta cada fallo visto:
-//   flota o se hunde · dentro de un obstáculo · salta de sitio a la vista ·
-//   corre en el sitio · atascado · perdido · patina.
-//   node tests/e2e/woody-tour.mjs [segundos]     (por defecto 180)
 import { open, check, wait, out } from "./common.mjs";
 import { living } from "../../src/worlds/living/layout.js";
 import { distanceTo } from "../../src/worlds/collision.js";
 
 const SECONDS = Number(process.argv[2] ?? 180);
-// [x, z, correr, nota]
 const TOUR = [
  [-5.2, 0.3, 0, "cruce oeste"], [-19, 0.4, 1, "plaza de proyectos"], [-22.3, -4.6, 0, "junto al pozo"], [-26.8, -4.8, 0, "rodeando el pozo"], [-24.5, -6.3, 0, "entre el pozo y el tablón"],
  [-18, -5.5, 0, "entre las casas"], [-17.5, 0.5, 0, "plaza"], [-24.5, 5, 0, "jardín del laboratorio"], [-21.8, 8.6, 0, "entre los tótems"], [-12, 2, 1, "hierba"],
@@ -22,8 +14,6 @@ const TOUR = [
  [-17, 16.5, 0, "fútbol"], [-23, 23, 1, "campo de fútbol"], [-12, 12, 0, "senda sur"], [-9, 33, 1, "colina sur"], [-4, 40.2, 0, "playa"], [0, 19, 1, "vuelta"], [0, 7.5, 0, "cohete"],
 ];
 
-// Aviso si algún tramo del recorrido cruza terreno vedado u obstáculos en línea recta
-// (el piloto resbala por los obstáculos, pero no rodea paredes).
 if (process.argv.includes("tramos")) {
  let from = [0, 7.5];
  for (const [x, z, , note] of TOUR) {
@@ -44,7 +34,6 @@ const t = await open();
 const { page } = t;
 await t.enter();
 
-// Grabadora dentro de la página.
 await t.evaluate(() => {
  const w = window.__world;
  w.tape = [];
@@ -66,7 +55,6 @@ await t.evaluate(() => {
  requestAnimationFrame(tick);
 });
 
-// Piloto automático: pulsa hacia el punto, en ocho direcciones.
 const held = new Set();
 const press = async (want) => {
  for (const key of [...held]) if (!want.has(key)) (await page.keyboard.up(key), held.delete(key));
@@ -102,7 +90,6 @@ tour: for (let lap = 0; ; lap++) {
   }
   legs.push({ note, arrived, seconds: elapsed() - from, at: arrived ? null : (await t.evaluate(() => [window.__world.player.position.x, window.__world.player.position.z])).map((v) => v.toFixed(1)).join(", ") });
   if (!arrived) {
-   // El astronauta no llegó: se anota y se le coloca allí (Woody tendrá que buscarlo).
    await press(new Set());
    await t.put(x, z, { withWoody: false, settle: 300 });
   }
@@ -111,12 +98,10 @@ tour: for (let lap = 0; ; lap++) {
 await press(new Set());
 const tape = await t.evaluate(() => { const tape = window.__world.tape; window.__world.tape = null; return tape; });
 
-// ── Fallos ───────────────────────────────────────────────────────────────────
 const t0 = tape[0].t;
 const at = (f) => `${((f.t - t0) / 1000).toFixed(1)} s en (${f.x.toFixed(1)}, ${f.z.toFixed(1)})`;
 const NATURAL = { Woody_Walk: 0.7, Woody_Trot: 1.775, Woody_Run: 4.375 };
 const faults = { "flota o se hunde": [], "dentro de un obstáculo": [], "salta de sitio a la vista": [], "corre en el sitio": [], atascado: [], perdido: [], patina: [] };
-// Agrupa fotogramas seguidos que cumplen `bad` en episodios de al menos `min` s.
 const episodes = (bad, min, describe) => {
  const list = [];
  let from = null;
@@ -131,7 +116,6 @@ const episodes = (bad, min, describe) => {
  return list;
 };
 const seconds = (part) => ((part[part.length - 1].t - part[0].t) / 1000).toFixed(1);
-// (En el agua nada: va a flote, 45 cm bajo la superficie como mucho.)
 const floor = (f) => Math.max(f.ground, living.waterLevel - 0.45);
 faults["flota o se hunde"] = episodes((f) => !f.hidden && Math.abs(f.y - floor(f)) > 0.1, 0.1, (part) => `${at(part[0])}: ${(Math.max(...part.map((f) => Math.abs(f.y - floor(f)))) * 100).toFixed(0)} cm durante ${seconds(part)} s`);
 faults["dentro de un obstáculo"] = episodes((f) => !f.hidden && living.colliders.some((c) => c !== living.shipCollider && distanceTo(c, f.x, f.z) < c.r + 0.36 - 0.15), 0.1, (part) => `${at(part[0])} durante ${seconds(part)} s`);
@@ -142,15 +126,13 @@ for (let i = 1; i < tape.length; i++) {
  if (a.hidden || b.hidden) continue;
  const jump = Math.hypot(b.x - a.x, b.z - a.z);
  if (jump > 2.5) {
-  // (Un salto que lo causa la propia prueba al colocar al astronauta no cuenta: Woody no se mueve con él.)
   relocations += 1;
   moves.push(`${at(a)} → (${b.x.toFixed(1)}, ${b.z.toFixed(1)}), astronauta en (${b.px.toFixed(1)}, ${b.pz.toFixed(1)}) a ${Math.hypot(a.x - a.px, a.z - a.pz).toFixed(1)} m`);
   if (a.seen || b.seen) faults["salta de sitio a la vista"].push(`${at(b)}: ${jump.toFixed(1)} m, ${a.seen ? "estaba" : "no estaba"} en pantalla y ${b.seen ? "aparece" : "no aparece"} en ella`);
  }
 }
-// Corre en el sitio: clip de andar, trotar o correr sin avanzar.
 for (let i = 0; i + 12 < tape.length; i++) {
- const part = tape.slice(i, i + 12); // 0,6 s
+ const part = tape.slice(i, i + 12);
  if (!part.every((f) => NATURAL[f.clip] && !f.hidden)) continue;
  const moved = Math.hypot(part[11].x - part[0].x, part[11].z - part[0].z);
  const meant = part.reduce((s, f) => s + NATURAL[f.clip] * f.rate, 0) / 12 * ((part[11].t - part[0].t) / 1000);

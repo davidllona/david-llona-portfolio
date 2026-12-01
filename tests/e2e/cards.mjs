@@ -1,9 +1,3 @@
-// Las cartas (objetivo 26): cada una es un objeto de su mundo —cartel de madera,
-// cartel colgante, máquina del laboratorio— sobre un mismo componente.
-// Comprueba lo común (velo sin emborronar, crece desde el objeto, una sola X,
-// E y Esc cierran, foco atrapado, móvil, «reducir movimiento», interfaz
-// retirada) y lo propio de cada objeto, contra las medidas de las maquetas.
-//   node tests/e2e/cards.mjs
 import { open, check, wait } from "./common.mjs";
 import { TALE_CARDS } from "../../src/content/cards.js";
 import { CONTACT_LINKS, EMAIL, signalCard } from "../../src/content/contact.js";
@@ -16,7 +10,6 @@ import { ANTENNA, CORE, MACHINES } from "../../src/worlds/cosmic/layout.js";
 
 const project = PROJECTS[0];
 const HOUSE = [PROJECT_CABINS[0].x + 0.4, PROJECT_CABINS[0].z + 3.4];
-// Lo común de la carta abierta.
 const read = (t) =>
  t.evaluate(() => {
   const modal = document.querySelector(".modal"), card = document.querySelector(".modal__card");
@@ -66,7 +59,6 @@ const close = async (t) => {
 };
 const near = (value, target, slack = 0.6) => value !== null && Math.abs(value - target) <= slack;
 
-// ── Mundo 1 · cartel de madera ──────────────────────────────────────────────
 let t = await open();
 await t.enter();
 await useIt(t, HOUSE);
@@ -83,18 +75,15 @@ check(near(card.turns.paperTop, -4.5) && near(card.turns.paperBottom, 3.8) && si
 check(sign.image === project.images[0] && sign.sketch === 1, "arriba, la captura que el proyecto ya tiene; abajo, sin segunda imagen, su boceto dibujado");
 check((await fontReady(t, '1em "Titan One"')) && card.font === "Titan One" && sign.badge === project.year && sign.tags.join() === project.tags.join(), `título en ${card.font}, placa del año (${sign.badge}) y etiquetas como plaquitas (${sign.tags.join(", ")})`);
 check(card.buttons.length === 1 && /^Ver proyecto/i.test(card.buttons[0]) && sign.href === project.link && !/Código|Mi papel/.test(sign.words) && !card.pending, "un solo botón, «Ver proyecto», con su enlace real; sin «Código», sin «Mi papel» (no hay dato) y sin ningún «[PENDIENTE]»");
-// Foco atrapado: con Tab no se sale del cartel.
 let inside = true;
 for (let i = 0; i < 5; i++) {
  await t.page.keyboard.press("Tab");
  inside &&= await t.evaluate(() => document.querySelector(".modal__card").contains(document.activeElement));
 }
 check(inside, "con Tab el foco no sale de la carta");
-// Con dos imágenes, los dos papeles llevan foto.
 await t.evaluate(() => window.__world.card({ images: ["/images/projects/configurador-alfombras.png", "/images/projects/aio.png"] }));
 await wait(400);
 check((await count(t, ".cartel__paper img")) === 2 && (await count(t, ".cartel__paper svg.marker")) === 0, "con dos imágenes en el contenido, los dos papeles las enseñan (sin tocar el componente)");
-// La E cierra (y esa pulsación no vuelve a abrirla); Esc también.
 await t.page.keyboard.press("KeyE");
 await wait(900);
 check((await count(t, ".modal")) === 0 && (await t.evaluate(() => Number(getComputedStyle(document.querySelector(".quick")).opacity))) > 0.5, "la E cierra la carta, no la reabre, y vuelve el menú");
@@ -103,12 +92,10 @@ await t.page.waitForSelector(".modal__card", { timeout: 12000 }).catch(() => {})
 await wait(700);
 await close(t);
 check((await count(t, ".modal")) === 0 && (await count(t, ".overlay--hidden")) === 1, "Esc también la cierra (y no pausa el juego)");
-// CV y Contacto: el mismo cartel, sin imágenes.
 await useIt(t, [CV_KIOSK.x, CV_KIOSK.z + 1]);
 const cv = await read(t);
 check(cv?.object === "cartel" && (await count(t, ".cartel__paper")) === 0 && cv.closes === 1 && !cv.pending, `el CV usa el mismo cartel, sin imágenes («${cv?.title}»)`);
 await close(t);
-// (Desde el objetivo 27 el contacto vive en The Cosmic Lab; aquí se abre desde el menú.)
 await t.evaluate(() => window.__world.section("Contacto"));
 await t.page.waitForSelector(".modal__card", { timeout: 6000 }).catch(() => {});
 await wait(700);
@@ -116,7 +103,6 @@ const contact = await read(t);
 const links = await t.evaluate(() => [...document.querySelectorAll(".cartel__links a")].map((one) => one.getAttribute("href")));
 check(contact?.object === "cartel" && (await count(t, ".cartel__paper")) === 0 && contact.text.join() === EMAIL && links.join() === CONTACT_LINKS.filter((one) => !one.href.startsWith("mailto:")).map((one) => one.href).join() && contact.buttons.length === 1, `Contacto, también: el correo, sus enlaces (${links.length}) y un solo botón («${contact?.buttons[0]}»)`);
 await close(t);
-// El aviso de viaje del menú, igual: el cartel de este mundo.
 await t.evaluate(() => window.__world.section("Sobre mí"));
 await wait(900);
 const offer = await read(t);
@@ -124,7 +110,6 @@ check(offer?.object === "cartel" && offer.buttons.length === 1 && /Twisted Moon/
 await close(t);
 await t.done();
 
-// ── Móvil y «reducir movimiento» ────────────────────────────────────────────
 t = await open({ viewport: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, mobile: true });
 await t.page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
 await t.enter();
@@ -135,7 +120,6 @@ check(card?.mobile && card.wide > 0.88 && card.fits && column === "column" && ca
 check(card.animated === "none", "con «reducir movimiento» la carta aparece en su sitio, sin animación");
 await t.done();
 
-// ── Mundo 2 · cartel colgante ───────────────────────────────────────────────
 t = await open({ query: "?world=twisted" });
 await t.enter();
 await useIt(t, [QUEST_STOPS.casita.x, QUEST_STOPS.casita.z]);
@@ -151,18 +135,15 @@ check(near(woody.turns.polaroidTop, -6) && near(woody.turns.polaroidBottom, 5) &
 check(board.captions.join("|") === TALE_CARDS.casita.captions.join("|") && board.captionFont === "Caveat" && board.subtitle === TALE_CARDS.casita.subtitle, `con su nota manuscrita en ${board.captionFont} («${board.captions.join("», «")}») y el subtítulo «${board.subtitle}»`);
 check((await fontReady(t, '1em "Mystery Quest"')) && woody.font === "Mystery Quest" && /polygon/.test(board.paper) && board.note === STOPS.casita.paragraphs.at(-1) && board.noteFont === "Caveat", `el texto, en una hoja de bordes rotos: título en ${woody.font} y la última frase manuscrita`);
 check(board.gear === "3/4" && board.closeAt < 0.04 && woody.buttons.length === 1 && woody.buttons[0] === CLOCK.next && board.button === "rgb(255, 194, 74)", `el engranaje de la parada («${board.gear}») al lateral, la X arriba en el centro y un botón, «${woody.buttons[0]}», oscuro con letra dorada`);
-// «Siguiente parada»: cierra, se gana el engranaje y Woody echa a andar hacia la que falta.
 await t.page.click(".modal__guide");
 await wait(1500);
 const after = await t.evaluate(() => ({ modal: document.querySelectorAll(".modal").length, gear: window.__world.quest.has("casita"), mode: window.__world.woodyBrain.mode, to: window.__world.woody.guideTo }));
 check(after.modal === 0 && after.gear && after.mode === "guide" && /^luna-/.test(after.to ?? ""), `«Siguiente parada» cierra la carta, se gana el engranaje y Woody guía a la siguiente (${after.to})`);
 await t.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyG" })));
-// La casa sobre tronco (la historia): el mismo cartel, sin engranaje.
 await useIt(t, [STORY_DOOR.x, STORY_DOOR.z], 1400);
 const story = await read(t);
 check(story?.object === "colgante" && (await count(t, ".colgante__gear")) === 0 && (await count(t, ".colgante__polaroid")) === 2 && story.buttons.length === 1, `la casa sobre tronco, sin engranaje («${story?.title}»)`);
 await close(t);
-// «Mi recorrido», en la torre: la línea de tiempo dibujada a mano sobre la hoja.
 await t.evaluate(() => { const q = window.__world.quest; ["alquimista", "casa-arbol", "casita", "invernadero"].forEach((id) => q.collect(id)); q.start(); });
 await useIt(t, [TOWER_DOOR.x, TOWER_DOOR.z], 1600);
 const tower = await read(t);
@@ -171,7 +152,6 @@ check(tower?.object === "colgante" && tower.title === TIMELINE.title && line.ite
 await close(t);
 await t.done();
 
-// ── Mundo 2 en móvil ────────────────────────────────────────────────────────
 t = await open({ viewport: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, mobile: true, query: "?world=twisted" });
 await t.enter();
 await useIt(t, [QUEST_STOPS.casita.x, QUEST_STOPS.casita.z]);
@@ -180,7 +160,6 @@ const layout = await t.evaluate(() => { const card = document.querySelector(".mo
 check(small?.mobile && small.fits && layout.hook && !layout.arm && layout.row && layout.below, "en móvil: el brazo de hierro se reduce a un gancho, las polaroids arriba en fila y la hoja de papel debajo");
 await t.done();
 
-// ── Mundo 3 · máquina del laboratorio ───────────────────────────────────────
 t = await open({ query: "?world=cosmic" });
 await t.enter();
 await t.evaluate(() => window.__world.lab.quest.switchOn("dosia"));
@@ -196,7 +175,6 @@ check(/radial-gradient/.test(parts.screen) && /repeating-linear-gradient/.test(p
 check(parts.sketches === 2 && parts.video === 0 && parts.media === 0, "sin capturas, la interfaz esbozada en líneas; no hay vídeo ni se ha descargado ninguno");
 check((await fontReady(t, '700 1em "Fredoka"')) && machine.font === "Fredoka" && parts.status === "Publicada" && parts.tone === "rgb(216, 255, 106)" && parts.tagline === "rgb(255, 159, 224)" && /ENERGÍA ENVIADA AL NÚCLEO · 1\/5/i.test(parts.energy ?? ""), `etiqueta «${parts.status}» en lima, título en ${machine.font}, subtítulo rosa y «${parts.energy}»`);
 check(machine.closes === 1 && parts.close === "rgb(255, 122, 217)" && machine.buttons.length === 0 && !machine.pending, "X redonda con borde rosa; publicada pero sin enlace: no sale «Abrir la app» (ni ningún «[PENDIENTE]»)");
-// Con enlace, sí sale; y «En construcción», en ámbar y sin botón.
 await t.evaluate(() => window.__world.card({ link: "https://example.com/" }));
 await wait(300);
 const linked = await read(t);
@@ -205,7 +183,6 @@ await wait(300);
 const building = await t.evaluate(() => ({ status: document.querySelector(".maquina__status").textContent.trim(), tone: getComputedStyle(document.querySelector(".maquina__status")).backgroundColor, buttons: document.querySelectorAll(".modal__link").length }));
 check(linked.buttons.length === 1 && /^Abrir la app/.test(linked.buttons[0]) && building.status === "En construcción" && building.tone === "rgb(255, 185, 56)" && building.buttons === 0, `con enlace sale «${linked.buttons[0]}»; «${building.status}», en ámbar y sin botón`);
 await close(t);
-// El núcleo y la antena: la misma máquina, sin móviles.
 await useIt(t, [CORE.x, CORE.z + CORE.r + 1.1]);
 const core = await read(t);
 check(core?.object === "maquina" && core.title === LAB.corePanel.title && (await count(t, ".maquina__phone")) === 0 && core.closes === 1, `el núcleo abre la misma máquina, sin móviles («${core?.title}»)`);
@@ -216,7 +193,6 @@ check(dish?.object === "maquina" && dish.title === signalCard().title && dish.te
 await close(t);
 await t.done();
 
-// ── Mundo 3 en móvil ────────────────────────────────────────────────────────
 t = await open({ viewport: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, mobile: true, query: "?world=cosmic" });
 await t.enter();
 await t.evaluate(() => window.__world.lab.quest.switchOn("dosia"));

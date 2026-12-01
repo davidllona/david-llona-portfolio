@@ -1,29 +1,18 @@
-// La cabeza de Woody (objetivo 27, B5): mientras se juega con el balón, la
-// mirada no da sacudidas. Se graba en cada fotograma, durante 10 s de juego,
-// el giro de la cabeza respecto al cuerpo (lo que añade la mirada) y el rumbo
-// de la cabeza en el mundo, en dos partidas: el reto de fútbol (Woody mira el
-// balón, que sale disparado en cada chut) y el concurso de triples (Woody, en
-// la banda, mira el aro mientras el astronauta tira).
-// Comprueba: ningún salto brusco entre fotogramas, giro por debajo del máximo
-// por segundo, y el ángulo respecto al cuerpo dentro de su límite.
-//   node tests/e2e/mirada.mjs [etiqueta]
 import fs from "node:fs";
 import { check, open, out, wait } from "./common.mjs";
 import { TRIPLES_SIGN } from "../../src/worlds/living/layout.js";
 
 const tag = process.argv[2] ?? "ahora";
-const LIMIT = { speed: 3.2, step: 0.12, aside: 1.15, world: 0.5 }; // rad/s, rad por fotograma, rad, rad por fotograma
+const LIMIT = { speed: 3.2, step: 0.12, aside: 1.15, world: 0.5 };
 
 const t = await open({ viewport: { width: 1280, height: 800 }, query: "?marcador=local" });
 const { page, evaluate } = t;
 await t.enter();
 
-// Graba, en cada fotograma: tiempo, giro de la mirada (respecto al cuerpo) y rumbo de la cabeza en el mundo.
 const record = () =>
  evaluate(() => {
   const w = window.__world;
   const THREE = w.THREE;
-  // La cabeza de Woody (la del esqueleto con cola) y su hocico: de una al otro, hacia dónde mira.
   let head = null, mouth = null;
   w.scene.traverse((node) => {
    if (!node.isSkinnedMesh || !node.skeleton.bones.some((b) => b.name === "tail1")) return;
@@ -36,10 +25,8 @@ const record = () =>
   const tick = () => {
    head.getWorldPosition(a);
    mouth.getWorldPosition(b);
-   // (Con el hocico muy inclinado —olfateando el suelo, celebrando— el rumbo no dice nada: se apunta como nulo.)
    const flat = Math.hypot(b.x - a.x, b.z - a.z) / a.distanceTo(b);
-   // Rumbo de la cabeza respecto al cuerpo (el giro del cuerpo al andar no cuenta: es el cuerpo, no la cabeza).
-   const body = (w.woodyBody ? w.woodyBody.rotation.y : w.woody.facing) + Math.PI; // (el frente del modelo es +z y el del juego, −z)
+   const body = (w.woodyBody ? w.woodyBody.rotation.y : w.woody.facing) + Math.PI;
    log.push([performance.now() - start, w.woodyLook ?? 0, flat > 0.7 ? Math.atan2(b.x - a.x, b.z - a.z) - body : null, w.woodyClip()]);
    if (performance.now() - start < 10000) requestAnimationFrame(tick);
   };
@@ -53,12 +40,9 @@ const analyse = async (what) => {
  let speed = 0, step = 0, world = 0, aside = 0, celebration = 0;
  for (let i = 1; i < log.length; i++) {
   const dt = Math.max(1e-3, (log[i][0] - log[i - 1][0]) / 1000);
-  // (La mirada se aplica en el cuello y en la cabeza: el giro total es el doble de `woodyLook`.)
   const d = Math.abs(log[i][1] - log[i - 1][1]) * 2;
   step = Math.max(step, d);
   if (dt > 0.008) speed = Math.max(speed, d / dt);
-  // (Las celebraciones giran a Woody entero a propósito y, al acabar la del gol, el
-  // paso a respirar aún da un salto: se cuenta aparte, ver docs/ESTADO.md.)
   const celebrating = /Celebrate/.test(log[i][3]) || /Celebrate/.test(log[i - 1][3]);
   if (celebrating && log[i][2] !== null && log[i - 1][2] !== null) celebration = Math.max(celebration, Math.abs(wrap(log[i][2] - log[i - 1][2])));
   if (!celebrating && log[i][2] !== null && log[i - 1][2] !== null) {
@@ -76,7 +60,6 @@ const analyse = async (what) => {
  return log;
 };
 
-// ── Fútbol: cuatro chuts en 10 s ─────────────────────────────────────────────
 await t.put(-22, 15, { settle: 600 });
 await evaluate(() => window.__world.football.enter());
 await wait(1500);
@@ -92,7 +75,6 @@ await analyse("fútbol");
 await evaluate(() => window.__world.football.exit());
 await wait(800);
 
-// ── Concurso de triples: 10 s tirando ─────────────────────────────────────────
 await t.put(TRIPLES_SIGN.x, TRIPLES_SIGN.z + 1.3, { withWoody: false, settle: 800 });
 await page.keyboard.press("KeyE");
 await page.waitForFunction(() => window.__world.triples.state.phase === "play", { timeout: 8000 });
@@ -101,7 +83,6 @@ const started = Date.now();
 while (Date.now() - started < 10000) {
  const ready = await evaluate(() => window.__world.ball.mode === "held" && !window.__world.ball.empty && !window.__world.player.auto);
  if (ready) {
-  // Un tiro de verdad: mantener, saltar, soltar arriba.
   await page.keyboard.down("KeyE");
   await wait(560);
   await page.keyboard.up("KeyE");

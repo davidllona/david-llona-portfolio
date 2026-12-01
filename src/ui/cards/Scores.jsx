@@ -2,16 +2,9 @@ import { useEffect, useState } from "react";
 import { emit } from "../../experience/state";
 import { checkName, lastName, loadTop, myBest, saveScore } from "../../game/scores";
 
-// Lo que va dentro de los dos carteles del concurso de triples (ver
-// content/triples.jsx): el formulario para guardar la puntuación con nombre y
-// la lista del top 10. Los dos usan la capa de puntuaciones (game/scores.js),
-// que decide si va a Firestore o se queda en el navegador.
-
 const points = (score) => (score === 1 ? "1 punto" : `${score} puntos`);
-// Lo ya enviado en esta visita, por partida: un envío por partida, aunque se cierre y se reabra el cartel.
 const sent = new Map();
 
-// Guardar es opcional: el cartel se puede cerrar sin más.
 export function ScoreForm({ score, game }) {
  const [name, setName] = useState(lastName);
  const [state, setState] = useState(() => sent.get(game) ?? { phase: "idle", message: "", error: false });
@@ -82,7 +75,6 @@ export function ScoreForm({ score, game }) {
  );
 }
 
-// El top 10 y el mejor resultado del visitante. Se pide al abrirse el cartel.
 export function TopTen() {
  const [top, setTop] = useState(null);
  useEffect(() => {

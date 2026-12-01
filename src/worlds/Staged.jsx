@@ -1,14 +1,7 @@
 import { Children, useEffect, useRef, useState } from "react";
 
-// Monta a sus hijos de uno en uno, cediendo el turno al navegador entre cada
-// cual: construir el planeta de golpe bloquea el hilo principal cientos de ms
-// seguidos. Se puede anidar (un <Staged> dentro de otro): entre todos montan
-// una sola pieza cada vez, y `onDone` avisa cuando no queda nada por montar en
-// ninguno.
 const queue = { pending: 0, turns: [], taken: false };
 
-// Cede el turno sin esperar al siguiente fotograma (detrás de la pantalla de
-// carga no se dibuja nada que haya que dejar pasar).
 function later(work) {
  let live = true;
  const channel = new MessageChannel();
@@ -17,8 +10,6 @@ function later(work) {
  return () => (live = false);
 }
 
-// Un único turno para todos: el siguiente no empieza hasta que quien lo tiene
-// ha terminado de montar su pieza (`release`).
 function pump() {
  if (queue.taken || !queue.turns.length) return;
  queue.taken = true;
@@ -41,7 +32,6 @@ function request(turn) {
  };
 }
 
-// Trabajo previo al montaje que también cuenta como pendiente. Devuelve cómo darlo por hecho.
 export function busy() {
  queue.pending += 1;
  let open = true;
@@ -51,7 +41,6 @@ export function busy() {
  };
 }
 
-// Lo mismo que `later`, como promesa.
 export const breathe = () => new Promise((resolve) => later(resolve));
 
 export function Staged({ children, onDone }) {
@@ -61,7 +50,6 @@ export function Staged({ children, onDone }) {
  const holding = useRef(false);
  const mounted = count >= parts.length;
  useEffect(() => {
-  // La pieza pedida en el turno anterior ya está montada: pasa el turno.
   if (holding.current) {
    holding.current = false;
    release();
@@ -83,7 +71,6 @@ export function Staged({ children, onDone }) {
   },
   [],
  );
- // Los hijos recién montados se apuntan en este mismo ciclo: se mira después.
  useEffect(() => {
   if (!mounted || !onDone || idle) return undefined;
   let cancel;
@@ -96,7 +83,6 @@ export function Staged({ children, onDone }) {
  }, [mounted, onDone, idle]);
  useEffect(() => {
   if (idle) onDone?.();
-  // `onDone` no cambia durante la vida del componente.
   // eslint-disable-next-line react-hooks/exhaustive-deps
  }, [idle]);
  return parts.slice(0, count);

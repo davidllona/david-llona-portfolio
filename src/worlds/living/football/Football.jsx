@@ -15,7 +15,6 @@ import { PITCH } from "../layout";
 import { createModelMaterial, preloadModel, useModel } from "../buildings/useModel";
 import { BALL_RADIUS, GOAL, MODES, SWEET, TARGET_PLANE, TURF, createMatch, enter, leave, netBulge, preview, release, setAim, setKeeper, startCharge, startMode, strike, toggleWall, update } from "./match";
 
-// Estela del balón: cuántas marcas, y el color de un tiro con mucho efecto.
 const TRAIL = 26;
 const TRAIL_CURL = new THREE.Color("#ff9a3a");
 const trailHelper = new THREE.Object3D();
@@ -23,26 +22,16 @@ const trailColor = new THREE.Color();
 import { football } from "./shared";
 import { fontReady } from "../../../ui/fonts";
 
-// Fútbol jugable: lo que se ve y se toca del partido que lleva match.js.
-// Acercarse y pulsar E entra en el juego: el astronauta se coloca tras el
-// balón, la cámara se pone a su espalda mirando a la portería, se apunta con
-// el ratón (o el dedo), se carga manteniendo pulsado y se suelta para chutar.
-
 const TROPHY = { x: PITCH.x0 + 6.2, z: PITCH.z0 - 1.9 };
 const TROPHY_PLAQUE = "ESPAÑA · CAMPEONA DEL MUNDO · 2010 · 2026";
 preloadModel("trofeo");
-// El marcador de madera: detrás de la línea de fondo, a la derecha de la
-// portería según se chuta, bajo y girado hacia el lanzador. Es el único
-// marcador. (Sitio y tamaño elegidos para que quepa entero en pantalla desde
-// todos los puntos de tiro; los botones del juego van a la izquierda.)
 const BOARD = { x: GOAL.x - 1.2, z: GOAL.z - 3.85, turn: Math.PI / 2 - 0.3, scale: 1.15, y: 1.3 };
-const PREVIEW = 18; // puntos de la trayectoria prevista
+const PREVIEW = 18;
 const KEEPER_X = GOAL.x + 0.5;
 
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 const lathe = (points, sides = 10) => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), sides);
 
-// Balón: blanco con parches oscuros repartidos, dibujado en un lienzo.
 function createBallTexture() {
  const canvas = document.createElement("canvas");
  canvas.width = 256;
@@ -68,8 +57,6 @@ function createBallTexture() {
  return texture;
 }
 
-// Maniquí de entrenamiento: base, cuerpo torneado y cabeza; el portero lleva
-// además los brazos en alto con guantes.
 function createDummy({ shirt, arms = false }) {
  const dark = `#${new THREE.Color(shirt).multiplyScalar(0.7).getHexString()}`;
  const pieces = [
@@ -100,8 +87,6 @@ function createGoalFrame() {
  ]);
 }
 
-
-// Vitrina: peana de piedra, zócalo de madera, cuatro montantes y tejadillo.
 function createShowcase() {
  return merge(
   [
@@ -111,7 +96,6 @@ function createShowcase() {
    ...[-0.6, 0.6].flatMap((x) => [-0.4, 0.4].map((z) => piece(box(0.07, 1.25, 0.07), { color: WOOD.dark, position: [x, 1.62, z] }))),
    piece(box(1.5, 0.1, 1.12), { bottom: WOOD.dark, top: WOOD.mid, position: [0, 2.29, 0] }),
    piece(new THREE.ConeGeometry(0.98, 0.42, 4), { bottom: "#7d4a30", top: "#a9683f", vary: 0.06, position: [0, 2.54, 0], rotation: [0, Math.PI / 4, 0], scale: [1, 1, 0.74] }),
-   // Cojín sobre el que descansa el trofeo.
    piece(box(0.6, 0.07, 0.5), { bottom: "#7a2f3a", top: "#b8475a", position: [0, 1.035, 0] }),
   ],
   { ground: 0.1, groundHeight: 0.5 },
@@ -147,10 +131,6 @@ function createScoreboard() {
   fitText(ctx, MODES[mode].name.toUpperCase(), { width: 768 - 100, max: 62, min: 40, lines: 1, font: (px) => `800 ${px}px ${FONT}`, where: "marcador del fútbol" });
   ctx.fillText(MODES[mode].name.toUpperCase(), 384, 56);
   const cells = [["INTENTOS", stats.attempts], ["GOLES", stats.goals], ["PUNTOS", stats.score], [MODES[mode].time ? "TIEMPO" : "QUEDAN", MODES[mode].time ? `${Math.ceil(stats.time)}s` : MODES[mode].shots ? stats.left : "—"]];
-  // Dos filas de dos casillas: el rótulo a la izquierda y su número a la
-  // derecha, con letra grande (el marcador se lee desde 10–15 m). Los cuatro
-  // rótulos van con la misma letra: la mayor con la que el más largo
-  // («INTENTOS») y el número más ancho caben enteros en su casilla.
   const cell = 384, pad = 26;
   const fits = (size) => {
    let widest = 0;
@@ -183,14 +163,12 @@ function createScoreboard() {
    if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
    ctx.fillText(String(value), left + cell - pad * 2, y);
   });
-  // Separador entre las dos columnas.
   ctx.fillStyle = "rgba(227, 201, 163, 0.25)";
   ctx.fillRect(382, 112, 3, 212);
   ctx.textAlign = "center";
   ctx.fillStyle = "#ffb26a";
   ctx.font = `700 46px ${FONT}`;
   ctx.fillText(stats.last ? `Último: ${stats.last}` : "Apunta, carga y suelta", 384, 392, 720);
-  // Lo que enseña, para las pruebas: textos, y si algo se sale de su casilla.
   board.shown = { title: MODES[mode].name.toUpperCase(), cells: cells.map(([label, value]) => [label, String(value)]), last: stats.last, labelSize: size, widest, room: cell - pad * 2 };
   texture.needsUpdate = true;
  };
@@ -234,7 +212,6 @@ export function Football() {
   [],
  );
  const score = useMemo(createScoreboard, []);
- // Red: los cuatro paños en una sola malla de líneas.
  const net = useMemo(() => {
   const total = match.net.reduce((sum, panel) => sum + panel.count, 0);
   const geometry = new THREE.BufferGeometry();
@@ -255,7 +232,7 @@ export function Football() {
  useEffect(() => {
   football.match = match;
   score.draw(match.mode, match.stats);
-  if (import.meta.env.DEV) window.__world.football = { trail, match, enter: () => enterGame(), exit: () => exitGame(), release: (shot) => kick(shot), startMode: (mode) => startMode(match, mode), toggleWall: () => toggleWall(match), setKeeper: (on, skill) => setKeeper(match, on, skill), netBulge: () => netBulge(match), GOAL, board: () => score.board.shown, boardCorners: () => BOARD_CORNERS.map(([x, y]) => boardMesh.current.localToWorld(new THREE.Vector3(x, y, 0)).toArray()) }; // para las pruebas automáticas
+  if (import.meta.env.DEV) window.__world.football = { trail, match, enter: () => enterGame(), exit: () => exitGame(), release: (shot) => kick(shot), startMode: (mode) => startMode(match, mode), toggleWall: () => toggleWall(match), setKeeper: (on, skill) => setKeeper(match, on, skill), netBulge: () => netBulge(match), GOAL, board: () => score.board.shown, boardCorners: () => BOARD_CORNERS.map(([x, y]) => boardMesh.current.localToWorld(new THREE.Vector3(x, y, 0)).toArray()) };
   return () => {
    football.match = null;
    for (const one of Object.values(models)) one.dispose();
@@ -265,21 +242,18 @@ export function Football() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
  }, []);
 
- // ── Entrar, salir y colocar ────────────────────────────────────────────────
  const placePlayer = () => {
   const { spot, toGoal } = match;
-  // Un paso por detrás del balón y algo a la izquierda: chuta con la derecha.
   player.position.set(spot.x - toGoal.x * 0.85 + toGoal.z * 0.28, TURF, spot.z - toGoal.z * 0.85 - toGoal.x * 0.28);
   player.velocity.set(0, 0, 0);
   player.facing = Math.atan2(-toGoal.x, -toGoal.z);
-  // Woody, a un lado y por detrás: fuera de la trayectoria, mirando el balón.
   woody.post = { x: spot.x - toGoal.x * 2.2 - toGoal.z * 2.4, z: spot.z - toGoal.z * 2.2 + toGoal.x * 2.4, look: match.ball.position };
  };
  const enterGame = (mode) => {
   if (match.active || player.hidden) return;
   releaseMovement();
   player.frozen = true;
-  game.minigame = "football"; // Woody deja los bocadillos para después
+  game.minigame = "football";
   enter(match, mode);
   placePlayer();
   player.act?.("Astro_Football_Prepare", { fade: 0.15 });
@@ -297,7 +271,6 @@ export function Football() {
   emit("sound", { id: "ui-close" });
   emit("football", { type: "exit" });
  };
- // Suelta el chut: el astronauta golpea y el balón sale en el impacto de su pierna.
  const kick = (shot) => {
   if (!release(match, shot)) return false;
   memo.current.charging = false;
@@ -315,7 +288,6 @@ export function Football() {
   enabled: () => !match.active,
   action: () => {
    memo.current.party = 4.5;
-   // Confeti: sale de lo alto de la vitrina y cae revoloteando.
    for (const bit of bits) Object.assign(bit, { x: TROPHY.x + (Math.random() - 0.5) * 0.8, y: 2.6 + Math.random() * 0.4, z: TROPHY.z + (Math.random() - 0.5) * 0.6, vx: (Math.random() - 0.5) * 3.2, vy: 2.5 + Math.random() * 3.5, vz: (Math.random() - 0.5) * 3.2 + 0.8, spin: (Math.random() - 0.5) * 12, turn: Math.random() * 6 });
    emit("sound", { id: "football-trophy", x: TROPHY.x, z: TROPHY.z });
    emit("toast", { text: TROPHY_PLAQUE, at: { x: TROPHY.x, y: 3.4, z: TROPHY.z } });
@@ -323,13 +295,11 @@ export function Football() {
   },
  });
 
- // ── Controles del juego ────────────────────────────────────────────────────
  useEffect(() => {
   const raycaster = new THREE.Raycaster();
   const plane = new THREE.Plane(new THREE.Vector3(1, 0, 0), -GOAL.x);
   const hit = new THREE.Vector3();
   const ndc = new THREE.Vector2();
-  // Lleva el puntero al plano de la portería: ahí se apunta.
   const aimAt = (event) => {
    const rect = canvas.getBoundingClientRect();
    ndc.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
@@ -340,7 +310,6 @@ export function Football() {
   const state = memo.current;
   const onMove = (event) => {
    if (!match.active) return;
-   // Mientras se carga, mover de lado da efecto; si no, se apunta.
    if (state.charging) match.curl = THREE.MathUtils.clamp((event.clientX - state.startX) / 150, -1, 1);
    else if (onScene(event) && (match.phase === "aim" || match.phase === "result")) aimAt(event);
   };
@@ -359,7 +328,6 @@ export function Football() {
   const onKeyDown = (event) => {
    if (!match.active) return;
    if (event.code === "Escape") {
-    // Esc sale del minijuego, no pausa todo el portfolio.
     event.stopImmediatePropagation();
     exitGame();
    } else if (event.code === "Space" && !event.repeat) {
@@ -385,9 +353,7 @@ export function Football() {
    startMode(match, mode);
    placePlayer();
   };
-  // El impacto de la pierna (marca del clip de animación) es el que lanza el balón.
   const onAnim = (event) => event.detail?.who === "astro" && event.detail.name === "kick_impact" && strike(match);
-  // Lo que pide la interfaz (botones del modo, barrera, reiniciar, salir).
   const onCommand = (event) => {
    const { command, mode } = event.detail ?? {};
    if (command === "mode") changeMode(mode);
@@ -410,7 +376,6 @@ export function Football() {
     emit("toast", { text: MODES[match.mode].targets ? `Fin: ${points} puntos` : `Fin: ${goals} de ${attempts} · ${points} puntos`, at: { x: match.spot.x - 2, y: 3, z: match.spot.z } });
    }
   };
-  // Si el jugador se sube a la nave o se pausa todo, el partido se deja.
   window.addEventListener("pointermove", onMove);
   window.addEventListener("pointerdown", onDown);
   window.addEventListener("pointerup", onUp);
@@ -440,7 +405,6 @@ export function Football() {
   update(match, dt);
   const b = match.ball;
 
-  // Balón y su sombra de contacto.
   ball.current.position.copy(b.position);
   spinMesh(ball.current.quaternion, b.spin, dt);
   const high = Math.max(0, b.position.y - BALL_RADIUS - TURF);
@@ -448,15 +412,11 @@ export function Football() {
   shadow.current.scale.setScalar(1 + high * 0.25);
   shadow.current.material.opacity = 0.36 / (1 + high * 1.2);
 
-  // Portero y barrera.
   keeper.current.visible = match.keeper.on;
   keeper.current.position.set(KEEPER_X, match.keeper.y, match.keeper.z);
   keeper.current.rotation.x = match.keeper.lean;
-  // Se estira: el cuerpo se alarga hacia donde va (y se afina un poco).
   keeper.current.scale.set(1 - match.keeper.stretch * 0.06, 1 + match.keeper.stretch * 0.24, 1 - match.keeper.stretch * 0.06);
 
-  // Estela: deja ver la curva del tiro. Blanca si va recto; naranja, y más
-  // larga, cuanto más efecto lleva.
   const flying = match.phase === "flight" && b.velocity.length() > 3;
   const marks = trail.marks;
   trail.clock += dt;
@@ -494,7 +454,6 @@ export function Football() {
    mesh.scale.setScalar(1 - target.flip * 0.4);
   });
 
-  // Red: solo se sube a la GPU mientras se mueve.
   if (match.net.some((panel) => panel.awake > 0)) {
    let offset = 0;
    for (const panel of match.net) {
@@ -504,21 +463,15 @@ export function Football() {
    net.position.needsUpdate = true;
   }
 
-  // Mirilla sobre el plano de la portería.
   const aiming = match.active && (match.phase === "aim" || match.phase === "charge");
   reticle.current.visible = aiming;
   if (aiming) {
    reticle.current.position.set(GOAL.x + 0.12, match.aim.y, match.aim.z);
    reticle.current.scale.setScalar(1 + Math.sin(match.clock * 6) * 0.06 + match.power * 0.25);
   }
-  // El marcador se aparta de la portería cuando se chuta desde el otro lado:
-  // desde allí la red lo taparía. Se desliza, sin saltos.
   const aside = match.active ? Math.max(0, match.spot.z - GOAL.z) : 0;
   boardGroup.current.position.z += (BOARD.z - aside * 0.5 - boardGroup.current.position.z) * Math.min(1, dt * 3);
 
-  // Trayectoria prevista: una hilera de puntos que enseña por dónde irá el
-  // balón con la potencia y el efecto de ahora mismo (al apuntar, con la
-  // potencia justa). Con efecto se ve la curva antes de soltar.
   const dots = aiming ? preview(match, { power: match.phase === "charge" ? Math.max(match.power, 0.12) : SWEET, curl: match.phase === "charge" ? match.curl : 0, y: match.aim.y, z: match.aim.z }, trace, PREVIEW) : 0;
   if (dots > 0 || memo.current.dots > 0) {
    for (let i = 0; i < PREVIEW; i++) {
@@ -532,8 +485,6 @@ export function Football() {
    memo.current.dots = dots;
   }
 
-  // Cámara de lanzamiento: a la espalda del balón, mirando a la portería; en
-  // el vuelo acompaña al balón sin perder la portería.
   if (match.active) {
    const { spot, toGoal } = match;
    const distance = Math.hypot(GOAL.x - spot.x, GOAL.z - spot.z);
@@ -543,17 +494,13 @@ export function Football() {
    focus.z += (THREE.MathUtils.clamp(b.position.z, GOAL.z - 5, GOAL.z + 5) - focus.z) * follow * 0.6;
    focus.y += (Math.min(b.position.y, 3) - focus.y) * follow * 0.5;
    rig.focus = focus;
-   // Unos cinco metros por detrás del balón, sea cual sea la distancia del tiro.
    rig.distance = (4.9 + distance * 0.3) / 10.4;
-   // Algo ladeada, para que el astronauta no tape el balón.
    rig.yaw = Math.atan2(-toGoal.x, -toGoal.z) + 0.27;
    rig.lift = 0.6;
    rig.tilt = 0;
-   // Si algo esconde al jugador (la nave), se acabó el partido.
    if (player.hidden) exitGame();
   }
 
-  // Vitrina: luces y confeti al celebrarlo.
   const state = memo.current;
   state.party = Math.max(0, state.party - dt);
   const glow = Math.min(1, state.party) * (0.75 + Math.sin(match.clock * 9) * 0.25);
@@ -595,13 +542,11 @@ export function Football() {
 
  return (
   <>
-   {/* Portería y red. */}
    <mesh name="portería" userData={{ rests: TURF }} geometry={models.frame} material={models.material} position={[GOAL.x, TURF, GOAL.z]} castShadow />
    <lineSegments ref={netLines} geometry={net.geometry} frustumCulled={false}>
     <lineBasicMaterial color="#ffffff" transparent opacity={0.75} />
    </lineSegments>
 
-   {/* Balón. */}
    <mesh ref={ball} castShadow>
     <sphereGeometry args={[BALL_RADIUS, 20, 14]} />
     <meshLambertMaterial map={models.ballTexture} />
@@ -611,13 +556,11 @@ export function Football() {
     <meshBasicMaterial color="#000000" transparent opacity={0.3} depthWrite={false} />
    </mesh>
 
-   {/* Estela del balón. */}
    <instancedMesh ref={trailMesh} args={[undefined, undefined, TRAIL]} frustumCulled={false}>
     <sphereGeometry args={[1, 8, 6]} />
     <meshBasicMaterial transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} fog={false} />
    </instancedMesh>
 
-   {/* Portero y barrera: maniquíes. */}
    <group ref={keeper} position={[KEEPER_X, 0, GOAL.z]}>
     <mesh geometry={models.keeper} material={models.material} position-y={TURF} castShadow />
    </group>
@@ -625,7 +568,6 @@ export function Football() {
     <mesh key={i} ref={(node) => (wall.current[i] = node)} geometry={models.dummy} material={models.material} visible={false} castShadow />
    ))}
 
-   {/* Dianas del modo de precisión. */}
    {match.targets.map((target, i) => (
     <group key={i} ref={(node) => (targets.current[i] = node)} position={[TARGET_PLANE, target.y, target.z]} visible={false}>
      {[[target.r, "#ff5a4a"], [target.r * 0.66, "#fff6e8"], [target.r * 0.33, "#ff5a4a"]].map(([radius, color], ring) => (
@@ -637,13 +579,11 @@ export function Football() {
     </group>
    ))}
 
-   {/* Trayectoria prevista del tiro. */}
    <instancedMesh ref={path} args={[undefined, undefined, PREVIEW]} frustumCulled={false} renderOrder={19}>
     <sphereGeometry args={[0.055, 8, 6]} />
     <meshBasicMaterial color="#fff3d6" transparent opacity={0.9} depthTest={false} toneMapped={false} fog={false} />
    </instancedMesh>
 
-   {/* Mirilla: dónde se apunta. */}
    <group ref={reticle} visible={false}>
     <mesh rotation-y={Math.PI / 2} renderOrder={20}>
      <ringGeometry args={[0.2, 0.26, 24]} />
@@ -655,20 +595,16 @@ export function Football() {
     </mesh>
    </group>
 
-   {/* Marcador, junto a la portería. */}
    <group ref={boardGroup} name="marcador de fútbol" userData={{ rests: 0, foot: 0.4 }} position={[BOARD.x, 0, BOARD.z]} rotation-y={BOARD.turn} scale={BOARD.scale}>
     <mesh geometry={models.board} material={models.material} castShadow />
-    {/* El tablero va por delante de los postes: antes le tapaban el texto de los lados («I TENTOS», «QUEDA»). */}
     <mesh ref={boardMesh} position={[0, BOARD.y, 0.115]}>
      <planeGeometry args={[2.36, 1.38]} />
      <meshBasicMaterial map={score.texture} toneMapped={false} fog={false} />
     </mesh>
    </group>
 
-   {/* Vitrina del trofeo. */}
    <group name="vitrina del trofeo" userData={{ rests: 0 }} position={[TROPHY.x, 0, TROPHY.z]} {...trophyClick}>
     <mesh geometry={models.showcase} material={models.material} castShadow receiveShadow />
-    {/* El trofeo es el modelo «World Cup Trophy Football» (docs/CREDITOS.md). */}
     <mesh ref={trophy} geometry={cup} material={models.cup} position={[0, 1.07, 0]} scale={0.46} castShadow />
     <mesh position={[0, 0.62, 0.47]}>
      <planeGeometry args={[1.16, 0.29]} />
@@ -687,5 +623,4 @@ export function Football() {
 }
 
 const confettiHelper = new THREE.Object3D();
-// Las cuatro esquinas del tablero del marcador, en su propio plano (para las pruebas).
 const BOARD_CORNERS = [[-1.18, -0.69], [1.18, -0.69], [-1.18, 0.69], [1.18, 0.69]];

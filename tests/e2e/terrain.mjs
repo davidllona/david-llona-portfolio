@@ -1,11 +1,3 @@
-// Objetos mal apoyados. Recorre la escena real y mide todo lo que está marcado
-// como «apoyado» (userData.rests; ver `rests` en experience/Instances.jsx):
-// cada copia de las mallas con instancias (árboles, rocas, flores, farolas,
-// adoquines…) y cada edificio u objeto entero. Compara su base con la altura
-// del terreno bajo su apoyo y avisa de lo que flota y de lo que está hundido.
-//   node tests/e2e/terrain.mjs            comprobación (falla si hay alguno)
-//   node tests/e2e/terrain.mjs lista      imprime además todo lo medido y lo que no se mide
-//   node tests/e2e/terrain.mjs capturas   saca una captura del peor caso de cada grupo
 import { open, check, wait } from "./common.mjs";
 
 const mode = process.argv[2];
@@ -29,7 +21,6 @@ const report = await t.evaluate(() => {
   const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
   return !(material?.transparent && material.opacity === 0) && material?.depthTest !== false;
  };
- // Caja en el mundo de una malla con una matriz dada: [minX, minY, minZ, maxX, maxY, maxZ].
  const boxOf = (mesh, m) => {
   if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
   const { min, max } = mesh.geometry.boundingBox, e = m.elements;
@@ -46,17 +37,11 @@ const report = await t.evaluate(() => {
  };
  const join = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.min(a[2], b[2]), Math.max(a[3], b[3]), Math.max(a[4], b[4]), Math.max(a[5], b[5])];
 
- // `small`: una copia (árbol, roca…): se apoya en su pie, no en toda su caja.
- // `origin`: en una copia, dónde está plantada (su caja puede quedar descentrada).
- // `foot`: radio de apoyo declarado (userData.foot) cuando la caja del objeto
- // es mucho mayor que su base: un poste con brazo, una casa bajo un árbol.
  const measure = (name, rests, box, small, origin, foot, sinks = 0) => {
   const tall = box[4] - box[1], spanX = box[3] - box[0], spanZ = box[5] - box[2];
-  if (tall < 0.01 && spanX < 0.01) return; // copia a escala cero
+  if (tall < 0.01 && spanX < 0.01) return;
   const x = origin ? origin[0] : (box[0] + box[3]) / 2, z = origin ? origin[1] : (box[2] + box[5]) / 2;
   if (Math.hypot(x, z) > 60) return;
-  // Apoyo: en lo pequeño, el centro y un pie corto (lo alto y estrecho apoya
-  // en un punto); en lo grande, una rejilla por toda su planta.
   let reachX = (spanX / 2) * 0.6, reachZ = (spanZ / 2) * 0.6, steps = 1;
   if (small) {
    const foot = tall > 1.5 ? 0.3 : 0.5;
@@ -73,7 +58,6 @@ const report = await t.evaluate(() => {
   let low = Infinity, high = -Infinity, middle = 0;
   for (let i = -steps; i <= steps; i++) {
    for (let k = -steps; k <= steps; k++) {
-    // (El terreno de verdad: lo que hay bajo un puente está bajo el puente.)
     let ground = (world.ground ?? world.height)(x + (i / steps) * reachX, z + (k / steps) * reachZ);
     if (rests === "water") ground = Math.max(ground, world.waterLevel);
     low = Math.min(low, ground);
@@ -81,13 +65,9 @@ const report = await t.evaluate(() => {
     if (i === 0 && k === 0) middle = ground;
    }
   }
-  // Bajo el agua no se ve nada: lo que queda a más de un palmo de profundidad
-  // no cuenta como hueco (una roca del mar se apoya en el agua, no en el fondo).
   const wet = middle < world.waterLevel - 0.05;
   low = Math.max(low, world.waterLevel - 0.3);
   const lift = typeof rests === "number" ? rests : 0;
-  // Lo pequeño se da por hundido según el suelo de su centro (en una cuesta, un
-  // lado siempre entra más); lo grande, según el punto más alto de su planta.
   units.push({ name, x, z, base: box[1], top: box[4], tall, wide: Math.max(spanX, spanZ), low: low + lift, high: (small ? middle : high) + lift, small, sinks, wet, water: world.waterLevel });
  };
 
@@ -115,7 +95,6 @@ const report = await t.evaluate(() => {
   });
   if (box) measure(name, rests, box, false, object.userData.foot ? [object.matrixWorld.elements[12], object.matrixWorld.elements[14]] : null, object.userData.foot);
  });
- // Lo que no se mide: se cuenta, para que no se quede nada sin mirar por descuido.
  scene.traverse((mesh) => {
   if (!solid(mesh) || inUnit.has(mesh)) return;
   let owner = "";
@@ -126,12 +105,6 @@ const report = await t.evaluate(() => {
  return { units, loose: [...loose] };
 });
 
-// Qué es un problema.
-//  · Flota: bajo su base queda un hueco de más de 12 cm en algún punto de su apoyo.
-//  · Hundido: el suelo le llega a más de la mitad de su altura (y más de 30 cm),
-//    o lo cubre entero. Lo que va enterrado a propósito (`sinks`, las rocas que
-//    asoman) puede estarlo un cuarto más de lo previsto.
-//  · Sumergido: una roca con el pie en el agua que no llega a asomar (5 cm).
 const FLOAT = 0.12, SUNK_SHARE = 0.55, SUNK_DEPTH = 0.3;
 const groups = new Map();
 for (const unit of report.units) {
@@ -174,7 +147,6 @@ for (const group of bad) {
 }
 if (mode === "capturas") {
  for (const unit of worst) {
-  // Se mira desde un poco al sur, que es donde está la cámara.
   await t.put(unit.x, unit.z + 2.2, { withWoody: false, settle: 1300 });
   await t.shot(`${unit.kind}-${unit.name.replace(/[^\p{L}\p{N}]+/gu, "-")}`);
  }

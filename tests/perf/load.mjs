@@ -1,7 +1,3 @@
-// Mide la carga de verdad: build de producción (npx vite preview --port 5198),
-// primera visita sin caché. Saca los hitos, las tareas largas del hilo
-// principal y en qué funciones se va la CPU.
-//   node tests/perf/load.mjs [url] [ralentización de CPU, p. ej. 4]
 import puppeteer from "puppeteer-core";
 import { CHROME, GPU_ARGS } from "../chrome.mjs";
 
@@ -24,7 +20,6 @@ await page.evaluateOnNewDocument(() => {
  new PerformanceObserver((list) => list.getEntries().forEach((e) => window.__long.push([Math.round(e.startTime), Math.round(e.duration)]))).observe({ entryTypes: ["longtask"] });
  window.__marks = {};
  const started = performance.now();
- // Hitos visibles: primera pintura con contenido, portada interactiva, cargador retirado.
  const watch = setInterval(() => {
   const now = Math.round(performance.now() - started);
   if (!window.__marks.cargador && document.querySelector("#loader")) window.__marks.cargador = now;
@@ -45,7 +40,6 @@ const total = Date.now() - t0;
 const { profile } = await client.send("Profiler.stop");
 const marks = await page.evaluate(() => ({ marks: window.__marks, long: window.__long, custom: performance.getEntriesByType("mark").map((m) => [m.name, Math.round(m.startTime)]), memory: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, fcp: Math.round(performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? -1) }));
 
-// CPU por función (tiempo propio), agrupada.
 const self = new Map();
 const byId = new Map(profile.nodes.map((n) => [n.id, n]));
 const dt = profile.timeDeltas;

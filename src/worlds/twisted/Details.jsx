@@ -14,8 +14,6 @@ import { glass, pool, solid } from "./materials";
 import { WARM } from "./models";
 import { LANTERN_POST_GLASS, createLanternPost, createPumpkin } from "./plants";
 
-// Detalles sueltos: calabazas sonrientes (pocas), farolillos en los caminos y
-// en los puentes, y el humo de las chimeneas.
 const turnedPoint = ([px, py, pz], item, y) => [item.x + px * Math.cos(item.turn) + pz * Math.sin(item.turn), y + py, item.z - px * Math.sin(item.turn) + pz * Math.cos(item.turn)];
 
 export function Details() {
@@ -30,8 +28,6 @@ export function Details() {
    posts: posts.map((one) => ({ position: [one.x, one.y - 0.03, one.z], rotation: [0, one.turn, 0] })),
    glasses: heads.map((head, i) => ({ position: head, rotation: [0, posts[i].turn, 0] })),
    pumpkins,
-   // Charcos de luz: cada farolillo, el suyo —unos anchos y flojos, otros recogidos y vivos— y uno de
-   // cada cinco, sin charco (un farol a medio gas): que no sean discos iguales.
    pools: [
     ...heads.flatMap((head, i) => {
      const a = (Math.sin(i * 12.9898) * 43758.5453) % 1, b = (Math.sin(i * 78.233) * 43758.5453) % 1;
@@ -44,7 +40,6 @@ export function Details() {
   };
  }, []);
  useEffect(() => {
-  // (Flojos: son farolillos. Más fuertes, teñían de naranja todo lo que tenían cerca, el observatorio entero.)
   const stop = placed.heads.map(([x, y, z]) => addWarmSource({ x, y: y - 0.1, z, power: 0.42, reach: 4.5, flicker: 0.07, color: "#ffa552" }));
   return () => stop.forEach((off) => off());
  }, [placed]);
@@ -70,12 +65,6 @@ export function Details() {
  );
 }
 
-// Humo de chimenea: bocanadas suaves que suben, se abren y se deshacen. Cada
-// bocanada es una mancha de cara a la cámara; el movimiento lo calcula el
-// sombreador (no hay nada que actualizar en cada fotograma salvo la cámara).
-// `sources`: [[x, y, z], …], las bocas de las chimeneas. Con otros ajustes es
-// también la espuma al pie de las cascadas (`color`, `speed`, `rise`, `size`,
-// `opacity`, `puffs`, `additive`).
 export function Smoke({ sources, name = "humo", color = "#a49bd0", speed = 0.13, rise = 3.2, size: big = 1.3, opacity = 0.3, puffs: PUFFS = 7, additive = false, spread = 1 }) {
  const glow = useMemo(() => createGlowTexture(), []);
  const basis = useMemo(() => ({ right: uniform(new THREE.Vector3(1, 0, 0)), up: uniform(new THREE.Vector3(0, 1, 0)) }), []);
@@ -95,7 +84,6 @@ export function Smoke({ sources, name = "humo", color = "#a49bd0", speed = 0.13,
   const one = new MeshBasicNodeMaterial({ map: glow, color, transparent: true, depthWrite: false, ...(additive ? { blending: THREE.AdditiveBlending, toneMapped: false } : {}) });
   one.userData.flat = true;
   const seed = hash(instanceIndex);
-  // Edad de la bocanada (0 al salir, 1 al deshacerse): cada una va desfasada.
   const age = fract(uniforms.uTime.mul(speed).add(seed));
   const drift = vec3(sin(age.mul(5).add(seed.mul(20))).mul(0.35 * spread).add(age.mul(0.9 * spread)), age.mul(rise), sin(age.mul(4).add(seed.mul(9))).mul(0.25 * spread));
   const size = age.mul(big).add(0.35);
@@ -118,8 +106,6 @@ export function Smoke({ sources, name = "humo", color = "#a49bd0", speed = 0.13,
  return <mesh name={name} geometry={geometry} material={material} frustumCulled={false} renderOrder={4} />;
 }
 
-// Gotas que saltan donde bate una cascada: puntos de luz pequeños que salen
-// despedidos, suben y caen (una parábola por gota, calculada en el sombreador).
 export function Drops({ sources, name = "gotas", color = "#a8f4ee", count = 12, reach = 1.1, jump = 0.9, speed = 0.85, size = 0.085 }) {
  const glow = useMemo(() => createGlowTexture(), []);
  const basis = useMemo(() => ({ right: uniform(new THREE.Vector3(1, 0, 0)), up: uniform(new THREE.Vector3(0, 1, 0)) }), []);
@@ -162,10 +148,6 @@ export function Drops({ sources, name = "gotas", color = "#a8f4ee", count = 12, 
  return <mesh name={name} geometry={geometry} material={material} frustumCulled={false} renderOrder={4} />;
 }
 
-// Halos como los de las farolas (manchas de luz de cara a la cámara), pero con
-// la fuerza variable: `power` es un uniforme (todos a la vez: las esferas del
-// reloj) o una lista de { value } (cada uno la suya: los engranajes, que se
-// apagan al recogerlos). Están montados siempre: encenderlos no compila nada.
 export function Glows({ points, name = "brillos", size = 1.4, color = "#ffb060", power, strength = 0.55 }) {
  const glow = useMemo(() => createGlowTexture(), []);
  const basis = useMemo(() => ({ right: uniform(new THREE.Vector3(1, 0, 0)), up: uniform(new THREE.Vector3(0, 1, 0)) }), []);

@@ -1,5 +1,3 @@
-// Abre la página y vuelca lo que salga por consola y las excepciones (para cuando la carga no termina).
-//   node tests/e2e/debug-load.mjs "?world=twisted" [segundos]
 import puppeteer from "puppeteer-core";
 import { CHROME, GPU_ARGS } from "../chrome.mjs";
 import { BASE, wait } from "./common.mjs";

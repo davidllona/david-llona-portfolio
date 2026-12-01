@@ -1,8 +1,3 @@
-# Piezas de oficio con las que se arman los edificios: zócalo de sillares,
-# tejado curvo de tejas, puerta con arco, ventanas con contraventanas,
-# escaparate, rótulo, farol, chimenea… Todas se colocan sobre un «plano de
-# fachada» (Face): su origen, hacia dónde mira y, a partir de ahí, coordenadas
-# locales (x a lo largo del muro, y arriba, z hacia fuera).
 import math
 
 from mathutils import Matrix, Vector
@@ -54,7 +49,6 @@ class Face:
         self.m.anchor(name, self.at(position), rotation=self.rot(rotation), size=size)
 
 
-# ── Zócalo ───────────────────────────────────────────────────────────────────
 def stone_base(m, width, depth, height=0.5, out=0.1, courses=2, centre=(0, 0)):
     """Zócalo de sillares irregulares alrededor de un cuerpo de width × depth."""
     rnd = m.random
@@ -86,7 +80,6 @@ def stone_steps(f, x, width=1.5, rise=0.25, steps=2, tread=0.42, z=0.0):
         f.box((width + grow, rise, tread + (0 if i < steps - 1 else 0.12)), (x, rise * (i + 0.5), z + 0.2 + tread * (steps - 1 - i) + tread / 2), (STONE["mid"], STONE["light"]), bevel=0.05, vary=0.05, jitter=0.006)
 
 
-# ── Tejado ───────────────────────────────────────────────────────────────────
 class CurvedRoof:
     """Tejado a dos aguas con la cumbrera a lo largo de z y faldones que se curvan
     hacia el alero (más empinados arriba, tendidos abajo)."""
@@ -130,9 +123,7 @@ class CurvedRoof:
                 chord = math.hypot(xb - xa, yb - ya)
                 nx, ny = -math.sin(angle), math.cos(angle)
                 mx, my = (xa + xb) / 2 + math.cos(angle) * 0.045, (ya + yb) / 2 + math.sin(angle) * 0.045
-                # Tablero bajo las tejas: cierra las juntas.
                 m.box((chord + 0.02, 0.06, length - 0.04), (centre_x + side * (mx - nx * 0.03), my - ny * 0.03, (z0 + z1) / 2), shade(WOOD["dark"], -0.15), rotation=(0, 0, side * angle), bevel=0.0, vary=0)
-                # Tejas de la hilada, al tresbolillo.
                 z = z0 - (tile / 2 if row % 2 else 0)
                 while z < z1 - 1e-4:
                     a, b = max(z, z0), min(z + tile, z1)
@@ -150,10 +141,8 @@ class CurvedRoof:
                         bevel=0.022,
                         vary=0.05,
                     )
-                # Tabla de hastial (delante y detrás), bajo el borde de las tejas.
                 for zb in (z1 - 0.07, z0 + 0.07):
                     m.box((chord + 0.04, 0.2, 0.08), (centre_x + side * (mx - nx * 0.1), my - ny * 0.1, zb), (WOOD["dark"], shade(WOOD["dark"], 0.12)), rotation=(0, 0, side * angle), bevel=0.02)
-        # Cumbrera: piezas redondeadas a caballo, alternando tono.
         z, i = z0 - 0.04, 0
         while z < z1 + 0.04 - 1e-4:
             b = min(z + 0.52, z1 + 0.04)
@@ -187,31 +176,25 @@ def shed_roof(m, x0, x1, y0, y1, z0, z1, color, rows=3, tile=0.46):
             m.box((chord + 0.1, 0.085, b - a - 0.012), (mx + side * 0.04 + nx * 0.05, my + ny * 0.05, (a + b) / 2), (shade(dark, k), shade(light, k)), rotation=(0, 0, side * (angle + 0.035)), bevel=0.022, vary=0.05)
 
 
-# ── Madera vista ─────────────────────────────────────────────────────────────
 def beam(f, size, position, rotation=(0, 0, 0), color=None):
     f.box(size, position, color or (WOOD["dark"], shade(WOOD["dark"], 0.14)), rotation=rotation, bevel=0.025, vary=0.07)
 
 
-# ── Puerta ───────────────────────────────────────────────────────────────────
 def arched_door(f, x, sill, width=1.0, height=2.05, color=None):
     """Puerta de tablas con arco de dovelas de piedra, herrajes y pomo. `sill`: altura del umbral."""
     wood = color or ("#8f5a36", "#c08a52")
     r = width / 2
     spring = sill + height - r
     arc = [(math.cos(a) * r, spring + math.sin(a) * r) for a in [math.pi * i / 8 for i in range(9)]]
-    # Hueco oscuro y hoja.
     f.prism([(r + 0.05, sill), *[(px * 1.1, spring + (py - spring) * 1.1) for px, py in arc], (-r - 0.05, sill)], 0.1, (x, 0, 0.0), GLASS_BACK, bevel=0.0, vary=0)
     f.prism([(r, sill + 0.02), *arc, (-r, sill + 0.02)], 0.1, (x, 0, 0.07), wood, bevel=0.025, vary=0.04)
-    # Juntas entre tablas.
     for dx in (-r / 2, 0, r / 2):
         f.box((0.025, height - r * 0.45 - abs(dx) * 0.25, 0.03), (x + dx, sill + (height - r * 0.45 - abs(dx) * 0.25) / 2 + 0.03, 0.115), shade(wood[0], -0.25), bevel=0.0, vary=0)
-    # Herrajes y pomo.
     for y in (sill + 0.42, sill + 1.32):
         f.box((width * 0.78, 0.09, 0.03), (x - width * 0.07, y, 0.13), IRON, bevel=0.012)
         f.ball(0.035, (x - width * 0.4, y, 0.15), "#55504c", detail=1)
     f.ball(0.06, (x + r * 0.62, sill + 0.95, 0.16), ("#c98f2e", "#ffd98a"), detail=1)
     f.cyl(0.085, 0.02, (x + r * 0.62, sill + 0.95, 0.125), "#8a6a2a", sides=8, rotation=(math.pi / 2, 0, 0), bevel=0.005)
-    # Jambas y arco de dovelas.
     for side in (-1, 1):
         for i, y in enumerate((sill + 0.24, sill + 0.72, sill + 1.2)):
             if y + 0.24 > spring + 0.05:
@@ -229,7 +212,6 @@ def arched_door(f, x, sill, width=1.0, height=2.05, color=None):
         f.box((0.3 * big, (math.pi * (r + 0.14) / count) - 0.01, 0.2 + 0.03 * (big > 1)), (x + math.cos(a) * (r + 0.14), spring + math.sin(a) * (r + 0.14), 0.05), (shade(tone, -0.08), shade(tone, 0.1)), rotation=(0, 0, a), bevel=0.04, vary=0.05)
 
 
-# ── Ventanas ─────────────────────────────────────────────────────────────────
 def flower_box(f, x, y, width, z=0.2, seed=0):
     rnd = f.m.random
     f.box((width, 0.2, 0.26), (x, y, z), (WOOD["dark"], WOOD["mid"]), bevel=0.035, taper=1.08)
@@ -291,7 +273,6 @@ def shop_window(f, x, y, w, h, color, name="screen", awning=True, seed=0):
     for dx in (-(w / 2 + 0.05), 0, w / 2 + 0.05):
         f.prism([(0, 0), (0.26, 0), (0, -0.28)], 0.09, (x + dx, y - h / 2 - 0.13, 0.03), WOOD["dark"], rotation=(0, -math.pi / 2, 0), bevel=0.015)
     if awning:
-        # Toldo corto y alto: no tapa la captura vista desde arriba.
         strips = max(5, round((w + 0.5) / 0.36) | 1)
         sw = (w + 0.5) / strips
         cream = ("#e8dcc4", "#fbf3e2")
@@ -307,7 +288,6 @@ def shop_window(f, x, y, w, h, color, name="screen", awning=True, seed=0):
     flower_box(f, x, y - h / 2 - 0.36, w * 0.72, 0.36, seed)
 
 
-# ── Rótulo y farol ───────────────────────────────────────────────────────────
 def sign_board(f, x, y, w, name="sign", tilt=-0.2, z=0.24):
     """Tabla de rótulo colgada de dos pletinas, algo inclinada hacia quien mira desde arriba.
     El texto lo pone el juego en el ancla (proporción 4:1)."""
@@ -343,7 +323,6 @@ def wall_lantern(f, x, y, name="lantern", reach=0.46):
     f.anchor(name, (x, top - 0.27, reach - 0.04), size=(0.17, 0.27, 0.17))
 
 
-# ── Chimenea ─────────────────────────────────────────────────────────────────
 def chimney(m, x, z, base_y, top_y, name="smoke"):
     rnd = m.random
     courses = max(3, round((top_y - base_y) / 0.34))
@@ -359,7 +338,6 @@ def chimney(m, x, z, base_y, top_y, name="smoke"):
     m.anchor(name, (x, top_y + 0.5, z))
 
 
-# ── Atrezo ───────────────────────────────────────────────────────────────────
 def barrel(m, x, z, y=0.0, scale=1.0):
     s = scale
     m.lathe([(0.0, 0.0), (0.27 * s, 0.0), (0.33 * s, 0.22 * s), (0.35 * s, 0.42 * s), (0.33 * s, 0.62 * s), (0.27 * s, 0.84 * s), (0.22 * s, 0.84 * s), (0.22 * s, 0.8 * s), (0.0, 0.8 * s)], (x, y, z), (WOOD["mid"], WOOD["light"]), sides=10, vary=0.09)

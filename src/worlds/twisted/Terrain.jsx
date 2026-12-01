@@ -12,22 +12,15 @@ import { CENTRE, EDGE_RANGE, SPAN, createGround, groundData } from "./ground";
 import { SEA_ROCKS } from "./farland";
 import { LEVELS, POND, POOL, RIVER_SEEN, SEA_BED, SPRING, SPRING_RUN, STREAM, TAILS, WATER_LEVEL, cragEdge, islandEdge } from "./layout";
 
-const COARSE = { coarse: true }; // (ya viene en anillos: no hay que partirlo más para curvarlo)
-// Turquesa que brilla: el agua dulce, las cascadas y la espuma de la orilla.
+const COARSE = { coarse: true };
 const AQUA = vec3(0.3, 1.0, 0.98);
 
-// El suelo se pinta con el color de cada triángulo, salvo los caminos, que se
-// calculan en cada píxel con la distancia a su borde (horneada en una
-// textura): empedrado pálido, con un reborde oscuro y fino. Solo sobre lo
-// llano: la roca de los acantilados no lleva camino.
 function createGroundMaterial() {
  const { paths } = groundData();
  const material = new MeshLambertNodeMaterial({ flatShading: true });
  const at = positionLocal.xz;
- const lane = texture(paths, at.sub(vec2(CENTRE[0], CENTRE[1])).div(SPAN).add(0.5)).r.sub(0.5).mul(EDGE_RANGE * 2); // metros al borde; negativo = dentro
+ const lane = texture(paths, at.sub(vec2(CENTRE[0], CENTRE[1])).div(SPAN).add(0.5)).r.sub(0.5).mul(EDGE_RANGE * 2);
  const edge = lane.add(texture(noiseTexture, at.mul(0.37)).r.sub(0.5).mul(0.3));
- // Empedrado: piedras una a una (celdas de Voronoi sobre una rejilla
- // descolocada), cada una de su gris morado, con la junta oscura entre ellas.
  const cellAt = at.mul(2.3);
  const base = floor(cellAt), within = fract(cellAt);
  let first = float(8), second = float(8), tone = float(0);
@@ -44,8 +37,7 @@ function createGroundMaterial() {
    first = first.min(d);
   }
  }
- const joint = smoothstep(0.05, 0.13, second.sqrt().sub(first.sqrt())); // 0 en la junta, 1 en la piedra
- // Musgo en los bordes del camino: se come las juntas y mancha alguna piedra.
+ const joint = smoothstep(0.05, 0.13, second.sqrt().sub(first.sqrt()));
  const moss = smoothstep(-0.5, -0.08, edge).mul(smoothstep(0.42, 0.62, texture(noiseTexture, at.mul(0.83)).g));
  const slab = mix(mix(color("#4a4760"), color("#7b7792"), tone), color("#2a5446"), moss.mul(0.75));
  const stone = mix(mix(color("#131226"), color("#1f4337"), moss), slab, joint);
@@ -53,8 +45,6 @@ function createGroundMaterial() {
  const inside = smoothstep(0.03, -0.03, edge);
  const border = smoothstep(0.03, -0.03, edge.sub(0.1)).mul(smoothstep(-0.2, -0.06, edge));
  material.colorNode = mix(attribute("color", "vec3"), mix(stone, rim, border), inside.max(border).mul(attribute("flat", "float")));
- // La roca de los cortados mira a la cámara, de espaldas a la luna: se le sube el tono medio (su
- // color, enfriado) y se le da un borde de luz fría en los cantos, donde la cara se ve de refilón.
  const n = normalView.normalize();
  const edgeLight = n.z.abs().oneMinus().pow(2.2).mul(n.y.mul(0.5).add(0.75).clamp(0, 1));
  const rock = attribute("flat", "float").oneMinus();
@@ -62,45 +52,28 @@ function createGroundMaterial() {
  return material;
 }
 
-// El mar: oscuro, casi quieto, con el reflejo de la luna roto en escamas y,
-// pegada a la orilla de la isla, espuma turquesa que brilla: una línea firme
-// contra la roca y otra, más fina, que va y viene.
-//
-// El reflejo de la luna: un camino de destellos sobre el agua, desde quien
-// mira hacia donde está la luna en el cielo (al norte). Uno de verdad solo se
-// vería mirando casi a ras del agua; la cámara del juego mira desde arriba,
-// así que se dibuja el camino entero: una banda que se abre con la distancia,
-// rota en escamas por las ondas. Así se ve al andar cerca de la orilla.
-const MOON_PATH = new THREE.Vector2(0.21, -0.977).normalize(); // hacia dónde queda la luna, en planta (ver Night.jsx)
-const WATER_REACH = 150; // m: algo más de media vuelta al planeta en que se cierra el mundo
+const MOON_PATH = new THREE.Vector2(0.21, -0.977).normalize();
+const WATER_REACH = 150;
 function createSeaMaterial() {
  const { uTime, uWaterShallow, uWaterDeep } = uniforms;
  const material = unlit();
  const pos = positionWorld.xz;
- const coast = attribute("shore", "float"); // m hasta el borde de la isla
- // Oleaje: el mar sube y baja despacio; pegado a la isla, casi nada.
+ const coast = attribute("shore", "float");
  const at = positionGeometry.xz;
  const lift = sin(at.x.mul(0.31).add(uTime.mul(0.8))).add(sin(at.y.mul(0.37).sub(uTime.mul(0.6)).add(at.x.mul(0.11)))).mul(0.07).mul(smoothstep(0.5, 6, coast));
- // La orilla más cercana: la de la isla o la de un islote del mar abierto (estos, calculados en cada píxel:
- // la malla del mar, lejos, es demasiado gruesa para llevar su espuma en los vértices).
  let rocks = float(1000);
  for (const [x, z, r] of SEA_ROCKS) rocks = rocks.min(pos.sub(vec2(x, z)).length().sub(r * 1.12));
  const shore = coast.min(rocks);
  material.positionNode = positionLocal.add(vec3(0, lift, 0));
- // (Ruido suave, de onda larga: solo hace temblar la línea de la espuma. El agua no lleva grano.)
  const drift = vec2(uTime.mul(0.012), uTime.mul(-0.008));
  const rippleA = texture(noiseTexture, pos.mul(0.23).add(drift)).r.sub(0.5);
  const rippleB = texture(noiseTexture, pos.mul(0.41).sub(drift.mul(1.7))).g.sub(0.5);
- // Espuma: la orilla tiembla con el ruido; la segunda línea respira.
  const wobble = shore.add(rippleA.mul(1.3)).add(rippleB.mul(0.7));
  const firm = smoothstep(0.75, 0.35, wobble);
  const breath = sin(uTime.mul(0.7)).mul(0.35).add(1.9);
  const second = smoothstep(0.24, 0.06, wobble.sub(breath).abs());
  const third = smoothstep(0.2, 0.05, wobble.sub(breath.mul(1.9).add(0.6)).abs()).mul(0.5);
  const foam = firm.max(second).max(third).mul(smoothstep(-0.2, 0.2, shore));
- // Olas facetadas: el agua se parte en triángulos grandes (una rejilla
- // inclinada), cada uno de su tono liso, que sube y baja despacio con el
- // oleaje. De lejos los triángulos son mayores: desde la torre no hormiguean.
  const facetOf = (scale, seed, skew = 0.5) => {
   const warped = pos.add(vec2(rippleB, rippleA).mul(1.6));
   const cellAt = vec2(warped.x.mul(scale).add(warped.y.mul(scale * skew)), warped.y.mul(scale * (skew < 0 ? 1.17 : 1)).add(warped.x.mul(skew < 0 ? scale * 0.33 : 0)));
@@ -110,22 +83,15 @@ function createSeaMaterial() {
  };
  const away = pos.sub(cameraPosition.xz);
  const far = away.length();
- // (Y con el mundo cerrado en planeta, las grandes en todas partes: desde la órbita se leen las olas.)
- // (Dos rejillas de distinto tamaño e inclinación, sumadas: los triángulos de una cortan los de la
- // otra y salen facetas desiguales, no un tablero.)
  const near = facetOf(0.34, 0).mul(0.6).add(facetOf(0.53, 2.7, -0.8).mul(0.4));
  const wide = facetOf(0.2, 5.1).mul(0.6).add(facetOf(0.31, 8.3, -0.8).mul(0.4));
  const facet = mix(near, wide, smoothstep(30, 80, far).max(uClosed));
  const swell = sin(facet.mul(6.28).add(uTime.mul(0.55))).mul(0.5).add(0.5);
  const open = smoothstep(0.6, 3, shore);
  const facets = mix(float(0.9), float(1.13), facet.mul(0.5).add(swell.mul(0.5))).mul(open).add(open.oneMinus());
- // Desde la órbita el mar se aclara y sus facetas contrastan más: es un mar con olas, no una bola negra.
  const waves = mix(float(1), facets.sub(1).mul(2.4).add(1), uClosed).mul(uClosed.mul(1.9).add(1));
  const body = mix(uWaterShallow, uWaterDeep, smoothstep(0.5, 9, shore)).mul(mix(facets, waves, uClosed));
- // Resplandor turquesa en el agua que rodea la isla: fuerte junto a la roca, se pierde mar adentro.
  const halo = vec3(0.05, 0.62, 0.6).mul(smoothstep(18, 0.5, coast).pow(2.2).mul(0.3)).mul(uClosed.mul(0.5).oneMinus());
- // Camino de la luna: una franja de facetas claras, desde quien mira hacia
- // donde está la luna. Cada faceta se enciende y se apaga entera, con el oleaje.
  const toward = away.div(far.max(0.01)).dot(vec2(MOON_PATH.x, MOON_PATH.y));
  const band = smoothstep(float(0.9), float(0.985), toward).mul(smoothstep(2, 9, far));
  const lit = smoothstep(0.6, 0.8, swell);
@@ -133,17 +99,14 @@ function createSeaMaterial() {
   material.colorNode = mix(body.add(vec3(0.4, 0.52, 0.9).mul(glitter.mul(0.24)).add(halo)), AQUA.mul(1.5), foam);
  return material;
 }
-// En anillos (se curva con el mundo), desde el eje hasta el horizonte.
 function createSea() {
  const geometry = new THREE.RingGeometry(0.3, WATER_REACH, 144, 64).rotateX(-Math.PI / 2);
  const points = geometry.attributes.position;
  const shore = new Float32Array(points.count);
  for (let i = 0; i < points.count; i++) {
-  // Los anillos se aprietan hacia la isla: la orilla necesita más detalle que el horizonte.
   const x = points.getX(i), z = points.getZ(i), r = Math.hypot(x, z);
   const t = Math.max(0, (r - 0.3) / (WATER_REACH - 0.3)), eased = 0.3 + (WATER_REACH - 0.3) * Math.pow(t, 1.8);
   points.setXYZ(i, (x / r) * eased, 0, (z / r) * eased);
-  // (La espuma rodea también las agujas de roca.)
   shore[i] = Math.min(40, -islandEdge((x / r) * eased, (z / r) * eased), cragEdge((x / r) * eased, (z / r) * eased) + 0.5);
  }
  geometry.setAttribute("shore", new THREE.BufferAttribute(shore, 1));
@@ -152,9 +115,6 @@ function createSea() {
  return geometry;
 }
 
-// ── Agua dulce ──────────────────────────────────────────────────────────────
-// Río, arroyo y pozas: una cinta de agua oscura con brillos finos. Las
-// cascadas, tiras turquesa que caen.
 function ribbon(points, width, y) {
  const positions = [], uvs = [], index = [];
  let along = 0;
@@ -172,7 +132,6 @@ function ribbon(points, width, y) {
  geometry.setIndex(index);
  return geometry;
 }
-// Tramos cortos: la cinta se curva con el mundo sin partirse.
 const dense = (points, step = 0.8) => {
  const out = [];
  for (let i = 0; i < points.length - 1; i++) {
@@ -182,8 +141,6 @@ const dense = (points, step = 0.8) => {
  out.push(points[points.length - 1]);
  return out;
 };
-// Las pozas: agua quieta. Las coordenadas van en planta (sin vetas que corran
-// en una dirección), metidas entre 0,3 y 0,7 a lo ancho para no deshacerse por el borde.
 function disc(pool, y) {
  const geometry = new THREE.CircleGeometry(pool.r - 0.25, 18).rotateX(-Math.PI / 2).translate(pool.x, y, pool.z);
  const points = geometry.attributes.position, uvs = geometry.attributes.uv;
@@ -193,34 +150,25 @@ function disc(pool, y) {
 const surface = (level) => LEVELS[level] - 0.16;
 const flat = (list) => mergeGeometries(list.map((one) => (one.index ? one.toNonIndexed() : one)).map((one) => (one.deleteAttribute("normal"), one)));
 function createFreshWater() {
- // (El río, hasta el borde por el que salta al mar; el arroyo, hasta el suyo; el reguero del manantial y el pie de cada cascada.)
  return flat([ribbon(dense(RIVER_SEEN), 2.1, surface(0)), ribbon(dense(STREAM), 1.5, surface(1)), ...TAILS.map((tail) => ribbon(dense(tail.points, 0.4), 1.9, surface(tail.level)))]);
 }
-// El manantial del macizo y su reguero: agua que brota con luz propia (es poca y va entre faroles: si no, no se vería).
 function createSpring() {
  return flat([disc({ ...SPRING, r: SPRING.r + 0.2 }, surface(2) - 0.01), ribbon(dense(SPRING_RUN, 0.3), 1.5, surface(2))]);
 }
 function createPools() {
  return flat([disc(POND, surface(1)), disc(POOL, surface(0))]);
 }
-// El agua dulce, quieta o corriendo: turquesa oscuro, casi verde azulado. Los
-// brillos son finos y pocos: hilos de corriente y una línea rota junto a cada
-// orilla. (`speed`: lo que corre; en las pozas, casi nada.)
 function createRiverMaterial(speed, bright = 0) {
  const { uTime } = uniforms;
  const material = unlit({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
  const at = uv();
- const across = at.x.sub(0.5).abs().mul(2); // 0 en el eje, 1 en la orilla
+ const across = at.x.sub(0.5).abs().mul(2);
  const body = mix(vec3(0.012, 0.07, 0.1), vec3(0.022, 0.125, 0.135), smoothstep(0.15, 0.8, across));
- // Hilos de corriente: vetas largas y delgadas que bajan con el agua.
  const threads = texture(noiseTexture, vec2(at.x.mul(2.6), at.y.mul(0.1).add(uTime.mul(speed)))).r;
  const thread = smoothstep(0.66, 0.7, threads).mul(smoothstep(0.76, 0.72, threads));
- // Junto a las orillas, una línea de brillo que se rompe.
  const lap = texture(noiseTexture, vec2(at.x.mul(1.1).add(0.3), at.y.mul(0.33).add(uTime.mul(speed * 0.5)))).g;
  const rim = smoothstep(0.5, 0.6, across).mul(smoothstep(0.78, 0.68, across)).mul(smoothstep(0.52, 0.6, lap));
- // (`bright`: el agua del manantial, turquesa encendido.)
  material.colorNode = body.mul(1 + bright * 3).add(vec3(0.03, 0.2, 0.2).mul(bright)).add(vec3(0.2, 0.72, 0.68).mul(thread.mul(0.34 + bright * 0.5).add(rim.mul(0.5 + bright * 0.4))));
- // Hacia los bordes de la cinta se deshace.
  material.opacityNode = smoothstep(0, 0.16, at.x).mul(smoothstep(1, 0.84, at.x)).mul(0.93);
  return material;
 }
@@ -234,7 +182,6 @@ export function Terrain() {
  const spring = useMemo(createSpring, []);
  const falls = useMemo(() => createCascades(), []);
  const flow = useMemo(() => ({ river: createRiverMaterial(0.16), pool: createRiverMaterial(0.02), spring: createRiverMaterial(0.2, 1), fall: createFallMaterial() }), []);
- // Fondo del mar: cierra el planeta por debajo.
  const bed = useMemo(() => new THREE.RingGeometry(0.3, WATER_REACH, 96, 30).rotateX(-Math.PI / 2), []);
  const bedMaterial = useMemo(() => {
   const material = unlit();

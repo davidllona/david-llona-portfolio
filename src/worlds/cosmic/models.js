@@ -2,19 +2,13 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { blade, merge, piece, randomFrom, tube } from "../living/kit/geometry";
 
-// Modelos de The Cosmic Lab, hechos a mano con el kit low-poly del proyecto.
-// Formas redondeadas y orgánicas —cúpulas, cápsulas, bulbos—, al revés que las
-// torcidas de The Twisted Moon. Lo que emite luz lleva `lit` > 0 en sus
-// vértices: el material decide cuánto brilla (ver materials.js).
-export const SHELL = { dark: "#b3a6c9", mid: "#e4dcf0", light: "#fffaf2" }; // carcasas: crema lila
-export const METAL = { dark: "#33285a", mid: "#55468a", light: "#7a69b8" }; // tinta violeta
+export const SHELL = { dark: "#b3a6c9", mid: "#e4dcf0", light: "#fffaf2" };
+export const METAL = { dark: "#33285a", mid: "#55468a", light: "#7a69b8" };
 export const MAGENTA = "#ff4fb0";
-export const ENERGY = "#d8ff5c"; // amarillo lima: la energía del laboratorio
-export const LIQUID = "#62f6e6"; // turquesa: el líquido que corre por los tubos
-// Vegetación en gris claro: cada copia se tiñe con su color (instancias con color).
+export const ENERGY = "#d8ff5c";
+export const LIQUID = "#62f6e6";
 const PALE = { low: "#9c96ac", high: "#f1eef6" };
 
-// Une unas piezas apagadas con otras que emiten luz (`lit` = cuánto, de 0 a 1).
 function withLit(solid, lit, amount = 1) {
  const a = merge(solid), b = merge(lit);
  a.setAttribute("lit", new THREE.BufferAttribute(new Float32Array(a.attributes.position.count), 1));
@@ -28,60 +22,40 @@ function withLit(solid, lit, amount = 1) {
 const ball = (r, detail = 1) => new THREE.IcosahedronGeometry(r, detail);
 const drum = (top, bottom, tall, sides = 12) => new THREE.CylinderGeometry(top, bottom, tall, sides, 1).translate(0, tall / 2, 0);
 const ring = (r, thick, sides = 14) => new THREE.TorusGeometry(r, thick, 5, sides).rotateX(Math.PI / 2);
-// Media esfera: `up` = la de arriba (cúpula) o la de abajo (cuenco).
 const half = (r, up = true, around = 12, rows = 5) => new THREE.SphereGeometry(r, around, rows, 0, Math.PI * 2, up ? 0 : Math.PI / 2, Math.PI / 2);
 
-// ── La máquina (la de Dosia) ────────────────────────────────────────────────
-// Una cápsula de cristal sobre su peana, con dos depósitos a un lado, una
-// antena al otro —de su punta sale el rayo— y una consola delante. Dentro,
-// tres placas que flotan. Mide unos 3,5 m; el frente es +Z.
-//  · body: carcasa y luces; · glass: la cúpula (va aparte: es translúcida).
 export function createMachine(tip) {
  const solid = [
   piece(drum(1.5, 1.68, 0.45, 14), { bottom: SHELL.dark, top: SHELL.mid, jitter: 0.03, vary: 0.06, seed: 2 }),
   piece(ring(1.5, 0.09), { color: METAL.mid, position: [0, 0.47, 0] }),
   piece(drum(0.95, 1.1, 0.55, 12), { bottom: METAL.dark, top: METAL.mid, position: [0, 0.45, 0] }),
-  // El cuenco de la cápsula y su aro.
   piece(half(1.08, false), { bottom: SHELL.mid, top: SHELL.light, vary: 0.05, seed: 4, position: [0, 1.95, 0] }),
   piece(ring(1.1, 0.1), { color: MAGENTA, position: [0, 1.95, 0] }),
-  // Remate de la cúpula.
   piece(drum(0.2, 0.3, 0.16, 8), { color: METAL.mid, position: [0, 3.62, 0] }),
-  // Depósitos: dos bombonas con su armazón.
   ...[-0.42, 0.42].flatMap((z, i) => [
    piece(drum(0.36, 0.4, 0.22, 8), { color: METAL.mid, position: [-1.32, 0.42, z] }),
    piece(drum(0.3, 0.36, 0.2, 8), { color: METAL.mid, position: [-1.32, 1.72, z] }),
    piece(ball(0.2), { color: SHELL.mid, seed: 6 + i, position: [-1.32, 1.98, z], scale: [1, 0.7, 1] }),
   ]),
-  // Antena: mástil que sube inclinado, con dos aros.
   piece(tube([[0.7, 0.9, -0.15], [1.0, 2.2, -0.2], [tip[0], tip[1] - 0.25, tip[2]]], (t) => 0.1 * (1 - t) + 0.04, { sides: 5, segments: 6 }), { bottom: METAL.dark, top: METAL.light }),
   piece(ring(0.2, 0.04, 8), { color: SHELL.mid, position: [tip[0] - 0.02, tip[1] - 0.75, tip[2]] }),
   piece(ring(0.14, 0.035, 8), { color: SHELL.mid, position: [tip[0], tip[1] - 0.45, tip[2]] }),
-  // Consola, delante, sobre un pie.
   piece(drum(0.1, 0.16, 0.8, 6), { color: METAL.mid, position: [0, 0.3, 1.55] }),
   piece(new THREE.BoxGeometry(1.0, 0.14, 0.6), { bottom: SHELL.dark, top: SHELL.light, jitter: 0.015, seed: 9, position: [0, 1.14, 1.58], rotation: [0.55, 0, 0] }),
-  // La toma del tubo que va al núcleo.
   piece(tube([[-0.8, 0.5, 0.8], [-1.0, 0.36, 1.1], [-1.1, 0.17, 1.3]], () => 0.17, { sides: 6, segments: 4 }), { color: METAL.mid }),
  ];
  const lit = [
-  // Las tres placas que flotan dentro de la cúpula.
   ...[2.2, 2.55, 2.9].map((y, i) => piece(new THREE.BoxGeometry(0.86 - i * 0.14, 0.07, 0.56 - i * 0.08), { color: i === 1 ? LIQUID : ENERGY, position: [0, y, 0], rotation: [0, 0.5 + i * 0.7, 0] })),
   piece(drum(0.05, 0.05, 1.05, 5), { color: LIQUID, position: [0, 2.0, 0] }),
-  // El líquido de los depósitos.
   ...[-0.42, 0.42].map((z) => piece(drum(0.3, 0.3, 1.08, 8), { bottom: "#1fc9bd", top: LIQUID, position: [-1.32, 0.64, z] })),
-  // La punta de la antena y los botones de la consola.
   piece(ball(0.17), { color: ENERGY, position: tip }),
   ...[[-0.3, ENERGY], [0, MAGENTA], [0.3, LIQUID]].map(([x, color]) => piece(new THREE.BoxGeometry(0.16, 0.06, 0.16), { color, position: [x, 1.22, 1.55], rotation: [0.55, 0, 0] })),
-  // Una franja de luz en la peana.
   piece(drum(1.7, 1.7, 0.07, 14), { color: LIQUID, position: [0, 0.16, 0] }),
  ];
  const glass = merge([piece(half(1.04, true, 12, 6), { color: "#ffffff", position: [0, 1.95, 0], scale: [1, 1.62, 1] })]);
  return { body: withLit(solid, lit), glass };
 }
 
-// Lo que comparten las máquinas del laboratorio (el aparato de encima es un
-// modelo convertido; ver LabScene.jsx): una peana redonda con su franja de luz,
-// la antena —un mástil a un lado; de su punta sale el rayo— y la toma del tubo
-// que va al núcleo.
 export function createMachineBase(tip) {
  return withLit(
   [
@@ -95,10 +69,8 @@ export function createMachineBase(tip) {
   [piece(drum(2.52, 2.52, 0.07, 16), { color: LIQUID, position: [0, 0.07, 0] }), piece(ball(0.17), { color: ENERGY, position: tip })],
  );
 }
-// La luz de estado de una máquina: un poste corto y su bombilla (va aparte: siempre encendida, de su color).
 export const createStatusPost = () => merge([piece(drum(0.05, 0.09, 0.9, 6), { color: METAL.mid }), piece(ring(0.13, 0.035, 8), { color: SHELL.mid, position: [0, 0.9, 0] })]);
 
-// Sitio reservado de una máquina que aún no está: su peana y la cápsula cerrada, dormida.
 export function createPod() {
  return merge([
   piece(drum(1.15, 1.3, 0.35, 12), { bottom: SHELL.dark, top: SHELL.mid, jitter: 0.03, vary: 0.06, seed: 12 }),
@@ -110,9 +82,6 @@ export function createPod() {
  ]);
 }
 
-// ── El núcleo ───────────────────────────────────────────────────────────────
-// Una tarima redonda, cuatro garras que suben y sostienen la esfera, y dos aros
-// que giran a su alrededor cuando hay energía. La esfera y los aros van aparte.
 export function createCore({ r, ball: lift }) {
  const solid = [
   piece(drum(r, r + 0.22, 0.3, 20), { bottom: SHELL.dark, top: SHELL.mid, jitter: 0.03, vary: 0.05, seed: 21 }),
@@ -131,12 +100,10 @@ export function createCore({ r, ball: lift }) {
   ring: merge([piece(new THREE.TorusGeometry(1.85, 0.07, 5, 28), { color: SHELL.light })]),
  };
 }
-// Testigo de una máquina en la tarima del núcleo: un poste corto y su luz.
 export function createCoreLamp() {
  return withLit([piece(drum(0.09, 0.14, 0.5, 6), { color: METAL.mid }), piece(ring(0.17, 0.04, 8), { color: SHELL.mid, position: [0, 0.5, 0] })], [piece(ball(0.2), { color: ENERGY, position: [0, 0.68, 0] })]);
 }
 
-// La antena del final: mástil, plato y su emisor. Hoy, apagada.
 export function createAntenna() {
  const dish = new THREE.CylinderGeometry(1.75, 0.5, 0.62, 12, 1).translate(0, 0.31, 0);
  return withLit(
@@ -145,7 +112,6 @@ export function createAntenna() {
    piece(tube([[0, 0.3, 0], [0.1, 2.4, 0], [0, 4.6, 0]], (t) => 0.26 * (1 - t) + 0.12, { sides: 6, segments: 6 }), { bottom: SHELL.dark, top: SHELL.light, vary: 0.05 }),
    piece(ring(0.32, 0.06, 8), { color: METAL.mid, position: [0.06, 1.6, 0] }),
    piece(ring(0.26, 0.05, 8), { color: MAGENTA, position: [0.06, 3.1, 0] }),
-   // El plato: un cuenco macizo, vuelto hacia arriba y hacia quien llega.
    piece(dish, { bottom: SHELL.dark, top: SHELL.light, vary: 0.06, seed: 43, position: [0, 4.45, 0], rotation: [0.6, 0, 0.1] }),
    piece(drum(1.5, 1.5, 0.06, 12), { color: METAL.light, position: [0, 4.99, 0.36], rotation: [0.6, 0, 0.1] }),
    piece(drum(0.04, 0.07, 1.2, 5), { color: METAL.mid, position: [0, 4.95, 0.34], rotation: [0.6, 0, 0.1] }),
@@ -154,9 +120,6 @@ export function createAntenna() {
  );
 }
 
-// ── Tubos y rayo ────────────────────────────────────────────────────────────
-// Tubo tendido por el suelo siguiendo unos puntos [[x, z], …]. Lleva en `along`
-// los metros recorridos: con eso el material hace correr el líquido.
 export function createPipe(points, heightAt, radius = 0.17) {
  const dense = [];
  const curve = new THREE.CatmullRomCurve3(points.map(([x, z]) => new THREE.Vector3(x, 0, z)));
@@ -179,11 +142,8 @@ export function createPipe(points, heightAt, radius = 0.17) {
  geometry.computeBoundingSphere();
  return geometry;
 }
-// Losa redonda del camino.
 export const createSlab = () => merge([piece(drum(1, 1.08, 0.1, 9), { bottom: SHELL.dark, top: SHELL.mid, jitter: 0.03, vary: 0.08, seed: 51 })]);
 
-// ── Lo que crece ────────────────────────────────────────────────────────────
-// Hongo gigante: pie que se tuerce, sombrero ancho con lunares que brillan y un collar a media altura.
 export function createGiantMushroom() {
  const random = randomFrom(0.377);
  const solid = [
@@ -199,7 +159,6 @@ export function createGiantMushroom() {
  }
  return withLit(solid, lit, 0.7);
 }
-// Racimo de cristales hecho a mano (ya no se usa en el juego: los cristales son el modelo convertido; se conserva por si hiciera falta).
 export function createCrystals() {
  const random = randomFrom(0.613);
  const shards = [];
@@ -211,7 +170,6 @@ export function createCrystals() {
  }
  return withLit([piece(ball(0.4, 0), { color: "#8d86a0", position: [0, -0.1, 0], scale: [1.3, 0.4, 1.3] })], shards, 0.42);
 }
-// Bulbo que late: un tallo, dos hojas y arriba la bolsa, que se hincha y brilla al compás (lo mueve el material).
 export function createBulb() {
  return withLit(
   [
@@ -222,7 +180,6 @@ export function createBulb() {
   [piece(ball(0.24, 1), { bottom: "#cfcfcf", top: "#ffffff", seed: 7, position: [0, 0.78, 0], scale: [1, 1.15, 1] })],
  );
 }
-// Tentáculos: cinco brazos que salen del suelo, se abren y enroscan la punta, con una perla en cada una.
 export function createTentacles() {
  const random = randomFrom(0.829);
  const solid = [], lit = [];
@@ -234,7 +191,6 @@ export function createTentacles() {
  }
  return withLit(solid, lit, 0.8);
 }
-// Brote menudo: tres rizos y una bolita.
 export function createSprout() {
  const parts = [];
  for (let i = 0; i < 3; i++) {
@@ -244,14 +200,12 @@ export function createSprout() {
  parts.push(piece(ball(0.05, 0), { color: "#ffffff", position: [0, 0.1, 0] }));
  return merge(parts);
 }
-// Piedra redonda, lisa, con una hermana pequeña.
 export function createStone() {
  return merge([
   piece(ball(0.62, 1), { bottom: "#3f2a70", top: "#8762c4", jitter: 0.05, vary: 0.12, seed: 3, position: [0, 0.3, 0], scale: [1.1, 0.72, 0.95] }),
   piece(ball(0.3, 1), { bottom: "#3f2a70", top: "#9a76d2", jitter: 0.03, vary: 0.1, seed: 5, position: [0.6, 0.14, 0.22], scale: [1, 0.7, 1] }),
  ]);
 }
-// Roca que flota: un bulto redondeado con la panza en punta, musgo magenta por arriba y un par de cristales.
 export function createFloater() {
  return withLit(
   [
@@ -267,7 +221,6 @@ export function createFloater() {
   0.6,
  );
 }
-// Cúpula de cristal a lo lejos: un puesto del laboratorio. La base (con su suelo encendido) y el cristal, aparte.
 export function createDome() {
  return {
   base: withLit([piece(drum(2.0, 2.2, 0.5, 12), { bottom: SHELL.dark, top: SHELL.mid, vary: 0.06, seed: 3 }), piece(drum(0.3, 0.4, 1.2, 6), { color: METAL.mid, position: [0, 0.5, 0] }), piece(ball(0.36, 1), { color: SHELL.light, position: [0, 1.9, 0] })], [piece(drum(1.7, 1.7, 0.06, 12), { color: ENERGY, position: [0, 0.5, 0] })], 0.8),
@@ -275,8 +228,6 @@ export function createDome() {
  };
 }
 
-// ── La escafandra de Woody ──────────────────────────────────────────────────
-// Un aro al cuello con una antenita, y la burbuja (aparte: es translúcida).
 export function createHelmet() {
  return {
   collar: withLit([piece(ring(0.25, 0.045, 10), { color: SHELL.light }), piece(drum(0.012, 0.016, 0.22, 4), { color: METAL.mid, position: [0.2, 0.28, 0] })], [piece(ball(0.035, 0), { color: MAGENTA, position: [0.2, 0.52, 0] })]),
@@ -284,8 +235,6 @@ export function createHelmet() {
  };
 }
 
-// ── El cielo ────────────────────────────────────────────────────────────────
-// El planeta con anillos: una esfera facetada a bandas y su anillo, de radio 1.
 export function createRingedPlanet() {
  const random = randomFrom(0.271);
  const body = new THREE.IcosahedronGeometry(1, 4);
@@ -311,10 +260,6 @@ export function createRingedPlanet() {
  return { body, rings };
 }
 
-// Terminal de contacto (objetivo 27): peana redonda, columna y una cabeza en
-// forma de cápsula con su aro de luz del color del canal (turquesa, magenta o
-// lima) alrededor de la pantalla, y una antenita con bola. Mira a +z. La
-// pantalla con el icono va aparte (ver Signal.jsx): centro en TERMINAL_SCREEN.
 export const TERMINAL_SCREEN = { y: 1.28, z: 0.3, r: 0.3 };
 export function createTerminal(color) {
  const { y, z, r } = TERMINAL_SCREEN;

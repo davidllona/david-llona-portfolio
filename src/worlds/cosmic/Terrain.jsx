@@ -7,13 +7,7 @@ import { REACH, createRandom, noiseAt, onSphere } from "./globe";
 import { LIQUID_LEVEL, NEAR, edge, ground } from "./layout";
 import { liquid } from "./materials";
 
-// El suelo de The Cosmic Lab: el planeta entero en una sola rejilla en anillos
-// alrededor del eje (la plataforma), fina donde se pisa y más abierta lejos.
-// Facetado, con un color por cara: magenta en el llano, con vetas turquesa; a
-// bandas turquesa, magenta y lima en el resto del planeta —como se ve desde la
-// órbita de los otros mundos—. Debajo, una lámina de líquido brillante que
-// asoma donde el terreno baja: las charcas del llano y los lagos de lejos.
-const COARSE = { coarse: true }; // (ya viene en triángulos cortos: no hay que partirlo para curvarlo)
+const COARSE = { coarse: true };
 const tones = (list) => list.map((c) => new THREE.Color(c));
 const PLAIN = tones(["#b83a8d", "#c84b9b", "#a83181", "#d55ea9"]);
 const VEIN = tones(["#27b8a8", "#34cdb8"]);
@@ -34,7 +28,6 @@ function createLand() {
  for (let j = 1; j <= WIDE; j++) rings.push(FINE + (j / WIDE) * (REACH - 1.2 - FINE));
  const nodes = rings.map((d, j) =>
   Array.from({ length: AROUND }, (_, i) => {
-   // (Los nudos, algo descolocados: no se ve la rejilla.)
    const loose = j > 0 && j < rings.length - 1 ? 0.5 : 0;
    const angle = ((i + (hash(i, j) - 0.5) * loose) / AROUND) * Math.PI * 2, r = d + (hash(i + 31, j + 17) - 0.5) * loose * (rings[Math.min(rings.length - 1, j + 1)] - d);
    const x = Math.cos(angle) * r, z = Math.sin(angle) * r;
@@ -51,7 +44,6 @@ function createLand() {
  }
  return { near: paint(near), far: paint(far) };
 }
-// Un color por cara.
 function paint(triangles) {
  const geometry = new THREE.BufferGeometry();
  const position = new THREE.Float32BufferAttribute(triangles, 3);
@@ -70,14 +62,12 @@ function paint(triangles) {
   const x = (a.x + b.x + c.x) / 3, y = (a.y + b.y + c.y) / 3, z = (a.z + b.z + c.z) / 3;
   onSphere(x, z, p);
   const inside = smooth(-4, 1.5, edge(x, z));
-  // El llano: magenta a manchas, con vetas turquesa.
   const patch = noiseAt(p, 0.16, 3) * 0.7 + noiseAt(p, 0.45, 9) * 0.3;
   color.copy(PLAIN[patch > 0.6 ? 1 : patch < 0.4 ? 2 : 0]);
   if (random() > 0.92) color.copy(PLAIN[3]);
   const vein = Math.abs(noiseAt(p, 0.11, 21) - 0.5);
   if (vein < 0.022) color.copy(VEIN[random() > 0.5 ? 1 : 0]);
   if (inside < 1) {
-   // El resto del planeta: bandas anchas de turquesa y magenta, y calvas lima en lo alto.
    const band = noiseAt(p, 0.035, 40) * 2 - 1;
    const wild = TEAL.clone().lerp(MAGENTA, smooth(-0.1, 0.25, band)).lerp(LIME, smooth(2.2, 4.2, y) * smooth(0.1, -0.3, band));
    if (normal.y < 0.82) wild.lerp(INK, 0.5);
@@ -105,7 +95,6 @@ export function Terrain() {
   },
   [land, soil, pool, juice],
  );
- // Lo que queda lejos del llano solo existe en vuelo.
  useFrame(() => {
   far.current.visible = rig.space > 0.004 || rig.bend > 0;
  });

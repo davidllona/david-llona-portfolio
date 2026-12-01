@@ -13,7 +13,6 @@ const start = () =>
    <App />
   </StrictMode>,
  );
-// (Solo en desarrollo, con ?world=twisted: se espera a que lleguen los datos de ese mundo.)
 const pending = prepareWorld();
 if (pending) pending.then(start);
 else start();
