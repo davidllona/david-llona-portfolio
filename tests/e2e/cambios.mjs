@@ -148,3 +148,13 @@ if (wanted("movil")) {
   await t.browser.close();
  }
 }
+
+// La barra de arriba, recién llegado (antes llevaba Proyectos, Sobre mí, CV y Contacto).
+if (wanted("barra")) {
+ const t = await open({ viewport: { width: 1440, height: 900 } });
+ await t.enter();
+ await wait(6500);
+ await shot(t.page, "barra-juego");
+ await shot(t.page, "barra", { x: 700, y: 0, width: 740, height: 90 });
+ await t.browser.close();
+}

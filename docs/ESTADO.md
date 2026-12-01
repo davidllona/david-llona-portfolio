@@ -1,8 +1,9 @@
 # Estado del universo de tres planetas
 
-Actualizado: 24 de noviembre de 2026 · rama `estacion-espacial`.
+Actualizado: 1 de diciembre de 2026 · rama `estacion-espacial`.
 
 Encargo completo: `Porfolio_3D_David_Llona/01_PROMPTS/03_CLAUDE_CODE_PORFOLIO_3D_COMPLETO.txt` (carpeta fuera de git). Texto íntegro del objetivo 16: `docs/OBJETIVO-16.md`.
+**Objetivo 29 — varios cambios (pantalla de entrada y mundo 1)** (`docs/OBJETIVO-29.md`): **hecho** (30-11 y 1-12-2026), los doce puntos. Pendiente de que David lo revise. Ver «Objetivo 29» abajo.
 **Objetivo 28 — pulido del mundo 2: cinco detalles** (`docs/OBJETIVO-28.md`): **hecho** (24-11-2026), los cinco puntos. Parado, pendiente de que David lo revise. Ver «Objetivo 28» abajo.
 **Objetivo 27 — pulido: carga, entrada, mundo 1 y contacto al mundo 3** (`docs/OBJETIVO-27.md`): **hecho** (22-11-2026), los tres bloques. Parado, pendiente de que David lo revise. Ver «Objetivo 27» abajo.
 **Objetivo 26 — cartas aprobadas y baloncesto nuevo** (`docs/OBJETIVO-26.md`): **hecho** (21-11-2026), los tres bloques. Parado, pendiente de que David lo revise. Ver «Objetivo 26» abajo.
@@ -19,6 +20,33 @@ Decidido por David el 13-11-2026: los pesos reales de los modelos mandan sobre l
 Inventario de recursos descargados y su estado: `docs/RECURSOS.md`.
 Árboles de slabdsgn: aceptados (13-11-2026, commit `4e53c5e`). Objetivo 8 (fútbol jugable) cerrado.
 Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Contents/MacOS/Blender -b` (5.0.1). No hay ffmpeg: el audio también se convierte con Blender.
+
+## Objetivo 29 — Varios cambios: pantalla de entrada y mundo 1
+
+Encargo: `docs/OBJETIVO-29.md` (30-11-2026). Commit y push por punto. Capturas antes/después: `capturas/36-cambios/` (`node tests/e2e/cambios.mjs <carpeta> [qué]`; hoja, `node tests/e2e/hoja29.mjs`). Prueba nueva: `tests/e2e/cambios29.mjs` (en `npm run e2e`).
+
+**Entrada**
+- **Hamaca** (`experience/Welcome.jsx`): la pierna que colgaba atravesaba la tela. Ahora van las dos estiradas, cruzadas por el tobillo, y el cuerpo 10 cm más alto: medido vértice a vértice, nada del astronauta queda bajo la tela (`isla.mjs` lo comprueba).
+- **Sin salto**: al pulsar, el descenso empieza en el acto (16–20 ms) y el astronauta sigue tumbado.
+- **Astros** (`intro/skyModels.js`, `worlds/orbit/worldModels.js`): luna, planeta y los tres mundos de la órbita pasan de facetados (un color por cara: de lejos, «pixelado») a **lisos** (`soften`: color por punto y normales suaves), con atmósfera de canto en el lado iluminado; el planeta gana costa fundida y casquetes.
+- **Isla** (`intro/isletModels.js`): piedra cálida en cuatro estratos que cierran en punta (era una losa de azul eléctrico) y canto de césped más claro.
+
+**Mundo 1**
+1. **CV**: `public/cv/CV_David_Llona_ES.pdf`; la ficha del atril lo descarga (`content/cv.js`).
+2. y 7. **Móvil** (`ui/TouchControls.jsx`, `styles/ui.css`, `ui3d/WorldUi.jsx`, `Court.jsx`): el botón de «usar» **no salía nunca** (leía un dato que ya no existía). Ahora aparece cuando hay algo cerca y dice qué hace. Joystick de 132 px con más zona y zona muerta (se corre al 82 %), salto de 92 px, y con una carta abierta los controles se retiran. Los avisos 3D crecen en pantallas bajas (×2,1 en un teléfono apaisado: de 12 a 26 px) sin salirse, y con el dedo no enseñan la tecla E. El tiro a canasta ya no se queda sin soltar por tener el pulgar en el joystick. El cierre de la vitrina de logros caía sobre el título (también en escritorio): arreglado.
+3. **Colisiones**: el horneado (`solids.js`) estaba viejo: quedaban obstáculos invisibles de la casita de contacto, que ya no existe, y la piedra del poste se atravesaba. Rehecho (`collisions.mjs hornear`): 830 obstáculos; la comprobación pasa entera.
+4. **Bote** (`Court.jsx`, `characters/Astronaut.jsx`): con el balón cogido, bota del suelo a la mano derecha (más deprisa al correr), la palma lo acompaña con cinemática inversa y suena en cada bote.
+5. **Menú de arriba**: fuera Proyectos, Sobre mí, CV y Contacto (`ui/QuickMenu.jsx`). Quedan los logros y los contadores de los mundos 2 y 3. A cada sitio se va andando o con el menú de Woody. Lo que hacían los botones sigue por el evento `section` (lo usan las pruebas).
+6. **Escenario de los logros** (`zones/Trophies.jsx`, nuevo; `layout.js`: `TROPHIES`): en el claro del este, tras el poste de contacto: tarima, tablón bajo tejadillo con las 24 medallas (dorada la conseguida), nombre y progreso, y una copa. Con la E abre la vitrina. Woody sabe llevar.
+8. **Woody en la pista**: mientras se juega espera en la banda del oeste, pegado a la valla.
+9. **Llama del cohete**: sus materiales no iban «rígidos» como el resto de la nave y se curvaban con el planeta: en órbita se iba de la tobera. Ahora son propios y rígidos (`Ship.jsx`).
+10. **Casa del árbol** (`zones/Treehouse.jsx`): con la E junto al banco el astronauta se sienta y Woody se echa al lado; con la E o al moverse, se levanta.
+
+*Decisiones mías*: el menú se quita entero (también «Contacto»); el escenario de logros va donde estuvo la casita de contacto; el «más pulido» de los astros es pasarlos a lisos.
+
+*Batería al cerrar* (1-12-2026, Mac): treinta y una pruebas, **771 comprobaciones bien**; los únicos fallos, los 14 de `triples-remoto` (faltan las claves de Firebase en el `.env.local` de este Mac). `collisions.mjs`, 4 de 4. `npm run build` pasa.
+
+*Sin comprobar*: nada en un teléfono real (solo emulado en Chrome sin ventana); el tacto del joystick y del bote, en movimiento; el «antes» de la hamaca de cerca salió en negro (el de la isla entera sí vale).
 
 ## Objetivo 28 — Pulido de The Twisted Moon: cinco detalles
 
