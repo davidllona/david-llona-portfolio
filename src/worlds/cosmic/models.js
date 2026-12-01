@@ -71,17 +71,6 @@ export function createMachineBase(tip) {
 }
 export const createStatusPost = () => merge([piece(drum(0.05, 0.09, 0.9, 6), { color: METAL.mid }), piece(ring(0.13, 0.035, 8), { color: SHELL.mid, position: [0, 0.9, 0] })]);
 
-export function createPod() {
- return merge([
-  piece(drum(1.15, 1.3, 0.35, 12), { bottom: SHELL.dark, top: SHELL.mid, jitter: 0.03, vary: 0.06, seed: 12 }),
-  piece(ring(1.14, 0.07), { color: METAL.mid, position: [0, 0.37, 0] }),
-  piece(drum(0.55, 0.7, 0.4, 10), { color: METAL.mid, position: [0, 0.35, 0] }),
-  piece(ball(0.88, 2), { bottom: SHELL.dark, top: SHELL.light, vary: 0.05, seed: 14, position: [0, 1.62, 0], scale: [1, 1.22, 1] }),
-  piece(ring(0.9, 0.07), { color: METAL.light, position: [0, 1.62, 0] }),
-  piece(drum(0.12, 0.2, 0.14, 6), { color: METAL.mid, position: [0, 2.66, 0] }),
- ]);
-}
-
 export function createCore({ r, ball: lift }) {
  const solid = [
   piece(drum(r, r + 0.22, 0.3, 20), { bottom: SHELL.dark, top: SHELL.mid, jitter: 0.03, vary: 0.05, seed: 21 }),
@@ -102,22 +91,6 @@ export function createCore({ r, ball: lift }) {
 }
 export function createCoreLamp() {
  return withLit([piece(drum(0.09, 0.14, 0.5, 6), { color: METAL.mid }), piece(ring(0.17, 0.04, 8), { color: SHELL.mid, position: [0, 0.5, 0] })], [piece(ball(0.2), { color: ENERGY, position: [0, 0.68, 0] })]);
-}
-
-export function createAntenna() {
- const dish = new THREE.CylinderGeometry(1.75, 0.5, 0.62, 12, 1).translate(0, 0.31, 0);
- return withLit(
-  [
-   piece(drum(0.9, 1.1, 0.4, 10), { bottom: SHELL.dark, top: SHELL.mid, seed: 41 }),
-   piece(tube([[0, 0.3, 0], [0.1, 2.4, 0], [0, 4.6, 0]], (t) => 0.26 * (1 - t) + 0.12, { sides: 6, segments: 6 }), { bottom: SHELL.dark, top: SHELL.light, vary: 0.05 }),
-   piece(ring(0.32, 0.06, 8), { color: METAL.mid, position: [0.06, 1.6, 0] }),
-   piece(ring(0.26, 0.05, 8), { color: MAGENTA, position: [0.06, 3.1, 0] }),
-   piece(dish, { bottom: SHELL.dark, top: SHELL.light, vary: 0.06, seed: 43, position: [0, 4.45, 0], rotation: [0.6, 0, 0.1] }),
-   piece(drum(1.5, 1.5, 0.06, 12), { color: METAL.light, position: [0, 4.99, 0.36], rotation: [0.6, 0, 0.1] }),
-   piece(drum(0.04, 0.07, 1.2, 5), { color: METAL.mid, position: [0, 4.95, 0.34], rotation: [0.6, 0, 0.1] }),
-  ],
-  [piece(ball(0.17), { color: MAGENTA, position: [-0.1, 5.98, 1.05] })],
- );
 }
 
 export function createPipe(points, heightAt, radius = 0.17) {
@@ -158,17 +131,6 @@ export function createGiantMushroom() {
   lit.push(piece(ball(0.2 + random() * 0.12, 0), { color: "#ffffff", position: [0.1 + Math.cos(a) * out, y - 0.02, Math.sin(a) * out], scale: [1, 0.4, 1] }));
  }
  return withLit(solid, lit, 0.7);
-}
-export function createCrystals() {
- const random = randomFrom(0.613);
- const shards = [];
- for (let i = 0; i < 5; i++) {
-  const a = (i / 5) * Math.PI * 2 + random(), tall = i ? 0.7 + random() * 0.9 : 1.9, r = i ? 0.16 + random() * 0.12 : 0.3, out = i ? 0.35 + random() * 0.25 : 0;
-  const shard = new THREE.CylinderGeometry(r * 0.55, r, tall, 5, 1).translate(0, tall / 2, 0);
-  const point = new THREE.ConeGeometry(r * 0.55, r * 1.3, 5).translate(0, tall + r * 0.65, 0);
-  for (const part of [shard, point]) shards.push(piece(part, { bottom: "#b9b3c8", top: "#ffffff", vary: 0.14, seed: 3 + i, position: [Math.cos(a) * out, -0.05, Math.sin(a) * out], rotation: [Math.sin(a) * out * 0.9, random(), -Math.cos(a) * out * 0.9] }));
- }
- return withLit([piece(ball(0.4, 0), { color: "#8d86a0", position: [0, -0.1, 0], scale: [1.3, 0.4, 1.3] })], shards, 0.42);
 }
 export function createBulb() {
  return withLit(

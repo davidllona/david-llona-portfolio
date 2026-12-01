@@ -7,7 +7,6 @@ import { attribute, cos, float, instanceIndex, positionLocal, pow, sin, vec3 } f
 import { unlit } from "../../experience/materials";
 import { emit, events } from "../../experience/state";
 import { startGust, uniforms } from "../../experience/theme";
-import { WIND } from "../../experience/environment/wind";
 import { ring, splash } from "../../experience/effects/pools";
 import { merge, piece } from "./kit/geometry";
 import { POND, SCATTER, WATER_LEVEL, height } from "./layout";

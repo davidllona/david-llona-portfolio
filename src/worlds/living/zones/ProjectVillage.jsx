@@ -13,35 +13,12 @@ import { createModelMaterial, preloadModel, useModel } from "../buildings/useMod
 import { SIGN_RATIO, SignFace } from "../props/Signpost";
 import { withSeeThrough } from "../../../experience/environment/seeThrough";
 import { blob, merge, piece, randomFrom } from "../kit/geometry";
-import { CREAM, STONE, WOOD } from "../kit/palette";
+import { STONE, WOOD } from "../kit/palette";
 import { BENCHES, PLAZA, PROJECT_CABINS, WELL } from "../layout";
 import { COBBLE_TONES, SLAB_THICKNESS, createSlab } from "../props/cobbles";
 import { LANTERN_GLASS, LANTERN_GLASS_SIZE, createLantern } from "../props/lampModel";
 
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-
-function Smoke({ position }) {
- const puffs = useRef([]);
- useFrame(({ clock }) => {
-  puffs.current.forEach((puff, i) => {
-   if (!puff) return;
-   const t = (clock.elapsedTime * 0.22 + i / 5) % 1;
-   puff.position.set(Math.sin(t * 5 + i) * 0.18 + t * 0.5, t * 2.3, Math.cos(t * 4 + i) * 0.12);
-   puff.scale.setScalar(0.14 + t * 0.34);
-   puff.material.opacity = Math.sin(t * Math.PI) * 0.5;
-  });
- });
- return (
-  <group position={position}>
-   {Array.from({ length: 5 }, (_, i) => (
-    <mesh key={i} ref={(node) => (puffs.current[i] = node)}>
-     <icosahedronGeometry args={[1, 0]} />
-     <meshLambertMaterial color="#f1ede6" transparent opacity={0} depthWrite={false} flatShading />
-    </mesh>
-   ))}
-  </group>
- );
-}
 
 function Picture({ url, width, height, lift = 0.06 }) {
  const texture = useTexture(url);

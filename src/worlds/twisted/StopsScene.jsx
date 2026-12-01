@@ -12,7 +12,7 @@ import { Glows } from "./Details";
 import { GLASSHOUSE } from "./glasshouse";
 import { GREENHOUSE, LEVELS, PORCH, PORCH_DECK, QUEST_STOPS, STOP_PROPS, height } from "./layout";
 import { glass, pool, solid } from "./materials";
-import { BOARD, PAPER_LANTERN, PHOTO, createBoard, createConsole, createDogBed, createHollow, createExplorerPorch, createMapTable, createNote, createPaperLantern, createPortraitStand, createShelf, createSketchTable, createSuitcase, drawSilhouette, noteLayout, scopeStars } from "./stops";
+import { PAPER_LANTERN, PHOTO, createBoard, createConsole, createDogBed, createHollow, createExplorerPorch, createMapTable, createNote, createPaperLantern, createPortraitStand, createShelf, createSketchTable, createSuitcase, drawSilhouette, noteLayout, scopeStars } from "./stops";
 
 const HAS_PHOTO = typeof __WOODY_PHOTO__ !== "undefined" && __WOODY_PHOTO__;
 const PHOTO_URL = "/img/woody.jpg";

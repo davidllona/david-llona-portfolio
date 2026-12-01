@@ -51,12 +51,6 @@ export function collect(id, item) {
  else emit("achievement-progress", { id });
 }
 
-export function resetCount(id) {
- if (isUnlocked(id) || !state.counts[id]) return;
- state.counts[id] = 0;
- save();
-}
-
 export function resetAll() {
  state = empty();
  save();

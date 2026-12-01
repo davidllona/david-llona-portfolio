@@ -1,16 +1,11 @@
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { useRef } from "react";
 import { Staged } from "../Staged";
-import * as THREE from "three";
-import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { CONTACT_LINKS } from "../../content/contact";
 import { CV, cvCard } from "../../content/cv";
 import { LAB_PROJECTS } from "../../content/lab";
 import { Label } from "../../experience/Label";
 import { useInteractable } from "../../experience/interact";
 import { emit } from "../../experience/state";
-import { registerGlow } from "../../experience/theme";
-import { addWarmSource } from "../../experience/lightSources";
 import { Observatory } from "./buildings/Observatory";
 import { Football } from "./football/Football";
 import { Treehouse } from "./zones/Treehouse";
@@ -19,60 +14,13 @@ import { Trophies } from "./zones/Trophies";
 import { ProjectVillage } from "./zones/ProjectVillage";
 import { SignFace, Signposts } from "./props/Signpost";
 import { Garden } from "./zones/Garden";
-import { COLORS, CONTACT, CV_KIOSK, LAB_TOTEMS, PITCH, PLATEAU, PROJECT_CABINS, TREEHOUSE, WIND_CHIME, height } from "./layout";
+import { COLORS, CV_KIOSK, LAB_TOTEMS, PITCH, WIND_CHIME, height } from "./layout";
 
 const WOOD = "#c58a55";
 const WOOD_DARK = "#7d5233";
-const STONE = "#a9a6b3";
 const CREAM = "#f6ead6";
 
 const Flat = ({ color }) => <meshLambertMaterial color={color} flatShading />;
-
-function Window({ position, size = [0.5, 0.5] }) {
- const mesh = useRef(null);
- const material = useMemo(() => new THREE.MeshLambertMaterial({ color: "#ffe2a6", emissive: "#ffb84d" }), []);
- useEffect(() => {
-  const stopGlow = registerGlow(material, 0.15, 2.6);
-  const at = mesh.current.getWorldPosition(new THREE.Vector3());
-  const stopLight = addWarmSource({ x: at.x, y: at.y + 0.2, z: at.z + 0.9, power: 0.55, reach: 8, flicker: 0.02 });
-  return () => {
-   stopGlow();
-   stopLight();
-  };
- }, [material]);
- return (
-  <mesh ref={mesh} position={position} material={material}>
-   <boxGeometry args={[size[0], size[1], 0.06]} />
-  </mesh>
- );
-}
-
-function Roof({ width, depth, rise, color, y }) {
- const geometry = useMemo(() => {
-  const shape = new THREE.Shape();
-  shape.moveTo(-depth / 2 - 0.3, 0);
-  shape.lineTo(depth / 2 + 0.3, 0);
-  shape.lineTo(0, rise);
-  shape.closePath();
-  return new THREE.ExtrudeGeometry(shape, { depth: width + 0.5, bevelEnabled: false }).translate(0, 0, -(width + 0.5) / 2).rotateY(Math.PI / 2);
- }, [width, depth, rise]);
- useEffect(() => () => geometry.dispose(), [geometry]);
- return (
-  <mesh geometry={geometry} position-y={y} castShadow>
-   <Flat color={color} />
-  </mesh>
- );
-}
-
-function Picture({ url, width, height: tall }) {
- const texture = useTexture(url);
- return (
-  <mesh position-z={0.09}>
-   <planeGeometry args={[width, tall]} />
-   <meshBasicMaterial map={texture} toneMapped={false} fog={false} />
-  </mesh>
- );
-}
 
 const TOTEM_TINTS = ["#19b6c9", "#ff7ae6", "#ffcf4a"];
 const TOTEM_SHAPES = [

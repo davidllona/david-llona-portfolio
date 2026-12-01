@@ -10,7 +10,6 @@ export const WALL = { dark: "#494462", mid: "#625c80", light: "#7e779c" };
 export const ROOF = { a: "#22203a", b: "#423d63" };
 export const WOOD = { dark: "#241d2e", mid: "#3a2e42" };
 export const WARM = "#ffa64a";
-export const ACID = "#b8ff4a";
 
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 

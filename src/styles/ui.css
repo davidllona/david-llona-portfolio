@@ -182,14 +182,6 @@
  color: rgba(161, 161, 170, 0.75);
 }
 
-.overlay__links {
- margin-top: 24px;
- display: flex;
- flex-wrap: wrap;
- justify-content: center;
- gap: 20px;
-}
-
 @media (max-width: 560px) {
  .controls {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -694,26 +686,6 @@
  }
 }
 
-.overlay__direct {
- display: block;
- margin: 14px auto 0;
- padding: 6px 4px;
- border: 0;
- background: none;
- color: var(--color-text);
- font: inherit;
- font-size: 0.95rem;
- font-weight: 600;
- text-decoration: underline;
- text-decoration-color: rgba(255, 255, 255, 0.4);
- text-underline-offset: 5px;
- cursor: pointer;
-}
-
-.overlay__direct:hover {
- text-decoration-color: var(--color-primary);
-}
-
 .sheet {
  position: fixed;
  inset: 0;
@@ -794,42 +766,6 @@
   padding-left: 8px;
   padding-right: 58px;
  }
-}
-
-.project__image {
- display: block;
- width: 100%;
- aspect-ratio: 16 / 10;
- object-fit: cover;
- border-radius: 10px;
- background: #0c0a14;
-}
-
-.project__year {
- font-size: 12px;
- font-weight: 600;
- letter-spacing: 0.16em;
- text-transform: uppercase;
- color: var(--color-text-muted);
-}
-
-.project__name {
- margin: 4px 0 2px;
- font-size: 1.5rem;
- font-weight: 700;
- line-height: 1.1;
-}
-
-.project__tagline {
- font-weight: 600;
- color: var(--color-primary-soft);
-}
-
-.project__text {
- margin-top: 10px;
- max-width: 68ch;
- color: #cfcfd8;
- font-size: 15px;
 }
 
 .fallback {
@@ -1248,11 +1184,6 @@
  stroke: none;
 }
 
-.intro__foot .overlay__direct {
- margin: 0;
- font-size: 0.9rem;
-}
-
 @media (max-aspect-ratio: 1/1) {
  .overlay--intro {
   background: linear-gradient(180deg, rgba(4, 4, 20, 0.7) 0%, rgba(4, 4, 20, 0) 34%, rgba(4, 4, 20, 0) 70%, rgba(4, 4, 20, 0.6) 100%);
@@ -1373,24 +1304,6 @@
   opacity: 0;
   visibility: hidden;
  }
-}
-
-.quick__item {
- display: inline-flex;
- align-items: center;
-}
-
-.quick__download {
- display: inline-grid;
- place-items: center;
- width: 26px;
- height: 26px;
- margin-left: -4px;
- border-radius: 50%;
- background: var(--color-primary);
- color: #fff;
- font-weight: 800;
- text-decoration: none;
 }
 
 .fallback__contact {

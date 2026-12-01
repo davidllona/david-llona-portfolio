@@ -1,21 +1,15 @@
 import { useEffect, useMemo, useRef } from "react";
-import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { Label } from "../../../experience/Label";
 import { useInteractable } from "../../../experience/interact";
 import { emit } from "../../../experience/state";
 import { setTheme, theme } from "../../../experience/theme";
-import { CREAM, STONE, WOOD } from "../kit/palette";
 import { OBSERVATORY, PLATEAU } from "../layout";
 import { Glow } from "./Glow";
 import { createModelMaterial, preloadModel, useModel } from "./useModel";
 
 const BRASS = ["#a8782f", "#e6b85a"];
-const PATINA = ["#3f9c8c", "#7fd0bd"];
-const PATINA_DARK = ["#2f8577", "#5fb7a6"];
 const CENTRE_Z = -1.4;
-const TOWER_RADIUS = 2.1;
-const DOME_Y = 3.05;
 
 function Armillary({ position }) {
  const rings = useRef([]);

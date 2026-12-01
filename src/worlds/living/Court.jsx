@@ -14,8 +14,8 @@ import { createBasketballTexture, createGlowTexture } from "../../experience/tex
 import { registerGlow, uniforms } from "../../experience/theme";
 import { PLAYER_RADIUS } from "../collision";
 import { JUMP_SHOT } from "../../characters/jumpShot";
-import { MONEY_COLOR, BALL_GRAVITY, BALL_RADIUS, BOARD, DEFENDER, DIP_TIME, GRAB_DISTANCE, GUARD_ASIDE, GUARD_X, HOME, IDLE_BEFORE_RETURN, MARK_ASIDE, MARK_BLOCK, MARK_GAP, MARK_HOME, MARK_LAG, MARK_SPEED, MAX_DISTANCE, PERFECT, PILLARS, RIM, RIM_RADIUS, SHOOT_RANGE, STAND_TOP, ballStand, center, court, fence, guard, marker, markerReacts, onCourt, play, rim, stepBall } from "./courtPhysics";
-import { BASKET, COURT, COURT_FENCE, WATER_LEVEL, blockerCollider, markerCollider, height as terrainHeight } from "./layout";
+import { MONEY_COLOR, BALL_GRAVITY, BALL_RADIUS, DEFENDER, DIP_TIME, GRAB_DISTANCE, GUARD_ASIDE, GUARD_X, HOME, IDLE_BEFORE_RETURN, MARK_ASIDE, MARK_GAP, MARK_HOME, MARK_LAG, MARK_SPEED, MAX_DISTANCE, PERFECT, RIM, RIM_RADIUS, SHOOT_RANGE, STAND_TOP, ballStand, center, court, fence, guard, marker, markerReacts, onCourt, play, rim, stepBall } from "./courtPhysics";
+import { COURT, COURT_FENCE, WATER_LEVEL, blockerCollider, markerCollider, height as terrainHeight } from "./layout";
 import { fontReady } from "../../ui/fonts";
 import { shotChance, shotWindow, triples } from "../../game/triples";
 import { Triples } from "./Triples";

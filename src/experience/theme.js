@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { uniform } from "three/tsl";
-import { MeshLambertNodeMaterial } from "three/webgpu";
-import { startGust, withWind } from "./environment/wind";
+import { startGust } from "./environment/wind";
 import { rig } from "./state";
 
 export const THEMES = {
@@ -230,8 +229,3 @@ export function updateTheme(delta, elapsed) {
  for (const { material, day, night, property, by } of glowing) material[property] = day + (night - day) * (by === "night" ? t : current.glow);
 }
 
-export function addSway(material, strength, byHeight = false) {
- const node = new MeshLambertNodeMaterial({ color: material.color, vertexColors: material.vertexColors, flatShading: material.flatShading, side: material.side });
- material.dispose();
- return withWind(node, byHeight ? { flex: strength * 3.5, power: 2, cap: 1.2, trail: byHeight === true ? 0.8 : 0 } : { flex: strength * 1.2, power: 1, cap: 4 });
-}

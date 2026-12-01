@@ -21,6 +21,17 @@ Inventario de recursos descargados y su estado: `docs/RECURSOS.md`.
 Árboles de slabdsgn: aceptados (13-11-2026, commit `4e53c5e`). Objetivo 8 (fútbol jugable) cerrado.
 Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Contents/MacOS/Blender -b` (5.0.1). No hay ffmpeg: el audio también se convierte con Blender.
 
+## Limpieza y optimización (1-12-2026)
+
+Pedido por David: quitar todos los comentarios del código y optimizarlo sin perder rendimiento y sin cambiar cómo funciona.
+
+- **Comentarios**: fuera de `src/`, `tests/`, `tools/`, `index.html` y la configuración (276 archivos, unos 410 kB). Se quitaron con el analizador sintáctico y se comprobó que **el árbol de cada archivo es idéntico** antes y después; solo quedan las directivas de herramientas. **Las explicaciones de por qué está hecho así cada cosa viven ahora solo en `docs/`.**
+- **Código muerto**: dos módulos que nadie importaba (`buildings/cottageModels.js`, `buildings/useBuilding.js`), 17 funciones y constantes exportadas sin uso, 34 importaciones y declaraciones huérfanas y 11 reglas de CSS de cosas que ya no existen.
+- **Peso de la primera visita**: de **11,9 MB a 6,1 MB** (`tests/perf/peso.mjs`). Las cuatro capturas de proyectos eran PNG de 1,2–1,5 MB: ahora son JPEG de 1600 px (190–260 kB). El icono de la pestaña era un PNG de 1 MB: ahora, 192 px y 28 kB. Los originales siguen en `public/images/` (el `og:image` sigue apuntando a `portfolio.png`).
+- **Caché**: three y React van en trozos propios (`vite.config.js`, `manualChunks`): al publicar cambios del juego, quien ya lo visitó no vuelve a descargar 1,4 MB de librerías.
+- **Comprobado**: batería completa, 775 comprobaciones bien (los 14 fallos, los de Firebase de este Mac); `npm run build`; el build de producción arranca y entra; 60 fps (con el límite de 60, a 2880 × 1620) en los mundos 1 y 2, igual que antes.
+- **Sin tocar, por decidir**: `public/modelos/` (188 MB, 21 archivos) y `public/textures/` (7,6 MB) no los usa nada de esta rama, pero van en el repositorio y en cada despliegue; `public/videos/` (71 MB) está fuera de git. Son de la web anterior: no los he borrado sin preguntar.
+
 ## Objetivo 29 — Varios cambios: pantalla de entrada y mundo 1
 
 Encargo: `docs/OBJETIVO-29.md` (30-11-2026). Commit y push por punto. Capturas antes/después: `capturas/36-cambios/` (`node tests/e2e/cambios.mjs <carpeta> [qué]`; hoja, `node tests/e2e/hoja29.mjs`). Prueba nueva: `tests/e2e/cambios29.mjs` (en `npm run e2e`).

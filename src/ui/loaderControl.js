@@ -51,8 +51,6 @@ function tick() {
 }
 requestAnimationFrame(tick);
 
-export const whenLoaderLeaves = (callback) => (onGone = callback);
-
 export function dismissLoader() {
  finished = true;
 }

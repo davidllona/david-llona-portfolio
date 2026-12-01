@@ -294,66 +294,6 @@ export function createSignTexture(text, icon) {
  return texture;
 }
 
-export function createTextPanelTexture({ eyebrow, headline, paragraphs, color }) {
- const canvas = document.createElement("canvas");
- canvas.width = 1024;
- canvas.height = 1024;
- const texture = new THREE.CanvasTexture(canvas);
- texture.colorSpace = THREE.SRGBColorSpace;
- texture.anisotropy = 8;
-
- const draw = () => {
-  const ctx = canvas.getContext("2d");
-  const { width, height } = canvas;
-  const margin = 76;
-  ctx.fillStyle = "#0b0d13";
-  ctx.fillRect(0, 0, width, height);
-  ctx.textBaseline = "alphabetic";
-  let y = 112;
-
-  if (eyebrow) {
-   ctx.fillStyle = color;
-   ctx.font = `700 32px ${LABEL_FONT}, sans-serif`;
-   if ("letterSpacing" in ctx) ctx.letterSpacing = "10px";
-   ctx.fillText(eyebrow.toUpperCase(), margin, y);
-   y += 108;
-  }
-
-  if ("letterSpacing" in ctx) ctx.letterSpacing = "-2px";
-  ctx.font = `800 100px ${LABEL_FONT}, sans-serif`;
-  headline.forEach((line, i) => {
-   ctx.fillStyle = i === headline.length - 1 ? color : "#f1f1f1";
-   ctx.fillText(line, margin, y);
-   y += 100;
-  });
-  y += 8;
-
-  if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
-  ctx.font = `500 45px ${LABEL_FONT}, sans-serif`;
-  ctx.fillStyle = "#d3d6de";
-  for (const paragraph of paragraphs) {
-   let line = "";
-   for (const word of paragraph.split(" ")) {
-    const next = line ? `${line} ${word}` : word;
-    if (ctx.measureText(next).width > width - margin * 2 && line) {
-     ctx.fillText(line, margin, y);
-     y += 59;
-     line = word;
-    } else {
-     line = next;
-    }
-   }
-   ctx.fillText(line, margin, y);
-   y += 92;
-  }
-  texture.needsUpdate = true;
- };
-
- draw();
- fontReady(`800 104px ${LABEL_FONT}`).then(draw);
- return texture;
-}
-
 export function createBasketballTexture(color = "#d9641e") {
  return canvasTexture(512, 256, (ctx, w, h) => {
   ctx.fillStyle = color;
@@ -385,14 +325,3 @@ export function createBasketballTexture(color = "#d9641e") {
  });
 }
 
-export function createBackboardTexture(color) {
- return canvasTexture(512, 300, (ctx, w, h) => {
-  ctx.fillStyle = "#eef0f4";
-  ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 14;
-  ctx.strokeRect(7, 7, w - 14, h - 14);
-  ctx.lineWidth = 12;
-  ctx.strokeRect(w / 2 - 84, h - 150, 168, 126);
- });
-}

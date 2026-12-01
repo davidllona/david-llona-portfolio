@@ -32,11 +32,6 @@ export function startGust(x, z, strength = 1) {
  windGust.value.set(x, z, 0, strength);
 }
 
-export function setWind({ angle, strength }) {
- if (angle !== undefined) windDirection.value.set(Math.sin(angle), Math.cos(angle));
- if (strength !== undefined) WIND.strength = strength;
-}
-
 export function updateWind(delta) {
  const boost = gust.active ? windGust.value.w * Math.max(0, 1 - gust.travelled / 110) * 0.5 : 0;
  windStrength.value += (WIND.strength + boost - windStrength.value) * Math.min(1, delta * 1.5);
@@ -49,12 +44,6 @@ export function updateWind(delta) {
    windGust.value.set(0, 0, 1e4, 0);
   }
  }
-}
-
-export function gustAt(x, z) {
- if (!gust.active) return 0;
- const fromFront = Math.hypot(x - windGust.value.x, z - windGust.value.y) - gust.travelled;
- return windGust.value.w * Math.max(0, 1 - Math.abs(fromFront) / WIND.gustLength) * Math.max(0, 1 - gust.travelled / 110);
 }
 
 export const windOffset = Fn(([position]) => {

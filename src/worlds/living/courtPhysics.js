@@ -1,4 +1,3 @@
-import * as THREE from "three";
 import { emit, player } from "../../experience/state";
 import { BASKET, COURT, COURT_FENCE, WATER_LEVEL, height as terrainHeight } from "./layout";
 

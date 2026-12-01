@@ -10,7 +10,7 @@ import { Glow } from "../worlds/living/buildings/Glow";
 import { createPlantModels } from "../worlds/living/flora/plantModels";
 import { useFlora } from "../worlds/living/flora/useFlora";
 import { randomFrom } from "../worlds/living/kit/geometry";
-import { BARK, LEAF } from "../worlds/living/kit/palette";
+import { BARK } from "../worlds/living/kit/palette";
 import { createLamp, LAMP_GLASS } from "../worlds/living/props/lampModel";
 import { WIND, withWind } from "./environment/wind";
 import { Instances } from "./Instances";
