@@ -26,14 +26,33 @@ const parentTurn = new THREE.Quaternion();
 const turnBy = new THREE.Quaternion();
 const petAt = new THREE.Vector3();
 
-const LOOK = { aside: 1.1, speed: 2.6, spring: 9, dead: 0.06, fast: 4.5, far: 14, hold: 0.8, behind: 1.7 };
+const LOOK = { aside: 1.1, settle: 0.32, behind: 1.9, rejoin: 1.5, near: 0.8, far: 14, fast: 4.5 };
 const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+
+// Amortiguación crítica exacta: da el mismo recorrido a 30 que a 120 fps y no se pasa de largo con un tirón
+function damp(gaze, target, time, dt) {
+ const omega = 2 / time, x = omega * dt, fall = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+ const change = gaze.value - target, push = (gaze.speed + omega * change) * dt;
+ gaze.speed = (gaze.speed - omega * push) * fall;
+ gaze.value = target + (change + push) * fall;
+}
+
+function gazeTarget(memo, woody, brain, player, bodyTurn) {
+ const attending = ((memo.speaking || woody.post) && !brain.moving) || brain.mode === "pet" || (brain.mode === "guide" && brain.waiting);
+ let watched = woody.post?.look ?? player.position;
+ if (watched !== player.position && memo.seenSpeed > LOOK.fast) watched = player.position;
+ const dx = watched.x - woody.position.x, dz = watched.z - woody.position.z, away = Math.hypot(dx, dz);
+ if (!attending || away < LOOK.near || away > LOOK.far) return 0;
+ const toward = wrapAngle(Math.atan2(-dx, -dz) - bodyTurn);
+ memo.behind = Math.abs(toward) > (memo.behind ? LOOK.rejoin : LOOK.behind);
+ return memo.behind ? 0 : Math.max(-LOOK.aside, Math.min(LOOK.aside, toward));
+}
 
 export function Woody({ active }) {
  const group = useRef(null);
  const brain = useMemo(createBrain, []);
  const idle = useRef({ timer: 0, next: 1 });
- const state = useRef({ gait: "walk", attend: 0, zoneTimer: 0, hop: 0, hopSpeed: 0, look: 0, lookSpeed: 0, goal: 0, applied: 0, seen: null, seenSpeed: 0, ignore: 0 });
+ const state = useRef({ gait: "walk", attend: 0, zoneTimer: 0, hop: 0, hopSpeed: 0, gaze: { value: 0, speed: 0 }, behind: false, speaking: false, seen: null, seenSpeed: 0 });
  const { scene, controller } = useRiggedModel(URL, {
   palette: WOODY_PALETTE,
   aliases: clipData.aliases,
@@ -227,27 +246,16 @@ export function Woody({ active }) {
   group.current.rotation.y += turn * Math.min(1, delta * 10);
   group.current.rotation.x = brain.posture === "stand" ? brain.pitch : brain.pitch * 0.5;
 
-  memo.attend += (((speaking || woody.post) && !brain.moving ? 1 : 0) - memo.attend) * Math.min(1, delta * 5);
-  let watched = woody.post?.look ?? player.position;
+  const watched = woody.post?.look ?? player.position;
   if (delta > 0) {
    const moved = memo.seen ? Math.hypot(watched.x - memo.seen.x, watched.z - memo.seen.z) / delta : 0;
-   memo.seenSpeed += (moved - memo.seenSpeed) * Math.min(1, delta * 10);
+   memo.seenSpeed += (moved - memo.seenSpeed) * (1 - Math.exp(-delta * 10));
    memo.seen = { x: watched.x, z: watched.z };
   }
-  const away = Math.hypot(watched.x - woody.position.x, watched.z - woody.position.z);
-  if (watched !== player.position && (memo.seenSpeed > LOOK.fast || away > LOOK.far)) memo.ignore = LOOK.hold;
-  memo.ignore = Math.max(0, memo.ignore - delta);
-  if (memo.ignore > 0) watched = player.position;
-  let wanted = wrapAngle(Math.atan2(-(watched.x - woody.position.x), -(watched.z - woody.position.z)) - group.current.rotation.y);
-  wanted = Math.abs(wanted) > LOOK.behind ? 0 : Math.max(-LOOK.aside, Math.min(LOOK.aside, wanted));
-  if (memo.attend <= 0.02) wanted = 0;
-  if (Math.abs(wanted - memo.goal) > LOOK.dead) memo.goal = wanted;
-  const pull = LOOK.spring * LOOK.spring * (memo.goal - memo.look) - 2 * LOOK.spring * memo.lookSpeed;
-  memo.lookSpeed = Math.max(-LOOK.speed, Math.min(LOOK.speed, memo.lookSpeed + pull * delta));
-  memo.look += memo.lookSpeed * delta;
-  memo.applied += Math.max(-LOOK.speed * delta, Math.min(LOOK.speed * delta, memo.look * memo.attend - memo.applied));
-  if (Math.abs(memo.applied) > 1e-4 && bones.neck && bones.head) {
-   const aside = memo.applied * 0.5;
+  memo.speaking = speaking;
+  damp(memo.gaze, gazeTarget(memo, woody, brain, player, group.current.rotation.y), LOOK.settle, delta);
+  if (Math.abs(memo.gaze.value) > 1e-4 && bones.neck && bones.head) {
+   const aside = memo.gaze.value * 0.5;
    if (import.meta.env.DEV) window.__world.woodyLook = aside;
    for (const bone of [bones.neck, bones.head]) {
     bone.parent.getWorldQuaternion(parentTurn);

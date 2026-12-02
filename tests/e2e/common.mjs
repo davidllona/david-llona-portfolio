@@ -18,9 +18,10 @@ export const check = (ok, text) => {
 const MOBILE_UA =
  "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 
-export async function open({ mobile = false, viewport, query = "", uncapped = false, tips = false, early = false, firestore = false, prepare, headful = !!process.env.E2E_HEADFUL } = {}) {
+export async function open({ mobile = false, viewport, query = "", uncapped = false, tips = false, early = false, firestore = false, prepare, patience = 180000, headful = !!process.env.E2E_HEADFUL } = {}) {
  const browser = await puppeteer.launch({
   executablePath: CHROME,
+  protocolTimeout: patience,
   headless: headful ? false : "new",
   args: [
    ...(headful ? ["--window-size=1480,1040"] : GPU_ARGS),

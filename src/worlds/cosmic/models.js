@@ -24,38 +24,6 @@ const drum = (top, bottom, tall, sides = 12) => new THREE.CylinderGeometry(top, 
 const ring = (r, thick, sides = 14) => new THREE.TorusGeometry(r, thick, 5, sides).rotateX(Math.PI / 2);
 const half = (r, up = true, around = 12, rows = 5) => new THREE.SphereGeometry(r, around, rows, 0, Math.PI * 2, up ? 0 : Math.PI / 2, Math.PI / 2);
 
-export function createMachine(tip) {
- const solid = [
-  piece(drum(1.5, 1.68, 0.45, 14), { bottom: SHELL.dark, top: SHELL.mid, jitter: 0.03, vary: 0.06, seed: 2 }),
-  piece(ring(1.5, 0.09), { color: METAL.mid, position: [0, 0.47, 0] }),
-  piece(drum(0.95, 1.1, 0.55, 12), { bottom: METAL.dark, top: METAL.mid, position: [0, 0.45, 0] }),
-  piece(half(1.08, false), { bottom: SHELL.mid, top: SHELL.light, vary: 0.05, seed: 4, position: [0, 1.95, 0] }),
-  piece(ring(1.1, 0.1), { color: MAGENTA, position: [0, 1.95, 0] }),
-  piece(drum(0.2, 0.3, 0.16, 8), { color: METAL.mid, position: [0, 3.62, 0] }),
-  ...[-0.42, 0.42].flatMap((z, i) => [
-   piece(drum(0.36, 0.4, 0.22, 8), { color: METAL.mid, position: [-1.32, 0.42, z] }),
-   piece(drum(0.3, 0.36, 0.2, 8), { color: METAL.mid, position: [-1.32, 1.72, z] }),
-   piece(ball(0.2), { color: SHELL.mid, seed: 6 + i, position: [-1.32, 1.98, z], scale: [1, 0.7, 1] }),
-  ]),
-  piece(tube([[0.7, 0.9, -0.15], [1.0, 2.2, -0.2], [tip[0], tip[1] - 0.25, tip[2]]], (t) => 0.1 * (1 - t) + 0.04, { sides: 5, segments: 6 }), { bottom: METAL.dark, top: METAL.light }),
-  piece(ring(0.2, 0.04, 8), { color: SHELL.mid, position: [tip[0] - 0.02, tip[1] - 0.75, tip[2]] }),
-  piece(ring(0.14, 0.035, 8), { color: SHELL.mid, position: [tip[0], tip[1] - 0.45, tip[2]] }),
-  piece(drum(0.1, 0.16, 0.8, 6), { color: METAL.mid, position: [0, 0.3, 1.55] }),
-  piece(new THREE.BoxGeometry(1.0, 0.14, 0.6), { bottom: SHELL.dark, top: SHELL.light, jitter: 0.015, seed: 9, position: [0, 1.14, 1.58], rotation: [0.55, 0, 0] }),
-  piece(tube([[-0.8, 0.5, 0.8], [-1.0, 0.36, 1.1], [-1.1, 0.17, 1.3]], () => 0.17, { sides: 6, segments: 4 }), { color: METAL.mid }),
- ];
- const lit = [
-  ...[2.2, 2.55, 2.9].map((y, i) => piece(new THREE.BoxGeometry(0.86 - i * 0.14, 0.07, 0.56 - i * 0.08), { color: i === 1 ? LIQUID : ENERGY, position: [0, y, 0], rotation: [0, 0.5 + i * 0.7, 0] })),
-  piece(drum(0.05, 0.05, 1.05, 5), { color: LIQUID, position: [0, 2.0, 0] }),
-  ...[-0.42, 0.42].map((z) => piece(drum(0.3, 0.3, 1.08, 8), { bottom: "#1fc9bd", top: LIQUID, position: [-1.32, 0.64, z] })),
-  piece(ball(0.17), { color: ENERGY, position: tip }),
-  ...[[-0.3, ENERGY], [0, MAGENTA], [0.3, LIQUID]].map(([x, color]) => piece(new THREE.BoxGeometry(0.16, 0.06, 0.16), { color, position: [x, 1.22, 1.55], rotation: [0.55, 0, 0] })),
-  piece(drum(1.7, 1.7, 0.07, 14), { color: LIQUID, position: [0, 0.16, 0] }),
- ];
- const glass = merge([piece(half(1.04, true, 12, 6), { color: "#ffffff", position: [0, 1.95, 0], scale: [1, 1.62, 1] })]);
- return { body: withLit(solid, lit), glass };
-}
-
 export function createMachineBase(tip) {
  return withLit(
   [

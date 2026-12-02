@@ -82,7 +82,12 @@ export const APP_CARDS = {
   video: null,
   screens: [{ src: "/images/apps/epidos.webp", alt: "Tres pantallas de Epidos: entrenamiento del día, series y progreso de fuerza", ratio: "680 / 383" }],
  },
- chuchometro: { status: "building", link: null, video: null, screens: [null, null] },
+ chuchometro: {
+  status: "building",
+  link: null,
+  video: null,
+  screens: [{ src: "/images/apps/chuchometro.webp", alt: "Cinco pantallas de Chuchómetro: mapa de paseo, diario del perro, test y avisos", ratio: "680 / 383" }],
+ },
 };
 export function appCard(id, text, energy) {
  const extra = APP_CARDS[id] ?? {};

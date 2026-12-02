@@ -26,14 +26,13 @@ export function edge(x, z) {
 export const COLORS = { nave: "#ff9a3c" };
 export const SPAWN = { x: 0, z: 6.5 };
 export const PAD = { x: 0, z: 0, padRadius: 4.6, color: "#e6dff0" };
-export const CORE = { x: 0, z: -15, r: 3.4, solid: 2.3, ball: 3.3 };
-const MACHINE_SPOTS = { dosia: [-12.5, -18.5], epidos: [-9, -27.5], chuchometro: [9, -27.5], viajes: [12.5, -18.5], experimentos: [13, -7.5] };
+export const CORE = { x: 0, z: -15, r: 3.4, solid: 3.5, ball: 3.3 };
+const MACHINE_SPOTS = { dosia: [-12.5, -18.5], epidos: [-9, -27.5], chuchometro: [9, -27.5], viajes: [12.5, -18.5] };
 export const MACHINE_KINDS = {
  dosia: { model: "escaner", size: 3.5 },
  epidos: { model: "consola", size: 3.2 },
  chuchometro: { model: "consola-doble", size: 3.6 },
  viajes: { model: "capsula", size: 1.9 },
- experimentos: { model: null },
 };
 export const MACHINE_TIP = [2.0, 4.6, -0.5];
 export const MACHINE_LAMP = [-1.85, 1.05, 1.25];
@@ -44,7 +43,7 @@ export const MACHINES = Object.fromEntries(
   return [id, { id, x, z, turn, use: { x: x + ux * 2.5, z: z + uz * 2.5 }, tip: [x + tx * Math.cos(turn) + tz * Math.sin(turn), ty, z - tx * Math.sin(turn) + tz * Math.cos(turn)] }];
  }),
 );
-export const ANTENNA = { x: 0, z: -35.5, solid: 1.1 };
+export const ANTENNA = { x: 0, z: -35.5, solid: 1.7 };
 export const TERMINALS = [
  { id: "LinkedIn", color: "#62f6e6" },
  { id: "GitHub", color: "#ff4fb0" },
@@ -182,13 +181,13 @@ export const FAR = (() => {
 export const shipCollider = { x: PAD.x, z: PAD.z, r: 2.3, active: true };
 export const colliders = [
  { x: CORE.x, z: CORE.z, r: CORE.solid },
- ...Object.values(MACHINES).map((machine) => ({ x: machine.x, z: machine.z, r: 1.95 })),
+ ...Object.values(MACHINES).map((machine) => ({ x: machine.x, z: machine.z, r: 2.4 })),
  { x: ANTENNA.x, z: ANTENNA.z, r: ANTENNA.solid },
  ...TERMINALS.map((one) => ({ x: one.x, z: one.z, r: 0.55 })),
- ...MUSHROOMS.map((one) => ({ x: one.x, z: one.z, r: 0.42 * one.scale })),
- ...CRYSTALS.map((one) => ({ x: one.x, z: one.z, r: 0.6 * one.scale })),
- ...CORALS.map((one) => ({ x: one.x, z: one.z, r: 0.55 * one.scale })),
- ...STONES.map((one) => ({ x: one.x, z: one.z, r: 0.55 * one.scale })),
+ ...MUSHROOMS.map((one) => ({ x: one.x, z: one.z, r: 0.58 * one.scale })),
+ ...CRYSTALS.map((one) => ({ x: one.x, z: one.z, r: 0.72 * one.scale })),
+ ...CORALS.map((one) => ({ x: one.x, z: one.z, r: 1.0 * one.scale })),
+ ...STONES.map((one) => ({ x: one.x, z: one.z, r: 0.65 * one.scale })),
  shipCollider,
 ];
 
@@ -208,6 +207,24 @@ const ALIEN = {
  glow: 0.5,
  bloom: 0.7,
  shadow: 0.82,
+};
+
+const ALIEN_UNLIT = {
+ hemiSky: "#7a7fb8",
+ hemiGround: "#3a2050",
+ hemiPower: 0.72,
+ sun: "#aeb8f0",
+ sunPower: 0.8,
+ fog: "#2a3152",
+ fogDensity: 0.0085,
+ background: "#2a3152",
+ skyTop: "#0a0f2a",
+ skyHorizon: "#3a4570",
+ waterShallow: "#2a8f88",
+ waterDeep: "#0a3f48",
+ glow: 1,
+ bloom: 0.85,
+ shadow: 0.7,
 };
 
 const cosmic = {
@@ -267,11 +284,11 @@ const cosmic = {
    ["lab-norte", "lab-chuchometro"],
    ["lab-este", "lab-chuchometro"],
    ["lab-este", "lab-viajes"],
-   ["lab-este", "lab-experimentos"],
    ["lab-norte", "lab-antena"],
   ],
   places: [{ id: "cohete" }, { id: "lab-nucleo" }, { id: "lab-dosia" }, { id: "lab-epidos" }, { id: "lab-chuchometro" }, { id: "lab-viajes" }, { id: "lab-antena" }],
  },
  themes: { day: ALIEN, dusk: ALIEN, night: ALIEN },
+ unlit: ALIEN_UNLIT,
 };
 export default cosmic;

@@ -1,4 +1,4 @@
-import { distanceTo, moveAgent } from "../worlds/collision";
+import { distanceTo, moveAgent, pushOut } from "../worlds/collision";
 
 export const WOODY_RADIUS = 0.36;
 const AGENT = { dog: true };
@@ -17,6 +17,23 @@ const CRUMB_STEP = 0.7;
 const CRUMBS = 70;
 const PAWS = 0.42;
 const CLIMB = 7;
+const BODY = { reach: 0.38, radius: 0.2 };
+const end = { x: 0, z: 0 };
+
+// El círculo del centro no cubre el hocico ni la cola: parado, al girarse o sentarse, se metían en postes y farolas.
+// En marcha no se aplica, porque entre dos obstáculos cercanos lo dejaba encajado
+function keepBodyClear(world, position, facing) {
+ const ax = -Math.sin(facing), az = -Math.cos(facing);
+ for (const side of [1, -1]) {
+  end.x = position.x + ax * BODY.reach * side;
+  end.z = position.z + az * BODY.reach * side;
+  const x = end.x, z = end.z;
+  if (pushOut(world, end, BODY.radius)) {
+   position.x += end.x - x;
+   position.z += end.z - z;
+  }
+ }
+}
 
 export function createBrain() {
  return {
@@ -355,6 +372,7 @@ export function updateBrain(brain, dt, { world, player, woody, busy, attend = fa
   turn = Math.atan2(Math.sin(turn), Math.cos(turn));
   woody.facing += turn * Math.min(1, dt * 3);
  }
+ if (!brain.moving) keepBodyClear(world, position, woody.facing);
 
  const playerStill = Math.hypot(player.velocity.x, player.velocity.z) < 0.3;
  if (!brain.moving && (playerStill || woody.post?.lie) && brain.mode === "follow" && !busy) brain.rest += dt * (woody.post?.lie ? 3 : 1);

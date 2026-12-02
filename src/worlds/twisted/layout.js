@@ -233,10 +233,10 @@ export const COLORS = { nave: "#ff9a3c" };
 export const SPAWN = { x: 0, z: 7.5 };
 export const PAD = { x: 0, z: 0, padRadius: 4.6, color: "#6a6588" };
 export const BUILDINGS = {
- torre: { own: true, painted: true, x: 0, z: -36, turn: 0, size: 4.1, solid: [3.9, 3.9] },
- observatorio: { model: "observatorio", from: "living", painted: true, x: -17.4, z: -27.4, turn: 0.5, size: 6.2, solid: 2.8 },
- "casa-arbol": { model: "casa-arbol", from: "living", saturation: 0.3, x: 17.2, z: -27.8, turn: -0.4, size: 7.6, solid: 1.6 },
- "casa-tronco": { model: "casa-tronco", saturation: 0.25, x: 16, z: -21.2, turn: -0.5, size: 9, solid: 2 },
+ torre: { own: true, painted: true, x: 0, z: -36, turn: 0, size: 4.1, solid: [3.9, 5.0] },
+ observatorio: { model: "observatorio", from: "living", painted: true, x: -17.4, z: -27.4, turn: 0.5, size: 6.2, solid: 3.2, solidAt: [-0.35, -0.4] },
+ "casa-arbol": { model: "casa-arbol", from: "living", saturation: 0.3, x: 17.2, z: -27.8, turn: -0.4, size: 7.6, solid: 2.0 },
+ "casa-tronco": { model: "casa-tronco", saturation: 0.25, x: 16, z: -21.2, turn: -0.5, size: 9, solid: 3.0 },
  casita: { model: "casita", painted: true, x: -17.6, z: -9.2, turn: 0.35, size: 5.2, solid: [4.8, 5] },
 };
 export const HOUSE = { x: -18, z: -18.2, turn: 0.5, scale: 0.62, width: 5.2, depth: 4.6 };
@@ -399,12 +399,14 @@ export const BIG_TREES = [
  { kind: "broad", x: -14.8, z: -42.6, scale: 1.35, turn: 4.4, tint: "#b9a8dc" },
  { kind: "broad", x: 13.1, z: -39.7, scale: 1.3, turn: 3.3, tint: "#c9b6e6" },
  { kind: "broad", x: -26.1, z: -5.4, scale: 0.95, turn: 1.1, tint: "#9cd0c8" },
- { kind: "spiral", x: 26.6, z: -5.1, scale: 1.0, turn: 0.4, tint: "#b7a6da" },
- { kind: "spiral", x: -8.7, z: -43.9, scale: 1.25, turn: 2.6, tint: "#a3cbd2" },
- { kind: "spiral", x: 8.1, z: -42.0, scale: 1.25, turn: 4.9, tint: "#b7a6da" },
- { kind: "spiral", x: 21.4, z: -1.4, scale: 0.9, turn: 1.7, tint: "#a3cbd2" },
+ { kind: "spiral", x: 26.6, z: -5.1, scale: 1.0, turn: 0.4, tint: "#b7a6da", body: [0.6, 0.4, 1.6] },
+ { kind: "spiral", x: -8.7, z: -43.9, scale: 1.25, turn: 2.6, tint: "#a3cbd2", body: [-0.32, -1.26, 1.75] },
+ { kind: "spiral", x: 8.1, z: -42.0, scale: 1.25, turn: 4.9, tint: "#b7a6da", body: [-0.83, 1.31, 1.9] },
+ { kind: "spiral", x: 21.4, z: -1.4, scale: 0.9, turn: 1.7, tint: "#a3cbd2", body: [0.51, -0.15, 1.7] },
 ];
-export const TRUNK = { willow: 0.5, broad: 0.55, spiral: 0.42 };
+export const TRUNK = { willow: 0.62, broad: 0.85, spiral: 0.75 };
+// La copa ancha echa una rama baja: su obstáculo va de la base hasta la punta de la rama
+const BRANCH = [2.4, -0.3];
 export const BEACONS = [0.6, 2.5, 4.55, 5.25].map((angle, i) => ({ x: PAD.x + Math.cos(angle) * (PAD.padRadius + 1.7), z: PAD.z + Math.sin(angle) * (PAD.padRadius + 1.7), turn: angle + 1.2 + i }));
 export const SHARDS = [
  { x: -3.6, z: -13.6, scale: 1.1, turn: 0.4 },
@@ -534,16 +536,20 @@ const turned = (site, px, pz) => [site.x + px * Math.cos(site.turn) + pz * Math.
 const box = (site, width, depth) => ({ poly: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => turned(site, (sx * width) / 2, (sz * depth) / 2)), r: 0.12 });
 export const shipCollider = { x: PAD.x, z: PAD.z, r: 2.3, active: true };
 export const colliders = [
- ...Object.values(BUILDINGS).map((site) => (Array.isArray(site.solid) ? box(site, site.solid[0], site.solid[1]) : { x: site.x, z: site.z, r: site.solid })),
+ ...Object.values(BUILDINGS).map((site) => (Array.isArray(site.solid) ? box(site, site.solid[0], site.solid[1]) : { x: site.x + (site.solidAt?.[0] ?? 0), z: site.z + (site.solidAt?.[1] ?? 0), r: site.solid })),
  box(HOUSE, HOUSE.width * HOUSE.scale, HOUSE.depth * HOUSE.scale),
- box(GREENHOUSE, GREENHOUSE.width, GREENHOUSE.depth),
- ...TREES.map((tree) => ({ x: tree.x, z: tree.z, r: 0.5 * tree.scale })),
- ...BIG_TREES.map((tree) => ({ x: tree.x, z: tree.z, r: TRUNK[tree.kind] * tree.scale })),
+ box(GREENHOUSE, GREENHOUSE.width + 0.4, GREENHOUSE.depth + 0.4),
+ ...TREES.map((tree) => ({ x: tree.x, z: tree.z, r: 0.56 * tree.scale })),
+ ...BIG_TREES.map((tree) => {
+  const [bx, bz] = tree.kind === "broad" ? turned(tree, BRANCH[0] * tree.scale, BRANCH[1] * tree.scale) : [tree.x, tree.z];
+  return { x: tree.x, z: tree.z, bx, bz, r: TRUNK[tree.kind] * tree.scale };
+ }),
+ ...BIG_TREES.filter((tree) => tree.body).map(({ x, z, body: [dx, dz, r] }) => ({ x: x + dx, z: z + dz, r })),
  ...PUMPKINS.map((one) => ({ x: one.x, z: one.z, r: 0.3 * one.scale })),
- ...LANTERNS.map((one) => ({ x: one.x, z: one.z, r: 0.12 })),
+ ...LANTERNS.map((one) => ({ x: one.x, z: one.z, r: 0.26 })),
  ...LAMPS.map((lamp) => ({ x: lamp.x, z: lamp.z, r: 0.22 })),
  ...BEACONS.map((beacon) => ({ x: beacon.x, z: beacon.z, r: 0.16 })),
- ...SHARDS.map((shard) => ({ x: shard.x + 0.05 * shard.scale, z: shard.z + 0.05 * shard.scale, r: 0.62 * shard.scale })),
+ ...SHARDS.map((shard) => ({ x: shard.x + 0.05 * shard.scale, z: shard.z + 0.05 * shard.scale, r: 0.9 * shard.scale })),
  ...FENCES.map((fence) => ({ x: fence.from[0], z: fence.from[1], bx: fence.to[0], bz: fence.to[1], r: 0.14 })),
  ...BRIDGES.flatMap((bridge) =>
   [-1, 1].map((side) => {

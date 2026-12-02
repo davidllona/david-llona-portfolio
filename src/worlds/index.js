@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { emit, player } from "../experience/state";
-import { lockTheme, setPalette } from "../experience/theme";
+import { lockTheme, setPalette, setUnlitPalette } from "../experience/theme";
 import { living } from "./living/layout";
 
 export const WORLDS = { living };
@@ -26,6 +26,7 @@ export let world = WORLDS[requested] ?? WORLDS[DEFAULT_WORLD];
 
 function placePlayer() {
  setPalette(world.themes);
+ setUnlitPalette(world.unlit ?? null);
  lockTheme(world.moment ?? null);
  player.position.set(world.spawn.x, world.height(world.spawn.x, world.spawn.z), world.spawn.z);
  player.velocity.set(0, 0, 0);

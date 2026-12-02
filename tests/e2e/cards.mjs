@@ -4,12 +4,12 @@ import { CONTACT_LINKS, EMAIL, signalCard } from "../../src/content/contact.js";
 import { LAB } from "../../src/content/cosmic.js";
 import { PROJECTS } from "../../src/content/projects.js";
 import { CLOCK, STOPS, TIMELINE } from "../../src/content/twisted.js";
-import { CONTACT, CV_KIOSK, PROJECT_CABINS } from "../../src/worlds/living/layout.js";
+import { CONTACT, CV_KIOSK, PROJECT_CABINS, cabinFront } from "../../src/worlds/living/layout.js";
 import { QUEST_STOPS, STORY_DOOR, TOWER_DOOR } from "../../src/worlds/twisted/layout.js";
 import { ANTENNA, CORE, MACHINES } from "../../src/worlds/cosmic/layout.js";
 
 const project = PROJECTS[0];
-const HOUSE = [PROJECT_CABINS[0].x + 0.4, PROJECT_CABINS[0].z + 3.4];
+const HOUSE = [cabinFront(PROJECT_CABINS[0]).x, cabinFront(PROJECT_CABINS[0]).z];
 const read = (t) =>
  t.evaluate(() => {
   const modal = document.querySelector(".modal"), card = document.querySelector(".modal__card");
@@ -173,7 +173,7 @@ const parts = await t.evaluate(() => {
 check(machine?.object === "maquina" && parts.dome && parts.ball === "rgb(216, 255, 106)" && /linear-gradient/.test(parts.tube) && parts.bubbles === "bubbles" && parts.lights === 3, "mundo 3: la carta es una máquina: carcasa con cúpula, antena con su bola lima, tubo de líquido con burbujas que suben y la fila de luces");
 check(/radial-gradient/.test(parts.screen) && /repeating-linear-gradient/.test(parts.scan) && parts.phones === 2 && parts.border === "rgb(95, 242, 214)" && near(machine.turns.phoneTop, -3, 0.8) && near(machine.turns.phoneBottom, 3, 0.8), `pantalla morada con líneas de escaneo y dos pantallas holográficas de borde turquesa, torcidas (${machine.turns.phoneTop}° y ${machine.turns.phoneBottom}°)`);
 check(parts.shots.join() === "/images/apps/dosia.webp,/images/apps/dosia-herramientas.webp" && parts.video === 0 && parts.media === 0, "las dos imágenes reales de Dosia; no hay vídeo ni se ha descargado ninguno");
-check((await fontReady(t, '700 1em "Fredoka"')) && machine.font === "Fredoka" && parts.status === "Publicada" && parts.tone === "rgb(216, 255, 106)" && parts.tagline === "rgb(255, 159, 224)" && /ENERGÍA ENVIADA AL NÚCLEO · 1\/5/i.test(parts.energy ?? ""), `etiqueta «${parts.status}» en lima, título en ${machine.font}, subtítulo rosa y «${parts.energy}»`);
+check((await fontReady(t, '700 1em "Fredoka"')) && machine.font === "Fredoka" && parts.status === "Publicada" && parts.tone === "rgb(216, 255, 106)" && parts.tagline === "rgb(255, 159, 224)" && /ENERGÍA ENVIADA AL NÚCLEO · 1\/4/i.test(parts.energy ?? ""), `etiqueta «${parts.status}» en lima, título en ${machine.font}, subtítulo rosa y «${parts.energy}»`);
 check(machine.closes === 1 && parts.close === "rgb(255, 122, 217)" && machine.buttons.length === 0 && !machine.pending, "X redonda con borde rosa; publicada pero sin enlace: no sale «Abrir la app» (ni ningún «[PENDIENTE]»)");
 await t.evaluate(() => window.__world.card({ link: "https://example.com/" }));
 await wait(300);

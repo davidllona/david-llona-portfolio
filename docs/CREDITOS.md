@@ -62,6 +62,8 @@ Descargados por David Llona con su licencia de Envato. Los archivos originales e
 | `public/models/living/buildings/casa-roja.glb` | «Small house with red roof and chimney» | stdgaris | Ídem; → 5.200 triángulos |
 | `public/models/living/buildings/casa-balcones.glb` | «Compact residence with dual contemporary balconies» | stdgaris | Ídem; → 5.200 triángulos |
 | `public/models/living/buildings/casa-te.glb` | «Island cabin with outdoor seating» | stdgaris | Ídem; → 5.200 triángulos |
+| `public/models/living/buildings/casa-rosa.glb` | «Elegante cabina con techo rojo» (`pink house.blend`) | stdgaris | Ídem; 13,9K polígonos → 5.154 triángulos |
+| `public/models/living/buildings/casa-naranja.glb` | «Residencia en miniatura con techo rojo y marrón» (`orange house.blend`) | stdgaris | Ídem; 46,8K polígonos → 5.199 triángulos |
 | `public/models/living/buildings/casa-arbol.glb` | «Cartoon treehouse with ladder access» (Envato; el paquete no trae el nombre del autor) | — | Sin el plano de suelo; 229.138 → 7.000 triángulos; ídem |
 | `public/models/living/buildings/observatorio.glb` | «Small observatory with telescope dome» (Envato; ídem) | — | 32.208 → 5.999 triángulos; ídem |
 | `public/models/living/buildings/trofeo.glb` | «World Cup Trophy Football» (Envato; ídem) | — | 228.848 → 4.498 triángulos; vértices soldados antes de reducir; dorado y verde puestos a mano |

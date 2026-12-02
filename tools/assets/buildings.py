@@ -11,6 +11,8 @@ MODELS = {
     "casa-roja": ("small-house-with-red-roof-and-chimney/red house.blend", 5200),
     "casa-balcones": ("compact-residence-with-dual-contemporary-balconies/red and blue house.blend", 5200),
     "casa-te": ("island-cabin-with-outdoor-seating/japanese house.blend", 5200),
+    "casa-rosa": ("elegant-cabin-with-red-roof/pink house.blend", 5200),
+    "casa-naranja": ("miniature-residence-with-red-and-brown-roof/orange house.blend", 5200),
     "casa-arbol": ("cartoon-treehouse-with-ladder-access/Treehouse.glb", 7000),
     "observatorio": ("small-observatory-with-telescope-dome/OBSERVATORY.glb", 6000),
     "trofeo": ("world-cup-trophy-football/World Cup Trophy.glb", 4500),
@@ -18,7 +20,7 @@ MODELS = {
     "farol-japones": ("japan-lamp/Lamp.glb", 900),
     "koi": ("orange-and-white-koi/[BLEND] koi_fish/koi_fish.blend", 420),
 }
-DIORAMAS = {"casa-campo", "casa-bosque", "casa-roja", "casa-balcones", "casa-te"}
+DIORAMAS = {"casa-campo", "casa-bosque", "casa-roja", "casa-balcones", "casa-te", "casa-rosa", "casa-naranja"}
 GROUNDED = DIORAMAS | {"casa-arbol"}
 ROUND = {"trofeo", "farol-japones", "koi"}
 FACING_PAINT = {("torii", "Roof"): ((0.3, 0.065, 0.05), (0.83, 0.17, 0.07))}

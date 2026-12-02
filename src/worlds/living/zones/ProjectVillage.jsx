@@ -14,7 +14,7 @@ import { SIGN_RATIO, SignFace } from "../props/Signpost";
 import { withSeeThrough } from "../../../experience/environment/seeThrough";
 import { blob, merge, piece, randomFrom } from "../kit/geometry";
 import { STONE, WOOD } from "../kit/palette";
-import { BENCHES, PLAZA, PROJECT_CABINS, WELL } from "../layout";
+import { BENCHES, PLAZA, PROJECT_CABINS, WELL, cabinParts } from "../layout";
 import { COBBLE_TONES, SLAB_THICKNESS, createSlab } from "../props/cobbles";
 import { LANTERN_GLASS, LANTERN_GLASS_SIZE, createLantern } from "../props/lampModel";
 
@@ -80,7 +80,7 @@ function openProject(index, browsing = false) {
  const site = PROJECT_CABINS[index];
  emit("open", {
   ...projectCard(PROJECTS[index], index, PROJECTS.length),
-  at: site ? { x: site.x, y: 1.3, z: site.z - 1.0 } : null,
+  at: site ? { ...cabinParts(site).at(0, 0.6), y: 1.3 } : null,
   browsing,
   browse: (step) => openProject((index + step + PROJECTS.length) % PROJECTS.length, true),
  });
@@ -111,11 +111,12 @@ function Project({ index, site, models }) {
  const house = useModel(site.model);
  const lamp = useRef(null);
 
- const click = useInteractable({ position: { x, z: z + 2.4 }, radius: 3.6, hint: `Ver «${project.name}»`, anywhere: true, action: () => openProject(index) });
+ const front = useMemo(() => cabinParts(site).at(0, 4), [site]);
+ const click = useInteractable({ position: front, radius: 3.6, hint: `Ver «${project.name}»`, anywhere: true, action: () => openProject(index) });
 
  const near = useRef(0);
  useFrame((_, delta) => {
-  const close = Math.hypot(player.position.x - x, player.position.z - (z + 2.4)) < 3.6 ? 1 : 0;
+  const close = Math.hypot(player.position.x - front.x, player.position.z - front.z) < 3.6 ? 1 : 0;
   near.current += (close - near.current) * Math.min(1, delta * 4);
   lamp.current.scale.setScalar(1 + near.current * 0.5);
  });

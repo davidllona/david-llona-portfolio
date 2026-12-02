@@ -11,16 +11,19 @@ import { Label } from "../../experience/Label";
 import { lambert } from "../../experience/materials";
 import { isSpeaking, say } from "../../experience/speech";
 import { emit, events, player, rig, ui, voyage, woody } from "../../experience/state";
-import { uniforms } from "../../experience/theme";
+import { darkness, uniforms } from "../../experience/theme";
 import { lab } from "../../game/labQuest";
 import { ANTENNA, CORE, MACHINES, MACHINE_KINDS, MACHINE_LAMP, MACHINE_TIP, SLABS, SPAWN, TUBES, ground } from "./layout";
-import { beam, flowing, glassy, powered, solid } from "./materials";
-import { ENERGY, createCore, createCoreLamp, createMachine, createMachineBase, createPipe, createSlab, createStatusPost } from "./models";
+import { beam, flowing, powered, solid } from "./materials";
+import { ENERGY, createCore, createCoreLamp, createMachineBase, createPipe, createSlab, createStatusPost } from "./models";
 import { Signal } from "./Signal";
 import { preloadLabModel, useLabModel } from "./useLabModel";
 
 const SEQUENCE = { lights: 0.9, beam: 1.5, panel: 2.7 };
-const READY = MACHINE_ORDER.filter((id) => TEXT[id].ready);
+const FINALE = { wave: [0.4, 2.8], light: [0.8, 3.4], antenna: 2.9, done: 3.8, release: 5.6 };
+const WAVE_REACH = 30;
+// Cada máquina aclara un poco el planeta; la luz completa queda para el final
+const litFor = (count) => (lab.flag("lit") ? 1 : count * 0.12);
 const STATUS_TINT = { published: new THREE.Color(0.86, 1.3, 0.22), building: new THREE.Color(1.42, 0.78, 0.1) };
 const smooth = (a, b, x) => {
  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -42,11 +45,10 @@ function createPowers() {
 
 export function LabScene() {
  const base = useMemo(() => ({ core: ground(CORE.x, CORE.z), ...Object.fromEntries(MACHINE_ORDER.map((id) => [id, ground(MACHINES[id].x, MACHINES[id].z)])) }), []);
- const power = useMemo(() => ({ ...createPowers(), core: uniform(coreLevel(lab.count())), zero: uniform(0), antenna: uniform(READY.every((id) => lab.isOn(id)) ? 1 : 0) }), []);
+ const power = useMemo(() => ({ ...createPowers(), core: uniform(coreLevel(lab.count())), antenna: uniform(MACHINE_ORDER.every((id) => lab.isOn(id)) ? 1 : 0) }), []);
  const models = useMemo(
   () => ({
    base: createMachineBase(MACHINE_TIP),
-   spare: createMachine([1.05, 4.25, -0.2]),
    post: createStatusPost(),
    bulb: new THREE.IcosahedronGeometry(0.2, 1),
    core: createCore(CORE),
@@ -67,20 +69,18 @@ export function LabScene() {
    machines: Object.fromEntries(MACHINE_ORDER.map((id) => [id, powered(power[id].machine)])),
    pipes: Object.fromEntries(MACHINE_ORDER.map((id) => [id, flowing(power[id].machine)])),
    lamps: Object.fromEntries(MACHINE_ORDER.map((id) => [id, powered(power[id].lamp)])),
-   rays: Object.fromEntries(READY.map((id) => [id, [beam(power[id].beam, 1), beam(power[id].beam, 0.22)]])),
+   rays: Object.fromEntries(MACHINE_ORDER.map((id) => [id, [beam(power[id].beam, 1), beam(power[id].beam, 0.22)]])),
    status: Object.fromEntries(Object.entries(STATUS_TINT).map(([status, tint]) => [status, new THREE.MeshBasicMaterial({ color: tint, toneMapped: false })])),
-   glass: glassy(),
    solid: solid(),
    frame: powered(power.core, { gain: 2.2 }),
    ball,
-   off: powered(power.zero),
    antenna: powered(power.antenna, { gain: 2.4 }),
   };
  }, [power]);
  useEffect(
   () => () => {
-   const { spare, core, pipes, ...rest } = models;
-   [spare.body, spare.glass, core.frame, core.ball, core.ring, ...Object.values(pipes), ...Object.values(rest)].forEach((one) => one.dispose());
+   const { core, pipes, ...rest } = models;
+   [core.frame, core.ball, core.ring, ...Object.values(pipes), ...Object.values(rest)].forEach((one) => one.dispose());
    const { machines, pipes: flows, lamps, rays, status, ...others } = material;
    [...Object.values(machines), ...Object.values(flows), ...Object.values(lamps), ...Object.values(rays).flat(), ...Object.values(status), ...Object.values(others)].forEach((one) => one.dispose());
   },
@@ -90,7 +90,7 @@ export function LabScene() {
  const rays = useMemo(
   () =>
    Object.fromEntries(
-    READY.map((id) => {
+    MACHINE_ORDER.map((id) => {
      const from = new THREE.Vector3(...placed(MACHINES[id], MACHINE_TIP, base[id])), to = new THREE.Vector3(CORE.x, base.core + CORE.ball, CORE.z);
      const along = to.clone().sub(from);
      return [id, { from, length: along.length() - 1.15, turn: new THREE.Quaternion().setFromUnitVectors(UP, along.clone().normalize()) }];
@@ -108,6 +108,10 @@ export function LabScene() {
  );
  const slabs = useMemo(() => SLABS.map((one) => ({ position: [one.x, ground(one.x, one.z) - 0.02, one.z], rotation: [0, one.x * 3, 0], scale: [one.r, 1, one.r] })), []);
 
+ const lit = useRef(litFor(lab.count()));
+ useMemo(() => (darkness.level = 1 - lit.current), []);
+ const wave = useRef(null);
+ const finale = useRef(null);
  const beams = useRef({});
  const rings = useRef([]);
  const holograms = useRef({});
@@ -131,7 +135,19 @@ export function LabScene() {
   emit("lab", { type: "starting", id });
   return undefined;
  };
- useEffect(() => () => void (sequence.current && release()), []);
+ const endFinale = () => {
+  finale.current = null;
+  ui.open -= 1;
+  rig.focus = null;
+  rig.distance = 1;
+ };
+ useEffect(
+  () => () => {
+   if (sequence.current) release();
+   if (finale.current) endFinale();
+  },
+  [],
+ );
 
  useInteractable({
   position: { x: CORE.x, z: CORE.z + CORE.r + 0.8 },
@@ -156,9 +172,16 @@ export function LabScene() {
 
  useEffect(() => {
   let told = false;
+  const startFinale = () => {
+   finale.current = { t: 0, from: lit.current, told: false };
+   ui.open += 1;
+   rig.focus = { x: CORE.x, y: base.core + 1.5, z: CORE.z * 0.6 + ANTENNA.z * 0.4 };
+   rig.distance = 2.5;
+   emit("lab", { type: "finale" });
+  };
   const nextOff = () => {
    let best = null;
-   for (const id of READY) {
+   for (const id of MACHINE_ORDER) {
     if (lab.isOn(id)) continue;
     const d = Math.hypot(MACHINES[id].use.x - player.position.x, MACHINES[id].use.z - player.position.z);
     if (!best || d < best.d) best = { id, d };
@@ -166,6 +189,8 @@ export function LabScene() {
    return best?.id ?? null;
   };
   const timer = window.setInterval(() => {
+   const idle = !player.hidden && rig.intro === 0 && voyage.phase === "idle" && !ui.open && sequence.current === null;
+   if (lab.complete() && !lab.flag("lit") && !finale.current && idle) startFinale();
    if (lab.flag("guided") || lab.count() || !woody.tips) return;
    if (player.hidden || rig.intro !== 0 || voyage.phase !== "idle" || ui.open) return;
    if (Math.hypot(player.position.x - SPAWN.x, player.position.z - SPAWN.z) < 1.2) return;
@@ -183,15 +208,16 @@ export function LabScene() {
    afterPanel.current = null;
    if (!id || !woody.tips) return;
    const next = nextOff();
-   say(next ? (lab.count() === 1 ? WOODY_LAB.afterFirst : WOODY_LAB.next) : WOODY_LAB.allOn);
-   if (next) emit("guide", { to: `lab-${next}` });
+   if (!next) return;
+   say(lab.count() === 1 ? WOODY_LAB.afterFirst : WOODY_LAB.next);
+   emit("guide", { to: `lab-${next}` });
   };
   events.addEventListener("close", onClose);
   return () => {
    window.clearInterval(timer);
    events.removeEventListener("close", onClose);
   };
- }, []);
+ }, [base.core]);
 
  useFrame(({ clock }, rawDelta) => {
   const delta = Math.min(rawDelta, 0.05), ease = Math.min(1, delta * 4);
@@ -231,13 +257,32 @@ export function LabScene() {
    }
   }
   power.core.value += (coreLevel(lab.count()) - power.core.value) * ease;
-  power.antenna.value += ((READY.every((id) => lab.isOn(id)) ? 1 : 0) - power.antenna.value) * Math.min(1, delta * 1.2);
+  const show = finale.current;
+  if (show) {
+   show.t += delta;
+   const spread = smooth(...FINALE.wave, show.t);
+   wave.current.visible = spread > 0 && spread < 1;
+   wave.current.scale.setScalar(1 + spread * WAVE_REACH);
+   wave.current.material.opacity = 0.5 * (1 - spread);
+   lit.current = show.from + (1 - show.from) * smooth(...FINALE.light, show.t);
+   if (!show.told && show.t >= FINALE.done) {
+    show.told = true;
+    lab.setFlag("lit");
+    emit("lab", { type: "lit" });
+    emit("toast", { text: LAB.lit, at: { x: CORE.x, y: base.core + 5.4, z: CORE.z } });
+    say(WOODY_LAB.allOn);
+   }
+   if (show.t >= FINALE.release) endFinale();
+  } else lit.current += (litFor(lab.count()) - lit.current) * ease;
+  darkness.level = 1 - lit.current;
+  const antennaOn = lab.flag("lit") || (show && show.t >= FINALE.antenna);
+  power.antenna.value += ((antennaOn ? 1 : 0) - power.antenna.value) * Math.min(1, delta * 1.2);
   const spin = clock.elapsedTime * (0.08 + power.core.value * 1.6);
   if (rings.current[0]) rings.current[0].rotation.set(0.5, spin, 0.2);
   if (rings.current[1]) rings.current[1].rotation.set(-0.7, -spin * 0.7, 1.1);
   if (import.meta.env.DEV) {
    const first = power.dosia;
-   window.__world.lab = { quest: lab, machine: first.machine.value, beam: first.grow, core: power.core.value, lamps: MACHINE_ORDER.map((id) => power[id].lamp.value), all: Object.fromEntries(MACHINE_ORDER.map((id) => [id, { machine: power[id].machine.value, beam: power[id].grow }])), sequence: Boolean(run), ready: READY };
+   window.__world.lab = { quest: lab, machine: first.machine.value, beam: first.grow, core: power.core.value, lamps: MACHINE_ORDER.map((id) => power[id].lamp.value), all: Object.fromEntries(MACHINE_ORDER.map((id) => [id, { machine: power[id].machine.value, beam: power[id].grow }])), sequence: Boolean(run), ready: MACHINE_ORDER, lit: lit.current, finale: finale.current?.t ?? null };
   }
  });
 
@@ -254,29 +299,20 @@ export function LabScene() {
     <mesh key={MACHINE_ORDER[i]} name={`testigo de ${MACHINE_ORDER[i]}`} geometry={models.lamp} material={material.lamps[MACHINE_ORDER[i]]} position={at} />
    ))}
    {MACHINE_ORDER.map((id) => {
-    const machine = MACHINES[id], ready = TEXT[id].ready, status = APP_CARDS[id]?.status;
+    const machine = MACHINES[id], status = APP_CARDS[id]?.status;
     return (
      <group key={id} name={`máquina de ${TEXT[id].name}`} position={[machine.x, base[id], machine.z]} rotation-y={machine.turn}>
-      {ready ? (
-       <>
-        <mesh geometry={models.base} material={material.machines[id]} castShadow receiveShadow />
-        <Device id={id} material={material.machines[id]} />
-        <mesh geometry={models.post} material={material.solid} position={[MACHINE_LAMP[0], 0.15, MACHINE_LAMP[2]]} />
-        <mesh name={`luz de estado de ${id}: ${status}`} geometry={models.bulb} material={material.status[status]} position={MACHINE_LAMP} />
-       </>
-      ) : (
-       <>
-        <mesh geometry={models.spare.body} material={material.off} castShadow receiveShadow />
-        <mesh geometry={models.spare.glass} material={material.glass} renderOrder={4} />
-       </>
-      )}
+      <mesh geometry={models.base} material={material.machines[id]} castShadow receiveShadow />
+      <Device id={id} material={material.machines[id]} />
+      <mesh geometry={models.post} material={material.solid} position={[MACHINE_LAMP[0], 0.15, MACHINE_LAMP[2]]} />
+      <mesh name={`luz de estado de ${id}: ${status}`} geometry={models.bulb} material={material.status[status]} position={MACHINE_LAMP} />
      </group>
     );
    })}
-   {READY.map((id) => (
+   {MACHINE_ORDER.map((id) => (
     <MachineUse key={id} id={id} busy={() => Boolean(ui.open) || sequence.current !== null} onUse={operate} />
    ))}
-   {READY.map((id) => (
+   {MACHINE_ORDER.map((id) => (
     <group key={id} ref={(node) => (holograms.current[id] = node)} position={[MACHINES[id].x, base[id] + 4.9, MACHINES[id].z]} visible={false}>
      <Label text={TEXT[id].name} color={ENERGY} width={3.2} billboard />
     </group>
@@ -284,7 +320,7 @@ export function LabScene() {
    {MACHINE_ORDER.map((id) => (
     <mesh key={id} name={`tubo de ${id}`} geometry={models.pipes[id]} material={material.pipes[id]} castShadow />
    ))}
-   {READY.map((id) => (
+   {MACHINE_ORDER.map((id) => (
     <group key={id} position={rays[id].from} quaternion={rays[id].turn}>
      {[0, 1].map((i) => (
       <mesh key={i} ref={(node) => ((beams.current[id] ??= [])[i] = node)} name={i ? undefined : `rayo de energía de ${id}`} geometry={models.ray} material={material.rays[id][i]} renderOrder={5} frustumCulled={false} />
@@ -293,6 +329,10 @@ export function LabScene() {
    ))}
    <mesh name="antena" geometry={antenna} material={material.antenna} position={[ANTENNA.x, antennaY - 0.05, ANTENNA.z]} rotation-y={-0.35} scale={3.6} castShadow />
    <Signal level={() => power.antenna.value} top={[ANTENNA.x, antennaY + 4.2, ANTENNA.z]} />
+   <mesh ref={wave} name="onda de energía" position={[CORE.x, base.core + 0.3, CORE.z]} rotation-x={-Math.PI / 2} visible={false} renderOrder={6} frustumCulled={false}>
+    <ringGeometry args={[0.8, 1, 96]} />
+    <meshBasicMaterial color={[0.85, 1.25, 0.42]} transparent opacity={0} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} fog={false} side={THREE.DoubleSide} />
+   </mesh>
    <Instances name="losa" rests={0} geometry={models.slab} material={material.solid} items={slabs} receiveShadow />
   </>
  );

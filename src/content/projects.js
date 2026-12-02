@@ -75,7 +75,8 @@ export const PROJECTS = [
   role: null,
   tags: ["Three.js", "Procedural", "Plantillas"],
   color: "#5b8cff",
-  images: [{ src: "/images/projects/diploma3d.jpg", alt: "Configurador de diplomas: plantillas a la izquierda y un diploma azul en perspectiva" }],
-  link: "https://diplomaspersonalizados.com/configurador-de-diplomas/",
+  images: [],
+  flow: ["Datos del alumno", "Diseño 3D", "Diploma"],
+  link: null,
  },
 ];

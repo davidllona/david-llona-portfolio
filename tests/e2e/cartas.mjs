@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { open, wait } from "./common.mjs";
-import { CONTACT, CV_KIOSK, LAB_TOTEMS, PROJECT_CABINS } from "../../src/worlds/living/layout.js";
+import { CONTACT, CV_KIOSK, LAB_TOTEMS, PROJECT_CABINS, cabinFront } from "../../src/worlds/living/layout.js";
 import { QUEST_STOPS, STORY_DOOR, TELESCOPE, TOWER_DOOR } from "../../src/worlds/twisted/layout.js";
 import { ANTENNA, CORE, MACHINES } from "../../src/worlds/cosmic/layout.js";
 
@@ -21,7 +21,7 @@ const CARDS = {
  mundo1: {
   query: "",
   cards: [
-   ...PROJECT_CABINS.map((cabin, i) => ({ name: `proyecto-${i + 1}`, at: [cabin.x + 0.4, cabin.z + 3.4], movil: i === 0 })),
+   ...PROJECT_CABINS.map((cabin, i) => ({ name: `proyecto-${i + 1}`, at: [cabinFront(cabin).x, cabinFront(cabin).z], movil: i === 0 })),
    { name: "cv", at: [CV_KIOSK.x, CV_KIOSK.z + 1] },
    { name: "contacto", at: [CONTACT.antenna.x, CONTACT.antenna.z + 1.7], movil: true },
    { name: "laboratorio", at: [LAB_TOTEMS[0].x, LAB_TOTEMS[0].z + 1.8] },

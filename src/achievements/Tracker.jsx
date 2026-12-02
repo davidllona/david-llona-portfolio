@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { events, player } from "../experience/state";
+import { MACHINE_ORDER } from "../content/cosmic";
 import { lab } from "../game/labQuest";
 import { GEARS, quest } from "../game/moonQuest";
 import { TRIPLES } from "../game/triples";
@@ -14,6 +15,11 @@ function reconcile() {
  if (quest.running()) unlock("relojero");
  itemsOf("mente-inquieta").forEach((id) => lab.switchOn(id));
  if (lab.count()) unlock("mente-inquieta");
+ if (isUnlocked("energia-cosmica")) {
+  MACHINE_ORDER.forEach((id) => lab.switchOn(id));
+  lab.setFlag("lit");
+ }
+ if (lab.flag("lit")) unlock("energia-cosmica");
 }
 
 export function Tracker({ active }) {
@@ -30,7 +36,10 @@ export function Tracker({ active }) {
     if (event.detail?.type === "gear") collect("cuatro-engranajes", event.detail.id);
     else if (event.detail?.type === "start") unlock("relojero");
    },
-   lab: (event) => event.detail?.type === "machine" && collect("mente-inquieta", event.detail.id),
+   lab: (event) => {
+    if (event.detail?.type === "machine") collect("mente-inquieta", event.detail.id);
+    else if (event.detail?.type === "lit") unlock("energia-cosmica");
+   },
    "achievements-reset": () => {
     quest.reset();
     lab.reset();

@@ -29,7 +29,7 @@ export function growing({ gain = 1.3, beat = false, sway = 0, cut = false, side 
 }
 
 export function floating() {
- const material = lambert();
+ const material = withSeeThrough(lambert());
  const seed = hash(instanceIndex);
  material.positionNode = positionLocal.add(vec3(0, sin(uniforms.uTime.mul(seed.mul(0.4).add(0.45)).add(seed.mul(40))).mul(0.3), 0));
  material.emissiveNode = diffuseColor.rgb.mul(LIT()).mul(1.5);

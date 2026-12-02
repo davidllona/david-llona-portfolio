@@ -119,6 +119,7 @@ if (!onlyShots) {
   const before = await t.evaluate(() => window.__world.signal);
   check(before.level < 0.01 && !before.beam, "con las máquinas apagadas la antena no hace la animación (pero funciona)");
   await t.evaluate(() => window.__world.lab.ready.forEach((id) => window.__world.lab.quest.switchOn(id)));
+  await t.page.waitForFunction(() => window.__world.lab.quest.flag("lit") && window.__world.lab.finale === null, { timeout: 20000 });
   await wait(1500);
   const rising = await t.evaluate(() => window.__world.signal);
   await t.put(ANTENNA.x, ANTENNA.z + 7, { withWoody: false, settle: 300 });

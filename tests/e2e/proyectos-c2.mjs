@@ -1,6 +1,6 @@
 import { open, check, wait } from "./common.mjs";
 import { PROJECTS } from "../../src/content/projects.js";
-import { PROJECT_CABINS } from "../../src/worlds/living/layout.js";
+import { PROJECT_CABINS, cabinFront } from "../../src/worlds/living/layout.js";
 
 const VIEWS = {
  ancho: { viewport: { width: 1920, height: 800 } },
@@ -89,7 +89,7 @@ async function woody(name) {
 async function projects(name) {
  const t = await start(name);
  const first = PROJECT_CABINS[0];
- await t.put(first.x + 0.4, first.z + 3.4, { withWoody: false, settle: 700 });
+ await t.put(cabinFront(first).x, cabinFront(first).z, { withWoody: false, settle: 700 });
  await t.page.keyboard.press("KeyE");
  await wait(1800);
  for (const [i, project] of PROJECTS.entries()) {

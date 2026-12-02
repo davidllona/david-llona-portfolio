@@ -110,7 +110,7 @@ check(toast.includes(LAB.on(TEXT.dosia.name, 1, MACHINE_ORDER.length)), `aviso: 
 await t.page.waitForSelector(".modal__card", { timeout: 8000 }).catch(() => {});
 const card = await modal();
 check(card?.title === TEXT.dosia.name && card.tagline === TEXT.dosia.tagline && card.text.join("|") === TEXT.dosia.paragraphs.join("|"), `y se abre su carta con el texto tal cual: «${card?.title}» — «${card?.text[0]}»`);
-check(card?.object === "maquina" && card.phones === 2 && card.status === APP_STATUS.published && /1\/5/.test(card.energy ?? "") && card.button === 0, `es una máquina del laboratorio, con sus dos imágenes en pantallas holográficas, «${card?.status}», «${card?.energy}» y sin botón «Abrir la app» (no hay enlace que poner)`);
+check(card?.object === "maquina" && card.phones === 2 && card.status === APP_STATUS.published && /1\/4/.test(card.energy ?? "") && card.button === 0, `es una máquina del laboratorio, con sus dos imágenes en pantallas holográficas, «${card?.status}», «${card?.energy}» y sin botón «Abrir la app» (no hay enlace que poner)`);
 await t.page.keyboard.press("Escape");
 await wait(1600);
 const after = await labNow();
@@ -130,15 +130,13 @@ const lights = await t.evaluate(() => {
  return found;
 });
 check(lights.dosia?.status === "published" && ["epidos", "chuchometro", "viajes"].every((id) => lights[id]?.status === "building" && lights[id].colour !== lights.dosia.colour) && !lights.experimentos, `cada máquina enseña su estado en el mundo: Dosia publicada (luz lima); Epidos, Chuchómetro y la app de viajes en construcción (ámbar); la de los experimentos, sin luz`);
-await t.put(MACHINES.experimentos.use.x, MACHINES.experimentos.use.z, { withWoody: false, settle: 1200 });
-check((await t.hint()) === null, "la máquina de los experimentos, sin contenido todavía, queda apagada: junto a ella no se ofrece nada");
 await t.put(MACHINES.epidos.use.x, MACHINES.epidos.use.z, { withWoody: false, settle: 1500 });
 check((await t.hint()) === LAB.hintOff(TEXT.epidos.name), `junto a la de Epidos: «${await t.hint()}»`);
 await t.page.keyboard.press("KeyE");
 await t.page.waitForSelector(".modal__card", { timeout: 9000 }).catch(() => {});
 await wait(500);
 const second = await modal();
-check(second?.title === TEXT.epidos.name && second.status === APP_STATUS.building && second.text.join("|") === TEXT.epidos.paragraphs.join("|") && /2\/5/.test(second.energy ?? "") && second.button === 0 && second.tagline === TEXT.epidos.tagline, `su carta: «${second?.title}», «${second?.tagline}», «${second?.status}», «${second?.text[0]}» y «${second?.energy}»; sin botón`);
+check(second?.title === TEXT.epidos.name && second.status === APP_STATUS.building && second.text.join("|") === TEXT.epidos.paragraphs.join("|") && /2\/4/.test(second.energy ?? "") && second.button === 0 && second.tagline === TEXT.epidos.tagline, `su carta: «${second?.title}», «${second?.tagline}», «${second?.status}», «${second?.text[0]}» y «${second?.energy}»; sin botón`);
 check((await t.evaluate(() => document.querySelector(".modal").textContent.includes("["))) === false, "ninguna carta enseña un «[PENDIENTE]»");
 await t.page.keyboard.press("Escape");
 await wait(1200);

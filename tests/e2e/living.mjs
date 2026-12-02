@@ -1,6 +1,6 @@
 import { distanceTo } from "../../src/worlds/collision.js";
 import { open, check, wait } from "./common.mjs";
-import { living } from "../../src/worlds/living/layout.js";
+import { living, cabinFront } from "../../src/worlds/living/layout.js";
 import { PROJECTS } from "../../src/content/projects.js";
 import { LAB_PROJECTS } from "../../src/content/lab.js";
 
@@ -61,7 +61,7 @@ check(top.y > 3.5, `la rampa sube a la meseta (y=${top.y})`);
 const { PROJECT_CABINS, LAB_TOTEMS, CV_KIOSK, TREEHOUSE, OBSERVATORY, CONTACT, WIND_CHIME, BASKET, SIGNPOSTS } = await import("../../src/worlds/living/layout.js");
 for (const [i, cabin] of PROJECT_CABINS.entries()) {
  const project = PROJECTS[i];
- await t.put(cabin.x + 0.4, cabin.z + 3.4, { withWoody: false, settle: 500 });
+ await t.put(cabinFront(cabin).x, cabinFront(cabin).z, { withWoody: false, settle: 500 });
  const hint = await prompt();
  await use();
  const shown = await title();

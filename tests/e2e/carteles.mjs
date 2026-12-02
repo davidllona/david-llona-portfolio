@@ -1,6 +1,6 @@
 import { check, open, out, wait } from "./common.mjs";
 
-const { PROJECT_CABINS } = await import("../../src/worlds/living/layout.js");
+const { PROJECT_CABINS, cabinFront } = await import("../../src/worlds/living/layout.js");
 const { QUEST_STOPS } = await import("../../src/worlds/twisted/layout.js");
 const { MACHINES } = await import("../../src/worlds/cosmic/layout.js");
 const tag = process.argv[2] ?? "ahora";
@@ -152,17 +152,17 @@ async function fitted(t, where) {
  await fitted(t, "mundo 1");
  if (!onlyShots) {
   for (const [i, cabin] of PROJECT_CABINS.entries()) {
-   await useIt(t, [cabin.x + 0.4, cabin.z + 3.4]);
+   await useIt(t, [cabinFront(cabin).x, cabinFront(cabin).z]);
    await cardTitle(t, `carta de proyecto ${i + 1}`);
    if (i === 1) await t.page.screenshot({ path: `${out}carta-proyecto-${i + 1}-${tag}.jpg`, type: "jpeg", quality: 86 });
    await t.page.keyboard.press("Escape");
    await wait(500);
   }
-  await useIt(t, [PROJECT_CABINS[0].x + 0.4, PROJECT_CABINS[0].z + 3.4]);
+  await useIt(t, [cabinFront(PROJECT_CABINS[0]).x, cabinFront(PROJECT_CABINS[0]).z]);
   await stress(t, "cartel");
   await t.page.keyboard.press("Escape");
  } else {
-  await useIt(t, [PROJECT_CABINS[1].x + 0.4, PROJECT_CABINS[1].z + 3.4]);
+  await useIt(t, [cabinFront(PROJECT_CABINS[1]).x, cabinFront(PROJECT_CABINS[1]).z]);
   await t.page.screenshot({ path: `${out}carta-proyecto-2-${tag}.jpg`, type: "jpeg", quality: 86 });
   await t.evaluate((title) => window.__world.card({ title }), LONG[1]);
   await wait(600);

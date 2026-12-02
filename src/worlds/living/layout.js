@@ -194,6 +194,8 @@ export const PROJECT_CABINS = [
  { x: -20.6, z: -10.4, turn: -0.1, model: "casa-bosque", size: 5.2, window: { x: 2.8, z: 3.1, turn: -0.35 } },
  { x: -28.2, z: -8.7, turn: 0.17, model: "casa-roja", size: 5.2, window: { x: -2.9, z: 3.1, turn: 0.3 } },
  { x: -34.7, z: -3.8, turn: 0.44, model: "casa-balcones", size: 5.4, window: { x: -3.0, z: 3.0, turn: 0.38 } },
+ { x: -33.5, z: 7.5, turn: Math.PI - 0.55, model: "casa-rosa", size: 5.4, window: { x: -2.9, z: 3.1, turn: 0.3 } },
+ { x: -15.8, z: 7.5, turn: 0.55 - Math.PI, model: "casa-naranja", size: 5.2, window: { x: 2.9, z: 3.1, turn: -0.3 } },
 ];
 export const cabinParts = (c) => {
  const house = { x: c.x, z: c.z - 1.6 };
@@ -202,14 +204,15 @@ export const cabinParts = (c) => {
  if (c.solid) return { house, at, stand: null, solid: c.solid.map(([dx, dz, r]) => ({ ...at(dx, dz), r })) };
  return { house, at, stand: at(c.window.x, c.window.z), solid: null };
 };
+export const cabinFront = (c, ahead = 5) => cabinParts(c).at(0.4, ahead);
 export const BENCHES = [
  { x: PLAZA.x - 3.9, z: PLAZA.z + 4.0, turn: Math.PI - 0.42 },
  { x: PLAZA.x + 2.7, z: PLAZA.z + 4.7, turn: Math.PI + 0.2 },
 ];
 export const LAB_TOTEMS = [
- { x: -19.2, z: 6.3 },
- { x: -24.5, z: 7.7 },
- { x: -29.8, z: 6.3 },
+ { x: -19.6, z: 10.6 },
+ { x: -24.5, z: 12.0 },
+ { x: -29.4, z: 10.6 },
 ];
 export const CV_KIOSK = { x: 6.6, z: 6.4 };
 export const TREEHOUSE = { x: 1.5, z: -27 };
@@ -407,7 +410,7 @@ const VIEWPOINTS = [
  { x: CONTACT.x, z: CONTACT.z + 6.5, r: 5 },
  { x: POND.x, z: POND.z + 7, r: 4 },
  { x: WIND_CHIME.x, z: WIND_CHIME.z + 3.5, r: 3 },
- ...PROJECT_CABINS.map((c) => ({ x: c.x + 0.4, z: c.z + 5, r: 3.6 })),
+ ...PROJECT_CABINS.map((c) => ({ ...cabinFront(c, 6.6), r: 3.6 })),
  ...LAB_TOTEMS.map((c) => ({ x: c.x, z: c.z + 3.6, r: 2.8 })),
 ];
 export const forest = (x, z) => noise2(x * 0.072 + 11.3, z * 0.072 - 5.1) * 0.75 + noise2(x * 0.19 - 3, z * 0.19 + 8) * 0.25;
@@ -564,14 +567,14 @@ const shrubs = grouped(
  (c) => ({ tone: Math.floor(c.seed * 997) % 5 }),
 ).map((s) => ({ ...s, scale: s.first ? 0.85 + s.seed * 0.35 : 0.45 + s.seed * 0.4 }));
 const meadowTrees = [
- { x: -33.6, z: 10.4, kind: "cherry", scale: 0.98, seed: 0.37 },
- { x: -15.6, z: 8.2, kind: "oak", scale: 0.9, seed: 0.62 },
+ { x: -36.2, z: 12.8, kind: "cherry", scale: 0.98, seed: 0.37 },
+ { x: -11.4, z: 6.6, kind: "oak", scale: 0.9, seed: 0.62 },
  { x: -21.3, z: 13.6, kind: "poplar", scale: 0.8, seed: 0.18 },
 ].map((t) => ({ ...t, y: groundHeight(t.x, t.z), turn: t.seed * 6.28, model: modelOf(t.kind, t.seed) }));
 const meadowRocks = [
- { x: -29.2, z: 12.6, scale: 0.82, seed: 0.41 },
- { x: -18.4, z: 11.9, scale: 0.7, seed: 0.77 },
- { x: -24.0, z: 14.9, scale: 0.55, seed: 0.23 },
+ { x: -30.4, z: 14.6, scale: 0.82, seed: 0.41 },
+ { x: -17.2, z: 13.8, scale: 0.7, seed: 0.77 },
+ { x: -24.0, z: 16.4, scale: 0.55, seed: 0.23 },
 ].map((r) => ({ ...r, y: groundHeight(r.x, r.z), turn: r.seed * 6.28 }));
 for (const [x, z, kind, count] of [
  [-27.5, 10.7, "tulipRed", 10],

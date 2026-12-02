@@ -23,7 +23,15 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 ## Encargo por bloques A–G (2-12-2026)
 
-Bloques A, B y C1 hechos y aprobados. **C2 hecho a falta de las casas (2-12-2026), parado hasta que David lo revise.** D–G sin empezar.
+Bloques A, B, C1 y C2 hechos y aprobados. **C3 hecho (2-12-2026), parado hasta que David lo revise y elija easter eggs** (`docs/easter-eggs.md`). D–G sin empezar.
+
+- **C3** (capturas en `capturas/40-c3/`; prueba nueva `tests/e2e/cabeza-woody.mjs`):
+  - *Casas 5 y 6*: `casa-rosa.glb` y `casa-naranja.glb` (stdgaris, `tools/assets/buildings.py`, mismo proceso que el resto) al sur de la plaza. Mirando a la plaza: Alborada en la rosa (oeste) y Diplomas en la naranja (este). Tótems 4 m al sur; cerezo, roble y rocas del prado movidos. `cabinFront()` en `worlds/living/layout.js` da el frente de cada casa según su giro (lo usan el aviso, la cámara y las pruebas). Diplomas pasa a esquema mientras su web dé 503.
+  - *Laboratorio con cuatro apps*: fuera la máquina de experimentos (contenido, trazado, escena y su modelo). El progreso guardado se recalcula solo: al cargar se descartan ids que ya no existen. Chuchómetro con su imagen.
+  - *Final del laboratorio*: modo «apagado» en `experience/theme.js` (`setUnlitPalette`, `darkness.level`; paleta `ALIEN_UNLIT`). Cada máquina aclara un 12 %. Con las cuatro encendidas, secuencia de 5,6 s: cámara abierta sobre núcleo y antena, onda de energía por el suelo, el planeta pasa a la luz completa, se activa la antena, aviso y frase de Woody. Logro «Energía cósmica» (ya no está en «Próximamente»). Si el progreso ya estaba completo al entrar, la secuencia se ve una vez al llegar.
+  - *Colisiones*: `collisions.mjs` audita los tres mundos (`E2E_WORLD=…`). Mundo 1: 0 puntos dentro de algo; mundo 3: 0 (antes 789); mundo 2: 25 (antes 447), casi todos en el telescopio del observatorio, que es el punto donde uno se para a mirar. Árboles en espiral del mundo 2 con su huella medida (`body` en `BIG_TREES`). Woody tiene una cápsula (hocico y cola) cuando está parado. Las rocas flotantes del mundo 3 se atenúan al tapar.
+  - *Cabeza de Woody*: mirada reescrita con amortiguación crítica exacta (igual a cualquier fps), límite de ±63°, margen al pasar por detrás, sin mirar a objetivos a menos de 0,8 m ni a los que se mueven deprisa, y vuelta al frente sin tirones. **No se reprodujo el baile** en las pruebas sin ventana; se quitaron las condiciones que podían producirlo.
+  - *Pendiente de David*: el sitio de las casas («[Apruebo / No apruebo]» venía sin marcar; se tomó como aprobado porque pidió construirlas) y los textos que siguen entre corchetes (f, banca, Nenelandia, Temyplast, Diplomas, Epidos, staging).
 
 - **C2 — Proyectos e imágenes** (prueba `tests/e2e/proyectos-c2.mjs`, capturas en `capturas/39-proyectos-c2/`):
   - *Imágenes* (WebP con `sharp`, al doble de lo que ocupan): `public/images/apps/` (Dosia ×2, Epidos, Nokei) y `public/images/woody/` (cachorro y ahora, 480 × 600). Los dos archivos de Epidos eran la misma imagen, y los de Nokei también: una sola pantalla en su carta. Originales en la Papelera (`imagenes_faltantes-portfolio`), nunca en git.

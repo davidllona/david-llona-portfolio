@@ -6,7 +6,7 @@ const sounds = () => t.evaluate(() => ({ ...window.__world.audio.played }));
 const saved = () => t.evaluate(() => JSON.parse(localStorage.getItem("planeta-logros") ?? "{}"));
 const has = async (id) => Boolean((await saved()).unlocked?.[id]);
 const counter = () => t.text(".quick__trophy span");
-const { living } = await import("../../src/worlds/living/layout.js");
+const { living, cabinFront } = await import("../../src/worlds/living/layout.js");
 const { PROJECT_CABINS, BASKET, PAD } = await import("../../src/worlds/living/layout.js");
 
 check((await t.evaluate(() => window.__world.audio.state())) === "sin crear", "antes del primer gesto no hay contexto de audio");
@@ -35,7 +35,7 @@ for (const [i, area] of living.areas.entries()) {
 }
 check(await has("explorador"), "con las seis zonas, «Explorador»");
 
-await t.put(PROJECT_CABINS[1].x + 0.4, PROJECT_CABINS[1].z + 3.4, { withWoody: false, settle: 500 });
+await t.put(cabinFront(PROJECT_CABINS[1]).x, cabinFront(PROJECT_CABINS[1]).z, { withWoody: false, settle: 500 });
 check(!(await has("primer-contacto")), "estar delante de la cabaña no da «Primer contacto»");
 await page.keyboard.press("KeyE");
 await wait(400);
@@ -98,7 +98,7 @@ const panel = await t.evaluate(() => ({
  distinct: new Set([...document.querySelectorAll(".achievement svg.badge g")].map((g) => g.innerHTML)).size,
  soon: [...document.querySelectorAll(".achievement__state")].filter((p) => p.textContent === "Próximamente").length,
 }));
-check(panel.total === 24 && panel.done === 6 && panel.soon === 10, `vitrina: ${panel.total} logros, ${panel.done} conseguidos, ${panel.soon} «próximamente»`);
+check(panel.total === 24 && panel.done === 6 && panel.soon === 9, `vitrina: ${panel.total} logros, ${panel.done} conseguidos, ${panel.soon} «próximamente»`);
 check(panel.badges === 24 && panel.distinct === 24, `cada logro tiene su propia insignia (${panel.distinct} dibujos distintos)`);
 await t.shot("logros");
 await page.keyboard.press("Escape");

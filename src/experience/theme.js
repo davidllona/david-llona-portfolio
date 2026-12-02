@@ -105,6 +105,13 @@ export function setPalette(themes) {
  else SUN_NIGHT.copy(SUN_NIGHT_DEFAULT);
 }
 
+let unlit = null;
+export const darkness = { level: 0 };
+export function setUnlitPalette(values) {
+ unlit = values ? parse({ unlit: { ...THEMES.day, ...values } }).unlit : null;
+ darkness.level = 0;
+}
+
 export { startGust };
 
 const asked = typeof window === "undefined" ? null : new URLSearchParams(window.location.search);
@@ -205,6 +212,11 @@ export function updateTheme(delta, elapsed) {
  for (const key of NUMBER_KEYS) {
   current[key] = from[key] + (to[key] - from[key]) * k;
   current[key] += (parsed.day[key] - current[key]) * soft;
+ }
+
+ if (unlit && darkness.level > 0) {
+  for (const key of COLOR_KEYS) current[key].lerp(unlit[key], darkness.level);
+  for (const key of NUMBER_KEYS) current[key] += (unlit[key] - current[key]) * darkness.level;
  }
 
  const space = Math.max(rig.space, rig.intro);

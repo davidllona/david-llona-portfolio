@@ -2,16 +2,19 @@ import fs from "node:fs";
 import { open, check } from "./common.mjs";
 
 const SOFT = /^(adoquín|espiga|flor|trébol|helecho|arbusto|junco|seta|guijarro|nenúfar|Scene\/|\()/;
-const MOVING = /^(cohete|caja|barril|balón|pájaros|puerta de la pista|barrera de la pista|koi)|esfera armilar/;
+const PASSABLE = /^(bulbo|tentáculos|pie de seta|engranaje|suelo|mar|fondo del mar|río|pozas|manantial|cascadas|tierra lejana|líquido|escaleras|puentes|piedras del agua|losa|tubo de|rayo de|onda de|sol|segundo sol|luna|halo|planeta|brote|matojo|enredadera|charco|islote|baliza)|lejan/;
+const MOVING = /^(escafandra|farolillo de Woody|cohete|caja|barril|balón|pájaros|puerta de la pista|barrera de la pista|koi)|esfera armilar/;
 const BY_HAND = /^(puente|valla)/;
 const mode = process.argv[2];
+const WORLD = process.env.E2E_WORLD ?? "living";
 const FILE = new URL("../../src/worlds/living/solids.js", import.meta.url);
 const CELL = 0.15, EXTENT = 51, LOW = 0.25, HIGH = 1.4;
 
-const t = await open();
+const t = await open({ query: WORLD === "living" ? "" : `?world=${WORLD}`, patience: 540000 });
 await t.enter();
+const spawn = await t.evaluate(() => { const s = window.__world.world().spawn; return [s.x, s.z]; });
 const meshes = await t.evaluate(() => window.__world.probe.meshes());
-const solid = meshes.filter((m) => !SOFT.test(m.label) && !MOVING.test(m.label) && !m.skinned);
+const solid = meshes.filter((m) => !SOFT.test(m.label) && !MOVING.test(m.label) && !m.skinned && (WORLD === "living" || !PASSABLE.test(m.label)));
 const baked = solid.filter((m) => !BY_HAND.test(m.label));
 
 async function footprint() {
@@ -103,15 +106,15 @@ function shapes(rows) {
 }
 const text = (list) => `export const SOLIDS = [\n${list.map((s) => ` ${JSON.stringify(s)},`).join("\n")}\n];\n`;
 
-const rows = await footprint();
-const fresh = text(shapes(rows));
+const rows = WORLD === "living" ? await footprint() : null;
+const fresh = rows && text(shapes(rows));
 if (mode === "hornear") {
  fs.writeFileSync(FILE, fresh);
  console.log(`escrito solids.js: ${fresh.split("\n").length - 7} obstáculos (${(fresh.length / 1024).toFixed(1)} kB) de ${baked.length} mallas sólidas`);
  await t.browser.close();
  process.exit(0);
 }
-{
+if (rows) {
  const { SOLIDS } = await import(FILE.href);
  const now = shapes(rows);
  const centre = (s) => (s.poly ? [s.poly.reduce((a, p) => a + p[0], 0) / s.poly.length, s.poly.reduce((a, p) => a + p[1], 0) / s.poly.length] : [s.x, s.z]);
@@ -123,7 +126,7 @@ if (mode === "hornear") {
 }
 
 for (const [who, agent, radius] of [["el astronauta", undefined, 0.42], ["Woody", { dog: true }, 0.36]]) {
- const { cells, hits } = await t.evaluate((ids, agent, radius, low, high) => window.__world.probe.sweep({ ids, start: [0, 7.5], agent, radius, low, high }), solid.map((m) => m.id), agent, radius, LOW + 0.05, HIGH);
+ const { cells, hits } = await t.evaluate((ids, agent, radius, low, high, start) => window.__world.probe.sweep({ ids, start, agent, radius, low, high }), solid.map((m) => m.id), agent, radius, LOW + 0.05, HIGH, spawn);
  const groups = new Map();
  for (const hit of hits) {
   const key = `${hit.label}#${hit.id}#${hit.instance}`;
@@ -133,7 +136,7 @@ for (const [who, agent, radius] of [["el astronauta", undefined, 0.42], ["Woody"
  }
  const byLabel = new Map();
  for (const g of groups.values()) byLabel.set(g.label, [...(byLabel.get(g.label) ?? []), g]);
- check(hits.length === 0, `${who} no atraviesa nada: ${cells} puntos alcanzables del mapa (rejilla de 0,3 m, cinco rayos por punto), ${hits.length} dentro de algo sólido (${groups.size} objetos)`);
+ check(hits.length === 0, `${WORLD}: ${who} no atraviesa nada: ${cells} puntos alcanzables del mapa (rejilla de 0,3 m, cinco rayos por punto), ${hits.length} dentro de algo sólido (${groups.size} objetos)`);
  if (mode === "lista" || hits.length) for (const [name, list] of byLabel) console.log(`     ${name}: ${list.length} objeto(s), ${list.reduce((s, g) => s + g.n, 0)} celdas · ${list.slice(0, 8).map((g) => `(${(g.x / g.n).toFixed(1)}, ${(g.z / g.n).toFixed(1)})×${g.n}`).join(" ")}`);
 }
 await t.done();

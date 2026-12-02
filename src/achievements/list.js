@@ -19,7 +19,7 @@ export const ACHIEVEMENTS = [
  { id: "amante-del-arte", name: "Amante del arte", description: "Visita la galería de The Twisted Moon.", group: "Secretos" },
  { id: "mente-inquieta", name: "Mente inquieta", description: "Activa un experimento en The Cosmic Lab.", group: "Secretos", ready: true },
  { id: "medianoche-magica", name: "Medianoche mágica", description: "Presencia el evento de la torre del reloj.", group: "Eventos" },
- { id: "energia-cosmica", name: "Energía cósmica", description: "Activa el núcleo de The Cosmic Lab.", group: "Eventos" },
+ { id: "energia-cosmica", name: "Energía cósmica", description: "Enciende las cuatro máquinas de The Cosmic Lab.", group: "Eventos", ready: true },
  { id: "mitologo", name: "Mitólogo", description: "Resuelve el puzle de las constelaciones.", group: "Eventos" },
  { id: "cuatro-engranajes", name: "Cuatro engranajes", description: "Reúne los cuatro engranajes de The Twisted Moon.", group: "Exploración", goal: 4, ready: true },
  { id: "relojero", name: "Relojero", description: "Arranca el reloj de la torre.", group: "Eventos", ready: true },

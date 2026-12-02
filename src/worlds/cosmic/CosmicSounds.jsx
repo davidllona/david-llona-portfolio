@@ -39,6 +39,8 @@ export function CosmicSounds() {
     playSample("encendido", { x, z, gain: 0.6 });
     later(BEAM_AT, () => live && playSample("rayo", { x: (x + CORE.x) / 2, z: (z + CORE.z) / 2, gain: 0.5 }));
    } else if (type === "antenna") playSample("antena", { gain: 0.2 });
+   else if (type === "finale") playSample("encendido", { x: CORE.x, z: CORE.z, gain: 0.7, rate: 0.72 });
+   else if (type === "lit") playSample("antena", { gain: 0.28 });
   };
   const onSound = (event) => event.detail?.id === "jump" && !player.hidden && playSample("salto", { gain: 0.1, rate: 0.96 + Math.random() * 0.08 });
   events.addEventListener("voyage", onVoyage);
