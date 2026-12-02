@@ -1,11 +1,24 @@
 import { useEffect } from "react";
 import { events, player } from "../experience/state";
+import { lab } from "../game/labQuest";
+import { GEARS, quest } from "../game/moonQuest";
 import { TRIPLES } from "../game/triples";
 import { world } from "../worlds";
-import { collect, count, isUnlocked, unlock } from "./store";
+import { collect, count, isUnlocked, itemsOf, unlock } from "./store";
+
+// Las misiones y los logros se guardan por separado; al arrancar se igualan para que el contador y el logro digan lo mismo
+function reconcile() {
+ itemsOf("cuatro-engranajes").forEach((id) => quest.collect(id));
+ GEARS.filter(quest.has).forEach((id) => collect("cuatro-engranajes", id));
+ if (isUnlocked("relojero")) quest.start();
+ if (quest.running()) unlock("relojero");
+ itemsOf("mente-inquieta").forEach((id) => lab.switchOn(id));
+ if (lab.count()) unlock("mente-inquieta");
+}
 
 export function Tracker({ active }) {
  useEffect(() => {
+  reconcile();
   const handlers = {
    open: (event) => event.detail?.kind === "project" && unlock("primer-contacto"),
    "project-link": () => unlock("primer-contacto"),
@@ -17,7 +30,11 @@ export function Tracker({ active }) {
     if (event.detail?.type === "gear") collect("cuatro-engranajes", event.detail.id);
     else if (event.detail?.type === "start") unlock("relojero");
    },
-   lab: (event) => event.detail?.type === "machine" && unlock("mente-inquieta"),
+   lab: (event) => event.detail?.type === "machine" && collect("mente-inquieta", event.detail.id),
+   "achievements-reset": () => {
+    quest.reset();
+    lab.reset();
+   },
    football: (event) => {
     const { type, goal, free, cleared } = event.detail ?? {};
     if (type === "result" && goal) {

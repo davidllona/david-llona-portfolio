@@ -2,7 +2,7 @@ export const WELCOME = [
  "¡Guau! Bienvenido al planeta de David. Yo soy Woody.",
  "Muévete con WASD o las flechas. Shift para correr y Espacio para saltar.",
  "Cuando veas una E sobre algo, acércate y púlsala: así se abre lo que hay dentro.",
- "Si no sabes por dónde ir, pulsa mi botón, arriba, y te llevo yo.",
+ "Si no sabes por dónde ir, pulsa «Ir a…», arriba, y te llevo yo.",
 ];
 
 export const ZONE_LINES = {
@@ -37,6 +37,9 @@ export const MENU = [
  { place: "lab-nucleo", ask: "Llévame al núcleo" },
  { place: "lab-dosia", ask: "A la máquina de Dosia" },
 ];
+export const MENU_BUTTON = "Ir a…";
+export const MENU_TITLE = "Woody te lleva";
+export const MENU_CV = "Ver el CV";
 export const MENU_FOLLOW = "Acompáñame";
 export const MENU_MUTE = "Silenciar consejos";
 export const MENU_UNMUTE = "Activar consejos";

@@ -1,26 +1,19 @@
 import { MACHINE_ORDER } from "../content/cosmic";
 import { emit } from "../experience/state";
+import { readSaved, writeSaved } from "./saved";
 
 const STORAGE_KEY = "lab-energia";
 const VERSION = 1;
 const empty = () => ({ version: VERSION, on: [], guided: false });
 
 function load() {
- try {
-  const saved = JSON.parse(window.sessionStorage.getItem(STORAGE_KEY));
-  if (saved?.version === VERSION && Array.isArray(saved.on)) return { ...empty(), ...saved, on: saved.on.filter((id) => MACHINE_ORDER.includes(id)) };
- } catch {
- }
+ const saved = readSaved(STORAGE_KEY);
+ if (saved?.version === VERSION && Array.isArray(saved.on)) return { ...empty(), ...saved, on: saved.on.filter((id) => MACHINE_ORDER.includes(id)) };
  return empty();
 }
 let state = typeof window === "undefined" ? empty() : load();
 
-function save() {
- try {
-  window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
- } catch {
- }
-}
+const save = () => writeSaved(STORAGE_KEY, state);
 
 export const lab = {
  total: MACHINE_ORDER.length,

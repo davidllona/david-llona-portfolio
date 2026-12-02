@@ -137,7 +137,7 @@ await t.put(0, 7.5, { settle: 1000 });
 await page.keyboard.press("KeyG");
 await wait(300);
 const options = await t.evaluate(() => [...document.querySelectorAll(".woody-menu__list button")].map((b) => b.textContent));
-check(options.join("|") === "Muéstrame proyectos|Llévame al cohete|¿Dónde está Contacto?|Enséñame los logros|Acompáñame|Silenciar consejos", `menú de guía: ${options.join(" · ")}`);
+check(options.join("|") === "Ver el CV|Muéstrame proyectos|Llévame al cohete|¿Dónde está Contacto?|Enséñame los logros|Acompáñame|Silenciar consejos", `menú de guía: ${options.join(" · ")}`);
 await t.shot("guia-0-menu");
 await t.evaluate(() => [...document.querySelectorAll(".woody-menu__list button")].find((b) => b.textContent === "¿Dónde está Contacto?").click());
 await wait(600);

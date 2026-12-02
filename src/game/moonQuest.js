@@ -1,5 +1,6 @@
 import { STOP_ORDER } from "../content/twisted";
 import { emit } from "../experience/state";
+import { readSaved, writeSaved } from "./saved";
 
 const STORAGE_KEY = "luna-reloj";
 const VERSION = 1;
@@ -7,21 +8,13 @@ export const GEARS = STOP_ORDER;
 const empty = () => ({ version: VERSION, gears: [], running: false, guided: false, lantern: false });
 
 function load() {
- try {
-  const saved = JSON.parse(window.sessionStorage.getItem(STORAGE_KEY));
-  if (saved?.version === VERSION && Array.isArray(saved.gears)) return { ...empty(), ...saved, gears: saved.gears.filter((id) => GEARS.includes(id)) };
- } catch {
- }
+ const saved = readSaved(STORAGE_KEY);
+ if (saved?.version === VERSION && Array.isArray(saved.gears)) return { ...empty(), ...saved, gears: saved.gears.filter((id) => GEARS.includes(id)) };
  return empty();
 }
 let state = typeof window === "undefined" ? empty() : load();
 
-function save() {
- try {
-  window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
- } catch {
- }
-}
+const save = () => writeSaved(STORAGE_KEY, state);
 
 export const quest = {
  total: GEARS.length,

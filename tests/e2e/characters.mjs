@@ -50,7 +50,7 @@ await t.hold("KeyD", 400); check((await t.pos()).x > p.x + 0.5, "al terminar, re
 await t.put(0, 7);
 await page.keyboard.press("KeyG"); await wait(300);
 const options = await t.evaluate(() => [...document.querySelectorAll(".woody-menu__list button")].map((b) => b.textContent));
-check(options.includes("Muéstrame proyectos") && options.includes("Llévame al cohete") && options.includes("Acompáñame") && options.some((option) => /consejos/.test(option)), `G abre el menú: ${options.join(" · ")}`);
+check(options.includes("Ver el CV") && options.includes("Muéstrame proyectos") && options.includes("Llévame al cohete") && options.includes("Acompáñame") && options.some((option) => /consejos/.test(option)), `G abre el menú: ${options.join(" · ")}`);
 await t.evaluate(() => [...document.querySelectorAll(".woody-menu__list button")].find((b) => b.textContent === "Muéstrame proyectos").click());
 await wait(3500);
 w = await t.woody(); p = await t.pos();

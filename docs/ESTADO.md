@@ -23,7 +23,16 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 ## Encargo por bloques A–G (2-12-2026)
 
-Bloques A y B hechos; **parado, pendiente de que David los revise**. C–G sin empezar.
+Bloques A y B hechos y aprobados. **C1 hecho (2-12-2026), parado hasta que David lo revise.** El resto de C y D–G, sin empezar.
+
+- **C1 — Arreglos** (prueba `tests/e2e/arreglos-c1.mjs`, capturas en `capturas/38-arreglos-c1/`):
+  1. *Órbita en móvil vertical*: los destinos tienen una posición propia para pantallas verticales (`SPOTS.*.tall` en `worlds/orbit/OrbitSky.jsx`) y hay un selector DOM «Viajar a» con los dos mundos y su lema (`ui/OrbitMenu.jsx`), en todos los tamaños. En táctil también lleva «Aterrizar», y el joystick y el salto se esconden mientras se vuela.
+  2. *Contadores*: «Engranajes» y «Energía» se guardan en `localStorage` (`game/saved.js`). Lo que hubiera en `sessionStorage` se pasa a `localStorage` al cargar. Al arrancar, `achievements/Tracker.jsx` iguala misiones y logros en los dos sentidos, y «Reiniciar progreso» borra también las dos misiones. «Mente inquieta» guarda ahora qué máquina se encendió, para poder rehacer el contador.
+  3. *Woody fuera de cuadro*: indicador en el borde (`ui/WoodyPointer.jsx`), una huella con una flecha que apunta hacia él, solo mientras guía. Se eligió frente a mover la cámara para no pelear con el encuadre del juego.
+  4. *Menú de Woody*: el botón dice «Ir a…», con flecha y tecla G en escritorio. El menú lleva el título «Woody te lleva» y, primero, «Ver el CV», que abre la carta del CV en cualquier mundo.
+  5. *Etiqueta de The Cosmic Lab*: a 1920×800 se cortaba **durante los dos últimos segundos de la subida** (la etiqueta ya era visible y la cámara aún se inclinaba). Ahora cada etiqueta solo aparece cuando cabe entera. Comprobado en 41 muestras a 1920×800 y en 47 a 390×844.
+- *Pruebas* (Mac, sin ventana): `arreglos-c1` entera, `characters`, `portfolio`, `travel`, `twisted-quest`, `cosmic`, `sounds`, `errors` y `woody`, todas bien. `twisted-quest` y `woody` se han ajustado (recarga con `e2e-conservar`; «Ver el CV» en el menú).
+- *Sin comprobar*: nada en un teléfono real; el indicador en movimiento (solo en imagen fija).
 
 - **A — Auditoría**: `docs/auditoria.md` (48 filas por impacto, dependencias, pesos y textos que faltan). Capturas en `capturas/37-auditoria/`. Sin tocar código.
 - **B — Firebase y contacto**: email `dllonaprogramador@gmail.com` y teléfono `+34 657 757 790` en todas las cartas de contacto, los terminales de la antena y el aviso sin WebGL (`content/contact.js`). `.env.example` sin valores, `firebase.json` mínimo, App Check preparado tras `VITE_FIREBASE_APPCHECK_KEY` (`game/scoresRemote.js`) y pasos manuales en `docs/firebase.md` (antes `FIREBASE.md`). Las reglas no se han desplegado.

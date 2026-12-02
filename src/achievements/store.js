@@ -24,6 +24,7 @@ function save() {
 
 export const isUnlocked = (id) => Boolean(state.unlocked[id]);
 export const unlockedCount = () => Object.keys(state.unlocked).length;
+export const itemsOf = (id) => state.sets[id] ?? [];
 export const progressOf = (id) => (isUnlocked(id) ? (BY_ID[id].goal ?? 1) : (state.sets[id]?.length ?? state.counts[id] ?? 0));
 
 export function unlock(id) {

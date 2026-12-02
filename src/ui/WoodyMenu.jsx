@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { MENU, MENU_FOLLOW, MENU_MUTE, MENU_UNMUTE } from "../content/woody";
+import { cvCard } from "../content/cv";
+import { MENU, MENU_BUTTON, MENU_CV, MENU_FOLLOW, MENU_MUTE, MENU_TITLE, MENU_UNMUTE } from "../content/woody";
 import { setTips } from "../experience/speech";
 import { emit, events, woody } from "../experience/state";
 import { world } from "../worlds";
 
-export function WoodyMenu() {
+export function WoodyMenu({ touch }) {
  const [open, setOpen] = useState(false);
  const [, refresh] = useState(0);
  const button = useRef(null);
@@ -29,6 +30,12 @@ export function WoodyMenu() {
   button.current?.blur();
  };
 
+ const openCv = () => {
+  emit("open", cvCard());
+  setOpen(false);
+  button.current?.blur();
+ };
+
  const toggleTips = () => {
   setTips(!woody.tips);
   refresh((value) => value + 1);
@@ -45,7 +52,8 @@ export function WoodyMenu() {
     className="woody-menu__button"
     aria-expanded={open}
     aria-controls="woody-menu-list"
-    title="Woody (G)"
+    aria-label={`${MENU_TITLE}: abrir el menú`}
+    title={`${MENU_TITLE} (G)`}
     onClick={() => setOpen((value) => !value)}
    >
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -55,11 +63,23 @@ export function WoodyMenu() {
      <ellipse cx="14.4" cy="6.6" rx="1.9" ry="2.6" />
      <ellipse cx="18.4" cy="10.6" rx="1.9" ry="2.5" />
     </svg>
-    Woody
+    {MENU_BUTTON}
+    {!touch && <kbd className="woody-menu__key">G</kbd>}
+    <svg className="woody-menu__chevron" viewBox="0 0 24 24" aria-hidden="true">
+     <path d="M7 10l5 5 5-5" />
+    </svg>
    </button>
 
    {open && (
-    <ul id="woody-menu-list" className="woody-menu__list">
+    <ul id="woody-menu-list" className="woody-menu__list" aria-label={MENU_TITLE}>
+     <li className="woody-menu__title" aria-hidden="true">
+      {MENU_TITLE}
+     </li>
+     <li>
+      <button type="button" onClick={openCv}>
+       {MENU_CV}
+      </button>
+     </li>
      {places.map((entry) => (
       <li key={entry.place}>
        <button type="button" onClick={() => guide(entry.place)} aria-current={woody.guideTo === entry.place}>

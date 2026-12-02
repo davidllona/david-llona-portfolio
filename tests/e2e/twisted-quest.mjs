@@ -105,7 +105,7 @@ await t.page.keyboard.press("KeyE");
 await t.page.waitForSelector(".modal__card", { timeout: 5000 }).catch(() => {});
 await close();
 check((await t.evaluate(() => window.__world.quest.count())) === 4, "repetir una parada no suma engranajes");
-const saved = await t.evaluate(() => JSON.parse(window.sessionStorage.getItem("luna-reloj") ?? "null"));
+const saved = await t.evaluate(() => JSON.parse(window.localStorage.getItem("luna-reloj") ?? "null"));
 check(saved?.gears?.length === 4 && saved.running === false, `el progreso se guarda en la visita: ${saved?.gears?.join(", ")}`);
 check((await t.evaluate(() => JSON.parse(window.localStorage.getItem("planeta-logros") ?? "{}").unlocked?.["cuatro-engranajes"])) > 0, "logro «Cuatro engranajes» conseguido");
 
@@ -133,7 +133,7 @@ check((await chimes()) - rung === 4, `al arrancar suenan cuatro campanadas (${(a
 check((await t.evaluate(() => JSON.parse(window.localStorage.getItem("planeta-logros") ?? "{}").unlocked?.relojero)) > 0, "logro «Relojero» conseguido");
 await close();
 check((await t.hint()) === CLOCK.doorRunning, `después, la puerta abre «${await t.hint()}» cuando se quiera`);
-check((await t.evaluate(() => JSON.parse(window.sessionStorage.getItem("luna-reloj")).running)) === true, "y queda guardado que el reloj anda");
+check((await t.evaluate(() => JSON.parse(window.localStorage.getItem("luna-reloj")).running)) === true, "y queda guardado que el reloj anda");
 
 await t.put(TELESCOPE.x, TELESCOPE.z, { settle: 1400 });
 const lastHint = await t.hint();
@@ -161,13 +161,14 @@ await wait(500);
 const hot = await t.evaluate(() => [...new Set(window.__hot)]);
 check(hot.length === 0, `0 pipelines en caliente en todo el juego${hot.length ? ": " + hot.join(", ") : ""}`);
 
+await t.evaluate(() => sessionStorage.setItem("e2e-conservar", "1"));
 await t.page.reload({ waitUntil: "load" });
 await t.page.waitForFunction(() => !document.querySelector("#loader"), { timeout: 90000 });
 await t.page.waitForFunction(() => { const enter = document.querySelector(".overlay__enter"); return !enter || !enter.disabled; }, { timeout: 90000 });
 await t.enter();
 await wait(1500);
 state = await clock();
-check(state.running && state.level > 0.99 && state.cogs === 4 && (await counter()) === `${CLOCK.counter} 4/4` && (await gearsSeen()) === 0, `tras recargar en la misma visita el reloj sigue en marcha y el contador en «${await counter()}»`);
+check(state.running && state.level > 0.99 && state.cogs === 4 && (await counter()) === `${CLOCK.counter} 4/4` && (await gearsSeen()) === 0, `tras recargar el reloj sigue en marcha y el contador en «${await counter()}»`);
 const safe = await t.evaluate(() => {
  const original = Storage.prototype.setItem;
  Storage.prototype.setItem = () => { throw new Error("almacenamiento lleno"); };

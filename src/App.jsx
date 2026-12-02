@@ -17,10 +17,12 @@ import { QuickMenu } from "./ui/QuickMenu";
 import { SoundToggle } from "./ui/SoundToggle";
 import { StartOverlay } from "./ui/StartOverlay";
 import { Flash } from "./ui/Flash";
+import { OrbitMenu } from "./ui/OrbitMenu";
 import { ThemeToggle } from "./ui/ThemeToggle";
 import { TouchControls } from "./ui/TouchControls";
 import { TravelOverlay } from "./ui/TravelOverlay";
 import { WoodyMenu } from "./ui/WoodyMenu";
+import { WoodyPointer } from "./ui/WoodyPointer";
 import { hasWebGL } from "./ui/webgl";
 
 const prefersTouch = () => window.matchMedia("(pointer: coarse)").matches;
@@ -111,7 +113,9 @@ function App() {
     <Sounds active={active} />
     {playing && <ThemeToggle />}
     {playing && <SoundToggle />}
-    {playing && <WoodyMenu />}
+    {playing && <WoodyMenu touch={touch} />}
+    {playing && <WoodyPointer />}
+    {playing && <OrbitMenu touch={touch} />}
     {active && <Modal />}
     {playing && !achievements && <QuickMenu onAchievements={() => setAchievements(true)} />}
     {achievements && <AchievementsPanel onClose={closeAchievements} />}

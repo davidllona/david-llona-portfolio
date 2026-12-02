@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { uniform, vec3 } from "three/tsl";
 import { clickable } from "../../experience/interact";
 import { celestial, createGlobe, createMoon } from "../../experience/intro/skyModels";
@@ -22,8 +22,8 @@ const smooth = (a, b, x) => {
 
 export const SPOTS = {
  moon: { right: -22, up: 10.5, far: 1500, radius: 58 },
- upperRight: { right: 23.5, up: 8.5, far: 1750, radius: 66 },
- lowerLeft: { right: -21, up: -11.5, far: 1650, radius: 60 },
+ upperRight: { right: 23.5, up: 8.5, far: 1750, radius: 66, tall: { right: 4.5, up: 14, far: 1750, radius: 66 } },
+ lowerLeft: { right: -21, up: -11.5, far: 1650, radius: 60, tall: { right: -5.5, up: -7.5, far: 1650, radius: 60 } },
 };
 const VIEW = (() => {
  const camera = new THREE.Vector3(...ORBIT_VIEW.camera);
@@ -36,6 +36,16 @@ function placeInView({ right, up, far }) {
  return camera.clone().addScaledVector(forward.clone().addScaledVector(side, Math.tan((right * Math.PI) / 180)).addScaledVector(above, Math.tan((up * Math.PI) / 180)).normalize(), far);
 }
 const LIGHT = [-0.42, 0.78, 0.46];
+const corner = new THREE.Vector3();
+function fitsOnScreen(mesh, camera) {
+ const { width, height } = mesh.geometry.parameters;
+ for (const [x, y] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) {
+  corner.set(x * width, y * height, 0);
+  mesh.localToWorld(corner).project(camera);
+  if (corner.z > 1 || Math.abs(corner.x) > 0.98 || Math.abs(corner.y) > 0.97) return false;
+ }
+ return true;
+}
 const touch = () => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
 
 function createWorldLabel(name, pill, open) {
@@ -99,10 +109,12 @@ function OrbitStars({ shown, count = 900 }) {
  );
 }
 
-function Destination({ id, spot, open, labels, spin, hotkey = "V" }) {
+function Destination({ id, spot: wide, open, labels, spin, hotkey = "V" }) {
  const body = useRef(null);
  const label = useRef(null);
  const name = WORLD_NAMES[id].name.toUpperCase();
+ const tall = useThree((state) => state.size.height > state.size.width);
+ const spot = tall ? wide.tall : wide;
  const position = useMemo(() => placeInView(spot), [spot]);
  const geometry = useMemo(() => MODELS[id](), [id]);
  const material = useMemo(() => {
@@ -128,7 +140,7 @@ function Destination({ id, spot, open, labels, spin, hotkey = "V" }) {
   [id, open, at],
  );
  useEffect(() => {
-  const entry = { mesh: label.current, material, open, id, go, body: body.current, code: `Key${hotkey}` };
+  const entry = { mesh: label.current, material, open, id, go, body: body.current, code: `Key${hotkey}`, fit: 0 };
   labels.push(entry);
   return () => void labels.splice(labels.indexOf(entry), 1);
  }, [labels, material, open, id, go, hotkey]);
@@ -184,7 +196,7 @@ export function OrbitSky({ destinations, onSky }) {
   };
  }, [labels, onSky]);
 
- useFrame(({ camera, clock }) => {
+ useFrame(({ camera, clock }, delta) => {
   const space = rig.space;
   sky.current.rotation.y = rig.viewYaw ?? 0;
   const far = smooth(0.55, 1, space);
@@ -196,7 +208,9 @@ export function OrbitSky({ destinations, onSky }) {
   for (const entry of labels) {
    entry.material.opacity = far;
    entry.mesh.quaternion.copy(facing);
-   entry.mesh.material.opacity = smooth(0.8, 1, space);
+   // Mientras la cámara termina de inclinarse la etiqueta aún cae fuera: solo se enseña cuando cabe entera
+   entry.fit += ((fitsOnScreen(entry.mesh, camera) ? 1 : 0) - entry.fit) * Math.min(1, delta * 6);
+   entry.mesh.material.opacity = smooth(0.8, 1, space) * entry.fit;
    entry.mesh.scale.setScalar(entry.open ? 1 + Math.sin(clock.elapsedTime * 2.4) * 0.035 : 1);
   }
  });
