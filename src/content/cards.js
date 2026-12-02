@@ -1,12 +1,10 @@
-export const PROJECT_CARDS = {
- 0: { role: null, images: null },
- 1: { role: null, images: null },
- 2: { role: null, images: null },
- 3: { role: null, images: null },
+const projectVisuals = (project) => {
+ if (project.images.length) return project.images.map((image) => ({ kind: "image", ...image }));
+ if (project.flow) return [{ kind: "flow", steps: project.flow }];
+ return [{ kind: "missing", file: project.expectedImage }];
 };
+
 export function projectCard(project, index, total) {
- const extra = PROJECT_CARDS[project.id] ?? {};
- const images = extra.images ?? project.images ?? [];
  return {
   variant: "cartel",
   kind: "project",
@@ -15,10 +13,10 @@ export function projectCard(project, index, total) {
   title: project.name,
   tagline: project.tagline,
   paragraphs: [project.description],
-  role: extra.role ?? null,
+  role: project.role,
   tags: project.tags,
   color: project.color,
-  images: [images[0] ?? null, images[1] ?? null],
+  visuals: projectVisuals(project),
   link: project.link,
   linkLabel: "Ver proyecto",
  };
@@ -28,7 +26,16 @@ export const TALE_CARDS = {
  historia: { drawing: "home", subtitle: null, photos: [null, null], captions: [null, null] },
  alquimista: { drawing: "gear", subtitle: null, photos: [null, null], captions: [null, null] },
  "casa-arbol": { drawing: "pad", subtitle: null, photos: [null, null], captions: [null, null] },
- casita: { drawing: "dog", subtitle: "el guía de esta isla", photos: [null, null], captions: ["Woody, en casa", "en el suelo, claro"] },
+ casita: {
+  drawing: "dog",
+  subtitle: "el guía de esta isla",
+  portrait: true,
+  photos: [
+   { src: "/images/woody/woody-cachorro.webp", alt: "Woody de cachorro, tumbado sobre baldosas claras" },
+   { src: "/images/woody/woody-ahora.webp", alt: "Woody ahora, sentado en un parque con su arnés verde" },
+  ],
+  captions: ["Así llegó", "Así es ahora"],
+ },
  invernadero: { drawing: "map", subtitle: null, photos: [null, null], captions: [null, null] },
  torre: { drawing: "clock", subtitle: null, photos: [null, null], captions: [null, null] },
  observatorio: { drawing: "star", subtitle: null, photos: [null, null], captions: [null, null] },
@@ -46,6 +53,7 @@ export function taleCard(id, text) {
   paragraphs: note ? paragraphs.slice(0, -1) : paragraphs,
   note,
   drawing: extra.drawing ?? "star",
+  portrait: extra.portrait ?? false,
   images: extra.photos ?? [null, null],
   captions: [extra.captions?.[0] ?? text.place ?? null, extra.captions?.[1] ?? text.title ?? null],
  };
@@ -53,9 +61,27 @@ export function taleCard(id, text) {
 
 export const APP_STATUS = { published: "Publicada", building: "En construcción" };
 export const APP_CARDS = {
- dosia: { status: "published", link: null, video: null, screens: [null, null] },
- viajes: { status: "building", link: null, video: null, screens: [null, null] },
- epidos: { status: "building", link: null, video: null, screens: [null, null] },
+ dosia: {
+  status: "published",
+  link: null,
+  video: null,
+  screens: [
+   { src: "/images/apps/dosia.webp", alt: "Pantallas de Dosia: inicio, fármacos, preguntas tipo EIR y recordatorios de medicación", ratio: "680 / 453" },
+   { src: "/images/apps/dosia-herramientas.webp", alt: "Dosia en cinco móviles, junto a su logotipo", ratio: "3 / 2" },
+  ],
+ },
+ viajes: {
+  status: "building",
+  link: null,
+  video: null,
+  screens: [{ src: "/images/apps/nokei.webp", alt: "Dos pantallas de Nokei sobre un mapa antiguo, con un pasaporte y una tarjeta de embarque", ratio: "680 / 383" }],
+ },
+ epidos: {
+  status: "building",
+  link: null,
+  video: null,
+  screens: [{ src: "/images/apps/epidos.webp", alt: "Tres pantallas de Epidos: entrenamiento del día, series y progreso de fuerza", ratio: "680 / 383" }],
+ },
  chuchometro: { status: "building", link: null, video: null, screens: [null, null] },
 };
 export function appCard(id, text, energy) {

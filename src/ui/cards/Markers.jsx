@@ -1,24 +1,27 @@
-export function UiSketch({ color = "#c97a36", label }) {
- const id = `tx-${color.replace("#", "")}`;
+const STEP = { width: 82, height: 48, gap: 27 };
+export function FlowSketch({ steps, color = "#c97a36", label }) {
+ const left = (300 - steps.length * STEP.width - (steps.length - 1) * STEP.gap) / 2;
  return (
-  <svg className="marker" role="img" aria-label={label ? `Boceto de ${label}` : "Boceto del proyecto"} viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice">
-   <defs>
-    <pattern id={id} width="6" height="6" patternUnits="userSpaceOnUse">
-     <rect width="6" height="6" fill={color} opacity="0.55" />
-     <rect width="3" height="6" fill={color} opacity="0.85" />
-    </pattern>
-   </defs>
-   <rect width="300" height="150" fill="#ffffff" />
-   <rect x="21" y="22.5" width="30" height="9" rx="3" fill="#2b2b2b" />
-   <rect x="54" y="22.5" width="30" height="9" rx="3" fill="#ececec" />
-   <rect x="21" y="40.5" width="63" height="3" fill="#cfcfcf" />
-   <rect x="21" y="49.5" width="63" height="3" fill="#cfcfcf" />
-   {[0, 1, 2, 3, 4, 5].map((i) => (
-    <rect key={i} x={21 + (i % 3) * 21} y={67.5 + Math.floor(i / 3) * 19.5} width="18" height="15" fill={color} opacity={0.35 + ((i * 7) % 5) * 0.12} />
-   ))}
-   <rect x="21" y="117" width="45" height="9" rx="4.5" fill="#1f1f1f" />
-   <rect x="126" y="21" width="126" height="108" fill="#f1ede6" />
-   <rect x="126" y="21" width="126" height="108" fill={`url(#${id})`} />
+  <svg className="marker marker--flow" role="img" aria-label={`Cómo funciona ${label}: ${steps.join(", luego ")}`} viewBox="0 0 300 150">
+   <rect width="300" height="150" fill="#fffdf7" />
+   {steps.map((step, i) => {
+    const x = left + i * (STEP.width + STEP.gap);
+    const words = step.split(" ");
+    const lines = words.length > 1 && step.length > 10 ? [words.slice(0, Math.ceil(words.length / 2)).join(" "), words.slice(Math.ceil(words.length / 2)).join(" ")] : [step];
+    return (
+     <g key={step}>
+      <rect x={x} y={51} width={STEP.width} height={STEP.height} rx="9" fill={i === steps.length - 1 ? color : "#ffffff"} fillOpacity={i === steps.length - 1 ? 0.22 : 1} stroke="#3a2416" strokeWidth="2.4" />
+      <text x={x + STEP.width / 2} y={75 - (lines.length - 1) * 7} textAnchor="middle" dominantBaseline="middle" fontFamily="Nunito, sans-serif" fontWeight="800" fontSize="12.5" fill="#3a2416">
+       {lines.map((line, n) => (
+        <tspan key={line} x={x + STEP.width / 2} dy={n ? 14 : 0}>
+         {line}
+        </tspan>
+       ))}
+      </text>
+      {i < steps.length - 1 && <path d={`M${x + STEP.width + 4} 75h${STEP.gap - 10}m-6 -5l6 5-6 5`} fill="none" stroke={color} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />}
+     </g>
+    );
+   })}
   </svg>
  );
 }

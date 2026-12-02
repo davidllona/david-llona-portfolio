@@ -59,13 +59,14 @@ const top = await t.pos();
 check(top.y > 3.5, `la rampa sube a la meseta (y=${top.y})`);
 
 const { PROJECT_CABINS, LAB_TOTEMS, CV_KIOSK, TREEHOUSE, OBSERVATORY, CONTACT, WIND_CHIME, BASKET, SIGNPOSTS } = await import("../../src/worlds/living/layout.js");
-for (const [i, project] of PROJECTS.entries()) {
- await t.put(PROJECT_CABINS[i].x + 0.4, PROJECT_CABINS[i].z + 3.4, { withWoody: false, settle: 500 });
+for (const [i, cabin] of PROJECT_CABINS.entries()) {
+ const project = PROJECTS[i];
+ await t.put(cabin.x + 0.4, cabin.z + 3.4, { withWoody: false, settle: 500 });
  const hint = await prompt();
  await use();
  const shown = await title();
  const link = await t.evaluate(() => document.querySelector(".modal__link")?.getAttribute("href") ?? null);
- check(hint.includes(project.name) && shown === project.name && link === project.link, `cabaña ${i + 1}: «${shown}» con su enlace real`);
+ check(hint.includes(project.name) && shown === project.name && link === project.link, `cabaña ${i + 1}: «${shown}» ${project.link ? "con su enlace real" : "sin enlace, con esquema"}`);
  await close();
 }
 for (const [i, experiment] of LAB_PROJECTS.slice(0, 3).entries()) {

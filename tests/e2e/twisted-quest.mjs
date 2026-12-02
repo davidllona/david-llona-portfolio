@@ -64,7 +64,7 @@ const props = await t.evaluate(() => {
 const expected = ["tablón de notas", "notas del tablón", "mesa de bocetos", "estantería", "consola", "pantalla encendida", "cama de Woody", "hueco de Woody", "retrato de Woody", "mapa con chinchetas", "maleta", "farolillo de papel"];
 check(expected.every((name) => props.names[name] === 1), `cada parada tiene su detalle: ${expected.filter((name) => props.names[name] === 1).join(", ")}`);
 check(props.stops.notes === 0 && props.stops.lantern < 0.01 && props.stops.scope < 0.01, "al llegar las notas están revueltas, el farolillo de papel apagado y el telescopio sin usar");
-check(props.stops.photo ? props.names["foto de Woody"] === 1 : props.names["silueta de Woody"] === 1, props.stops.photo ? "el marco lleva la foto de Woody (public/img/woody.jpg)" : "no hay public/img/woody.jpg: el marco lleva una silueta (y no se pide el archivo)");
+check(props.names["foto de Woody"] === 1, "el marco de la casita lleva la foto de Woody");
 
 await t.put(TOWER_DOOR.x, TOWER_DOOR.z + 0.4, { settle: 1200 });
 check((await t.hint()) === CLOCK.doorMissing(0, 4), `la puerta de la torre avisa: «${await t.hint()}»`);

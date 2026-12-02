@@ -1789,3 +1789,198 @@
  text-decoration: underline;
  text-underline-offset: 3px;
 }
+
+.maquina__holo {
+ position: absolute;
+}
+
+.maquina__holo--solo {
+ top: 120px;
+ left: 22px;
+ width: 340px;
+}
+
+.maquina__holo--top {
+ top: 60px;
+ left: 18px;
+ width: 340px;
+}
+
+.maquina__holo--bottom {
+ top: 296px;
+ left: 118px;
+ width: 240px;
+}
+
+.maquina__holo .maquina__glass {
+ box-sizing: content-box;
+ height: auto;
+ border-radius: 14px;
+ background: #1c0b36;
+ transform: rotate(-3deg);
+ animation: hover-screen-a 5s ease-in-out infinite;
+}
+
+.maquina__holo--bottom .maquina__glass {
+ transform: rotate(3deg);
+ animation: hover-screen-b 5.6s ease-in-out infinite;
+}
+
+@keyframes hover-screen-a {
+ 50% {
+  transform: rotate(-3deg) translateY(-6px);
+ }
+}
+
+@keyframes hover-screen-b {
+ 50% {
+  transform: rotate(3deg) translateY(-5px);
+ }
+}
+
+.maquina__holo .maquina__lines {
+ opacity: 0.3;
+}
+
+.maquina__holo .maquina__cone {
+ top: calc(100% - 6px);
+ width: 56%;
+ height: 70px;
+ margin-left: -28%;
+}
+
+.maquina__holo .maquina__emitter {
+ top: calc(100% + 62px);
+ left: 30%;
+ width: 40%;
+}
+
+.maquina__holo--top .maquina__cone,
+.maquina__holo--top .maquina__emitter {
+ display: none;
+}
+
+.is-movil .maquina__holo--solo {
+ top: 24px;
+ left: 14px;
+ width: 252px;
+}
+
+.is-movil .maquina__holo--top {
+ top: 14px;
+ left: 10px;
+ width: 214px;
+}
+
+.is-movil .maquina__holo--bottom {
+ top: 104px;
+ left: 118px;
+ width: 172px;
+}
+
+.is-movil .maquina__holo .maquina__cone {
+ height: 40px;
+}
+
+.is-movil .maquina__holo .maquina__emitter {
+ top: calc(100% + 34px);
+ height: 12px;
+}
+
+.colgante--retratos .colgante__polaroid--top {
+ width: 224px;
+}
+
+.colgante--retratos .colgante__polaroid--bottom {
+ width: 184px;
+ margin-left: 120px;
+}
+
+.colgante--retratos .colgante__photo,
+.colgante--retratos .colgante__polaroid--bottom .colgante__photo {
+ height: auto;
+ aspect-ratio: 4 / 5;
+}
+
+.colgante--retratos .colgante__photo .marker {
+ object-position: center;
+}
+
+.is-movil .colgante--retratos .colgante__polaroid--top {
+ width: 150px;
+}
+
+.is-movil .colgante--retratos .colgante__polaroid--bottom {
+ width: 136px;
+ margin-left: -10px;
+}
+
+.is-movil .colgante--retratos .colgante__photo,
+.is-movil .colgante--retratos .colgante__polaroid--bottom .colgante__photo {
+ height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+ .maquina__holo .maquina__glass,
+ .maquina__holo--bottom .maquina__glass {
+  animation: none;
+ }
+}
+
+.cartel__browse {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+}
+
+.cartel__browse button {
+ display: grid;
+ place-items: center;
+ width: 34px;
+ height: 34px;
+ padding: 0;
+ border: 2px solid #4a2410;
+ border-radius: 50%;
+ background: #f7e9c9;
+ color: #4a2410;
+ box-shadow: 0 3px 0 #4a2410;
+ cursor: pointer;
+}
+
+.cartel__browse button:hover,
+.cartel__browse button:focus-visible {
+ background: #ff7a2f;
+ color: #2a1406;
+ outline: none;
+}
+
+.cartel__browse button:active {
+ box-shadow: 0 1px 0 #4a2410;
+ transform: translateY(2px);
+}
+
+.cartel__missing {
+ display: grid;
+ place-content: center;
+ gap: 6px;
+ height: 100%;
+ border: 2px dashed #c9b58f;
+ background: #f7f1e3;
+ color: #7a6446;
+ text-align: center;
+}
+
+.cartel__missing span {
+ font-size: 15px;
+ font-weight: 900;
+}
+
+.cartel__missing code {
+ font-family: "JetBrains Mono", monospace;
+ font-size: 11.5px;
+}
+
+.is-movil .cartel__browse button {
+ width: 40px;
+ height: 40px;
+}

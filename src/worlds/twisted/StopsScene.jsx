@@ -1,4 +1,3 @@
-/* global __WOODY_PHOTO__ */
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
@@ -12,10 +11,9 @@ import { Glows } from "./Details";
 import { GLASSHOUSE } from "./glasshouse";
 import { GREENHOUSE, LEVELS, PORCH, PORCH_DECK, QUEST_STOPS, STOP_PROPS, height } from "./layout";
 import { glass, pool, solid } from "./materials";
-import { PAPER_LANTERN, PHOTO, createBoard, createConsole, createDogBed, createHollow, createExplorerPorch, createMapTable, createNote, createPaperLantern, createPortraitStand, createShelf, createSketchTable, createSuitcase, drawSilhouette, noteLayout, scopeStars } from "./stops";
+import { PAPER_LANTERN, PHOTO, createBoard, createConsole, createDogBed, createHollow, createExplorerPorch, createMapTable, createNote, createPaperLantern, createPortraitStand, createShelf, createSketchTable, createSuitcase, noteLayout, scopeStars } from "./stops";
 
-const HAS_PHOTO = typeof __WOODY_PHOTO__ !== "undefined" && __WOODY_PHOTO__;
-const PHOTO_URL = "/img/woody.jpg";
+const PHOTO_URL = "/images/woody/woody-ahora.webp";
 
 const seat = (prop, lift = 0) => [prop.x, height(prop.x, prop.z) + lift, prop.z];
 const inWorld = (prop, [px, py, pz]) => [prop.x + px * Math.cos(prop.turn ?? 0) + pz * Math.sin(prop.turn ?? 0), height(prop.x, prop.z) + py, prop.z - px * Math.sin(prop.turn ?? 0) + pz * Math.cos(prop.turn ?? 0)];
@@ -40,15 +38,7 @@ export function Stops() {
   return { solid: solid(), flat: lambert({ side: THREE.DoubleSide }), notes: new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), screen: glass("#58d8ff"), spill: pool("#48c8ff", 0.4), warm: pool("#ff9a3c", 0.5), paper, backdrop, star, planet };
  }, [live]);
  const photo = useMemo(() => {
-  let texture;
-  if (HAS_PHOTO) texture = new THREE.TextureLoader().load(PHOTO_URL);
-  else {
-   const canvas = document.createElement("canvas");
-   canvas.width = 256;
-   canvas.height = 320;
-   drawSilhouette(canvas.getContext("2d"), canvas.width, canvas.height);
-   texture = new THREE.CanvasTexture(canvas);
-  }
+  const texture = new THREE.TextureLoader().load(PHOTO_URL);
   texture.colorSpace = THREE.SRGBColorSpace;
   return { texture, material: new THREE.MeshLambertMaterial({ map: texture, emissive: "#ffffff", emissiveMap: texture, emissiveIntensity: 0.22 }) };
  }, []);
@@ -155,7 +145,7 @@ export function Stops() {
    view.planet.scale.setScalar(Math.max(0.0001, view.k * view.k) * 0.92);
    view.planet.rotation.y += delta * 0.25;
   }
-  if (import.meta.env.DEV) window.__world.stops = { notes: notes.progress, lantern: live.lantern.value, scope: view.k, photo: Boolean(HAS_PHOTO) };
+  if (import.meta.env.DEV) window.__world.stops = { notes: notes.progress, lantern: live.lantern.value, scope: view.k, photo: true };
  });
 
  const P = STOP_PROPS;
@@ -177,7 +167,7 @@ export function Stops() {
    <mesh name="hueco de Woody" geometry={models.hollow} material={material.flat} position={seat(P.hollow, 0.01)} receiveShadow />
    <group name="retrato de Woody" userData={{ rests: 0 }} {...placed(P.portrait)}>
     <mesh geometry={models.stand} material={material.solid} castShadow />
-    <mesh name={HAS_PHOTO ? "foto de Woody" : "silueta de Woody"} geometry={models.plane} material={photo.material} position={PHOTO.at} rotation-x={PHOTO.tilt} scale={[PHOTO.width, PHOTO.height, 1]} />
+    <mesh name="foto de Woody" geometry={models.plane} material={photo.material} position={PHOTO.at} rotation-x={PHOTO.tilt} scale={[PHOTO.width, PHOTO.height, 1]} />
    </group>
    <mesh name="porche del explorador" userData={{ rests: 0 }} geometry={models.porch} material={material.solid} position={[GREENHOUSE.x, LEVELS[0], GREENHOUSE.z]} rotation-y={GREENHOUSE.turn} castShadow receiveShadow />
    <mesh name="mapa con chinchetas" userData={{ rests: 0 }} geometry={models.map} material={material.solid} {...placed(P.map)} castShadow receiveShadow />

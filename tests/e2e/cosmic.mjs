@@ -35,7 +35,7 @@ const loaded = () => t.evaluate(() => performance.getEntriesByType("resource").m
 const modal = () =>
  t.evaluate(() => {
   const card = document.querySelector(".modal__card");
-  return card ? { object: [...card.classList].find((name) => name.startsWith("card--"))?.slice(6), status: card.querySelector(".maquina__status")?.textContent.trim() ?? null, tagline: card.querySelector(".maquina__tagline")?.textContent ?? null, energy: card.querySelector(".maquina__energy")?.textContent ?? null, phones: card.querySelectorAll(".maquina__phone").length, button: card.querySelectorAll(".modal__link").length, title: card.querySelector(".modal__title")?.textContent ?? null, text: [...card.querySelectorAll(".modal__text")].map((one) => one.textContent) } : null;
+  return card ? { object: [...card.classList].find((name) => name.startsWith("card--"))?.slice(6), status: card.querySelector(".maquina__status")?.textContent.trim() ?? null, tagline: card.querySelector(".maquina__tagline")?.textContent ?? null, energy: card.querySelector(".maquina__energy")?.textContent ?? null, phones: card.querySelectorAll(".maquina__holo img").length, button: card.querySelectorAll(".modal__link").length, title: card.querySelector(".modal__title")?.textContent ?? null, text: [...card.querySelectorAll(".modal__text")].map((one) => one.textContent) } : null;
  });
 const labNow = () => t.evaluate(() => { const l = window.__world.lab; return { on: l.quest.isOn("dosia"), count: l.quest.count(), machine: l.machine, core: l.core, beam: l.beam, lamps: l.lamps, sequence: l.sequence }; });
 
@@ -110,7 +110,7 @@ check(toast.includes(LAB.on(TEXT.dosia.name, 1, MACHINE_ORDER.length)), `aviso: 
 await t.page.waitForSelector(".modal__card", { timeout: 8000 }).catch(() => {});
 const card = await modal();
 check(card?.title === TEXT.dosia.name && card.tagline === TEXT.dosia.tagline && card.text.join("|") === TEXT.dosia.paragraphs.join("|"), `y se abre su carta con el texto tal cual: «${card?.title}» — «${card?.text[0]}»`);
-check(card?.object === "maquina" && card.phones === 2 && card.status === APP_STATUS.published && /1\/5/.test(card.energy ?? "") && card.button === 0, `es una máquina del laboratorio, con sus dos móviles holográficos, «${card?.status}», «${card?.energy}» y sin botón «Abrir la app» (no hay enlace que poner)`);
+check(card?.object === "maquina" && card.phones === 2 && card.status === APP_STATUS.published && /1\/5/.test(card.energy ?? "") && card.button === 0, `es una máquina del laboratorio, con sus dos imágenes en pantallas holográficas, «${card?.status}», «${card?.energy}» y sin botón «Abrir la app» (no hay enlace que poner)`);
 await t.page.keyboard.press("Escape");
 await wait(1600);
 const after = await labNow();
@@ -138,7 +138,7 @@ await t.page.keyboard.press("KeyE");
 await t.page.waitForSelector(".modal__card", { timeout: 9000 }).catch(() => {});
 await wait(500);
 const second = await modal();
-check(second?.title === TEXT.epidos.name && second.status === APP_STATUS.building && second.text.join("|") === TEXT.epidos.paragraphs.join("|") && /2\/5/.test(second.energy ?? "") && second.button === 0 && second.tagline === null, `su carta: «${second?.title}», «${second?.status}», «${second?.text[0]}» y «${second?.energy}»; sin botón ni subtítulo (no los tiene)`);
+check(second?.title === TEXT.epidos.name && second.status === APP_STATUS.building && second.text.join("|") === TEXT.epidos.paragraphs.join("|") && /2\/5/.test(second.energy ?? "") && second.button === 0 && second.tagline === TEXT.epidos.tagline, `su carta: «${second?.title}», «${second?.tagline}», «${second?.status}», «${second?.text[0]}» y «${second?.energy}»; sin botón`);
 check((await t.evaluate(() => document.querySelector(".modal").textContent.includes("["))) === false, "ninguna carta enseña un «[PENDIENTE]»");
 await t.page.keyboard.press("Escape");
 await wait(1200);

@@ -23,7 +23,15 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 ## Encargo por bloques A–G (2-12-2026)
 
-Bloques A y B hechos y aprobados. **C1 hecho (2-12-2026), parado hasta que David lo revise.** El resto de C y D–G, sin empezar.
+Bloques A, B y C1 hechos y aprobados. **C2 hecho a falta de las casas (2-12-2026), parado hasta que David lo revise.** D–G sin empezar.
+
+- **C2 — Proyectos e imágenes** (prueba `tests/e2e/proyectos-c2.mjs`, capturas en `capturas/39-proyectos-c2/`):
+  - *Imágenes* (WebP con `sharp`, al doble de lo que ocupan): `public/images/apps/` (Dosia ×2, Epidos, Nokei) y `public/images/woody/` (cachorro y ahora, 480 × 600). Los dos archivos de Epidos eran la misma imagen, y los de Nokei también: una sola pantalla en su carta. Originales en la Papelera (`imagenes_faltantes-portfolio`), nunca en git.
+  - *Cartas de máquina*: pantallas holográficas apaisadas con la proporción exacta de cada imagen (`HoloScreen` en `ui/cards/Objects.jsx`). La app de viajes pasa a ser **Nokei**, «Viajes que permanecen». Epidos lleva el lema de su propia imagen, «Forja tu siguiente nivel».
+  - *Woody*: polaroids verticales «Así llegó» / «Así es ahora» y la foto del parque en el marco de la casita. Fuera `__WOODY_PHOTO__` y la silueta de respaldo.
+  - *Proyectos*: seis en `content/projects.js`, con papel, tecnologías y enlace o esquema (`FlowSketch`). Flechas ← → en la carta y en el teclado (`browse` en `ui/Modal.jsx`). Sin captura, hueco con el archivo esperado. Fuera «Portfolio Espacial», AIO y el boceto genérico `UiSketch`.
+  - *Casas*: las dos de stdgaris **no estaban** en `~/Downloads`; los proyectos 5 y 6 se ven solo con las flechas. Propuesta de sitio en `capturas/39-proyectos-c2/c2-propuesta-casas.jpg`: al sur de la plaza, con los tótems 5 m al sur.
+  - *CV*: resumen encima del botón.
 
 - **C1 — Arreglos** (prueba `tests/e2e/arreglos-c1.mjs`, capturas en `capturas/38-arreglos-c1/`):
   1. *Órbita en móvil vertical*: los destinos tienen una posición propia para pantallas verticales (`SPOTS.*.tall` en `worlds/orbit/OrbitSky.jsx`) y hay un selector DOM «Viajar a» con los dos mundos y su lema (`ui/OrbitMenu.jsx`), en todos los tamaños. En táctil también lleva «Aterrizar», y el joystick y el salto se esconden mientras se vuela.

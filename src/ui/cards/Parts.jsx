@@ -3,9 +3,10 @@ export const Cross = () => (
   <path d="M6 6l12 12M18 6L6 18" />
  </svg>
 );
-export const Arrow = ({ down = false }) => (
+const ARROWS = { down: "M12 5v14M6 13l6 6 6-6", back: "M19 12H5M11 6l-6 6 6 6", ahead: "M5 12h14M13 6l6 6-6 6" };
+export const Arrow = ({ down = false, back = false }) => (
  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-  <path d={down ? "M12 5v14M6 13l6 6 6-6" : "M5 12h14M13 6l6 6-6 6"} />
+  <path d={ARROWS[down ? "down" : back ? "back" : "ahead"]} />
  </svg>
 );
 

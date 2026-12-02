@@ -8,6 +8,7 @@ export const MACHINES = {
  epidos: {
   ready: true,
   name: "Epidos",
+  tagline: "Forja tu siguiente nivel",
   paragraphs: ["App de gimnasio, comida, etc."],
  },
  chuchometro: {
@@ -17,7 +18,8 @@ export const MACHINES = {
  },
  viajes: {
   ready: true,
-  name: "App de viajes",
+  name: "Nokei",
+  tagline: "Viajes que permanecen",
   paragraphs: ["Galería de viajes como dioramas 3D: cada lugar es una pieza que se desbloquea al llegar."],
  },
  experimentos: {

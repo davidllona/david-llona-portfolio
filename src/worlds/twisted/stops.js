@@ -153,29 +153,6 @@ export function createPortraitStand() {
   frame(box(w + 0.04, h + 0.04, 0.02), { color: "#2a2130" }, 0, 0, -0.008),
  ]);
 }
-export function drawSilhouette(ctx, w, h) {
- ctx.fillStyle = "#e9dfc8";
- ctx.fillRect(0, 0, w, h);
- ctx.fillStyle = "#3a3340";
- ctx.beginPath();
- ctx.ellipse(w * 0.5, h * 0.52, w * 0.24, h * 0.22, 0, 0, Math.PI * 2);
- ctx.fill();
- ctx.beginPath();
- ctx.ellipse(w * 0.5, h * 0.66, w * 0.13, h * 0.12, 0, 0, Math.PI * 2);
- ctx.fill();
- for (const side of [-1, 1]) {
-  ctx.beginPath();
-  ctx.moveTo(w * (0.5 + side * 0.13), h * 0.36);
-  ctx.lineTo(w * (0.5 + side * 0.33), h * 0.3);
-  ctx.lineTo(w * (0.5 + side * 0.3), h * 0.56);
-  ctx.closePath();
-  ctx.fill();
- }
- ctx.beginPath();
- ctx.ellipse(w * 0.5, h * 0.95, w * 0.3, h * 0.2, 0, 0, Math.PI * 2);
- ctx.fill();
-}
-
 const BRASS = { dark: "#8a6427", mid: "#c1933f", light: "#e3bd62" };
 const RED_THREAD = "#d23a4c";
 

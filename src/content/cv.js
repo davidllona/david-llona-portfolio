@@ -1,6 +1,7 @@
 export const CV = {
  file: "/cv/CV_David_Llona_ES.pdf",
  updated: "noviembre de 2026",
+ summary: "Desarrollador frontend con 3 años de experiencia. Email marketing en Adobe Campaign para banca, e-commerce con PrestaShop y experiencias 3D con Three.js.",
 };
 
 export function cvCard() {
@@ -16,7 +17,7 @@ export function cvCard() {
   kind: "cv",
   eyebrow: "Currículum",
   title: "CV de David Llona",
-  paragraphs: [CV.updated ? `Última versión: ${CV.updated}.` : "Versión actual en PDF."],
+  paragraphs: [CV.summary, CV.updated ? `Última versión: ${CV.updated}.` : "Versión actual en PDF."],
   link: CV.file,
   linkLabel: "Descargar el PDF",
   download: true,

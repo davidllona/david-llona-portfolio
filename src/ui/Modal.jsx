@@ -51,10 +51,12 @@ export function Modal() {
  const shownAt = useRef(0);
  const sticky = useRef(false);
  sticky.current = Boolean(content?.sticky);
+ const browse = useRef(null);
+ browse.current = content?.browse ?? null;
 
  useEffect(() => {
   const onOpen = (event) => {
-   setArrived(false);
+   if (!event.detail.browsing) setArrived(false);
    setContent(event.detail);
   };
   const onWorld = () => warmFonts(WORLD_VARIANT[world.id]);
@@ -114,6 +116,11 @@ export function Modal() {
   const onKey = (event) => {
    if (event.code === "KeyE" && !sticky.current && !typing(event) && !event.repeat && !event.metaKey && !event.ctrlKey && performance.now() - shownAt.current > E_GUARD) {
     setContent(null);
+    return;
+   }
+   if (browse.current && (event.key === "ArrowLeft" || event.key === "ArrowRight") && !typing(event)) {
+    event.preventDefault();
+    browse.current(event.key === "ArrowLeft" ? -1 : 1);
     return;
    }
    if (event.key !== "Tab") return;
@@ -176,6 +183,7 @@ export function Modal() {
    close();
    emit("about");
   },
+  browse: (step) => content.browse(step),
  };
 
  return (

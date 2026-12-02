@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { PhoneSketch, Silhouette, UiSketch } from "./Markers";
-import { ChipLink, CloseButton, MainAction, Picture, SideAction } from "./Parts";
+import { FlowSketch, PhoneSketch, Silhouette } from "./Markers";
+import { Arrow, ChipLink, CloseButton, MainAction, Picture, SideAction } from "./Parts";
 import { FitTitle } from "./FitTitle";
 
 const titleClass = (title = "") => `modal__title${title.length > 16 ? " modal__title--largo" : title.length > 8 ? " modal__title--medio" : ""}`;
@@ -72,36 +72,54 @@ const Paper = ({ className, pins, fold, children }) => (
   {pins === 1 ? <span className="cartel__pin cartel__pin--mid" aria-hidden="true" /> : [<span key="a" className="cartel__pin cartel__pin--left" aria-hidden="true" />, <span key="b" className="cartel__pin cartel__pin--right" aria-hidden="true" />]}
  </div>
 );
-export function WoodSign({ content, close, act, mobile }) {
- const papers = Boolean(content.images);
+function Visual({ visual, title, color }) {
+ if (visual.kind === "image") return <Picture src={visual.src} alt={visual.alt} />;
+ if (visual.kind === "flow") return <FlowSketch steps={visual.steps} color={color} label={title} />;
  return (
-  <div className={`cartel${papers ? "" : " cartel--solo"}${content.wide ? " cartel--ancho" : ""}`}>
+  <div className="cartel__missing" role="img" aria-label={`Falta la captura de ${title}`}>
+   <span>Captura pendiente</span>
+   <code>{visual.file}</code>
+  </div>
+ );
+}
+const PAPER_PLACES = [["cartel__paper--top", 1], ["cartel__paper--bottom", 2]];
+export function WoodSign({ content, close, act, mobile }) {
+ const papers = content.visuals ?? [];
+ return (
+  <div className={`cartel${papers.length ? "" : " cartel--solo"}${content.wide ? " cartel--ancho" : ""}`}>
    <div className="cartel__face">
-    <Planks width={mobile ? 306 : papers || content.wide ? 836 : 596} />
+    <Planks width={mobile ? 306 : papers.length || content.wide ? 836 : 596} />
    </div>
    {["tl", "tr", "bl", "br"].map((corner) => (
     <span key={corner} className={`cartel__screw cartel__screw--${corner}`} aria-hidden="true" />
    ))}
    <CloseButton className="cartel__close" close={close} />
    <div className="cartel__in">
-    {papers && (
+    {papers.length > 0 && (
      <div className="cartel__papers">
-      <Paper className="cartel__paper--top" pins={1}>
-       <Picture src={content.images[0]} alt={`${content.title}, captura`}>
-        <UiSketch color={content.color} label={content.title} />
-       </Picture>
-      </Paper>
-      <Paper className="cartel__paper--bottom" pins={2} fold>
-       <Picture src={content.images[1]} alt={`${content.title}, otra captura`}>
-        <UiSketch color={content.color} label={content.title} />
-       </Picture>
-      </Paper>
+      {papers.map((visual, i) => (
+       <Paper key={visual.src ?? visual.kind} className={PAPER_PLACES[i][0]} pins={PAPER_PLACES[i][1]} fold={i === 1}>
+        <Visual visual={visual} title={content.title} color={content.color} />
+       </Paper>
+      ))}
      </div>
     )}
     <div className="cartel__text">
      {(content.eyebrow || content.badge) && (
       <div className="cartel__top">
-       {content.eyebrow && <span className="modal__eyebrow">{content.eyebrow}</span>}
+       {content.browse ? (
+        <span className="cartel__browse">
+         <button type="button" aria-label="Proyecto anterior" title="Proyecto anterior (←)" onClick={() => act.browse(-1)}>
+          <Arrow back />
+         </button>
+         <span className="modal__eyebrow">{content.eyebrow}</span>
+         <button type="button" aria-label="Proyecto siguiente" title="Proyecto siguiente (→)" onClick={() => act.browse(1)}>
+          <Arrow />
+         </button>
+        </span>
+       ) : (
+        content.eyebrow && <span className="modal__eyebrow">{content.eyebrow}</span>
+       )}
        {content.badge && <span className="cartel__badge">{content.badge}</span>}
       </div>
      )}
@@ -143,11 +161,11 @@ export function WoodSign({ content, close, act, mobile }) {
  );
 }
 
-const Polaroid = ({ className, pins, src, drawing, caption, label }) => (
+const Polaroid = ({ className, pins, photo, drawing, caption, label }) => (
  <div className={`colgante__polaroid ${className}`}>
   <div className="colgante__print">
    <div className="colgante__photo">
-    <Picture src={src} alt={caption ?? label}>
+    <Picture src={photo?.src} alt={photo?.alt ?? caption ?? label}>
      <Silhouette drawing={drawing} label={label} />
     </Picture>
    </div>
@@ -159,7 +177,7 @@ const Polaroid = ({ className, pins, src, drawing, caption, label }) => (
 export function HangingSign({ content, close, act, mobile }) {
  const photos = Boolean(content.images);
  return (
-  <div className={`colgante${photos ? "" : " colgante--solo"}`}>
+  <div className={`colgante${photos ? "" : " colgante--solo"}${content.portrait ? " colgante--retratos" : ""}`}>
    {mobile ? (
     <svg className="colgante__hook" aria-hidden="true" width="120" height="70" viewBox="0 0 120 70">
      <path d="M60 0v20q0 14 14 14q12 0 12-12q0-10-10-10q-8 0-8 8" fill="none" stroke="#151020" strokeWidth="7" strokeLinecap="round" />
@@ -207,8 +225,8 @@ export function HangingSign({ content, close, act, mobile }) {
     <div className="colgante__in">
      {photos && (
       <div className="colgante__photos">
-       <Polaroid className="colgante__polaroid--top" pins={1} src={content.images[0]} drawing={content.drawing} caption={content.captions?.[0]} label={content.title} />
-       <Polaroid className="colgante__polaroid--bottom" pins={2} src={content.images[1]} drawing={content.drawing} caption={content.captions?.[1]} label={content.title} />
+       <Polaroid className="colgante__polaroid--top" pins={1} photo={content.images[0]} drawing={content.drawing} caption={content.captions?.[0]} label={content.title} />
+       <Polaroid className="colgante__polaroid--bottom" pins={2} photo={content.images[1]} drawing={content.drawing} caption={content.captions?.[1]} label={content.title} />
       </div>
      )}
      <div className="colgante__paper">
@@ -250,6 +268,17 @@ const HoloPhone = ({ className, src, video, label }) => (
   <div className="maquina__emitter" aria-hidden="true" />
  </div>
 );
+const HoloScreen = ({ className, shot }) => (
+ <div className={`maquina__holo ${className}`}>
+  <div className="maquina__cone" aria-hidden="true" />
+  <div className="maquina__glass" style={{ aspectRatio: shot.ratio }}>
+   <img className="marker" src={shot.src} alt={shot.alt} />
+   <div className="maquina__lines" aria-hidden="true" />
+  </div>
+  <div className="maquina__emitter" aria-hidden="true" />
+ </div>
+);
+const SHOT_PLACES = [["maquina__holo--solo"], ["maquina__holo--top", "maquina__holo--bottom"]];
 const BUBBLES = [
  [18, 40, 3],
  [25, 74, 4],
@@ -263,6 +292,7 @@ const BUBBLES = [
 ];
 export function LabMachine({ content, close, act }) {
  const phones = Boolean(content.images);
+ const shots = content.images?.filter(Boolean) ?? [];
  return (
   <div className={`maquina${phones ? "" : " maquina--solo"}`}>
    <div className="maquina__dome" aria-hidden="true" />
@@ -279,7 +309,14 @@ export function LabMachine({ content, close, act }) {
    <div className="maquina__body">
     <div className="maquina__screen">
      <CloseButton className="maquina__close" close={close} />
-     {phones && (
+     {shots.length > 0 && (
+      <div className="maquina__phones">
+       {shots.map((shot, i) => (
+        <HoloScreen key={shot.src} className={SHOT_PLACES[shots.length - 1][i]} shot={shot} />
+       ))}
+      </div>
+     )}
+     {phones && shots.length === 0 && (
       <div className="maquina__phones">
        <HoloPhone className="maquina__phone--top" src={content.images[0]} video={content.video} label={content.title} />
        <HoloPhone className="maquina__phone--bottom" src={content.images[1]} label={content.title} />

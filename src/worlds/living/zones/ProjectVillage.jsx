@@ -30,6 +30,62 @@ function Picture({ url, width, height, lift = 0.06 }) {
  );
 }
 
+function drawShowcaseSheet(project) {
+ const canvas = document.createElement("canvas");
+ canvas.width = 512;
+ canvas.height = 280;
+ const ctx = canvas.getContext("2d");
+ ctx.fillStyle = "#fbf6ea";
+ ctx.fillRect(0, 0, canvas.width, canvas.height);
+ ctx.strokeStyle = "#3a2416";
+ ctx.lineWidth = 5;
+ ctx.textAlign = "center";
+ ctx.textBaseline = "middle";
+ ctx.font = '800 26px "Bricolage Grotesque", sans-serif';
+ const steps = project.flow ?? [project.name];
+ const width = Math.min(150, 440 / steps.length - 24), gap = (440 - width * steps.length) / Math.max(1, steps.length - 1);
+ steps.forEach((step, i) => {
+  const x = 36 + i * (width + gap);
+  ctx.fillStyle = i === steps.length - 1 ? project.color : "#ffffff";
+  ctx.beginPath();
+  ctx.roundRect(x, 92, width, 96, 16);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#3a2416";
+  ctx.fillText(step, x + width / 2, 140, width - 16);
+  if (i < steps.length - 1) {
+   ctx.beginPath();
+   ctx.moveTo(x + width + 8, 140);
+   ctx.lineTo(x + width + gap - 8, 140);
+   ctx.stroke();
+  }
+ });
+ const texture = new THREE.CanvasTexture(canvas);
+ texture.colorSpace = THREE.SRGBColorSpace;
+ return texture;
+}
+
+function Sheet({ project, width, height, lift = 0.06 }) {
+ const texture = useMemo(() => drawShowcaseSheet(project), [project]);
+ useEffect(() => () => texture.dispose(), [texture]);
+ return (
+  <mesh position-z={lift}>
+   <planeGeometry args={[width, height]} />
+   <meshBasicMaterial map={texture} toneMapped={false} fog={false} />
+  </mesh>
+ );
+}
+
+function openProject(index, browsing = false) {
+ const site = PROJECT_CABINS[index];
+ emit("open", {
+  ...projectCard(PROJECTS[index], index, PROJECTS.length),
+  at: site ? { x: site.x, y: 1.3, z: site.z - 1.0 } : null,
+  browsing,
+  browse: (step) => openProject((index + step + PROJECTS.length) % PROJECTS.length, true),
+ });
+}
+
 const SHOWCASE = { width: 2.06, base: 0.4, tilt: -0.24 };
 const createShowcaseBase = () =>
  merge([
@@ -49,14 +105,13 @@ const createShowcaseTop = () =>
 
 PROJECT_CABINS.forEach((site) => preloadModel(site.model));
 
-function Project({ project, site, models }) {
+function Project({ index, site, models }) {
+ const project = PROJECTS[index];
  const { x, z, turn } = site;
  const house = useModel(site.model);
  const lamp = useRef(null);
 
- const open = () =>
-  emit("open", { ...projectCard(project, PROJECTS.indexOf(project), PROJECTS.length), at: { x, y: 1.3, z: z - 1.0 } });
- const click = useInteractable({ position: { x, z: z + 2.4 }, radius: 3.6, hint: `Ver «${project.name}»`, anywhere: true, action: open });
+ const click = useInteractable({ position: { x, z: z + 2.4 }, radius: 3.6, hint: `Ver «${project.name}»`, anywhere: true, action: () => openProject(index) });
 
  const near = useRef(0);
  useFrame((_, delta) => {
@@ -77,9 +132,13 @@ function Project({ project, site, models }) {
     <group position-y={SHOWCASE.base} rotation-x={SHOWCASE.tilt}>
      <mesh geometry={models.showcaseTop} material={models.material} castShadow />
      <group position={[0, 0.66, 0]}>
-      <Suspense fallback={null}>
-       <Picture url={project.images[0]} width={SHOWCASE.width - 0.24} height={1.12} />
-      </Suspense>
+      {project.images.length ? (
+       <Suspense fallback={null}>
+        <Picture url={project.images[0].src} width={SHOWCASE.width - 0.24} height={1.12} />
+       </Suspense>
+      ) : (
+       <Sheet project={project} width={SHOWCASE.width - 0.24} height={1.12} />
+      )}
      </group>
      <mesh position={[0, 1.66, 0.06]}>
       <boxGeometry args={[SHOWCASE.width + 0.3, (SHOWCASE.width + 0.22) / SIGN_RATIO + 0.08, 0.06]} />
@@ -191,7 +250,7 @@ export function ProjectVillage() {
      </Glow>
     </group>
    ))}
-   {PROJECTS.map((project, i) => PROJECT_CABINS[i] && <Project key={project.id} project={project} site={PROJECT_CABINS[i]} models={models} />)}
+   {PROJECT_CABINS.map((site, i) => PROJECTS[i] && <Project key={PROJECTS[i].id} index={i} site={site} models={models} />)}
   </>
  );
 }
