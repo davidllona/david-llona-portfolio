@@ -5,7 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { GUIDE, WELCOME, ZONE_LINES } from "../content/woody";
 import { useInteractable } from "../experience/interact";
 import { hasSaid, isSpeaking, say } from "../experience/speech";
-import { emit, events, game, player, rig, woody } from "../experience/state";
+import { WOODY_LEAD, emit, events, game, player, rig, woody } from "../experience/state";
 import { world } from "../worlds";
 import clipData from "./data/woody_clips.json";
 import { createBrain, startGuide, startPet, stopGuide, updateBrain } from "./WoodyBrain";
@@ -52,7 +52,7 @@ export function Woody({ active }) {
  const group = useRef(null);
  const brain = useMemo(createBrain, []);
  const idle = useRef({ timer: 0, next: 1 });
- const state = useRef({ gait: "walk", attend: 0, zoneTimer: 0, hop: 0, hopSpeed: 0, gaze: { value: 0, speed: 0 }, behind: false, speaking: false, seen: null, seenSpeed: 0 });
+ const state = useRef({ gait: "walk", attend: 0, zoneTimer: 0, hop: 0, hopSpeed: 0, gaze: { value: 0, speed: 0 }, behind: false, speaking: false, seen: null, seenSpeed: 0, react: null });
  const { scene, controller } = useRiggedModel(URL, {
   palette: WOODY_PALETTE,
   aliases: clipData.aliases,
@@ -87,8 +87,13 @@ export function Woody({ active }) {
    controller.play("Woody_CelebrateGoal", { loop: false, fade: 0.15, hold: false });
    emit("sound", { id: "bark", x: woody.position.x, z: woody.position.z });
   };
+  const onReact = (event) => (state.current.react = event.detail);
   events.addEventListener("woody-cheer", onCheer);
-  return () => events.removeEventListener("woody-cheer", onCheer);
+  events.addEventListener("woody-react", onReact);
+  return () => {
+   events.removeEventListener("woody-cheer", onCheer);
+   events.removeEventListener("woody-react", onReact);
+  };
  }, [brain, controller]);
 
  useEffect(() => {
@@ -155,6 +160,17 @@ export function Woody({ active }) {
   return () => (woody.petAt = null);
  }, [brain, bones]); // eslint-disable-line react-hooks/exhaustive-deps -- (petSpot solo lee brain y bones)
 
+ // Al aterrizar tras «Compañeros de aventura» Woody sale el primero, a saltos, desde la escotilla
+ const leadOut = (delta) => {
+  woody.leadOut = Math.max(0, woody.leadOut - delta);
+  const t = 1 - woody.leadOut / WOODY_LEAD;
+  const ax = -Math.sin(player.facing), az = -Math.cos(player.facing);
+  const x = player.position.x + ax * (t * 2.2 - 0.6), z = player.position.z + az * (t * 2.2 - 0.6);
+  woody.position.set(x, world.height(x, z) + Math.abs(Math.sin(t * Math.PI * 3)) * 0.45, z);
+  woody.facing = player.facing;
+  group.current.visible = true;
+  if (woody.leadOut === 0) brain.hidden = false;
+ };
  useFrame(({ camera }, rawDelta) => {
   const delta = Math.min(rawDelta, 0.05);
   const memo = state.current;
@@ -167,6 +183,7 @@ export function Woody({ active }) {
   };
   const out = updateBrain(brain, active ? delta : 0, { world, player, woody, busy, attend: speaking, visible });
   group.current.visible = !brain.hidden;
+  if (woody.leadOut > 0) leadOut(delta);
 
   if (out.petReady) {
    woody.facing = Math.atan2(-(player.position.x - woody.position.x), -(player.position.z - woody.position.z));
@@ -191,7 +208,8 @@ export function Woody({ active }) {
    if (zone) say(ZONE_LINES[zone.id], { once: `zona:${zone.id}`, tip: true });
   }
 
-  if (!controller.busy || (idling && (brain.moving || brain.wantsUp))) {
+  if (woody.leadOut > 0) controller.play("Woody_Trot", { fade: 0.15 });
+  else if (!controller.busy || (idling && (brain.moving || brain.wantsUp))) {
    const speed = Math.min(brain.speed, brain.pace.speed * 1.15);
    if (brain.wantsUp) {
     const from = brain.posture;
@@ -212,6 +230,12 @@ export function Woody({ active }) {
     const gait = speed > hold(RUN_FROM, memo.gait === "run") ? "run" : speed > hold(TROT_FROM, memo.gait !== "walk") ? "trot" : "walk";
     memo.gait = gait;
     controller.play(GAIT_CLIP[gait], { fade: 0.18, speed: Math.min(Math.max(speed / CLIP_SPEED[gait], 0.55), 2.6) });
+   } else if (memo.react && brain.posture === "stand") {
+    if (memo.react.sound) emit("sound", { id: memo.react.sound, x: woody.position.x, z: woody.position.z });
+    controller.play(memo.react.clip, { loop: false, fade: 0.2, hold: false });
+    memo.react = null;
+   } else if (woody.wag && brain.posture === "stand" && brain.mode === "follow") {
+    controller.play("Woody_TailWag_Happy", { fade: 0.3 });
    } else if (brain.mode === "guide" && brain.waiting) {
     controller.play("Woody_GuideWait", { fade: 0.25 });
    } else if (brain.wantsSit) {

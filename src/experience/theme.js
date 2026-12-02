@@ -155,6 +155,12 @@ export function setTheme(name) {
  theme.manual = theme.name = name;
  announce();
 }
+export function restoreTheme(previous) {
+ if (theme.lock) return;
+ theme.manual = previous;
+ if (previous) theme.name = previous;
+ announce();
+}
 export function nextTheme() {
  if (theme.lock) return theme.name;
  setTheme(ORDER[(ORDER.indexOf(theme.name) + 1) % ORDER.length]);

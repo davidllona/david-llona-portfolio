@@ -79,6 +79,7 @@ export function Quest() {
    pending.current = null;
    if (!id) return;
    if (id === "torre" || id === "observatorio") {
+    if (id === "observatorio") quest.setFlag("telescope");
     if (id === "torre" && !quest.flag("pointed")) {
      quest.setFlag("pointed");
      lead("luna-observatorio", WOODY_CLOCK.afterClock);
@@ -187,7 +188,9 @@ export function Quest() {
   hint: FUTURE.hint,
   enabled: () => !ui.open && clockwork.startedAt === null,
   action: () => {
-   present("observatorio", TELESCOPE, cardOf("observatorio", FUTURE, TELESCOPE, { voyage: FUTURE.goTo, action: FUTURE.go }));
+   const look = () => present("observatorio", TELESCOPE, cardOf("observatorio", FUTURE, TELESCOPE, { voyage: FUTURE.goTo, action: FUTURE.go }));
+   if (quest.flag("telescope")) emit("stargaze", { then: look });
+   else look();
   },
  });
 

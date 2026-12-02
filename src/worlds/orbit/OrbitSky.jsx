@@ -4,7 +4,10 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { uniform, vec3 } from "three/tsl";
 import { clickable } from "../../experience/interact";
 import { celestial, createGlobe, createMoon } from "../../experience/intro/skyModels";
+import { isUnlocked } from "../../achievements/store";
 import { fitText } from "../../experience/fitText";
+import { createGlowTexture } from "../../experience/textures";
+import { readSaved, writeSaved } from "../../game/saved";
 import { unlit } from "../../experience/materials";
 import { ORBIT_VIEW, rig, voyage } from "../../experience/state";
 import { fontReady } from "../../ui/fonts";
@@ -36,6 +39,7 @@ function placeInView({ right, up, far }) {
  return camera.clone().addScaledVector(forward.clone().addScaledVector(side, Math.tan((right * Math.PI) / 180)).addScaledVector(above, Math.tan((up * Math.PI) / 180)).normalize(), far);
 }
 const LIGHT = [-0.42, 0.78, 0.46];
+const SHINE = { key: "brillo-planetas", lasts: 2.6, size: 3.4 };
 const corner = new THREE.Vector3();
 function fitsOnScreen(mesh, camera) {
  const { width, height } = mesh.geometry.parameters;
@@ -109,7 +113,7 @@ function OrbitStars({ shown, count = 900 }) {
  );
 }
 
-function Destination({ id, spot: wide, open, labels, spin, hotkey = "V" }) {
+function Destination({ id, spot: wide, open, labels, spin, hotkey = "V", shine, glow }) {
  const body = useRef(null);
  const label = useRef(null);
  const name = WORLD_NAMES[id].name.toUpperCase();
@@ -153,6 +157,10 @@ function Destination({ id, spot: wide, open, labels, spin, hotkey = "V" }) {
    <group rotation={[0.3, 0, 0.35]}>
     <mesh ref={body} geometry={geometry} material={material} scale={spot.radius} {...click} />
    </group>
+   <mesh ref={(node) => (shine.current[id] = node)} scale={spot.radius * SHINE.size} renderOrder={-1}>
+    <planeGeometry />
+    <meshBasicMaterial map={glow} color="#fff2c4" transparent opacity={0} depthWrite={false} fog={false} toneMapped={false} blending={THREE.AdditiveBlending} userData={FLAT} />
+   </mesh>
    <mesh ref={label} position={VIEW.above.clone().multiplyScalar(-spot.radius * 1.75)} {...click}>
     <planeGeometry args={[spot.radius * 3.5, (spot.radius * 3.5 * 320) / 1024]} />
     <meshBasicMaterial map={texture} transparent opacity={0} depthWrite={false} fog={false} toneMapped={false} userData={FLAT} />
@@ -162,6 +170,10 @@ function Destination({ id, spot: wide, open, labels, spin, hotkey = "V" }) {
 }
 
 export function OrbitSky({ destinations, onSky }) {
+ const glow = useMemo(() => createGlowTexture(), []);
+ useEffect(() => () => glow.dispose(), [glow]);
+ const shine = useRef({});
+ const shining = useRef(null);
  const sky = useRef(null);
  const moon = useRef(null);
  const stars = useRef(null);
@@ -199,12 +211,23 @@ export function OrbitSky({ destinations, onSky }) {
  useFrame(({ camera, clock }, delta) => {
   const space = rig.space;
   sky.current.rotation.y = rig.viewYaw ?? 0;
+  if (space === 1 && shining.current === null && isUnlocked("explorador-galactico") && !readSaved(SHINE.key)) {
+   shining.current = clock.elapsedTime;
+   writeSaved(SHINE.key, true);
+  }
   const far = smooth(0.55, 1, space);
   starlight.value = far * 0.9;
   stars.current.position.copy(camera.position);
   moonMaterial.opacity = far;
   moon.current.rotation.y = clock.elapsedTime * 0.01;
   facing.copy(sky.current.quaternion).invert().multiply(camera.quaternion);
+  const lit = shining.current === null ? 0 : Math.sin(Math.min(1, (clock.elapsedTime - shining.current) / SHINE.lasts) * Math.PI);
+  for (const mesh of Object.values(shine.current)) {
+   if (!mesh) continue;
+   mesh.material.opacity = lit * 0.9;
+   mesh.visible = lit > 0.001;
+   mesh.quaternion.copy(facing);
+  }
   for (const entry of labels) {
    entry.material.opacity = far;
    entry.mesh.quaternion.copy(facing);
@@ -222,8 +245,12 @@ export function OrbitSky({ destinations, onSky }) {
    </group>
    <group ref={sky}>
     <mesh ref={moon} name="luna de la órbita" geometry={moonModel} material={moonMaterial} position={moonAt} scale={SPOTS.moon.radius} />
+    <mesh ref={(node) => (shine.current.here = node)} position={ORBIT_VIEW.focus} scale={-ORBIT_VIEW.focus[1] * SHINE.size} renderOrder={-1}>
+     <planeGeometry />
+     <meshBasicMaterial map={glow} color="#fff2c4" transparent opacity={0} depthWrite={false} fog={false} toneMapped={false} blending={THREE.AdditiveBlending} userData={FLAT} />
+    </mesh>
     {destinations.map((one) => (
-     <Destination key={one.id} {...one} labels={labels} />
+     <Destination key={one.id} {...one} labels={labels} shine={shine} glow={glow} />
     ))}
    </group>
   </>

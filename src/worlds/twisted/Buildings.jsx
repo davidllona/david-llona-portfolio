@@ -24,6 +24,7 @@ import { STONE, WARM, createGear } from "./models";
 import { TOWER, createTower } from "./tower";
 import { Halos } from "../living/props/Halos";
 import { merge, piece } from "../living/kit/geometry";
+import { MIDNIGHT, ease, midnight } from "./midnightClock";
 
 const url = (site) => (site.from === "living" ? `/models/living/buildings/${site.model}.glb` : `/models/twisted/${site.model}.glb`);
 const GLASS_RGB = [1.0, 0.82, 0.5];
@@ -136,8 +137,14 @@ function Tower({ site }) {
   const [stoppedHours, stoppedMinutes] = angles(STOPPED), [realHours, realMinutes] = angles(hour);
   const k = Math.min(1, Math.max(0, (t - 3.0) / 2.2)), run = k * k * (3 - 2 * k);
   const forward = (from, to) => from + ((((to - from) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) * run;
-  const hours = run >= 1 ? realHours : forward(stoppedHours, realHours);
-  const minute = run >= 1 ? realMinutes : forward(stoppedMinutes, realMinutes) + (run > 0 ? Math.PI * 4 * run : 0);
+  let hours = run >= 1 ? realHours : forward(stoppedHours, realHours);
+  let minute = run >= 1 ? realMinutes : forward(stoppedMinutes, realMinutes) + (run > 0 ? Math.PI * 4 * run : 0);
+  if (midnight.phase !== "idle") {
+   const toMidnight = Math.PI * 2 - realHours;
+   const wound = midnight.phase === "winding" ? ease(Math.min(1, midnight.t / MIDNIGHT.wind)) : midnight.phase === "striking" ? 1 : 1 - ease(Math.min(1, midnight.t / MIDNIGHT.settle));
+   hours = realHours + toMidnight * wound;
+   minute = realMinutes + (toMidnight * 12 - realMinutes) * wound;
+  }
   for (const face of hands.current) {
    if (face?.hour) face.hour.rotation.z = -hours;
    if (face?.minute) face.minute.rotation.z = -minute;

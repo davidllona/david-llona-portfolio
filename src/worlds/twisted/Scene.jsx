@@ -16,6 +16,8 @@ import twisted from "./layout";
 import { Night } from "./Night";
 import { Quest } from "./ClockQuest";
 import { Space } from "./Space";
+import { Midnight } from "./Midnight";
+import { RecordPlayer } from "./RecordPlayer";
 import { Stops } from "./StopsScene";
 import { Structures } from "./Structures";
 import { Terrain } from "./Terrain";
@@ -58,6 +60,8 @@ export default function TwistedScene({ onBuilt }) {
    <Drops sources={FOAM} />
    <Drops name="borbotones del manantial" sources={BUBBLING} count={7} reach={0.45} jump={0.32} speed={0.7} size={0.07} />
    <Stops />
+   <RecordPlayer />
+   <Midnight />
    <Quest />
    <TwistedSounds />
    <Space />

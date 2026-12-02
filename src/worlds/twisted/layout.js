@@ -254,6 +254,8 @@ const front = (site, away) => ({ x: site.x + Math.sin(site.turn) * away, z: site
 export const STORY_DOOR = front(BUILDINGS["casa-tronco"], 3.5);
 export const HOUSE_DOOR = front(HOUSE, (HOUSE.depth / 2) * HOUSE.scale + 1.3);
 
+export const RECORD_PLAYER = { x: -12.0, z: -17.6, turn: 0.9 };
+
 export const STOP_PROPS = {
  board: { x: -14.2, z: -14.6, turn: -0.3, long: 1.0 },
  table: { x: -13.4, z: -16.2, turn: 0.25, solid: 0.75 },
@@ -546,6 +548,7 @@ export const colliders = [
  }),
  ...BIG_TREES.filter((tree) => tree.body).map(({ x, z, body: [dx, dz, r] }) => ({ x: x + dx, z: z + dz, r })),
  ...PUMPKINS.map((one) => ({ x: one.x, z: one.z, r: 0.3 * one.scale })),
+ { x: RECORD_PLAYER.x, z: RECORD_PLAYER.z, r: 0.5 },
  ...LANTERNS.map((one) => ({ x: one.x, z: one.z, r: 0.26 })),
  ...LAMPS.map((lamp) => ({ x: lamp.x, z: lamp.z, r: 0.22 })),
  ...BEACONS.map((beacon) => ({ x: beacon.x, z: beacon.z, r: 0.16 })),

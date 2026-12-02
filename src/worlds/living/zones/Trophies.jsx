@@ -12,7 +12,7 @@ import { STONE, WOOD } from "../kit/palette";
 import { TROPHIES, height } from "../layout";
 
 const BOARD = { width: 6.0, height: 2.95, y: 0.7, z: -1.0 };
-const COLS = 6;
+const COLS = 7;
 const CANVAS = { width: 2048, height: 1007 };
 const cell = (i) => {
  const col = i % COLS, row = Math.floor(i / COLS);
@@ -96,11 +96,12 @@ function drawBoard(ctx) {
    ctx.closePath();
    ctx.fill();
   }
-  ctx.fillStyle = done ? "#fff3dc" : achievement.ready ? "#c9ad8c" : "#8f775f";
-  ctx.font = `${done ? 700 : 600} 27px ${FONT}`;
+  const hidden = achievement.secret && !done;
+  ctx.fillStyle = done ? "#fff3dc" : hidden ? "#8f775f" : "#c9ad8c";
+  ctx.font = `${done ? 700 : 600} 25px ${FONT}`;
   const goal = achievement.goal ?? 1, progress = progressOf(achievement.id);
-  const counting = !done && goal > 1 && achievement.ready;
-  ctx.fillText(counting ? `${achievement.name} · ${progress}/${goal}` : achievement.name, px, py + 80, 318);
+  const label = hidden ? "???" : !done && goal > 1 ? `${achievement.name} · ${progress}/${goal}` : achievement.name;
+  ctx.fillText(label, px, py + 80, 262);
  });
 }
 
@@ -134,7 +135,7 @@ export function Trophies() {
    face.texture.needsUpdate = true;
    const mesh = medals.current;
    if (!mesh) return;
-   ACHIEVEMENTS.forEach((achievement, i) => mesh.setColorAt(i, isUnlocked(achievement.id) ? GOLD : achievement.ready ? IRON : SOON));
+   ACHIEVEMENTS.forEach((achievement, i) => mesh.setColorAt(i, isUnlocked(achievement.id) ? GOLD : achievement.secret ? SOON : IRON));
    mesh.instanceColor.needsUpdate = true;
    if (import.meta.env.DEV) window.__world.trophies = { gold: ACHIEVEMENTS.filter((achievement) => isUnlocked(achievement.id)).length, total: ACHIEVEMENTS.length, at: { x, z } };
   };

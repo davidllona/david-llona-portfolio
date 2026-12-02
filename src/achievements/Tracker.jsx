@@ -5,7 +5,7 @@ import { lab } from "../game/labQuest";
 import { GEARS, quest } from "../game/moonQuest";
 import { TRIPLES } from "../game/triples";
 import { world } from "../worlds";
-import { collect, count, isUnlocked, itemsOf, unlock } from "./store";
+import { collect, count, isUnlocked, itemsOf, reach, unlock } from "./store";
 
 // Las misiones y los logros se guardan por separado; al arrancar se igualan para que el contador y el logro digan lo mismo
 function reconcile() {
@@ -29,8 +29,18 @@ export function Tracker({ active }) {
    open: (event) => event.detail?.kind === "project" && unlock("primer-contacto"),
    "project-link": () => unlock("primer-contacto"),
    score: () => unlock("primer-enceste"),
+   basket: (event) => {
+    const { streak = 0, contested } = event.detail ?? {};
+    if (streak) reach("mano-caliente", streak);
+    if (contested && streak) unlock("contra-todo-pronostico");
+   },
+   voyage: (event) => event.detail?.phase === "landed" && collect("explorador-galactico", event.detail.to),
+   secret: (event) => unlock(event.detail.id),
    triples: (event) => event.detail?.type === "end" && event.detail.score >= TRIPLES.goal && unlock("francotirador"),
-   pet: () => count("mejor-amigo"),
+   pet: () => {
+    count("mejor-amigo");
+    collect("companeros-de-aventura", world.id);
+   },
    ship: (event) => event.detail?.phase === "launch" && unlock("viajero-espacial"),
    quest: (event) => {
     if (event.detail?.type === "gear") collect("cuatro-engranajes", event.detail.id);
@@ -61,6 +71,7 @@ export function Tracker({ active }) {
 
  useEffect(() => {
   if (!active) return undefined;
+  collect("explorador-galactico", world.id);
   const start = player.position.clone();
   const onReset = () => start.copy(player.position);
   events.addEventListener("achievements-reset", onReset);

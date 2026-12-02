@@ -151,7 +151,8 @@ function Ball() {
    emit("sound", { id: "ball-throw" });
    return;
   }
-  Object.assign(b, { mode: "free", untouchable: 0.5, idle: 0, live: true, timing, cheer: Boolean(b.shot) });
+  const contested = !play.contest && Math.hypot(marker.x - feet.x, marker.z - feet.z) < CONTESTED;
+  Object.assign(b, { mode: "free", untouchable: 0.5, idle: 0, live: true, timing, cheer: Boolean(b.shot), contested });
   play.holding = false;
   if (b.shot) Object.assign(b.shot, { stage: "released", t: 0 });
   guard.wait = 0.1 + Math.random() * 0.12;
@@ -303,7 +304,8 @@ function Ball() {
      rim.speed += 0.7;
      emit("net", { amount: 1, x: b.velocity.x, z: b.velocity.z });
      emit("score", { score: game.score });
-     emit("basket", { score: game.score, streak: b.streak, timing: b.timing });
+     emit("basket", { score: game.score, streak: b.streak, timing: b.timing, contested: b.contested });
+     if (b.contested) emit("woody-react", { clip: "Woody_BarkSoft", sound: "bark" });
      if (!play.contest) emit("toast", { text: b.streak > 1 ? `¡Canasta! ${game.score} · racha de ${b.streak}` : `¡Canasta! ${game.score}`, at: { x: RIM.x - 0.4, y: RIM.y + 2.2, z: RIM.z } });
      if (b.cheer && !play.contest && player.grounded && !player.gesture && !ui.open && Math.hypot(player.velocity.x, player.velocity.z) < 1.5) {
       endShot();
@@ -407,6 +409,7 @@ function Ball() {
   </>
  );
 }
+const CONTESTED = 1.6;
 const METER = { width: 0.16, height: 1.3 };
 
 function createScoreTexture() {

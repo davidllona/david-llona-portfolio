@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { useInteractable } from "../../../experience/interact";
-import { input, player, rig, woody } from "../../../experience/state";
+import { emit, input, player, rig, woody } from "../../../experience/state";
+import { restoreTheme, setTheme, theme } from "../../../experience/theme";
 import { lambert } from "../../../experience/materials";
 import { Glow } from "../buildings/Glow";
 import { createModelMaterial, preloadModel, useModel } from "../buildings/useModel";
@@ -14,6 +15,8 @@ const TREEHOUSE_SIZE = 8.2;
 preloadModel("casa-arbol");
 
 const BENCH = { x: 3.5, z: 0.9, turn: Math.PI - 0.28 };
+const SIESTA = { after: 60, pull: 6, distance: 1.55, lift: 1.05 };
+const STARS = { every: [1.4, 3], lasts: 0.9, far: 80 };
 const SEAT = { ahead: 0.1, lift: 0.2, woody: [1.3, 0.85] };
 const STUMP = { x: 2.2, z: 1.9 };
 const BED = { x: -3.7, z: -0.1, r: 1.25 };
@@ -81,7 +84,7 @@ function createCorner() {
 }
 
 function useBench() {
- const state = useRef({ busy: false, camera: null });
+ const state = useRef({ busy: false, camera: null, idle: 0, siesta: null });
  const facing = BENCH.turn;
  const fx = -Math.sin(facing), fz = -Math.cos(facing);
  const bench = { x: TREEHOUSE.x + BENCH.x, y: PLATEAU.height, z: TREEHOUSE.z + BENCH.z };
@@ -98,9 +101,16 @@ function useBench() {
   Object.assign(rig, { focus, distance: 0.67, tilt: 0, yaw: 0.24, lift: 0.57 });
   (player.act?.("Astro_Sit", { fade: 0.18 }) ?? Promise.resolve()).then(() => (state.current.busy = false));
  };
+ const wake = () => {
+  const nap = state.current.siesta;
+  if (!nap) return;
+  state.current.siesta = null;
+  restoreTheme(nap.theme);
+ };
  const stand = () => {
   if (state.current.busy || !player.seated) return;
   state.current.busy = true;
+  wake();
   releaseBenchCamera(state.current);
   (player.act?.("Astro_StandFromSit", { fade: 0.15 }) ?? Promise.resolve()).then(() => {
    player.position.set(seat.x + fx * 0.5, seat.y, seat.z + fz * 0.5);
@@ -117,32 +127,110 @@ function useBench() {
   enabled: () => !state.current.busy && !player.hidden,
   action: () => (player.seated ? stand() : sit()),
  });
- useFrame(() => {
-  if (!player.seated) return;
+ useFrame((_, rawDelta) => {
+  const bench = state.current;
+  if (!player.seated) {
+   bench.idle = 0;
+   return;
+  }
   const { keys, stick } = input;
   if (keys.forward || keys.back || keys.left || keys.right || Math.hypot(stick.x, stick.y) > 0.35 || input.jumpQueued) {
    input.jumpQueued = false;
    stand();
   }
   if (player.hidden) {
-   releaseBenchCamera(state.current);
+   wake();
+   releaseBenchCamera(bench);
    player.seated = false;
+   return;
+  }
+  bench.idle += Math.min(rawDelta, 0.05);
+  if (!bench.siesta && !bench.busy && bench.idle >= SIESTA.after) {
+   bench.siesta = { theme: theme.manual, t: 0 };
+   setTheme("night");
+   emit("secret", { id: "siesta-en-la-meseta" });
+  }
+  const nap = bench.siesta;
+  if (nap && bench.camera) {
+   nap.t += Math.min(rawDelta, 0.05);
+   const k = Math.min(1, nap.t / SIESTA.pull), ease = k * k * (3 - 2 * k);
+   rig.distance = 0.67 + (SIESTA.distance - 0.67) * ease;
+   rig.lift = 0.57 + (SIESTA.lift - 0.57) * ease;
   }
  });
  useEffect(
   () => () => {
+   wake();
    releaseBenchCamera(state.current);
    if (player.seated) Object.assign(player, { frozen: false, seated: false });
    if (woody.post?.bench) woody.post = null;
   },
   [],
  );
- if (import.meta.env.DEV) window.__world.bench = { sit, stand, at: bench };
+ if (import.meta.env.DEV) window.__world.bench = { sit, stand, at: bench, state: state.current };
+ return state;
+}
+
+function ShootingStars({ bench }) {
+ const lines = useRef([]);
+ const stars = useMemo(() => [0, 1].map(() => ({ start: -1, from: new THREE.Vector3(), way: new THREE.Vector3() })), []);
+ const next = useRef(0);
+ const geometry = useMemo(
+  () =>
+   stars.map(() => {
+    const one = new THREE.BufferGeometry();
+    one.setAttribute("position", new THREE.BufferAttribute(new Float32Array(6), 3));
+    one.setAttribute("color", new THREE.BufferAttribute(new Float32Array([1, 1, 1, 0, 0, 0]), 3));
+    return one;
+   }),
+  [stars],
+ );
+ useEffect(() => () => geometry.forEach((one) => one.dispose()), [geometry]);
+ const side = useMemo(() => new THREE.Vector3(), []);
+ const up = useMemo(() => new THREE.Vector3(), []);
+ useFrame(({ camera, clock }) => {
+  const time = clock.elapsedTime;
+  const awake = !bench.current.siesta;
+  if (!awake && time > next.current) {
+   const free = stars.find((one) => one.start < 0);
+   if (free) {
+    camera.getWorldDirection(free.from);
+    side.set(1, 0, 0).applyQuaternion(camera.quaternion);
+    up.set(0, 1, 0).applyQuaternion(camera.quaternion);
+    const way = Math.random() < 0.5 ? -1 : 1;
+    free.from.multiplyScalar(STARS.far).add(camera.position).addScaledVector(up, 22 + Math.random() * 14).addScaledVector(side, (Math.random() - 0.5) * 50 - way * 12);
+    free.way.copy(side).multiplyScalar(way * 20).addScaledVector(up, -8);
+    free.start = time;
+   }
+   next.current = time + STARS.every[0] + Math.random() * (STARS.every[1] - STARS.every[0]);
+  }
+  stars.forEach((one, i) => {
+   const line = lines.current[i];
+   const t = one.start < 0 ? 2 : (time - one.start) / STARS.lasts;
+   if (t > 1 || awake) {
+    one.start = -1;
+    line.visible = false;
+    return;
+   }
+   line.visible = true;
+   const head = Math.min(1, t * 1.3), tail = Math.max(0, t * 1.3 - 0.35);
+   const position = geometry[i].attributes.position;
+   position.setXYZ(0, one.from.x + one.way.x * head, one.from.y + one.way.y * head, one.from.z + one.way.z * head);
+   position.setXYZ(1, one.from.x + one.way.x * tail, one.from.y + one.way.y * tail, one.from.z + one.way.z * tail);
+   position.needsUpdate = true;
+   line.material.opacity = Math.min(1, (1 - t) * 3);
+  });
+ });
+ return stars.map((_, i) => (
+  <line key={i} ref={(node) => (lines.current[i] = node)} geometry={geometry[i]} visible={false} frustumCulled={false}>
+   <lineBasicMaterial vertexColors transparent depthWrite={false} fog={false} toneMapped={false} blending={THREE.AdditiveBlending} />
+  </line>
+ ));
 }
 
 export function Treehouse() {
  const { x, z } = TREEHOUSE;
- useBench();
+ const bench = useBench();
  const tree = useModel("casa-arbol");
  const corner = useMemo(createCorner, []);
  const material = useMemo(() => ({ tree: createModelMaterial(), corner: lambert() }), []);
@@ -155,15 +243,18 @@ export function Treehouse() {
  );
 
  return (
-  <group position={[x, PLATEAU.height, z]}>
-   <mesh name="casa del árbol" userData={{ rests: 0, foot: 2.4 }} geometry={tree} material={material.tree} position={[0.2, -0.05, -1.2]} scale={TREEHOUSE_SIZE} castShadow receiveShadow />
-   <mesh name="rincón de la casa del árbol" userData={{ rests: 0 }} geometry={corner} material={material.corner} castShadow receiveShadow />
-   <Glow power={0.6} forward={1.2} drop={0.3} night={2.2} position={[0.9, 3.9, 0.4]}>
-    <boxGeometry args={[0.15, 0.22, 0.15]} />
-   </Glow>
-   <Glow power={0.7} reach={7} forward={0} drop={0} night={2.4} position={LANTERN_ON_STUMP}>
-    <boxGeometry args={[0.15, 0.26, 0.15]} />
-   </Glow>
-  </group>
+  <>
+   <group position={[x, PLATEAU.height, z]}>
+    <mesh name="casa del árbol" userData={{ rests: 0, foot: 2.4 }} geometry={tree} material={material.tree} position={[0.2, -0.05, -1.2]} scale={TREEHOUSE_SIZE} castShadow receiveShadow />
+    <mesh name="rincón de la casa del árbol" userData={{ rests: 0 }} geometry={corner} material={material.corner} castShadow receiveShadow />
+    <Glow power={0.6} forward={1.2} drop={0.3} night={2.2} position={[0.9, 3.9, 0.4]}>
+     <boxGeometry args={[0.15, 0.22, 0.15]} />
+    </Glow>
+    <Glow power={0.7} reach={7} forward={0} drop={0} night={2.4} position={LANTERN_ON_STUMP}>
+     <boxGeometry args={[0.15, 0.26, 0.15]} />
+    </Glow>
+   </group>
+   <ShootingStars bench={bench} />
+  </>
  );
 }

@@ -8,7 +8,7 @@ import { noiseTexture } from "../../../experience/environment/noise";
 import { useInteractable } from "../../../experience/interact";
 import { addWarmSource } from "../../../experience/lightSources";
 import { lambert, unlit } from "../../../experience/materials";
-import { emit } from "../../../experience/state";
+import { emit, player } from "../../../experience/state";
 import { uniforms } from "../../../experience/theme";
 import { createModelMaterial, preloadModel, useModel } from "../buildings/useModel";
 import { merge, piece } from "../kit/geometry";
@@ -21,6 +21,11 @@ import { createRock } from "../props/rockModel";
 
 const KOI_COLORS = ["#ff7a2e", "#f6f1e8", "#e8452a", "#ffb43a", "#f6f1e8", "#ff8a3d", "#2c2a30"];
 const KOI_LENGTH = 0.62;
+const GOLDEN = { color: "#ffc93a", wait: 10, swim: 14, lane: 0.55, speed: 0.34, size: 1.15 };
+const toSegment2 = (px, pz, [ax, az], [bx, bz]) => {
+ const ex = bx - ax, ez = bz - az, k = Math.max(0, Math.min(1, ((px - ax) * ex + (pz - az) * ez) / (ex * ex + ez * ez)));
+ return Math.hypot(px - ax - ex * k, pz - az - ez * k);
+};
 const WATER_DEPTH = 0.24;
 const LAMP_SIZE = 0.52;
 const dummy = new THREE.Object3D();
@@ -104,10 +109,32 @@ function Pond() {
  useEffect(() => {
   const tint = new THREE.Color();
   kois.forEach((one, i) => fish.current.setColorAt(i, tint.set(one.color)));
+  fish.current.setColorAt(kois.length, tint.set(GOLDEN.color));
   fish.current.instanceColor.needsUpdate = true;
  }, [kois]);
- useFrame(({ clock }) => {
-  const time = clock.elapsedTime;
+ const golden = useRef({ still: 0, t: -1 });
+ useFrame(({ clock }, rawDelta) => {
+  const time = clock.elapsedTime, dt = Math.min(rawDelta, 0.05);
+  const gold = golden.current;
+  const resting = !player.hidden && Math.hypot(player.velocity.x, player.velocity.z) < 0.2 && toSegment2(player.position.x, player.position.z, GARDEN.bridge.from, GARDEN.bridge.to) < 1.1;
+  gold.still = resting ? gold.still + dt : 0;
+  if (gold.t < 0 && gold.still >= GOLDEN.wait) {
+   gold.t = 0;
+   emit("secret", { id: "paciencia-de-estanque" });
+  }
+  if (gold.t >= 0) {
+   gold.t += dt;
+   if (gold.t > GOLDEN.swim) Object.assign(gold, { t: -1, still: 0 });
+  }
+  const shown = gold.t < 0 ? 0 : Math.min(1, gold.t / 1.5, (GOLDEN.swim - gold.t) / 1.5);
+  const angle = time * GOLDEN.speed;
+  dummy.position.set(x + Math.cos(angle) * rx * GOLDEN.lane, y + 0.05, z + Math.sin(angle) * rz * GOLDEN.lane);
+  dummy.rotation.set(0, -Math.atan2(-Math.cos(angle) * rz, -Math.sin(angle) * rx) + Math.PI + Math.sin(time * 5) * 0.22, 0);
+  const length = Math.max(0.0001, shown) * KOI_LENGTH * GOLDEN.size;
+  dummy.scale.set(length, length * 0.6, length);
+  dummy.updateMatrix();
+  fish.current.setMatrixAt(kois.length, dummy.matrix);
+  if (import.meta.env.DEV) window.__world.goldenKoi = { still: gold.still, shown };
   kois.forEach((one, i) => {
    const angle = one.phase + time * one.speed;
    const wobble = 1 + Math.sin(time * 0.4 + one.phase) * 0.12;
@@ -125,7 +152,7 @@ function Pond() {
    <mesh position={[x, y + 0.012, z]} rotation-x={-Math.PI / 2} scale={[rx, rz, 1]} material={material.bed} receiveShadow>
     <circleGeometry args={[1, 40]} />
    </mesh>
-   <instancedMesh ref={fish} name="koi" args={[koi, material.koi, kois.length]} frustumCulled={false} />
+   <instancedMesh ref={fish} name="koi" args={[koi, material.koi, kois.length + 1]} frustumCulled={false} />
    <mesh name="agua del estanque" position={[x, y + WATER_DEPTH, z]} rotation-x={-Math.PI / 2} scale={[rx, rz, 1]} material={water} renderOrder={2}>
     <circleGeometry args={[1, 40]} />
    </mesh>

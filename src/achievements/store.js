@@ -42,6 +42,14 @@ export function count(id) {
  else emit("achievement-progress", { id });
 }
 
+export function reach(id, value) {
+ if (isUnlocked(id) || value <= (state.counts[id] ?? 0)) return;
+ state.counts[id] = value;
+ save();
+ if (value >= (BY_ID[id].goal ?? 1)) unlock(id);
+ else emit("achievement-progress", { id });
+}
+
 export function collect(id, item) {
  if (isUnlocked(id)) return;
  const items = (state.sets[id] ??= []);

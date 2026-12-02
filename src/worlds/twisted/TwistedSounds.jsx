@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { isReady, loadExtra, playSample, setStepSound, startExtraLoop, stopExtraLoop } from "../../audio/engine";
+import { isReady, loadExtra, playSample, setExtraVolume, setStepSound, startExtraLoop, stopExtraLoop } from "../../audio/engine";
 import { events, player, voyage } from "../../experience/state";
 import { clock } from "../../experience/theme";
 import { SPIN_AT } from "./clockwork";
@@ -13,6 +13,7 @@ const MUSIC = `musica-${TRACK}`;
 const MUSIC_VOLUME = 0.3;
 const CRICKETS_VOLUME = 0.32;
 const STRIKE_GAP = 2.4;
+const RECORD = { name: "disco", file: soundData["musica-3"].file, volume: 0.34, under: 0.03 };
 
 export function TwistedSounds() {
  useEffect(() => {
@@ -37,13 +38,26 @@ export function TwistedSounds() {
    if (event.detail?.phase !== "leaving") return;
    stopExtraLoop(MUSIC, 2);
    stopExtraLoop("grillos-noche", 2);
+   stopExtraLoop(RECORD.name, 2);
   };
+  const onRecord = (event) => {
+   const on = event.detail?.playing;
+   setExtraVolume(MUSIC, on ? RECORD.under : MUSIC_VOLUME, 1.2);
+   if (!on) {
+    stopExtraLoop(RECORD.name, 1.5);
+    return;
+   }
+   loadExtra({ [RECORD.name]: { file: RECORD.file } }).then(() => live && startExtraLoop(RECORD.name, RECORD.volume, 1.2));
+  };
+  const onMidnight = () => strike(12, 0.55);
   const onInteract = () => sparkle(0.5);
   const onQuest = (event) => {
    if (event.detail?.type === "gear") sparkle(0.6);
    else if (event.detail?.type === "start") later(SPIN_AT * 1000, () => live && strike(4, 0.6));
   };
   events.addEventListener("voyage", onVoyage);
+  events.addEventListener("record", onRecord);
+  events.addEventListener("midnight", onMidnight);
   events.addEventListener("interact", onInteract);
   events.addEventListener("quest", onQuest);
 
@@ -82,6 +96,8 @@ export function TwistedSounds() {
    live = false;
    window.clearInterval(timer);
    pending.forEach((one) => window.clearTimeout(one));
+   events.removeEventListener("record", onRecord);
+   events.removeEventListener("midnight", onMidnight);
    events.removeEventListener("voyage", onVoyage);
    events.removeEventListener("interact", onInteract);
    events.removeEventListener("quest", onQuest);

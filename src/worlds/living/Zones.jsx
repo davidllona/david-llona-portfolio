@@ -107,11 +107,26 @@ function CvKiosk() {
  );
 }
 
+const SONG = { taps: 3, within: 4 };
+
 function WindChime() {
  const tubes = useRef([]);
+ const taps = useRef([]);
  const { x, z } = WIND_CHIME;
  const y = height(x, z);
- const click = useInteractable({ position: { x, z: z + 0.8 }, radius: 2.4, hint: "Tocar el carillón", anywhere: true, action: () => emit("gust", { x, z }) });
+ const ring = () => {
+  const now = performance.now() / 1000;
+  taps.current = [...taps.current.filter((at) => now - at < SONG.within), now];
+  if (taps.current.length < SONG.taps) {
+   emit("gust", { x, z });
+   return;
+  }
+  taps.current = [];
+  emit("sound", { id: "chime-song", x, z });
+  emit("gust", { x, z, strength: 1.6 });
+  emit("secret", { id: "viento-a-favor" });
+ };
+ const click = useInteractable({ position: { x, z: z + 0.8 }, radius: 2.4, hint: "Tocar el carillón", anywhere: true, action: ring });
  useFrame(({ clock }) => {
   tubes.current.forEach((tube, i) => {
    if (tube) tube.rotation.z = Math.sin(clock.elapsedTime * 1.6 + i * 1.3) * 0.16;

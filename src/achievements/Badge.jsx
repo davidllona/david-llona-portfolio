@@ -185,6 +185,33 @@ const GLYPHS = {
    <ellipse cx="12" cy="12" rx="10" ry="4" fill="none" transform="rotate(120 12 12)" />
   </>
  ),
+ "paciencia-de-estanque": (
+  <>
+   <path d="M3 12c4-6 11-6 15 0-4 6-11 6-15 0z" />
+   <path d="M18 12l4-4v8z" />
+   <circle cx="8" cy="11" r="1" fill="#3a3648" stroke="none" />
+  </>
+ ),
+ "viento-a-favor": (
+  <>
+   <path d="M4 3h16" fill="none" />
+   <path d="M7 3v9M12 3v13M17 3v7" fill="none" strokeWidth="2.4" />
+   <path d="M3 20c3-2 6 2 9 0s6 2 9 0" fill="none" />
+  </>
+ ),
+ "siesta-en-la-meseta": (
+  <>
+   <path d="M15 4a8 8 0 1 0 5 13A7 7 0 0 1 15 4z" />
+   <path d="M5 4h4l-4 4h4" fill="none" strokeWidth="1.2" />
+  </>
+ ),
+ "truco-o-trato": (
+  <>
+   <ellipse cx="12" cy="14" rx="9" ry="7" />
+   <path d="M12 7V3l3 1" fill="none" />
+   <path d="M7 12l2 2 2-2M13 12l2 2 2-2M8 17q4 3 8 0" fill="none" stroke="#3a3648" strokeWidth="1.3" />
+  </>
+ ),
  mitologo: (
   <>
    <path d="M3.5 17l5-9 5.5 4 6.5-8M14 12l2.5 8.5" fill="none" strokeWidth="1" />
@@ -197,7 +224,7 @@ const GLYPHS = {
  ),
 };
 
-export function Badge({ achievement, locked = false, size = 72 }) {
+export function Badge({ achievement, locked = false, hidden = false, size = 72 }) {
  const color = locked ? "#3a3648" : (GROUP_COLORS[achievement.group] ?? "#ff6b2c");
  return (
   <svg className={`badge${locked ? " badge--locked" : ""}`} width={size} height={size} viewBox="0 0 64 64" style={{ "--badge": color }} aria-hidden="true">
@@ -212,7 +239,13 @@ export function Badge({ achievement, locked = false, size = 72 }) {
     strokeLinejoin="round"
     opacity={locked ? 0.4 : 1}
    >
-    {GLYPHS[achievement.id]}
+    {hidden ? (
+     <text x="12" y="17" textAnchor="middle" fontSize="15" fontWeight="800" stroke="none">
+      ?
+     </text>
+    ) : (
+     GLYPHS[achievement.id]
+    )}
    </g>
   </svg>
  );

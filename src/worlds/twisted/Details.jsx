@@ -1,10 +1,12 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { attribute, float, fract, hash, instanceIndex, positionGeometry, sin, uniform, vec3 } from "three/tsl";
 import { MeshBasicNodeMaterial } from "three/webgpu";
 import { bendWorld } from "../../experience/environment/bend";
 import { Instances } from "../../experience/Instances";
+import { useInteractable } from "../../experience/interact";
+import { emit } from "../../experience/state";
 import { addWarmSource } from "../../experience/lightSources";
 import { createGlowTexture } from "../../experience/textures";
 import { uniforms } from "../../experience/theme";
@@ -14,15 +16,77 @@ import { glass, pool, solid } from "./materials";
 import { WARM } from "./models";
 import { LANTERN_POST_GLASS, createLanternPost, createPumpkin } from "./plants";
 
+const PRANK = { near: [11.1, -5.6], flip: 0.8, sparks: 12, rise: 2.6 };
+const prankIndex = PUMPKINS.reduce((best, one, i) => (Math.hypot(one.x - PRANK.near[0], one.z - PRANK.near[1]) < Math.hypot(PUMPKINS[best].x - PRANK.near[0], PUMPKINS[best].z - PRANK.near[1]) ? i : best), 0);
+
+function PrankPumpkin({ models, material, glow }) {
+ const one = PUMPKINS[prankIndex];
+ const y = height(one.x, one.z) - 0.05;
+ const body = useRef(null);
+ const sparks = useRef([]);
+ const flip = useRef({ t: -1 });
+ const tall = useMemo(() => {
+  models.pumpkin.shell.computeBoundingBox();
+  return models.pumpkin.shell.boundingBox.max.y * one.scale;
+ }, [models, one.scale]);
+ const seeds = useMemo(() => Array.from({ length: PRANK.sparks }, (_, i) => ({ angle: (i / PRANK.sparks) * Math.PI * 2, reach: 0.4 + (i % 4) * 0.25, lift: 1.2 + (i % 3) * 0.6 })), []);
+ useInteractable({
+  position: { x: one.x, z: one.z },
+  radius: 1.7,
+  height: 1.1,
+  hint: "Dar la vuelta a la calabaza",
+  enabled: () => flip.current.t < 0,
+  action: () => {
+   flip.current.t = 0;
+   emit("sound", { id: "laugh", x: one.x, z: one.z });
+   emit("secret", { id: "truco-o-trato" });
+   emit("woody-react", { clip: "Woody_ReactSurprised" });
+  },
+ });
+ useFrame((_, rawDelta) => {
+  const state = flip.current;
+  if (state.t >= 0) state.t += Math.min(rawDelta, 0.05);
+  const k = state.t < 0 ? 0 : Math.min(1, state.t / PRANK.flip);
+  const upright = k * k * (3 - 2 * k);
+  body.current.rotation.set(0, one.turn, Math.PI * (1 - upright));
+  // Volcada sobre su base, la calabaza quedaría enterrada: se sube lo que mide mientras está del revés
+  body.current.position.y = y + tall * (1 - upright) + Math.sin(k * Math.PI) * 0.45;
+  const rise = state.t < 0 ? 2 : state.t / PRANK.rise;
+  sparks.current.forEach((spark, i) => {
+   if (!spark) return;
+   spark.visible = rise < 1;
+   if (!spark.visible) return;
+   const seed = seeds[i];
+   spark.position.set(one.x + Math.cos(seed.angle + rise * 2) * seed.reach * rise * 2, y + 0.4 + seed.lift * rise, one.z + Math.sin(seed.angle + rise * 2) * seed.reach * rise * 2);
+   spark.material.opacity = Math.min(1, rise * 6) * (1 - rise);
+  });
+ });
+ return (
+  <>
+   <group ref={body} name="calabaza que ríe" position={[one.x, y, one.z]} scale={one.scale}>
+    <mesh geometry={models.pumpkin.shell} material={material.solid} castShadow receiveShadow />
+    <mesh geometry={models.pumpkin.face} material={material.face.material} />
+   </group>
+   {seeds.map((_, i) => (
+    <sprite key={i} ref={(node) => (sparks.current[i] = node)} scale={0.22} visible={false}>
+     <spriteMaterial map={glow} color="#ffd36a" transparent opacity={0} depthWrite={false} fog={false} toneMapped={false} blending={THREE.AdditiveBlending} />
+    </sprite>
+   ))}
+  </>
+ );
+}
+
 const turnedPoint = ([px, py, pz], item, y) => [item.x + px * Math.cos(item.turn) + pz * Math.sin(item.turn), y + py, item.z - px * Math.sin(item.turn) + pz * Math.cos(item.turn)];
 
 export function Details() {
+ const glow = useMemo(() => createGlowTexture(), []);
+ useEffect(() => () => glow.dispose(), [glow]);
  const models = useMemo(() => ({ pumpkin: createPumpkin(), post: createLanternPost(), glass: new THREE.BoxGeometry(0.14, 0.18, 0.14), pool: new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2) }), []);
  const material = useMemo(() => ({ solid: solid(), lit: glass(WARM), face: glass("#ffb03a"), light: pool("#ff9a3c", 0.42) }), []);
  const placed = useMemo(() => {
   const posts = LANTERNS.map((one) => ({ ...one, y: height(one.x, one.z) }));
   const heads = posts.map((one) => turnedPoint(LANTERN_POST_GLASS, one, one.y));
-  const pumpkins = PUMPKINS.map((one) => ({ position: [one.x, height(one.x, one.z) - 0.05, one.z], rotation: [0, one.turn, 0], scale: one.scale }));
+  const pumpkins = PUMPKINS.filter((_, i) => i !== prankIndex).map((one) => ({ position: [one.x, height(one.x, one.z) - 0.05, one.z], rotation: [0, one.turn, 0], scale: one.scale }));
   return {
    heads,
    posts: posts.map((one) => ({ position: [one.x, one.y - 0.03, one.z], rotation: [0, one.turn, 0] })),
@@ -57,6 +121,7 @@ export function Details() {
   <>
    <Instances name="calabaza" rests={0} geometry={models.pumpkin.shell} material={material.solid} items={placed.pumpkins} castShadow receiveShadow />
    <Instances geometry={models.pumpkin.face} material={material.face.material} items={placed.pumpkins} />
+   <PrankPumpkin models={models} material={material} glow={glow} />
    <Instances name="farolillo" rests={0} geometry={models.post} material={material.solid} items={placed.posts} castShadow />
    <Instances geometry={models.glass} material={material.lit.material} items={placed.glasses} />
    <Instances geometry={models.pool} material={material.light.material} items={placed.pools} colored renderOrder={2} />

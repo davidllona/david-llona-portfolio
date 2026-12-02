@@ -7,7 +7,9 @@ import { withSeeThrough } from "./environment/seeThrough";
 import { setBlast } from "./environment/wind";
 import { Exhaust } from "./Exhaust";
 import { lambert, unlit } from "./materials";
-import { ORBIT_VIEW, emit, events, player, rig, voyage } from "./state";
+import { ORBIT_VIEW, WOODY_LEAD, emit, events, player, rig, voyage, woody } from "./state";
+import { isUnlocked } from "../achievements/store";
+import { readSaved, writeSaved } from "../game/saved";
 import { materialColor, normalWorld, vec3 } from "three/tsl";
 import { addWarmSource } from "./lightSources";
 import { registerGlow, uniforms } from "./theme";
@@ -29,6 +31,8 @@ const ARRIVAL_PAUSE = 1.5;
 const ORBIT_TURN = 0.05;
 const NOZZLE = 0.45;
 const BLAST_REACH = 11;
+const LEAD_KEY = "woody-sale-primero";
+const woodyLeadsOut = () => isUnlocked("companeros-de-aventura") && !readSaved(LEAD_KEY);
 
 const UP = new THREE.Vector3(0, 1, 0);
 const LYING = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -1.18).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -Math.PI / 2));
@@ -162,7 +166,7 @@ export function Ship() {
  const ship = useRef(null);
  const flame = useRef(null);
  const flare = useRef(null);
- const flight = useRef(voyage.phase === "loading" ? { phase: "orbit", time: 0, power: 0.3, gusts: 1, turn: 0, arriving: 0, then: null } : { phase: "idle", time: 0, power: 0, gusts: 0, turn: 0, arriving: null, then: null });
+ const flight = useRef(voyage.phase === "loading" ? { phase: "orbit", time: 0, power: 0.3, gusts: 1, turn: 0, arriving: 0, then: null, hold: 0 } : { phase: "idle", time: 0, power: 0, gusts: 0, turn: 0, arriving: null, then: null, hold: 0 });
  const heading = useMemo(() => ({ from: new THREE.Vector3(), along: new THREE.Vector3(), nose: new THREE.Quaternion(), start: new THREE.Quaternion() }), []);
  const orbitFocus = useMemo(() => new THREE.Vector3(...ORBIT_VIEW.focus), []);
  const turning = useMemo(() => new THREE.Quaternion(), []);
@@ -274,6 +278,10 @@ export function Ship() {
   let progress = 0;
   let ignition = 0;
 
+  if (state.phase === "idle" && state.hold > 0) {
+   state.hold -= dt;
+   if (state.hold <= 0) player.hidden = player.frozen = false;
+  }
   if (state.phase === "igniting") {
    state.time += dt;
    ignition = Math.min(state.time / IGNITION, 1);
@@ -298,7 +306,11 @@ export function Ship() {
     state.phase = "idle";
     player.position.set(SHIP.x, 0, SHIP.z + SHIP.padRadius + 0.9);
     player.facing = Math.PI;
-    player.hidden = player.frozen = false;
+    if (woodyLeadsOut()) {
+     writeSaved(LEAD_KEY, true);
+     woody.leadOut = WOODY_LEAD;
+     state.hold = WOODY_LEAD;
+    } else player.hidden = player.frozen = false;
     world.shipCollider.active = true;
     state.turn = 0;
     Object.assign(rig, { focus: null, distance: 1, tilt: 0, space: 0, bend: 0, yaw: 0, cards: null });

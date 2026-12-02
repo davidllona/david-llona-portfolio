@@ -18,6 +18,7 @@ import { SoundToggle } from "./ui/SoundToggle";
 import { StartOverlay } from "./ui/StartOverlay";
 import { Flash } from "./ui/Flash";
 import { OrbitMenu } from "./ui/OrbitMenu";
+import { Stargazing } from "./ui/Stargazing";
 import { ThemeToggle } from "./ui/ThemeToggle";
 import { TouchControls } from "./ui/TouchControls";
 import { TravelOverlay } from "./ui/TravelOverlay";
@@ -117,6 +118,7 @@ function App() {
     {playing && <WoodyPointer />}
     {playing && <OrbitMenu touch={touch} />}
     {active && <Modal />}
+    {active && <Stargazing />}
     {playing && !achievements && <QuickMenu onAchievements={() => setAchievements(true)} />}
     {achievements && <AchievementsPanel onClose={closeAchievements} />}
     <Tracker active={active} />

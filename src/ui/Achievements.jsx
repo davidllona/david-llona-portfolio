@@ -55,24 +55,23 @@ export function AchievementsPanel({ onClose }) {
       {ACHIEVEMENTS.map((achievement) => {
        const unlocked = isUnlocked(achievement.id);
        const progress = progressOf(achievement.id);
+       const hidden = achievement.secret && !unlocked;
        return (
-        <li key={achievement.id} className={`achievement${unlocked ? " achievement--unlocked" : ""}`}>
-         <Badge achievement={achievement} locked={!unlocked} size={64} />
+        <li key={achievement.id} className={`achievement${unlocked ? " achievement--unlocked" : ""}${hidden ? " achievement--secret" : ""}`}>
+         <Badge achievement={achievement} locked={!unlocked} hidden={hidden} size={64} />
          <div>
           <p className="achievement__group">{achievement.group}</p>
-          <h3 className="achievement__name">{achievement.name}</h3>
-          <p className="achievement__text">{achievement.description}</p>
+          <h3 className="achievement__name">{hidden ? "???" : achievement.name}</h3>
+          <p className="achievement__text">{hidden ? achievement.hint : achievement.description}</p>
           {unlocked ? (
            <p className="achievement__state achievement__state--done">Conseguido</p>
-          ) : !achievement.ready ? (
-           <p className="achievement__state">Próximamente</p>
           ) : achievement.goal ? (
            <p className="achievement__state">
             {progress} de {achievement.goal}
             <progress value={progress} max={achievement.goal} aria-label={`Progreso de ${achievement.name}`} />
            </p>
           ) : (
-           <p className="achievement__state">Sin conseguir</p>
+           <p className="achievement__state">{hidden ? "Secreto" : "Sin conseguir"}</p>
           )}
          </div>
         </li>
