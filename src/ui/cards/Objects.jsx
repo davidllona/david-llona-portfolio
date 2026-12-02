@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { PhoneSketch, Silhouette, UiSketch } from "./Markers";
-import { CloseButton, MainAction, Picture, SideAction } from "./Parts";
+import { ChipLink, CloseButton, MainAction, Picture, SideAction } from "./Parts";
 import { FitTitle } from "./FitTitle";
 
 const titleClass = (title = "") => `modal__title${title.length > 16 ? " modal__title--largo" : title.length > 8 ? " modal__title--medio" : ""}`;
@@ -128,9 +128,7 @@ export function WoodSign({ content, close, act, mobile }) {
       <ul className="modal__tags cartel__links">
        {content.links.map((link) => (
         <li key={link.href}>
-         <a href={link.href} target="_blank" rel="noopener noreferrer">
-          {link.label}
-         </a>
+         <ChipLink link={link} />
         </li>
        ))}
       </ul>
@@ -310,9 +308,7 @@ export function LabMachine({ content, close, act }) {
        <ul className="modal__tags maquina__links">
         {content.links.map((link) => (
          <li key={link.href}>
-          <a href={link.href} target="_blank" rel="noopener noreferrer">
-           {link.label}
-          </a>
+          <ChipLink link={link} />
          </li>
         ))}
        </ul>

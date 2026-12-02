@@ -1,6 +1,6 @@
 # Estado del universo de tres planetas
 
-Actualizado: 1 de diciembre de 2026 · rama `estacion-espacial`.
+Actualizado: 2 de diciembre de 2026 · rama `estacion-espacial`.
 
 Encargo completo: `Porfolio_3D_David_Llona/01_PROMPTS/03_CLAUDE_CODE_PORFOLIO_3D_COMPLETO.txt` (carpeta fuera de git). Texto íntegro del objetivo 16: `docs/OBJETIVO-16.md`.
 **Objetivo 29 — varios cambios (pantalla de entrada y mundo 1)** (`docs/OBJETIVO-29.md`): **hecho** (30-11 y 1-12-2026), los doce puntos. Pendiente de que David lo revise. Ver «Objetivo 29» abajo.
@@ -20,6 +20,16 @@ Decidido por David el 13-11-2026: los pesos reales de los modelos mandan sobre l
 Inventario de recursos descargados y su estado: `docs/RECURSOS.md`.
 Árboles de slabdsgn: aceptados (13-11-2026, commit `4e53c5e`). Objetivo 8 (fútbol jugable) cerrado.
 Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Contents/MacOS/Blender -b` (5.0.1). No hay ffmpeg: el audio también se convierte con Blender.
+
+## Encargo por bloques A–G (2-12-2026)
+
+Bloques A y B hechos; **parado, pendiente de que David los revise**. C–G sin empezar.
+
+- **A — Auditoría**: `docs/auditoria.md` (48 filas por impacto, dependencias, pesos y textos que faltan). Capturas en `capturas/37-auditoria/`. Sin tocar código.
+- **B — Firebase y contacto**: email `dllonaprogramador@gmail.com` y teléfono `+34 657 757 790` en todas las cartas de contacto, los terminales de la antena y el aviso sin WebGL (`content/contact.js`). `.env.example` sin valores, `firebase.json` mínimo, App Check preparado tras `VITE_FIREBASE_APPCHECK_KEY` (`game/scoresRemote.js`) y pasos manuales en `docs/firebase.md` (antes `FIREBASE.md`). Las reglas no se han desplegado.
+- **Normas de código nuevas** (sustituyen a «sin comentarios»): pocos comentarios, en español, solo el porqué.
+- *Pruebas* (Mac, sin ventana): `contacto` 18, `portfolio` 25, `cards` 42 y `triples` 39, todas bien; `triples-remoto` 21 bien y 1 fallo de entorno (se pasó con claves inventadas y la prueba espera el id real del proyecto). `npm run build` y ESLint pasan.
+- *Sin comprobar*: App Check contra reCAPTCHA real (no hay clave) y que `firestore.rules` coincida con lo publicado en la consola.
 
 ## Limpieza y optimización (1-12-2026)
 
@@ -224,13 +234,13 @@ Capturas (`capturas/32-cartas/`): `hoja-referencia-mundo1.jpg`, `-mundo1-movil.j
 
 Capturas (`capturas/33-baloncesto/`): `hoja-tiro.jpg` (los seis fotogramas: anticipación, subida, arriba, suelta, cae, entra) y sus seis sueltas, `defensas.jpg` y `defensas-saltan.jpg`. Se rehacen con `node tests/e2e/tiro.mjs`. (`node tests/e2e/clips.mjs` saca una hoja de poses de cualquier clip del astronauta.)
 
-**Bloque 3, lo que hay** (`worlds/living/Triples.jsx`, `courtPhysics.js` (la física y el estado de la pista, sacados de `Court.jsx`), `game/triples.js`, `game/scores.js`, `game/scoresRemote.js`, `content/triples.jsx`, `ui/cards/Scores.jsx`, `ui/TriplesHud.jsx`; `firestore.rules`, `.env.example`, `docs/FIREBASE.md`):
+**Bloque 3, lo que hay** (`worlds/living/Triples.jsx`, `courtPhysics.js` (la física y el estado de la pista, sacados de `Court.jsx`), `game/triples.js`, `game/scores.js`, `game/scoresRemote.js`, `content/triples.jsx`, `ui/cards/Scores.jsx`, `ui/TriplesHud.jsx`; `firestore.rules`, `.env.example`, `docs/firebase.md`):
 - **Concurso de triples**, opcional como el reto de fútbol: cartel «Concurso de triples» dentro de la pista, a la derecha de la puerta; con la E empieza. Los dos defensas se van a la banda. Cinco carros de cinco balones alrededor de la **línea de tres** (nueva: arco de 6,2 m con sus rectas de esquina): las dos esquinas, las dos alas y el centro. Cada canasta, 1 punto; el último balón de cada carro (azul), 2: máximo 30. **60 s**. El tiro es el de siempre (salto y medidor del bloque 2). Al vaciar un carro, el astronauta va solo, corriendo, al siguiente; mientras dura el concurso no anda (sí salta y tira). Puede haber varios balones en el aire a la vez.
 - **Interfaz** arriba en el centro: tiempo (en rojo los últimos 10 s), puntos, carro n/5 con sus cinco balones (el azul al final) y «Salir». Cuenta atrás grande «3, 2, 1» con pitidos y otro de salida; al final, «¡Final!» y **bocina**. Woody mira desde fuera de la línea y **celebra** cada balón de dos y el final. Esc sale del concurso (sin pausar el portfolio); con una carta abierta el reloj se para.
 - **Al acabar**: cartel de madera del mundo 1 con los puntos («29 puntos», placa «29 / 30» y un comentario) y, si se quiere, el nombre: de 3 a 12 caracteres, letras (con tildes y ñ), números y espacios, la misma regla que Firestore, con un mensaje claro si no vale, y un filtro básico de palabrotas. Guardar es opcional; la E no cierra este cartel (se venía pulsando para tirar): se cierra con la X o con Esc.
 - **Tablón 3D** de madera junto a la puerta (a la izquierda), con «TOP 10 · TRIPLES» y las diez mejores escritas en el propio objeto; se repinta al leer y al guardar. Con la E abre el cartel grande con el top 10 (resaltado el del visitante) y su mejor resultado.
 - **Logro «Francotirador»**: 20 puntos o más en el concurso (cambiada su descripción, que hablaba de «3 triples»; ya no sale como «próximamente»).
-- **Firebase** (detalle en `docs/FIREBASE.md`): `npm install firebase` (13.4.0). Solo `firebase/app` y `firebase/firestore/lite`, en `game/scoresRemote.js`, que **se descarga la primera vez que se abre el tablón o se guarda**: **184,8 kB (43,9 kB con gzip)**, en un trozo aparte; el principal no lo lleva. Sin Analytics. Colección `triples`, documentos `{ name, score, createdAt: serverTimestamp() }`; top con `orderBy("score", "desc"), limit(10)` (sin índice compuesto). Reglas copiadas tal cual a `firestore.rules`, **sin desplegar**. Configuración en `.env.local` (fuera de git) y `.env.example`.
+- **Firebase** (detalle en `docs/firebase.md`): `npm install firebase` (13.4.0). Solo `firebase/app` y `firebase/firestore/lite`, en `game/scoresRemote.js`, que **se descarga la primera vez que se abre el tablón o se guarda**: **184,8 kB (43,9 kB con gzip)**, en un trozo aparte; el principal no lo lleva. Sin Analytics. Colección `triples`, documentos `{ name, score, createdAt: serverTimestamp() }`; top con `orderBy("score", "desc"), limit(10)` (sin índice compuesto). Reglas copiadas tal cual a `firestore.rules`, **sin desplegar**. Configuración en `.env.local` (fuera de git) y `.env.example`.
 - **Dos modos**: remoto si están las variables; local («Solo en este dispositivo») si no, o si Firestore falla (sin red o más de 7 s sin responder al leer, 10 s al guardar), con un aviso suave. **Contra el abuso**: un envío por partida, botón desactivado mientras guarda, un envío cada 30 s por navegador, puntos redondeados y limitados a 0–30.
 - **Sonido**: la cuenta atrás, la salida y la bocina son nuevos (sintetizados como los demás del motor de audio, sin archivos). Los del balón, aro, red, salto y lanzamiento ya estaban.
 

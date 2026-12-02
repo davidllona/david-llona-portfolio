@@ -1,5 +1,5 @@
 import { open, check, wait } from "./common.mjs";
-import { CONTACT_LINKS, EMAIL } from "../../src/content/contact.js";
+import { CONTACT_LINKS, EMAIL, PHONE } from "../../src/content/contact.js";
 import { CV } from "../../src/content/cv.js";
 import { living } from "../../src/worlds/living/layout.js";
 
@@ -82,7 +82,7 @@ await t.done();
 t = await open({ query: "?webgl=0" });
 const links = await t.evaluate(() => [...document.querySelectorAll(".fallback a")].map((a) => a.getAttribute("href")));
 const linkedin = CONTACT_LINKS.find((link) => link.label === "LinkedIn").href;
-check((await count(t, "canvas")) === 0 && links.length === 2 && links.includes(linkedin) && links.includes(`mailto:${EMAIL}`), `sin WebGL: solo un aviso con LinkedIn y correo (${links.length} enlaces)`);
+check((await count(t, "canvas")) === 0 && links.length === 3 && links.includes(linkedin) && links.includes(`mailto:${EMAIL}`) && links.includes(PHONE.href), `sin WebGL: solo un aviso con LinkedIn, correo y teléfono (${links.length} enlaces)`);
 check((await count(t, ".project, .portfolio, .sheet")) === 0, "y ningún porfolio de lectura");
 await t.shot("sin-webgl");
 await t.done();

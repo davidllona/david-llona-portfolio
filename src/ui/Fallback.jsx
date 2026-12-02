@@ -1,5 +1,5 @@
 import { Component, useEffect } from "react";
-import { CONTACT_LINKS, EMAIL } from "../content/contact";
+import { CONTACT_LINKS, EMAIL, PHONE } from "../content/contact";
 import { dismissLoader } from "./loaderControl";
 
 export function Fallback() {
@@ -20,6 +20,7 @@ export function Fallback() {
      LinkedIn
     </a>
     <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+    <a href={PHONE.href}>{PHONE.label}</a>
    </p>
   </main>
  );

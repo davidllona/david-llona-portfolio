@@ -46,4 +46,10 @@ export const SideAction = ({ content, act, className = "" }) =>
   </button>
  ) : null;
 
+export const ChipLink = ({ link }) => (
+ <a href={link.href} {...(link.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}>
+  {link.label}
+ </a>
+);
+
 export const Picture = ({ src, alt, children }) => (src ? <img className="marker" src={src} alt={alt ?? ""} /> : children);

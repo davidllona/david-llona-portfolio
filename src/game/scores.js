@@ -7,6 +7,7 @@ const CONFIG = {
  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
  appId: env.VITE_FIREBASE_APP_ID,
 };
+const APP_CHECK_KEY = env.VITE_FIREBASE_APPCHECK_KEY;
 const forcedLocal = Boolean(env.DEV) && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("marcador") === "local";
 export const isRemote = () => Boolean(CONFIG.apiKey && CONFIG.projectId && CONFIG.appId) && !forcedLocal;
 
@@ -79,7 +80,7 @@ const PATIENCE = { read: 7000, write: 10000 };
 const patient = (promise, ms) => Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error(`sin respuesta en ${ms / 1000} s`)), ms))]);
 
 let remote = null;
-const loadRemote = () => (remote ??= import("./scoresRemote.js").then((module) => module.connect(CONFIG)));
+const loadRemote = () => (remote ??= import("./scoresRemote.js").then((module) => module.connect(CONFIG, APP_CHECK_KEY)));
 
 export const known = { top: null };
 const settle = (rows, mode, extra = {}) => {
