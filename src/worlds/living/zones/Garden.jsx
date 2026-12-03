@@ -21,7 +21,7 @@ import { createRock } from "../props/rockModel";
 
 const KOI_COLORS = ["#ff7a2e", "#f6f1e8", "#e8452a", "#ffb43a", "#f6f1e8", "#ff8a3d", "#2c2a30"];
 const KOI_LENGTH = 0.62;
-const GOLDEN = { color: "#ffc93a", wait: 10, swim: 14, lane: 0.55, speed: 0.34, size: 1.15 };
+const GOLDEN = { color: "#ffb21a", wait: 10, swim: 14, lane: 0.55, speed: 0.34, size: 1.35, rise: 0.1 };
 const toSegment2 = (px, pz, [ax, az], [bx, bz]) => {
  const ex = bx - ax, ez = bz - az, k = Math.max(0, Math.min(1, ((px - ax) * ex + (pz - az) * ez) / (ex * ex + ez * ez)));
  return Math.hypot(px - ax - ex * k, pz - az - ez * k);
@@ -128,13 +128,13 @@ function Pond() {
   }
   const shown = gold.t < 0 ? 0 : Math.min(1, gold.t / 1.5, (GOLDEN.swim - gold.t) / 1.5);
   const angle = time * GOLDEN.speed;
-  dummy.position.set(x + Math.cos(angle) * rx * GOLDEN.lane, y + 0.05, z + Math.sin(angle) * rz * GOLDEN.lane);
+  dummy.position.set(x + Math.cos(angle) * rx * GOLDEN.lane, y + GOLDEN.rise, z + Math.sin(angle) * rz * GOLDEN.lane);
   dummy.rotation.set(0, -Math.atan2(-Math.cos(angle) * rz, -Math.sin(angle) * rx) + Math.PI + Math.sin(time * 5) * 0.22, 0);
   const length = Math.max(0.0001, shown) * KOI_LENGTH * GOLDEN.size;
   dummy.scale.set(length, length * 0.6, length);
   dummy.updateMatrix();
   fish.current.setMatrixAt(kois.length, dummy.matrix);
-  if (import.meta.env.DEV) window.__world.goldenKoi = { still: gold.still, shown };
+  if (import.meta.env.DEV) window.__world.goldenKoi = { still: gold.still, shown, x: dummy.position.x, z: dummy.position.z };
   kois.forEach((one, i) => {
    const angle = one.phase + time * one.speed;
    const wobble = 1 + Math.sin(time * 0.4 + one.phase) * 0.12;

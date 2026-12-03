@@ -1,6 +1,7 @@
 import { useFrame } from "@react-three/fiber";
-import { emit, player } from "../../experience/state";
+import { emit, player, ui } from "../../experience/state";
 import { quest } from "../../game/moonQuest";
+import { clockwork } from "./clockwork";
 import { BELL } from "./layout";
 import { MIDNIGHT, ease, midnight } from "./midnightClock";
 
@@ -13,7 +14,8 @@ export function Midnight() {
   const still = Math.hypot(player.velocity.x, player.velocity.z) < 0.3;
   midnight.t += dt;
   if (midnight.phase === "idle") {
-   midnight.still = quest.running() && !player.hidden && away < MIDNIGHT.near && still ? midnight.still + dt : Math.min(midnight.still, 0);
+   const ready = quest.running() && clockwork.level >= 1 && !ui.open && !player.hidden;
+   midnight.still = ready && away < MIDNIGHT.near && still ? midnight.still + dt : Math.min(midnight.still, 0);
    if (midnight.still >= MIDNIGHT.wait) begin("winding");
   } else if (midnight.phase === "winding") {
    if (away > MIDNIGHT.away || player.hidden) begin("settling");

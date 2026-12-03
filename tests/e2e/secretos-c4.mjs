@@ -83,11 +83,13 @@ async function basket() {
 async function garden() {
  const t = await start();
  const [ax, az] = GARDEN.bridge.from, [bx, bz] = GARDEN.bridge.to;
- await t.put((ax + bx) / 2, (az + bz) / 2, { settle: 10800 });
+ await t.put((ax + bx) / 2, (az + bz) / 2, { withWoody: false, settle: 300 });
+ await t.evaluate(([x, z]) => window.__world.woody.position.set(x, window.__world.world().height(x, z), z - 1.2), [ax, az]);
+ await wait(10500);
  const koi = await t.evaluate(() => window.__world.goldenKoi);
  check(koi.shown > 0 && (await unlocked(t, "paciencia-de-estanque")), `El koi dorado: tras 10 s quieto en el puente asoma (${koi.shown.toFixed(2)})`);
- await t.evaluate(([x, z]) => Object.assign(window.__world.rig, { focus: { x, y: 0.5, z }, distance: 0.5, tilt: 0.6 }), [GARDEN.pond.x, GARDEN.pond.z]);
- await wait(2500);
+ await t.evaluate((mobile) => { const koi = window.__world.goldenKoi; Object.assign(window.__world.rig, { focus: { x: koi.x, y: 0.3, z: koi.z }, distance: mobile ? 0.55 : 0.4, tilt: 0.5 }); }, Boolean(view.mobile));
+ await wait(1200);
  await shot(t, "koi-dorado");
  await t.evaluate(() => Object.assign(window.__world.rig, { focus: null, distance: 1, tilt: 0 }));
  await t.put(WIND_CHIME.x, WIND_CHIME.z + 1.6, { settle: 800 });
@@ -165,7 +167,7 @@ async function moon() {
  await t.page.keyboard.press("Escape");
  await wait(700);
  await t.put(BELL.x + 1.5, BELL.z + 5, { withWoody: false, settle: 300 });
- const struck = await until(t, () => window.__world.midnight.phase === "striking", 45000);
+ const struck = await until(t, () => window.__world.midnight.phase === "striking", 75000);
  await wait(4500);
  check(struck && (await unlocked(t, "medianoche-magica")), "Medianoche mágica: quieto junto a la torre, el reloj da las doce");
  await shot(t, "medianoche");
@@ -199,7 +201,8 @@ async function worlds() {
  await wait(1100);
  await shot(t, "orbita-brillo");
  await wait(2600);
- await use(t);
+ if (view.mobile) await t.evaluate(() => document.querySelector(".orbit-menu__land").click());
+ else await use(t);
  const frames = [];
  await until(t, () => window.__world.woody && window.__world.ship.flight.phase === "idle", 20000);
  for (let i = 0; i < 4; i++) {

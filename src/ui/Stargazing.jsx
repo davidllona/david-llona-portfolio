@@ -10,6 +10,7 @@ const CANIS_MAJOR = [
  { name: "Aludra", x: 74, y: 66, size: 2.2 },
  { name: "Adhara", x: 46, y: 74, size: 2.8 },
 ];
+const OPEN_GUARD = 450;
 const SKY = Array.from({ length: 70 }, (_, i) => ({ x: (i * 37.7) % 100, y: (i * 61.3) % 100, size: 0.4 + ((i * 7) % 5) * 0.18 }));
 
 export function Stargazing() {
@@ -36,7 +37,12 @@ function Sky({ onClose }) {
  const [found, setFound] = useState(0);
  const [miss, setMiss] = useState(false);
  const sheet = useRef(null);
+ const openedAt = useRef(performance.now());
  useDialog(sheet, onClose);
+ // En táctil, el mismo toque que abre el cielo suelta después un clic sobre el fondo: ese no debe cerrarlo
+ const outside = () => {
+  if (performance.now() - openedAt.current > OPEN_GUARD) onClose();
+ };
  const done = found === CANIS_MAJOR.length;
  const lines = useMemo(() => CANIS_MAJOR.slice(1, Math.max(1, found)).map((star, i) => [CANIS_MAJOR[i], star]), [found]);
  const pick = (i) => {
@@ -53,7 +59,7 @@ function Sky({ onClose }) {
   }
  };
  return (
-  <div className="stargaze" role="dialog" aria-modal="true" aria-label="El cielo por el telescopio" onClick={onClose}>
+  <div className="stargaze" role="dialog" aria-modal="true" aria-label="El cielo por el telescopio" onClick={outside}>
    <div ref={sheet} className="stargaze__frame" onClick={(event) => event.stopPropagation()}>
     <div className={`stargaze__lens${done ? " stargaze__lens--done" : ""}${miss ? " stargaze__lens--miss" : ""}`}>
      <svg className="stargaze__sky" viewBox="0 0 100 100" aria-hidden="true">

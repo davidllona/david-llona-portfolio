@@ -1,4 +1,8 @@
 import { open, check, wait } from "./common.mjs";
+import { ACHIEVEMENTS } from "../../src/achievements/list.js";
+
+const TOTAL = ACHIEVEMENTS.length;
+const SECRETS = ACHIEVEMENTS.filter((one) => one.secret).length;
 
 const t = await open();
 const { page } = t;
@@ -12,7 +16,7 @@ const { PROJECT_CABINS, BASKET, PAD } = await import("../../src/worlds/living/la
 check((await t.evaluate(() => window.__world.audio.state())) === "sin crear", "antes del primer gesto no hay contexto de audio");
 await t.enter();
 check((await t.evaluate(() => window.__world.audio.state())) === "running", "al entrar, el audio arranca");
-check((await counter()) === "0/24" && !(await has("primeros-pasos")), "se empieza con 0/24");
+check((await counter()) === `0/${TOTAL}` && !(await has("primeros-pasos")), `se empieza con 0/${TOTAL}`);
 
 await t.hold("KeyS", 1200);
 check(await has("primeros-pasos"), "andar desbloquea «Primeros pasos»");
@@ -88,7 +92,7 @@ await page.keyboard.press("KeyE");
 await wait(1200);
 check((await has("viajero-espacial")) && (await sounds())["rocket-launch"] === 1, "despegar da «Viajero espacial» y ruge el cohete");
 
-check((await counter()) === "6/24", `contador del menú: ${await counter()}`);
+check((await counter()) === `6/${TOTAL}`, `contador del menú: ${await counter()}`);
 await page.click(".quick__trophy");
 await wait(400);
 const panel = await t.evaluate(() => ({
@@ -97,9 +101,10 @@ const panel = await t.evaluate(() => ({
  badges: document.querySelectorAll(".achievement svg.badge").length,
  distinct: new Set([...document.querySelectorAll(".achievement svg.badge g")].map((g) => g.innerHTML)).size,
  soon: [...document.querySelectorAll(".achievement__state")].filter((p) => p.textContent === "Próximamente").length,
+ secret: [...document.querySelectorAll(".achievement__name")].filter((h) => h.textContent === "???").length,
 }));
-check(panel.total === 24 && panel.done === 6 && panel.soon === 9, `vitrina: ${panel.total} logros, ${panel.done} conseguidos, ${panel.soon} «próximamente»`);
-check(panel.badges === 24 && panel.distinct === 24, `cada logro tiene su propia insignia (${panel.distinct} dibujos distintos)`);
+check(panel.total === TOTAL && panel.done === 6 && panel.soon === 0 && panel.secret === SECRETS, `vitrina: ${panel.total} logros, ${panel.done} conseguidos, ninguno «próximamente» y ${panel.secret} secretos como «???»`);
+check(panel.badges === TOTAL && panel.distinct === TOTAL - SECRETS + 1, `cada logro tiene su propia insignia y los secretos, un «?» (${panel.distinct} dibujos distintos)`);
 await t.shot("logros");
 await page.keyboard.press("Escape");
 await wait(300);
@@ -110,7 +115,7 @@ await page.waitForFunction(() => !document.querySelector("#loader") && !document
 await wait(400);
 await t.enter();
 await t.hold("KeyS", 900);
-check((await counter()) === "6/24" && !(await t.achievement()), "tras recargar: 6/24 guardados y ningún aviso repetido");
+check((await counter()) === `6/${TOTAL}` && !(await t.achievement()), `tras recargar: 6/${TOTAL} guardados y ningún aviso repetido`);
 
 await page.keyboard.press("KeyM");
 await wait(200);

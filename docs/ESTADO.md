@@ -23,7 +23,13 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 ## Encargo por bloques A–G (2-12-2026)
 
-Bloques A, B, C1 y C2 hechos y aprobados. **C3 hecho (2-12-2026), parado hasta que David lo revise y elija easter eggs** (`docs/easter-eggs.md`). D–G sin empezar.
+Bloques A, B, C1, C2 y C3 hechos y aprobados. **C4 hecho (3-12-2026), parado hasta que David lo revise.** D–G sin empezar.
+
+- **C4 — Secretos** (prueba `tests/e2e/secretos-c4.mjs ancho|movil`, capturas en `capturas/41-secretos-c4/`):
+  - *Panel*: 26 logros, solo lo que existe; sin «Próximamente». Los secretos sin descubrir salen como «???» con su pista (`secret` y `hint` en `achievements/list.js`). Tablón de medallas a 7 columnas. Fuera «Entre libros» y «Amante del arte» hasta que se hagan.
+  - *Cómo se activa cada uno*: ver la tabla del informe del C4; código en `achievements/Tracker.jsx` (evento `secret`), `Court.jsx` (defensor encima: `CONTESTED`), `Garden.jsx` (koi), `Zones.jsx` (carillón), `Treehouse.jsx` (siesta), `Ship.jsx` y `Woody.jsx` (Woody sale primero), `OrbitSky.jsx` (brillo), `twisted/Details.jsx` (calabaza), `twisted/RecordPlayer.jsx`, `twisted/Midnight.jsx` y `midnightClock.js`, `ui/Stargazing.jsx` (Can Mayor).
+  - *Reglas cumplidas*: la calabaza que ríe se movió de la puerta de la torre (le quitaba la E a «Mi recorrido») a la del invernadero, a 4,8 m de cualquier parada. El cielo del telescopio es un desvío: al cerrarlo sale la carta de siempre con el viaje a The Cosmic Lab. La medianoche solo empieza con el reloj ya en marcha y nada abierto.
+  - *Encontrado al probar en móvil*: el toque que abre el cielo lo cerraba al instante (el clic del mismo toque caía en el fondo). Arreglado con una guarda de 450 ms.
 
 - **C3** (capturas en `capturas/40-c3/`; prueba nueva `tests/e2e/cabeza-woody.mjs`):
   - *Casas 5 y 6*: `casa-rosa.glb` y `casa-naranja.glb` (stdgaris, `tools/assets/buildings.py`, mismo proceso que el resto) al sur de la plaza. Mirando a la plaza: Alborada en la rosa (oeste) y Diplomas en la naranja (este). Tótems 4 m al sur; cerezo, roble y rocas del prado movidos. `cabinFront()` en `worlds/living/layout.js` da el frente de cada casa según su giro (lo usan el aviso, la cámara y las pruebas). Diplomas pasa a esquema mientras su web dé 503.
