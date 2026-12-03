@@ -17,21 +17,24 @@ const CRUMB_STEP = 0.7;
 const CRUMBS = 70;
 const PAWS = 0.42;
 const CLIMB = 7;
-const BODY = { reach: 0.38, radius: 0.2 };
-const end = { x: 0, z: 0 };
+const TIP_RADIUS = 0.1;
+const tip = { x: 0, z: 0 };
 
-// El círculo del centro no cubre el hocico ni la cola: parado, al girarse o sentarse, se metían en postes y farolas.
+// El círculo del centro no cubre el hocico, las patas ni la cola (llegan a 0,9 m tumbado): se aparta cada punta de la pose real.
 // En marcha no se aplica, porque entre dos obstáculos cercanos lo dejaba encajado
-function keepBodyClear(world, position, facing) {
- const ax = -Math.sin(facing), az = -Math.cos(facing);
- for (const side of [1, -1]) {
-  end.x = position.x + ax * BODY.reach * side;
-  end.z = position.z + az * BODY.reach * side;
-  const x = end.x, z = end.z;
-  if (pushOut(world, end, BODY.radius)) {
-   position.x += end.x - x;
-   position.z += end.z - z;
+function keepBodyClear(world, position, tips) {
+ for (let pass = 0; pass < 2; pass++) {
+  for (const offset of tips) {
+   tip.x = position.x + offset.x;
+   tip.z = position.z + offset.z;
+   const x = tip.x, z = tip.z;
+   if (pushOut(world, tip, TIP_RADIUS)) {
+    position.x += tip.x - x;
+    position.z += tip.z - z;
+   }
   }
+  // Apartar una punta puede meter el centro en el obstáculo de al lado
+  pushOut(world, position, WOODY_RADIUS);
  }
 }
 
@@ -63,6 +66,7 @@ export function createBrain() {
   noWay: 0,
   detourFor: null,
   pace: { x: 0, z: 0, speed: 0 },
+  tips: [],
  };
 }
 
@@ -372,7 +376,7 @@ export function updateBrain(brain, dt, { world, player, woody, busy, attend = fa
   turn = Math.atan2(Math.sin(turn), Math.cos(turn));
   woody.facing += turn * Math.min(1, dt * 3);
  }
- if (!brain.moving) keepBodyClear(world, position, woody.facing);
+ if (!brain.moving) keepBodyClear(world, position, brain.tips);
 
  const playerStill = Math.hypot(player.velocity.x, player.velocity.z) < 0.3;
  if (!brain.moving && (playerStill || woody.post?.lie) && brain.mode === "follow" && !busy) brain.rest += dt * (woody.post?.lie ? 3 : 1);
