@@ -49,15 +49,15 @@ await t.page.waitForFunction(() => {
 }, { timeout: 12000 }).catch(() => {});
 const music = await t.evaluate(() => ({ loop: window.__world.audio.extraLoops().japan, duration: window.__world.audio.loaded().japan }));
 check(musicRequests.length === 1 && music.loop?.set > 0.18 && music.loop.heard > 0.0005 && music.duration > 120, "al acercarse al jardín se descarga y se reproduce Japan.mp3");
-check((await t.hint()) === "Leer el cuento del jardín", `junto al banco aparece «${await t.hint()}»`);
+check((await t.hint()) === "Leer «La leyenda de Tanabata»", `junto al banco aparece «${await t.hint()}»`);
 await t.page.keyboard.press("KeyE");
-const story = '[role="dialog"][aria-label="El último farol"]';
+const story = '[role="dialog"][aria-label="La leyenda de Tanabata"]';
 await t.page.waitForSelector(story, { timeout: 3500 }).catch(() => {});
 const storyText = await t.text(story);
-check(storyText?.includes("casa de té") && storyText.includes("reflejo"), "el banco abre el cuento «El último farol»");
+check(storyText?.includes("Orihime") && storyText.includes("urracas"), "el banco abre «La leyenda de Tanabata»");
 if (storyText) {
  await wait(450);
- await t.shot("jardin-el-ultimo-farol");
+ await t.shot("jardin-tanabata");
  await t.page.keyboard.press("Escape");
  await t.page.waitForSelector(story, { hidden: true });
 }

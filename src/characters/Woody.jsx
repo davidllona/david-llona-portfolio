@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
+import { nextHint } from "../achievements/hints";
 import { GUIDE, WELCOME, ZONE_LINES } from "../content/woody";
 import { useInteractable } from "../experience/interact";
 import { hasSaid, isSpeaking, say } from "../experience/speech";
@@ -123,6 +124,12 @@ export function Woody({ active }) {
   return () => events.removeEventListener("guide", onGuide);
  }, [brain, controller]);
 
+ // Al acariciarlo, Woody suelta una pista de algún secreto que aún no tengas
+ const petted = () => {
+  emit("pet");
+  say(nextHint(world.id), { now: true });
+ };
+
  const pet = () => {
   if (player.gesture || brain.mode === "pet") return;
   if (brain.posture !== "stand" && !brain.moving) {
@@ -131,7 +138,7 @@ export function Woody({ active }) {
    if (Math.hypot(toX, toZ) < 1.0) {
     player.facing = Math.atan2(-toX, -toZ);
     player.act?.("Astro_PetWoody", { fade: 0.15 });
-    emit("pet");
+    petted();
     return;
    }
   }
@@ -194,7 +201,7 @@ export function Woody({ active }) {
    if (world.woodyPetBack) woody.facing += Math.PI / 2;
    controller.play("Woody_PetReact", { loop: false, fade: 0.15 });
    player.act?.("Astro_PetWoody", { fade: 0.15 });
-   emit("pet");
+   petted();
   }
   if (out.arrived) {
    woody.guideTo = null;

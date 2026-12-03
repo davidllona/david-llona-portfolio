@@ -49,6 +49,10 @@ await wait(300);
 
 for (let i = 0; i < 3; i++) {
  await t.put(-6, 8, { settle: 700 });
+ if (await t.speech()) {
+  await page.keyboard.press("KeyE");
+  await wait(300);
+ }
  const hint = await t.hint();
  await page.keyboard.press("KeyE");
  await wait(3800);
@@ -126,7 +130,10 @@ await wait(300);
 await t.evaluate(() => [...document.querySelectorAll(".achievements__reset button")].find((b) => b.textContent === "Reiniciar progreso").click());
 await wait(150);
 check((await has("explorador")) === true, "reiniciar pide confirmación antes de borrar");
-await t.evaluate(() => [...document.querySelectorAll(".achievements__reset button")].find((b) => b.textContent === "Sí, borrar").click());
-await wait(200);
-check(Object.keys((await saved()).unlocked).length === 0 && (await t.evaluate(() => document.querySelectorAll(".achievement--unlocked").length)) === 0, "confirmado: el progreso vuelve a cero");
+await t.evaluate(() => localStorage.setItem("woody-dicho", JSON.stringify(["bienvenida"])));
+await Promise.all([page.waitForNavigation({ waitUntil: "load" }), t.evaluate(() => [...document.querySelectorAll(".achievements__reset button")].find((b) => b.textContent === "Sí, empezar de cero").click())]);
+await page.waitForFunction(() => !document.querySelector("#loader") && !document.querySelector(".overlay__enter")?.disabled, { timeout: 40000 });
+const left = await t.evaluate(() => ({ progress: localStorage.getItem("planeta-logros"), said: localStorage.getItem("woody-dicho"), muted: JSON.parse(localStorage.getItem("planeta-audio")).muted }));
+await t.enter();
+check(!left.progress && !left.said && left.muted === true && (await counter()) === `0/${TOTAL}`, `confirmado: se recarga y empieza de cero (0/${TOTAL}, Woody vuelve a saludar), pero el sonido sigue como estaba`);
 await t.done();

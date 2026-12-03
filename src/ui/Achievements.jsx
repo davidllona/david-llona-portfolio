@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "../achievements/Badge";
 import { ACHIEVEMENTS } from "../achievements/list";
-import { isUnlocked, progressOf, resetAll, unlockedCount } from "../achievements/store";
+import { isUnlocked, progressOf, startOver, unlockedCount } from "../achievements/store";
 import { events } from "../experience/state";
 import { useDialog } from "./useDialog";
 
@@ -78,12 +78,13 @@ export function AchievementsPanel({ onClose }) {
        );
       })}
      </ul>
+     <p className="achievements__note">¿Te falta algún secreto? Acaricia a Woody y te dará una pista.</p>
      <p className="achievements__note">El progreso se guarda solo en este navegador.</p>
      {confirming ? (
       <p className="achievements__reset">
-       ¿Borrar todo el progreso?{" "}
-       <button type="button" onClick={() => (resetAll(), setConfirming(false))}>
-        Sí, borrar
+       ¿Empezar de cero? Se borran los logros, las misiones y los récords de este navegador.{" "}
+       <button type="button" onClick={startOver}>
+        Sí, empezar de cero
        </button>
        <button type="button" onClick={() => setConfirming(false)}>
         Cancelar
@@ -91,7 +92,7 @@ export function AchievementsPanel({ onClose }) {
       </p>
      ) : (
       <p className="achievements__reset">
-       <button type="button" onClick={() => setConfirming(true)} disabled={unlockedCount() === 0}>
+       <button type="button" onClick={() => setConfirming(true)}>
         Reiniciar progreso
        </button>
       </p>

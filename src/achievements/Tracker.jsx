@@ -50,10 +50,6 @@ export function Tracker({ active }) {
     if (event.detail?.type === "machine") collect("mente-inquieta", event.detail.id);
     else if (event.detail?.type === "lit") unlock("energia-cosmica");
    },
-   "achievements-reset": () => {
-    quest.reset();
-    lab.reset();
-   },
    football: (event) => {
     const { type, goal, free, cleared } = event.detail ?? {};
     if (type === "result" && goal) {
@@ -73,8 +69,6 @@ export function Tracker({ active }) {
   if (!active) return undefined;
   collect("explorador-galactico", world.id);
   const start = player.position.clone();
-  const onReset = () => start.copy(player.position);
-  events.addEventListener("achievements-reset", onReset);
   const timer = window.setInterval(() => {
    if (player.hidden) return;
    const { x, z } = player.position;
@@ -85,10 +79,7 @@ export function Tracker({ active }) {
     }
    }
   }, 250);
-  return () => {
-   window.clearInterval(timer);
-   events.removeEventListener("achievements-reset", onReset);
-  };
+  return () => window.clearInterval(timer);
  }, [active]);
 
  return null;

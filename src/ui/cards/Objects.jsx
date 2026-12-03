@@ -72,16 +72,7 @@ const Paper = ({ className, pins, fold, children }) => (
   {pins === 1 ? <span className="cartel__pin cartel__pin--mid" aria-hidden="true" /> : [<span key="a" className="cartel__pin cartel__pin--left" aria-hidden="true" />, <span key="b" className="cartel__pin cartel__pin--right" aria-hidden="true" />]}
  </div>
 );
-function Visual({ visual, title, color }) {
- if (visual.kind === "image") return <Picture src={visual.src} alt={visual.alt} />;
- if (visual.kind === "flow") return <FlowSketch steps={visual.steps} color={color} label={title} />;
- return (
-  <div className="cartel__missing" role="img" aria-label={`Falta la captura de ${title}`}>
-   <span>Captura pendiente</span>
-   <code>{visual.file}</code>
-  </div>
- );
-}
+const Visual = ({ visual, title, color }) => (visual.kind === "image" ? <Picture src={visual.src} alt={visual.alt} /> : <FlowSketch steps={visual.steps} color={color} label={title} />);
 const PAPER_PLACES = [["cartel__paper--top", 1], ["cartel__paper--bottom", 2]];
 export function WoodSign({ content, close, act, mobile }) {
  const papers = content.visuals ?? [];

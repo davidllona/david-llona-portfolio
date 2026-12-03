@@ -1,10 +1,10 @@
 # Easter eggs: propuesta
 
-2 de diciembre de 2026. **Hechos en C4 (3-12-2026):** Mano caliente, Contra todo pronóstico, Explorador galáctico, Compañeros de aventura (cambiado a «acaricia a Woody en los tres mundos»), Medianoche mágica, Mitólogo, Paciencia de estanque, Viento a favor, Truco o trato, Siesta en la meseta y Melómano (sin sala secreta: tocadiscos en el taller). **Hecho en C5 (3-12-2026):** Paseo por la orilla (nuevo; ocupa la orilla norte, así que «El faro del mar» de abajo queda por replantear). **C6 (3-12-2026):** la orilla pasa a tres estrellas varadas que se devuelven al mar con la E; nuevo «El último farol» en el jardín japonés. **Más adelante:** Entre libros, Amante del arte, Las tres señales, El farolillo de Woody, El faro del mar, Salto lunar y El planeta con anillos; no salen en el panel.
+2 de diciembre de 2026. **Hechos en C4 (3-12-2026):** Mano caliente, Contra todo pronóstico, Explorador galáctico, Compañeros de aventura (cambiado a «acaricia a Woody en los tres mundos»), Medianoche mágica, Mitólogo, Paciencia de estanque, Viento a favor, Truco o trato, Siesta en la meseta y Melómano (sin sala secreta: tocadiscos en el taller). **Hecho en C5 (3-12-2026):** Paseo por la orilla (nuevo; ocupa la orilla norte, así que «El faro del mar» de abajo queda por replantear). **C6 (3-12-2026):** la orilla pasa a tres estrellas varadas que se devuelven al mar con la E; nuevo «Noche de Tanabata» en el jardín japonés (empezó como «El último farol»). Woody da pistas de los secretos que faltan al acariciarlo. **Más adelante:** Entre libros, Amante del arte, Las tres señales, El farolillo de Woody, El faro del mar, Salto lunar y El planeta con anillos; no salen en el panel.
 
 Reglas para todos:
 
-- Se encuentran sin guía: Woody no los anuncia y no salen en el menú «Ir a…».
+- Se encuentran sin guía: no salen en el menú «Ir a…». Woody solo da una pista si lo acaricias (C6).
 - No están a la vista, pero dan una pista visual o sonora a quien mira con calma.
 - Cada uno da un logro. Los nueve que hoy dicen «Próximamente» van primero; para los nuevos propongo nombre.
 - Lo que hay que modelar o grabar va en la columna «Hace falta». «Existe» quiere decir que la pieza ya está en el mundo.

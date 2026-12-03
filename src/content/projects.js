@@ -8,8 +8,10 @@ export const PROJECTS = [
   role: "Desarrollé y migré todo el ecosistema de la tienda.",
   tags: ["PrestaShop 9.1", "PHP", "HTML", "CSS", "JavaScript"],
   color: "#d9622b",
-  images: [],
-  expectedImage: "/images/projects/nenelandia.webp",
+  images: [
+   { src: "/images/projects/nenelandia-inicio.webp", alt: "Portada de la tienda de Nenelandia, con el menú de categorías y un banner de sacos para silla de paseo" },
+   { src: "/images/projects/nenelandia-destacados.webp", alt: "Novedades y productos de bebé destacados en la tienda de Nenelandia, con sus precios y descuentos" },
+  ],
   link: "https://www.nenenelandia.com/",
  },
  {
@@ -21,8 +23,10 @@ export const PROJECTS = [
   role: "Lo desarrollé entero.",
   tags: ["JavaScript", "PHP", "WordPress"],
   color: "#3f7fd6",
-  images: [],
-  flow: ["Rama", "Staging", "Web publicada"],
+  images: [
+   { src: "/images/projects/staging-inicio.webp", alt: "Panel de Adraba Staging: pasos para preparar un cambio, versiones guardadas, mapa de cambios y últimos movimientos" },
+   { src: "/images/projects/staging-editor.webp", alt: "Editor de una página de WordPress con el control de versiones de prueba del módulo y el botón para crear una" },
+  ],
   link: null,
  },
  {
@@ -49,7 +53,10 @@ export const PROJECTS = [
   role: null,
   tags: ["3D Web", "Configurador", "E-commerce"],
   color: "#c97a36",
-  images: [{ src: "/images/projects/configurador-alfombras.jpg", alt: "Configurador de alfombras: una alfombra gris de 300 × 300 cm junto a sus opciones de forma, medidas y ambientes" }],
+  images: [
+   { src: "/images/projects/temyplast-configurador.webp", alt: "Configurador de alfombras TEPLON: opciones de cenefa a la izquierda y la alfombra con el detalle del tejido a la derecha" },
+   { src: "/images/projects/temyplast-ambientes.webp", alt: "Visor de ambientes del configurador: la alfombra elegida colocada en un baño" },
+  ],
   link: "https://adrabadev.com/configurador-alfombras/",
  },
  {
@@ -75,8 +82,10 @@ export const PROJECTS = [
   role: null,
   tags: ["Three.js", "Procedural", "Plantillas"],
   color: "#5b8cff",
-  images: [],
-  flow: ["Datos del alumno", "Diseño 3D", "Diploma"],
+  images: [
+   { src: "/images/projects/diplomas-configurador.webp", alt: "Web de Diplomas Personalizados y su configurador, con la vista previa de un diploma de ejemplo" },
+   { src: "/images/projects/diplomas-proceso.webp", alt: "Los cuatro pasos del servicio: diseñar el diploma, personalizarlo, importar la lista de alumnos y recibirlos impresos" },
+  ],
   link: null,
  },
 ];

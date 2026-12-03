@@ -5,7 +5,7 @@ import { world } from "../worlds";
 import { GARDEN } from "../worlds/living/layout";
 import { isReady, loadExtra, loadSamples, play, setAmbience, setRunning, settings, startAmbience, startExtraLoop, stats, stopExtraLoop, unlock } from "./engine";
 
-const GARDEN_MUSIC = { japan: { file: "sounds/japan.mp3" } };
+const GARDEN_MUSIC = { japan: { file: "sounds/japan.mp3", ducks: true } };
 
 function surfaceUnderPlayer() {
  const { x, y, z } = player.position;

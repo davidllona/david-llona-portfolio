@@ -378,9 +378,16 @@ function startLoop(name) {
 }
 
 let hush = 1;
-// Mientras suena otra música (la gramola), el ambiente del mundo baja
+// Mientras suena otra cosa (la gramola o una narración), el ambiente y la música del mundo bajan
 export function hushAmbience(level) {
  hush = level;
+ for (const [name, loop] of Object.entries(extraLoops)) {
+  if (!extra[name]?.ducks) continue;
+  const time = context.currentTime;
+  loop.gain.gain.cancelScheduledValues(time);
+  loop.gain.gain.setValueAtTime(loop.gain.gain.value, time);
+  loop.gain.gain.setTargetAtTime(Math.max(0.0001, loop.volume * hush), time, 0.4);
+ }
 }
 
 export function setAmbience({ wind: breeze = 0, birds = 0, crickets = 0, sources = {} }) {
@@ -458,10 +465,10 @@ export function startExtraLoop(name, volume, fadeIn = 3) {
  if (extra[name]?.loop) [source.loopStart, source.loopEnd] = extra[name].loop;
  const gain = context.createGain();
  gain.gain.setValueAtTime(0.0001, context.currentTime);
- gain.gain.linearRampToValueAtTime(volume, context.currentTime + fadeIn);
+ gain.gain.linearRampToValueAtTime(volume * (extra[name]?.ducks ? hush : 1), context.currentTime + fadeIn);
  source.connect(gain).connect(master);
  source.start(0, source.loopStart || 0);
- extraLoops[name] = { source, gain };
+ extraLoops[name] = { source, gain, volume };
  if (import.meta.env.DEV) extraLoops[name].meter = meter(gain);
  return true;
 }
@@ -479,10 +486,31 @@ export function stopExtraLoop(name, fadeOut = 2) {
 export function setExtraVolume(name, volume, fade = 1) {
  const loop = extraLoops[name];
  if (!loop) return;
+ loop.volume = volume;
  const time = context.currentTime;
  loop.gain.gain.cancelScheduledValues(time);
  loop.gain.gain.setValueAtTime(loop.gain.gain.value, time);
  loop.gain.gain.linearRampToValueAtTime(Math.max(0.0001, volume), time + fade);
+}
+
+// Para audios que pueden no estar todavía: sin aviso si falta (el servidor devuelve la página en su lugar)
+export async function loadClip(name, file) {
+ if (!context) return false;
+ if (buffers.has(name)) return true;
+ const response = await fetch(import.meta.env.BASE_URL + file).catch(() => null);
+ if (!response?.ok || !response.headers.get("content-type")?.startsWith("audio/")) return false;
+ buffers.set(name, await context.decodeAudioData(await response.arrayBuffer()));
+ return true;
+}
+export const clipBuffer = (name) => buffers.get(name) ?? null;
+
+export function playClip(name, offset = 0) {
+ if (!context || !buffers.has(name)) return null;
+ const source = context.createBufferSource();
+ source.buffer = buffers.get(name);
+ source.connect(master);
+ source.start(0, offset);
+ return source;
 }
 
 export function setStepSound(id, name) {

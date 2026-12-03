@@ -1,4 +1,10 @@
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { open, check, wait } from "./common.mjs";
+import { TANABATA_TALE } from "../../src/content/garden.js";
+import { SECRET_HINTS } from "../../src/content/woody.js";
 import { GARDEN, PROJECT_CABINS, PLAZA, SCATTER, SEA, SIGNPOSTS, WELL, cabinParts } from "../../src/worlds/living/layout.js";
 
 const VIEWS = {
@@ -153,12 +159,108 @@ async function bench() {
  await t.done();
 }
 
+// Voz de prueba: cada frase del cuento dicha por el sistema, con 0,7 s entre frases, para saber de antemano dónde empieza cada una
+function narrationFixture(sentences) {
+ const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tanabata-"));
+ const chunks = [], starts = [];
+ let rate = 22050, length = 0;
+ const silence = (seconds) => Buffer.alloc(Math.round(seconds * rate) * 2);
+ sentences.forEach((sentence, i) => {
+  const file = path.join(dir, `${i}.wav`);
+  execFileSync("say", ["-v", "Mónica", "-r", "230", "--file-format=WAVE", "--data-format=LEI16@22050", "-o", file, sentence]);
+  const wav = fs.readFileSync(file), data = wav.indexOf("data");
+  rate = wav.readUInt32LE(24);
+  const pcm = wav.subarray(data + 8, data + 8 + wav.readUInt32LE(data + 4));
+  const gap = silence(i ? 0.7 : 0.3);
+  starts.push((length + gap.length) / 2 / rate);
+  chunks.push(gap, pcm);
+  length += gap.length + pcm.length;
+ });
+ const header = Buffer.alloc(44);
+ header.write("RIFF", 0);
+ header.writeUInt32LE(36 + length, 4);
+ header.write("WAVEfmt ", 8);
+ header.writeUInt32LE(16, 16);
+ header.writeUInt16LE(1, 20);
+ header.writeUInt16LE(1, 22);
+ header.writeUInt32LE(rate, 24);
+ header.writeUInt32LE(rate * 2, 28);
+ header.writeUInt16LE(2, 32);
+ header.writeUInt16LE(16, 34);
+ header.write("data", 36);
+ header.writeUInt32LE(length, 40);
+ return { audio: Buffer.concat([header, ...chunks]), starts };
+}
+
+async function tale() {
+ const sentences = TANABATA_TALE.paragraphs.flatMap((one) => one.split(/(?<=[.!?])\s+(?=[¿¡A-ZÁÉÍÓÚÑ])/));
+ const fixture = narrationFixture(sentences);
+ const serve = async (page) => {
+  await page.setRequestInterception(true);
+  page.on("request", (request) => (request.url().endsWith(TANABATA_TALE.audio) ? request.respond({ status: 200, contentType: "audio/wav", body: fixture.audio }) : request.continue()));
+ };
+ const t = await open({ ...view, prepare: serve });
+ await enter(t);
+ await t.put(GARDEN.bench.x + 1.1, GARDEN.bench.z + 0.55, { withWoody: false, settle: 2500 });
+ await t.page.waitForFunction(() => window.__world.audio.extraLoops().japan?.set > 0.18, { timeout: 12000 }).catch(() => {});
+ check((await t.hint()) === "Leer «La leyenda de Tanabata»", `junto al banco aparece «${await t.hint()}»`);
+ await use(t);
+ const card = '[role="dialog"][aria-label="La leyenda de Tanabata"]';
+ await t.page.waitForSelector(card, { timeout: 4000 }).catch(() => {});
+ const text = await t.text(card);
+ check(sentences.every((one) => text?.includes(one)), `la carta trae el cuento tal cual, en ${sentences.length} frases`);
+ await t.page.waitForFunction(() => window.__world.tale?.cues, { timeout: 8000 }).catch(() => {});
+ const cues = await t.evaluate(() => window.__world.tale?.cues ?? []);
+ const off = cues.map((cue, i) => Math.abs(cue - fixture.starts[i]));
+ check(cues.length === sentences.length && Math.max(...off) < 0.35, `los tiempos de cada frase salen del propio audio (desvío máximo ${Math.max(...off).toFixed(2)} s)`);
+ await wait(1500);
+ const ducked = await t.evaluate(() => window.__world.audio.extraLoops().japan?.set ?? null);
+ check(ducked !== null && ducked < 0.1, `mientras suena la narración, la música del jardín baja (${ducked})`);
+ await t.page.waitForFunction((at) => (window.__world.tale.at() ?? 0) > at, { timeout: 30000 }, fixture.starts[2] + 0.6);
+ const reading = () => t.evaluate(() => [...document.querySelectorAll(".tale__line")].findIndex((line) => line.classList.contains("is-reading")));
+ check((await reading()) === 2, `la frase que se está leyendo se resalta (${await reading()})`);
+ await shot(t, "cuento-resaltado");
+ const toggle = () => (view.mobile ? t.page.tap(".tale__play") : t.page.click(".tale__play"));
+ await toggle();
+ const pausedAt = await t.evaluate(() => document.querySelector(".tale__play").textContent);
+ const held = await reading();
+ await wait(2500);
+ check(pausedAt === "Seguir" && (await reading()) === held && (await t.evaluate(() => window.__world.tale.at())) === null, "con «Pausa» se para y la frase se queda marcada");
+ check((await t.evaluate(() => window.__world.audio.extraLoops().japan?.set)) > 0.18, "en pausa, la música del jardín vuelve");
+ await toggle();
+ await wait(900);
+ check((await t.evaluate(() => window.__world.tale.at())) > fixture.starts[2], "con «Seguir» continúa donde estaba");
+ await t.page.keyboard.press("KeyM");
+ await wait(300);
+ check((await t.evaluate(() => window.__world.audio.master())) < 0.01, "el botón de silencio general también la calla");
+ await t.page.keyboard.press("KeyM");
+ if (view.mobile) await t.page.tap(".cartel__close");
+ else await t.page.keyboard.press("Escape");
+ await t.page.waitForSelector(card, { hidden: true });
+ await wait(1500);
+ check((await t.evaluate(() => window.__world.tale.at())) === null && (await t.evaluate(() => window.__world.audio.extraLoops().japan?.set)) > 0.18, "al cerrar la carta, la narración se para y vuelve la música");
+ await t.done();
+}
+
+async function silentTale() {
+ const t = await start();
+ await t.put(GARDEN.bench.x + 1.1, GARDEN.bench.z + 0.55, { withWoody: false, settle: 1200 });
+ await use(t);
+ await wait(2500);
+ const state = await t.evaluate(() => ({ lines: document.querySelectorAll(".tale__line").length, button: Boolean(document.querySelector(".tale__play")) }));
+ check(state.lines > 0 && !state.button && !t.logs.length, `sin el audio, la carta se lee igual, sin botón ni avisos (${t.logs.length} avisos)`);
+ await t.done();
+}
+
 async function garden() {
  const t = await start({ keep: true });
  await t.moment("night", 4000);
  const lamps = GARDEN.lamps.map(([x, z]) => ({ x, z }));
- await t.put(GARDEN.x - 3.5, GARDEN.z + 6, { withWoody: true, settle: 1200 });
- await focus(t, { x: GARDEN.pond.x, y: 0.5, z: GARDEN.pond.z }, { distance: view.mobile ? 0.9 : 0.62, tilt: 0.4 });
+ const look = async () => {
+  await t.put(GARDEN.x - 4.5, GARDEN.z + 7.5, { withWoody: true, settle: 300 });
+  await focus(t, { x: GARDEN.pond.x, y: 1.4, z: GARDEN.pond.z }, { distance: view.mobile ? 1 : 0.72, tilt: 0.22 });
+ };
+ await look();
  await wait(2500);
  await shot(t, "jardin-noche-apagado");
  check((await t.evaluate(() => window.__world.gardenLanterns.lit.size)) === 0, "de noche los faroles del jardín están apagados");
@@ -170,15 +272,41 @@ async function garden() {
   await wait(500);
  }
  check((await t.evaluate(() => window.__world.gardenLanterns.lit.size)) === lamps.length, "con la E se encienden uno a uno");
- await t.put(GARDEN.x - 3.5, GARDEN.z + 6, { withWoody: true, settle: 300 });
- await focus(t, { x: GARDEN.pond.x, y: 0.5, z: GARDEN.pond.z }, { distance: view.mobile ? 0.9 : 0.62, tilt: 0.4 });
- await wait(3200);
- await shot(t, "jardin-noche-encendido");
- check(await unlocked(t, "el-ultimo-farol"), "al encender el último se gana «El último farol»");
+ check(await unlocked(t, "noche-de-tanabata"), "al encender el último se gana «Noche de Tanabata»");
+ await look();
+ const since = () => t.evaluate(() => window.__world.gardenLanterns.now - window.__world.gardenLanterns.finale);
+ for (const [moment, name] of [[4.5, "rio-de-estrellas"], [8.8, "urracas"], [16, "encuentro"]]) {
+  await t.page.waitForFunction((moment) => window.__world.gardenLanterns.now - window.__world.gardenLanterns.finale > moment, { timeout: 30000 }, moment);
+  await shot(t, `tanabata-${name}`);
+ }
+ const koi = await t.evaluate(() => window.__world.scene.getObjectByName("koi").count);
+ check((await since()) > 15 && koi > 0, "el río de estrellas, la bandada y el encuentro se suceden sin cortes");
  await t.moment("day", 4000);
- check((await t.evaluate(() => window.__world.gardenLanterns.lit.size)) === 0 && (await unlocked(t, "el-ultimo-farol")), "de día se apagan, pero el logro queda");
+ check((await t.evaluate(() => window.__world.gardenLanterns.lit.size)) === 0 && (await unlocked(t, "noche-de-tanabata")), "de día se apagan, pero el logro queda");
+ check(!(await t.evaluate(() => window.__world.scene.getObjectByName("río de estrellas").visible)), "y de día el río de estrellas se va");
  await t.done();
 }
 
-const PARTS = { well, stones, colliders, shore, bench, garden };
+// Al acariciar a Woody suelta pistas de los secretos que faltan, primero los del mundo en el que estás
+async function hints() {
+ const t = await start();
+ const said = [];
+ for (let i = 0; i < 2; i++) {
+  await t.put(2, 38, { withWoody: true, settle: 1800 });
+  await t.page.waitForFunction(() => !window.__world.ui3d.speech, { timeout: 15000 }).catch(() => {});
+  await use(t);
+  await t.page.waitForFunction(() => window.__world.ui3d.speech, { timeout: 6000 }).catch(() => {});
+  said.push(await t.speech());
+  if (i > 0) continue;
+  await wait(1400);
+  const box = await t.evaluate(() => window.__world.ui3d.speech?.screen ?? null);
+  check(box && box.left >= -1 && box.right <= 1 && box.top <= 1, "el bocadillo de la pista cabe en la pantalla");
+  await shot(t, "woody-pista");
+ }
+ const living = Object.values(SECRET_HINTS).filter((one) => one.world === "living").map((one) => one.line);
+ check(said.every((line) => living.includes(line)) && said[0] !== said[1], `acariciado, Woody da pistas del mundo en el que estás y no repite: «${said.join("» · «")}»`);
+ await t.done();
+}
+
+const PARTS = { well, stones, colliders, shore, bench, tale, silentTale, garden, hints };
 for (const [part, run] of Object.entries(PARTS)) if (!only || only === part) await run();

@@ -35,6 +35,10 @@ for (const name of worlds) {
    }, pose, DIR);
    await wait(500);
   }
+  if (await t.speech()) {
+   await page.keyboard.press("KeyE");
+   await wait(300);
+  }
   const before = await evaluate(() => window.__world.woodyBrain.posture);
   await page.keyboard.press("KeyE");
   const samples = [];

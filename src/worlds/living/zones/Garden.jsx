@@ -2,14 +2,16 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { mix, positionLocal, smoothstep, texture, vec2, vec3 } from "three/tsl";
-import { GARDEN_STORY } from "../../../content/garden";
+import { TANABATA_TALE } from "../../../content/garden";
 import { Instances } from "../../../experience/Instances";
 import { noiseTexture } from "../../../experience/environment/noise";
 import { useInteractable } from "../../../experience/interact";
 import { addWarmSource } from "../../../experience/lightSources";
 import { lambert, unlit } from "../../../experience/materials";
 import { emit, player } from "../../../experience/state";
+import { createGlowTexture } from "../../../experience/textures";
 import { uniforms } from "../../../experience/theme";
+import { Tale } from "../../../ui/cards/Tale";
 import { createModelMaterial, preloadModel, useModel } from "../buildings/useModel";
 import { merge, piece } from "../kit/geometry";
 import { WOOD } from "../kit/palette";
@@ -30,21 +32,21 @@ const WATER_DEPTH = 0.24;
 const LAMP_SIZE = 0.52;
 const dummy = new THREE.Object3D();
 
-const LIGHTING = { gather: 14, ease: 2.5, ring: 0.35, petals: 40, fall: 8, spread: 2.6, drop: 4.5 };
+// Tiempos de la noche de Tanabata, en segundos desde que se enciende el último farol
+const TANABATA = { river: 4, from: 3, meet: 11, birds: [7.5, 10.5], gather: [9, 34], ease: 3, ring: 1.3, stars: 240, flock: 15 };
 // Vive fuera de los componentes para no perder los faroles encendidos si la escena se vuelve a montar
 const lanterns = { lit: new Set(), night: false, now: 0, finale: -1 };
 if (import.meta.env.DEV) window.__world.gardenLanterns = lanterns;
-const pondLamp = GARDEN.lamps.reduce((best, lamp, i) => (Math.hypot(lamp[0] - GARDEN.pond.x, lamp[1] - GARDEN.pond.z) < Math.hypot(GARDEN.lamps[best][0] - GARDEN.pond.x, GARDEN.lamps[best][1] - GARDEN.pond.z) ? i : best), 0);
-const gatherAngle = Math.atan2(GARDEN.lamps[pondLamp][1] - GARDEN.pond.z, GARDEN.lamps[pondLamp][0] - GARDEN.pond.x);
-const GATHER = { x: GARDEN.pond.x + Math.cos(gatherAngle) * GARDEN.pond.rx * 0.62, z: GARDEN.pond.z + Math.sin(gatherAngle) * GARDEN.pond.rz * 0.62 };
 const smoothStep = (t) => {
  const k = Math.min(1, Math.max(0, t));
  return k * k * (3 - 2 * k);
 };
+const sinceFinale = () => (lanterns.finale < 0 ? -1 : lanterns.now - lanterns.finale);
 const gathering = () => {
- if (lanterns.finale < 0) return 0;
- const t = lanterns.now - lanterns.finale;
- return smoothStep(t / LIGHTING.ease) * smoothStep((LIGHTING.gather - t) / LIGHTING.ease);
+ const t = sinceFinale();
+ if (t < 0) return 0;
+ const [from, to] = TANABATA.gather;
+ return smoothStep((t - from) / TANABATA.ease) * smoothStep((to - t) / TANABATA.ease);
 };
 
 const VERMILION = { dark: "#a8281a", mid: "#cf3a1e", light: "#e2502a" };
@@ -157,9 +159,9 @@ function Pond() {
    const angle = one.phase + time * one.speed;
    const wobble = 1 + Math.sin(time * 0.4 + one.phase) * 0.12;
    const around = one.phase + time * one.speed * 2.2;
-   const reach = LIGHTING.ring * (0.6 + one.lane);
+   const reach = TANABATA.ring * (0.6 + one.lane);
    const swimX = x + Math.cos(angle) * rx * one.lane * wobble, swimZ = z + Math.sin(angle) * rz * one.lane * wobble;
-   dummy.position.set(swimX + (GATHER.x + Math.cos(around) * reach - swimX) * near, y + 0.035, swimZ + (GATHER.z + Math.sin(around) * reach - swimZ) * near);
+   dummy.position.set(swimX + (x + Math.cos(around) * reach - swimX) * near, y + 0.035, swimZ + (z + Math.sin(around) * reach - swimZ) * near);
    const heading = near > 0.5 ? Math.atan2(-Math.cos(around) * Math.sign(one.speed), -Math.sin(around) * Math.sign(one.speed)) : Math.atan2(-Math.cos(angle) * rz * Math.sign(one.speed), -Math.sin(angle) * rx * Math.sign(one.speed));
    dummy.rotation.set(0, -heading + Math.PI + Math.sin(time * 5 + one.phase) * 0.22, 0);
    dummy.scale.set(KOI_LENGTH * one.size, KOI_LENGTH * one.size * 0.6, KOI_LENGTH * one.size);
@@ -184,30 +186,108 @@ function Pond() {
  );
 }
 
-function Petals() {
- const petals = useRef(null);
- const tree = GARDEN.cherries.reduce((best, one) => (Math.hypot(one[0] - GATHER.x, one[1] - GATHER.z) < Math.hypot(best[0] - GATHER.x, best[1] - GATHER.z) ? one : best));
- const seeds = useMemo(() => Array.from({ length: LIGHTING.petals }, (_, i) => ({ x: Math.cos(i * 2.4) * LIGHTING.spread * ((i * 0.37) % 1), z: Math.sin(i * 2.4) * LIGHTING.spread * ((i * 0.61) % 1), delay: ((i * 0.29) % 1) * 3, sway: 0.6 + ((i * 0.43) % 1) })), []);
- const top = groundHeight(tree[0], tree[1]) + LIGHTING.drop;
- useFrame(() => {
-  const since = lanterns.finale < 0 ? -1 : lanterns.now - lanterns.finale;
-  petals.current.visible = since >= 0 && since < LIGHTING.fall + 3;
-  if (!petals.current.visible) return;
-  seeds.forEach((seed, i) => {
-   const t = Math.min(1, Math.max(0, (since - seed.delay) / LIGHTING.fall));
-   dummy.position.set(tree[0] + seed.x + Math.sin(since * seed.sway + i) * 0.4, top - t * (LIGHTING.drop - 0.05), tree[1] + seed.z + Math.cos(since * seed.sway + i) * 0.3);
-   dummy.rotation.set(since * seed.sway, i, since * 0.7);
-   dummy.scale.setScalar(t > 0 && t < 1 ? 0.09 : 0.0001);
+const glintMaterial = (options) => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false, opacity: 0, ...options });
+
+function wingGeometry() {
+ const geometry = new THREE.BufferGeometry();
+ geometry.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0.09, -0.34, 0.12, -0.05, 0, 0, -0.07, 0, 0, 0.09, 0, 0, -0.07, 0.34, 0.12, -0.05], 3));
+ return geometry;
+}
+
+// El río de estrellas corre a ras del agua y pasa bajo el puente; las dos estrellas salen de cada orilla del puente y se encuentran en lo alto del arco
+function TanabataSky() {
+ const { x, z, rx } = GARDEN.pond;
+ const water = groundHeight(x, z) + WATER_DEPTH;
+ const bridge = BRIDGES.find((one) => one.own);
+ const river = useRef(null), pair = useRef(null), flock = useRef(null), band = useRef(null), mirror = useRef(null);
+ const glow = useMemo(() => createGlowTexture(), []);
+ const material = useMemo(() => ({ river: glintMaterial({ map: glow, color: "#d6e4ff" }), pair: glintMaterial({ map: glow }), band: glintMaterial({ map: glow, color: "#6f8fe0" }), mirror: glintMaterial({ map: glow, color: "#ffe3b0" }), flock: glintMaterial({ color: "#fff4dc", side: THREE.DoubleSide }) }), [glow]);
+ const wings = useMemo(wingGeometry, []);
+ const span = rx + 1.2;
+ const stars = useMemo(
+  () =>
+   Array.from({ length: TANABATA.stars }, (_, i) => {
+    const across = (((i * 0.37) % 1) + ((i * 0.71) % 1) - 1) * 0.8;
+    return { start: (i * 0.618) % 1, across, lift: 0.12 + ((i * 0.29) % 1) * 0.35, size: 0.05 + ((i * 0.53) % 1) ** 2 * 0.11, phase: i * 2.17 };
+   }),
+  [],
+ );
+ useEffect(() => {
+  pair.current.setColorAt(0, new THREE.Color("#ffc9e2"));
+  pair.current.setColorAt(1, new THREE.Color("#c4dcff"));
+  pair.current.instanceColor.needsUpdate = true;
+ }, []);
+ useEffect(
+  () => () => {
+   Object.values(material).forEach((one) => one.dispose());
+   glow.dispose();
+   wings.dispose();
+  },
+  [material, glow, wings],
+ );
+ useFrame(({ camera }) => {
+  const t = sinceFinale();
+  const shown = t >= 0 && lanterns.night;
+  for (const one of [river, pair, flock, band, mirror]) one.current.visible = shown;
+  if (!shown) return;
+  const dusk = smoothStep((uniforms.uNight.value - 0.5) * 4);
+  const meet = smoothStep((t - TANABATA.from) / (TANABATA.meet - TANABATA.from));
+  const rising = smoothStep(t / TANABATA.river);
+  material.river.opacity = 0.8 * rising * dusk;
+  material.band.opacity = 0.22 * rising * dusk;
+  material.pair.opacity = smoothStep((t - 1) / 2) * dusk;
+  material.mirror.opacity = 0.18 * smoothStep(t - TANABATA.meet + 1) * dusk;
+
+  dummy.quaternion.copy(camera.quaternion);
+  stars.forEach((star, i) => {
+   const along = ((star.start + lanterns.now * 0.012) % 1) * 2 - 1;
+   const fade = 1 - along * along;
+   dummy.position.set(x + along * span, water + star.lift, z + star.across + Math.sin(along * 2.4) * 0.25);
+   dummy.scale.setScalar(star.size * fade * (0.7 + 0.3 * Math.sin(lanterns.now * 1.7 + star.phase)));
    dummy.updateMatrix();
-   petals.current.setMatrixAt(i, dummy.matrix);
+   river.current.setMatrixAt(i, dummy.matrix);
   });
-  petals.current.instanceMatrix.needsUpdate = true;
+  river.current.instanceMatrix.needsUpdate = true;
+
+  [-1, 1].forEach((side, i) => {
+   const along = 0.5 + side * 0.46 * (1 - meet);
+   const sway = meet === 1 ? Math.sin(lanterns.now * 0.8) * 0.04 * side : 0;
+   dummy.position.set(x + sway, bridgeArc(bridge, along) + 1.05, bridge.from[1] + (bridge.to[1] - bridge.from[1]) * along + side * 0.1);
+   dummy.scale.setScalar(0.24 + 0.06 * smoothStep(t - TANABATA.meet));
+   dummy.updateMatrix();
+   pair.current.setMatrixAt(i, dummy.matrix);
+  });
+  pair.current.instanceMatrix.needsUpdate = true;
+
+  const [start, end] = TANABATA.birds;
+  const crossing = (t - start) / (end - start);
+  material.flock.opacity = crossing > 0 && crossing < 1 ? 0.7 * Math.sin(crossing * Math.PI) * dusk : 0;
+  dummy.quaternion.identity();
+  for (let i = 0; i < TANABATA.flock; i++) {
+   const row = Math.ceil(i / 2), side = i % 2 ? 1 : -1;
+   dummy.position.set(x + side * row * 0.42 + Math.sin(i * 1.7) * 0.12, water + 3.2 + Math.sin(i * 2.3) * 0.15, z - 9 + crossing * 18 - row * 0.55);
+   dummy.scale.set(1, Math.sin(lanterns.now * 9 + i) * 1.2, 1);
+   dummy.updateMatrix();
+   flock.current.setMatrixAt(i, dummy.matrix);
+  }
+  flock.current.instanceMatrix.needsUpdate = true;
  });
  return (
-  <instancedMesh ref={petals} name="pétalos del cerezo" args={[null, null, LIGHTING.petals]} frustumCulled={false} visible={false}>
-   <planeGeometry args={[1, 0.7]} />
-   <meshLambertMaterial color="#ffc2d6" side={THREE.DoubleSide} />
-  </instancedMesh>
+  <>
+   <mesh ref={band} name="río de estrellas (luz)" position={[x, water + 0.05, z]} rotation-x={-Math.PI / 2} scale={[span * 2.2, 2.4, 1]} material={material.band} visible={false} renderOrder={3}>
+    <planeGeometry />
+   </mesh>
+   <instancedMesh ref={river} name="río de estrellas" args={[null, material.river, TANABATA.stars]} frustumCulled={false} visible={false} renderOrder={3}>
+    <planeGeometry />
+   </instancedMesh>
+   <instancedMesh ref={pair} name="Orihime y Hikoboshi" args={[null, material.pair, 2]} frustumCulled={false} visible={false} renderOrder={3}>
+    <planeGeometry />
+   </instancedMesh>
+   <instancedMesh ref={flock} name="urracas de luz" args={[wings, material.flock, TANABATA.flock]} frustumCulled={false} visible={false} renderOrder={3} />
+   <mesh ref={mirror} name="reflejo de las estrellas" position={[x, water + 0.03, z]} rotation-x={-Math.PI / 2} scale={[2.6, 1.8, 1]} material={material.mirror} visible={false} renderOrder={3}>
+    <planeGeometry />
+   </mesh>
+  </>
  );
 }
 
@@ -248,6 +328,7 @@ export function Garden() {
   if (night === lanterns.night) return;
   lanterns.night = night;
   lanterns.lit.clear();
+  lanterns.finale = -1;
   redraw((n) => n + 1);
  });
  const light = (index) => {
@@ -255,8 +336,8 @@ export function Garden() {
   emit("sound", { id: "ui-toggle", x: lights[index][0], z: lights[index][2] });
   if (lanterns.lit.size === lamps.length) {
    lanterns.finale = lanterns.now;
-   emit("sound", { id: "chime-song", x: GATHER.x, z: GATHER.z });
-   emit("secret", { id: "el-ultimo-farol" });
+   emit("sound", { id: "chime-song", x: GARDEN.pond.x, z: GARDEN.pond.z });
+   emit("secret", { id: "noche-de-tanabata" });
    emit("woody-react", { clip: "Woody_TailWag_Happy" });
   }
   redraw((n) => n + 1);
@@ -269,8 +350,8 @@ export function Garden() {
   position: bench,
   radius: 2.4,
   height: 1.35,
-  hint: "Leer el cuento del jardín",
-  action: () => emit("open", { ...GARDEN_STORY, at: { x: bench.x, y: benchAt[1] + 0.6, z: bench.z, distance: 0.8 } }),
+  hint: "Leer «La leyenda de Tanabata»",
+  action: () => emit("open", { eyebrow: TANABATA_TALE.eyebrow, title: TANABATA_TALE.title, body: <Tale tale={TANABATA_TALE} />, at: { x: bench.x, y: benchAt[1] + 0.6, z: bench.z, distance: 0.8 } }),
  });
  return (
   <>
@@ -294,7 +375,7 @@ export function Garden() {
     <GardenLamp key={i} index={i} item={item} geometry={lamp} material={material} onLight={light} />
    ))}
    <Halos points={shining} size={1.2} night={0.5} />
-   <Petals />
+   <TanabataSky />
   </>
  );
 }

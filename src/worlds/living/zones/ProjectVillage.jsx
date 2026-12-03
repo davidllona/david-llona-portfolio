@@ -20,8 +20,24 @@ import { LANTERN_GLASS, LANTERN_GLASS_SIZE, createLantern } from "../props/lampM
 
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 
+// Como object-fit: cover, pegado arriba: las capturas no se deforman en el escaparate
+function coverTop(source, aspect) {
+ const texture = source.clone();
+ const image = source.image.width / source.image.height;
+ if (image > aspect) {
+  texture.repeat.set(aspect / image, 1);
+  texture.offset.set((1 - texture.repeat.x) / 2, 0);
+ } else {
+  texture.repeat.set(1, image / aspect);
+  texture.offset.set(0, 1 - texture.repeat.y);
+ }
+ return texture;
+}
+
 function Picture({ url, width, height, lift = 0.06 }) {
- const texture = useTexture(url);
+ const source = useTexture(url);
+ const texture = useMemo(() => coverTop(source, width / height), [source, width, height]);
+ useEffect(() => () => texture.dispose(), [texture]);
  return (
   <mesh position-z={lift}>
    <planeGeometry args={[width, height]} />

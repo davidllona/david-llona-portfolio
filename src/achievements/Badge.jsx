@@ -185,6 +185,16 @@ const GLYPHS = {
    <ellipse cx="12" cy="12" rx="10" ry="4" fill="none" transform="rotate(120 12 12)" />
   </>
  ),
+ "noche-de-tanabata": (
+  <>
+   <path d="M2 18q10-9 20 0" fill="none" />
+   <path d="M2 21h20" fill="none" strokeWidth="1" />
+   <path d="M6 5l.8 1.7 1.7.8-1.7.8L6 10l-.8-1.7-1.7-.8 1.7-.8zM18 5l.8 1.7 1.7.8-1.7.8L18 10l-.8-1.7-1.7-.8 1.7-.8z" />
+  </>
+ ),
+ "paseo-por-la-orilla": (
+  <path d="M12 2.5l2.4 6.3 6.6.3-5.2 4.2 1.8 6.5L12 16l-5.6 3.8 1.8-6.5L3 9.1l6.6-.3z" />
+ ),
  "paciencia-de-estanque": (
   <>
    <path d="M3 12c4-6 11-6 15 0-4 6-11 6-15 0z" />

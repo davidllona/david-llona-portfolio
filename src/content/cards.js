@@ -1,8 +1,4 @@
-const projectVisuals = (project) => {
- if (project.images.length) return project.images.map((image) => ({ kind: "image", ...image }));
- if (project.flow) return [{ kind: "flow", steps: project.flow }];
- return [{ kind: "missing", file: project.expectedImage }];
-};
+const projectVisuals = (project) => (project.images.length ? project.images.map((image) => ({ kind: "image", ...image })) : [{ kind: "flow", steps: project.flow }]);
 
 export function projectCard(project, index, total) {
  return {

@@ -18,7 +18,7 @@ export const ACHIEVEMENTS = [
  { id: "relojero", name: "Relojero", description: "Arranca el reloj de la torre.", group: "Eventos" },
  { id: "mente-inquieta", name: "Mente inquieta", description: "Activa un experimento en The Cosmic Lab.", group: "Eventos" },
  { id: "energia-cosmica", name: "Energía cósmica", description: "Enciende las cuatro máquinas de The Cosmic Lab.", group: "Eventos" },
- { id: "el-ultimo-farol", name: "El último farol", description: "Enciende de noche todos los faroles del jardín japonés.", group: "Secretos", secret: true, hint: "Los koi esperan a que alguien encienda los faroles." },
+ { id: "noche-de-tanabata", name: "Noche de Tanabata", description: "Enciende de noche los faroles del jardín japonés y deja que las dos estrellas se encuentren.", group: "Secretos", secret: true, hint: "Dicen que una noche al año se cruza un puente en el cielo." },
  { id: "paciencia-de-estanque", name: "Paciencia de estanque", description: "Quédate quieto en el puente del jardín japonés.", group: "Secretos", secret: true, hint: "En el estanque, quien espera ve más." },
  { id: "viento-a-favor", name: "Viento a favor", description: "Toca el carillón tres veces seguidas.", group: "Secretos", secret: true, hint: "El carillón se sabe una canción." },
  { id: "paseo-por-la-orilla", name: "Paseo por la orilla", description: "Devuelve al mar las tres estrellas varadas y abre el cofre.", group: "Secretos", secret: true, hint: "Tres estrellas se han quedado varadas en la orilla." },

@@ -22,7 +22,7 @@ const card = (t) =>
  t.evaluate(() => {
   const node = document.querySelector(".modal__card");
   if (!node) return null;
-  const images = [...node.querySelectorAll("img")].map((img) => ({ src: img.getAttribute("src"), alt: img.alt, loaded: img.complete && img.naturalWidth > 0, shape: img.offsetWidth / img.offsetHeight, ratio: img.naturalWidth / img.naturalHeight }));
+  const images = [...node.querySelectorAll("img")].map((img) => ({ src: img.getAttribute("src"), alt: img.alt, loaded: img.complete && img.naturalWidth > 0, shape: img.offsetWidth / img.offsetHeight, ratio: img.naturalWidth / img.naturalHeight, cover: getComputedStyle(img).objectFit === "cover" }));
   const inside = (box) => box.left >= -1 && box.top >= -1 && box.right <= innerWidth + 1 && box.bottom <= innerHeight + 1;
   return {
    title: node.querySelector(".modal__title")?.textContent,
@@ -33,9 +33,8 @@ const card = (t) =>
    tags: [...node.querySelectorAll(".modal__tags li")].map((li) => li.textContent),
    link: node.querySelector(".modal__link")?.getAttribute("href") ?? null,
    flow: node.querySelectorAll(".marker--flow").length,
-   missing: node.querySelector(".cartel__missing code")?.textContent ?? null,
    images,
-   undistorted: images.every((img) => Math.abs(img.shape - img.ratio) < 0.03),
+   undistorted: images.every((img) => img.cover || Math.abs(img.shape - img.ratio) < 0.03),
    visible: inside(node.getBoundingClientRect()),
   };
  });
@@ -94,10 +93,10 @@ async function projects(name) {
  await wait(1800);
  for (const [i, project] of PROJECTS.entries()) {
   const c = await card(t);
-  const visualOk = project.images.length ? c.images.length === 1 && c.images[0].loaded : project.flow ? c.flow === 1 : c.missing === project.expectedImage;
-  const linkOk = project.link ? c.link === project.link && c.flow === 0 : c.link === null && c.flow === 1;
+  const visualOk = project.images.length ? c.images.length === project.images.length && c.images.every((img) => img.loaded && img.alt.length > 10) && c.undistorted : c.flow === 1;
+  const linkOk = c.link === (project.link ?? null);
   const roleOk = project.role ? c.role === `Mi papel: ${project.role}` : c.role === null;
-  check(c.title === project.name && c.eyebrow === `Proyecto ${i + 1} / ${PROJECTS.length}` && visualOk && linkOk && roleOk && c.tags.join() === project.tags.join() && c.visible, `${name}: ${c.eyebrow} «${c.title}» (${project.link ? "con enlace" : "con esquema"}${project.role ? ", con «Mi papel»" : ""})`);
+  check(c.title === project.name && c.eyebrow === `Proyecto ${i + 1} / ${PROJECTS.length}` && visualOk && linkOk && roleOk && c.tags.join() === project.tags.join() && c.visible, `${name}: ${c.eyebrow} «${c.title}» (${project.images.length ? `${project.images.length} imágenes` : "con esquema"}${project.link ? ", con enlace" : ""}${project.role ? ", con «Mi papel»" : ""})`);
   await t.shot(`c2-${name}-proyecto-${i + 1}-${project.id}`);
   if (name === "movil") await t.evaluate(() => document.querySelector('.cartel__browse button[aria-label="Proyecto siguiente"]').click());
   else await t.page.keyboard.press("ArrowRight");

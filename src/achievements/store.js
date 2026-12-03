@@ -60,9 +60,13 @@ export function collect(id, item) {
  else emit("achievement-progress", { id });
 }
 
-export function resetAll() {
- state = empty();
- save();
- emit("achievement-progress", {});
- emit("achievements-reset");
+// Todo lo que guarda la partida; el sonido, el tema y los consejos de Woody son ajustes y se quedan
+const PROGRESS_KEYS = [STORAGE_KEY, "luna-reloj", "lab-energia", "woody-dicho", "woody-sale-primero", "brillo-planetas", "triples-local", "triples-mejor"];
+
+export function startOver() {
+ try {
+  PROGRESS_KEYS.forEach((key) => window.localStorage.removeItem(key));
+ } catch {
+ }
+ window.location.reload();
 }
