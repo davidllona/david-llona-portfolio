@@ -635,33 +635,24 @@ const onShore = (angle, inland) => {
  return { x: Math.cos(angle) * r, z: Math.sin(angle) * r };
 };
 const degrees = (d) => (d * Math.PI) / 180;
-// La cámara mira siempre al norte: la playa del secreto es la orilla norte, para que se vea el mar al recorrerla.
+// La cámara mira siempre al norte: el secreto va en la orilla norte, para que se vea el mar al pasear por ella.
 // El cofre queda al oeste, detrás de unas rocas y con el prado a la espalda, para que la cámara lo vea
-const BEACH = { from: degrees(-113), to: degrees(-68), stretches: 4 };
 const ROCKS_AT = degrees(-117.6);
 const CHEST_AT = degrees(-121.5);
 const chestSpot = onShore(CHEST_AT, 1.4);
 const hideout = [[0.4, 0.6, 1.2], [-0.5, 1.8, 1.05]].map(([d, inland, scale], i) => ({ ...onShore(ROCKS_AT + degrees(d), inland), seed: 0.21 + i * 0.23, turn: 1.1 + i * 2.1, scale }));
 for (const rock of hideout) shoreRocks.push({ ...rock, y: groundHeight(rock.x, rock.z) });
-const trail = Array.from({ length: 9 }, (_, i) => {
- const angle = BEACH.from + degrees(5) + (CHEST_AT - BEACH.from - degrees(5)) * (i / 8);
- // Junto a las rocas el rastro pasa por el agua, que es por donde se rodean
- const rounding = Math.abs(angle - ROCKS_AT) < degrees(1.6);
- const spot = onShore(angle, rounding ? -0.7 : 0.5 + (i % 2) * 0.35);
- return { ...spot, turn: i * 2.3, scale: 0.3 + (i % 3) * 0.05 };
-});
-const keepClear = (spot) => !shoreRocks.some((rock) => distance(rock.x, rock.z, spot.x, spot.z) < 1.1 * rock.scale + 0.4);
+const stranded = [[-108, 1.3, 0.4], [-91, 1.0, 2.6], [-74, 1.4, 4.4]].map(([d, inland, turn]) => ({ ...onShore(degrees(d), inland), turn, scale: 1 }));
+const keepClear = (spot) => !shoreRocks.some((rock) => distance(rock.x, rock.z, spot.x, spot.z) < 1.1 * rock.scale + 0.4) && !stranded.some((star) => distance(star.x, star.z, spot.x, spot.z) < 2.5);
 const shoreDecor = [[-118, 0.9, "estrella-1"], [-111, 1.6, "concha-1"], [-104, 0.4, "concha-2"], [-97, 2.0, "estrella-2"], [-89, 1.2, "concha-1"], [-81, 0.6, "estrella-1"], [-75, 1.5, "concha-2"], [-140, 1.1, "estrella-2"], [100, 1.5, "concha-1"], [40, 0.8, "estrella-1"], [160, 1.7, "concha-2"], [-160, 1.2, "estrella-2"]]
  .map(([d, inland, model], i) => ({ ...onShore(degrees(d), inland), model, turn: i * 1.7, scale: (model.startsWith("estrella") ? 0.34 : 0.3) + ((i * 7) % 5) * 0.04 }))
  .filter(keepClear);
 export const SEA = {
- beach: BEACH,
  chest: { ...chestSpot, turn: -CHEST_AT, size: 1.1 },
- trail,
+ stars: stranded,
  decor: shoreDecor,
  lighthouse: { x: Math.cos(degrees(-103)) * 59, z: Math.sin(degrees(-103)) * 59, size: 7.5, turn: 0.6 },
  boat: { radius: 72, lap: 900, size: 4.2 },
- wade: { low: MAX_WADE, high: WATER_LEVEL - 0.04 },
 };
 export const chestCollider = { x: chestSpot.x, z: chestSpot.z, r: 0.5, active: false };
 const pebbles = scatter(260, { margin: -100, spacing: 0.5, accept: (x, z) => ["sand", "wetsand", "bank", "pathEdge"].includes(surface(x, z)) }).map((p) => ({ ...p, scale: 0.07 + p.seed * 0.12 }));

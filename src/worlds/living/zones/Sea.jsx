@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { isUnlocked } from "../../../achievements/store";
 import { useInteractable } from "../../../experience/interact";
-import { emit, player } from "../../../experience/state";
+import { emit } from "../../../experience/state";
 import { theme } from "../../../experience/theme";
 import { createModelMaterial, preloadModel, useModel } from "../buildings/useModel";
 import { Halos } from "../props/Halos";
@@ -16,7 +16,7 @@ MODELS.forEach(preloadModel);
 const TIDE = { drop: 0.34, out: 3.5, wait: 60 };
 const LID_OPEN = -1.95;
 // Vive fuera de los componentes para que el recorrido no se pierda si la escena se vuelve a montar
-const walk = { stretches: new Set(), phase: "hidden", now: 0, revealedAt: 0, openedAt: 0 };
+const walk = { found: new Set(), touchedAt: [], phase: "hidden", now: 0, revealedAt: 0, openedAt: 0 };
 if (import.meta.env.DEV) window.__world.shoreWalk = walk;
 
 const smooth = (t) => {
@@ -25,17 +25,18 @@ const smooth = (t) => {
 };
 const litNow = () => smooth((theme.at - 0.55) / 0.4);
 
-// Las estrellas y las conchas vienen de pie, como en un expositor: se tumban sobre la arena
+// Las conchas vienen de pie, como en un expositor: se tumban sobre la arena
 function useLying(name) {
  const geometry = useModel(name);
  const lying = useMemo(() => {
-  const one = geometry.clone().rotateX(-Math.PI / 2);
+  const one = geometry.clone();
+  if (name.includes("concha")) one.rotateX(-Math.PI / 2);
   one.computeBoundingBox();
   const { min, max } = one.boundingBox;
   one.translate(-(min.x + max.x) / 2, -min.y, -(min.z + max.z) / 2);
   one.computeVertexNormals();
   return one;
- }, [geometry]);
+ }, [geometry, name]);
  useEffect(() => () => lying.dispose(), [lying]);
  return lying;
 }
@@ -122,20 +123,31 @@ function Decor({ item, material }) {
  return <mesh name="estrella de mar" geometry={geometry} material={material} position={[item.x, groundHeight(item.x, item.z) - 0.02, item.z]} rotation-y={item.turn} scale={item.scale} receiveShadow />;
 }
 
-function Trail({ material }) {
- const geometry = useLying("sea/estrella-2");
- const stars = useRef([]);
+const STAR = { hop: 1.1, reach: 2.4 };
+
+// Al tocarla, la estrella da un salto hacia el agua y se hunde
+function StrandedStar({ index, spot, material }) {
+ const geometry = useLying(index === 1 ? "sea/estrella-2" : "sea/estrella-1");
+ const star = useRef(null);
+ const ground = groundHeight(spot.x, spot.z);
+ const seaward = Math.atan2(spot.z, spot.x);
+ const touch = () => {
+  walk.found.add(index);
+  walk.touchedAt[index] = walk.now;
+  emit("sound", { id: "chime", x: spot.x, z: spot.z });
+  emit("woody-react", { clip: "Woody_HeadTiltLeft" });
+ };
+ const click = useInteractable({ position: spot, radius: 2, hint: "Devolver la estrella al mar", enabled: () => walk.phase === "hidden" && !walk.found.has(index), action: touch });
  useFrame(() => {
-  const since = walk.phase === "hidden" ? -1 : walk.now - walk.revealedAt;
-  stars.current.forEach((star, i) => {
-   const grow = since < 0 ? 0 : smooth((since - TIDE.out * 0.6 - i * 0.35) / 0.5);
-   star.visible = grow > 0;
-   star.scale.setScalar(SEA.trail[i].scale * grow);
-  });
+  const found = walk.found.has(index) || walk.phase !== "hidden";
+  const t = walk.found.has(index) ? (walk.now - walk.touchedAt[index]) / STAR.hop : found ? 2 : -1;
+  star.current.visible = t < 1;
+  if (t < 0) return;
+  const k = smooth(t);
+  star.current.position.set(spot.x + Math.cos(seaward) * STAR.reach * k, ground - 0.02 + Math.sin(Math.PI * Math.min(1, t)) * 0.8 - k * 0.4, spot.z + Math.sin(seaward) * STAR.reach * k);
+  star.current.rotation.y = spot.turn + k * 4;
  });
- return SEA.trail.map((spot, i) => (
-  <mesh key={i} ref={(node) => (stars.current[i] = node)} name="estrella de mar" geometry={geometry} material={material} position={[spot.x, groundHeight(spot.x, spot.z) - 0.02, spot.z]} rotation-y={spot.turn} visible={false} />
- ));
+ return <mesh ref={star} name="estrella de mar varada" geometry={geometry} material={material} position={[spot.x, ground - 0.02, spot.z]} rotation-y={spot.turn} scale={spot.scale} castShadow receiveShadow {...click} />;
 }
 
 const GLINTS = Array.from({ length: 7 }, (_, i) => ({ x: Math.cos(i * 2.4) * 0.22, z: Math.sin(i * 2.4) * 0.18, rise: 0.5 + (i % 3) * 0.2, delay: i * 0.08 }));
@@ -201,29 +213,20 @@ function Chest({ material }) {
  );
 }
 
-function stretchUnder(x, z) {
- const ground = groundHeight(x, z);
- if (ground > SEA.wade.high || ground < SEA.wade.low) return -1;
- const { from, to, stretches } = SEA.beach;
- const along = (Math.atan2(z, x) - from) / (to - from);
- return along >= 0 && along < 1 ? Math.floor(along * stretches) : -1;
-}
-
 function ShoreWalk() {
  useEffect(() => {
   if (isUnlocked("paseo-por-la-orilla")) Object.assign(walk, { phase: "open", revealedAt: -100, openedAt: -100 });
+  else if (walk.phase === "hidden") walk.found.clear();
  }, []);
  useFrame((_, delta) => {
   walk.now += delta;
   const now = walk.now;
-  if (walk.phase === "hidden") {
-   const stretch = stretchUnder(player.position.x, player.position.z);
-   if (stretch >= 0) walk.stretches.add(stretch);
-   if (walk.stretches.size === SEA.beach.stretches) {
-    walk.phase = "revealed";
-    walk.revealedAt = now;
-    emit("woody-react", { clip: "Woody_SniffGround" });
-   }
+  // La marea baja cuando la última estrella ya ha vuelto al agua
+  if (walk.phase === "hidden" && walk.found.size === SEA.stars.length && now - Math.max(...walk.touchedAt) > STAR.hop) {
+   walk.phase = "revealed";
+   walk.revealedAt = now;
+   emit("sound", { id: "splash", x: SEA.chest.x, z: SEA.chest.z });
+   emit("woody-react", { clip: "Woody_SniffGround" });
   }
   const waiting = walk.phase === "revealed" && now - walk.revealedAt < TIDE.wait;
   const settling = walk.phase === "open" && now - walk.openedAt < 2.5;
@@ -245,7 +248,9 @@ export function Sea() {
    {SEA.decor.map((item, i) => (
     <Decor key={i} item={item} material={material} />
    ))}
-   <Trail material={material} />
+   {SEA.stars.map((spot, i) => (
+    <StrandedStar key={i} index={i} spot={spot} material={material} />
+   ))}
    <Chest material={material} />
   </>
  );

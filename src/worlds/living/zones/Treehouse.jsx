@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
+import tracks from "virtual:gramola";
+import { hushAmbience, isReady, loadExtra, startExtraLoop, stopExtraLoop } from "../../../audio/engine";
+import { setSeeThroughNear } from "../../../experience/environment/seeThrough";
 import { useInteractable } from "../../../experience/interact";
 import { emit, input, player, rig, woody } from "../../../experience/state";
 import { restoreTheme, setTheme, theme } from "../../../experience/theme";
@@ -15,18 +18,62 @@ const TREEHOUSE_SIZE = 8.2;
 preloadModel("casa-arbol");
 
 const BENCH = { x: 3.5, z: 0.9, turn: Math.PI - 0.28 };
+const AHEAD = { x: -Math.sin(BENCH.turn), z: -Math.cos(BENCH.turn) };
+const RIGHT = { x: -AHEAD.z, z: AHEAD.x };
+const besideBench = (ahead, right) => ({ x: BENCH.x + AHEAD.x * ahead + RIGHT.x * right, z: BENCH.z + AHEAD.z * ahead + RIGHT.z * right });
+// De tres cuartos, desde delante y del lado de la gramola: el astronauta de frente y Woody de perfil
+const VIEW = { ahead: 0.6, height: 0.8, distance: 0.6, lift: 0.5, yaw: Math.atan2(AHEAD.x * 0.64 - RIGHT.x * 0.77, AHEAD.z * 0.64 - RIGHT.z * 0.77), clear: 1.6 };
+// La gramola mira a la cámara del banco
+const JUKEBOX = { ...besideBench(-0.05, -1.4), turn: VIEW.yaw - 0.35 };
+const MUSIC = { volume: 0.32, fade: 1.2, hush: 0.25 };
 const SIESTA = { after: 60, pull: 6, distance: 1.55, lift: 1.05 };
 const STARS = { every: [1.4, 3], lasts: 0.9, far: 80 };
-const SEAT = { ahead: 0.1, lift: 0.2, woody: [1.3, 0.85] };
+const SEAT = { ahead: 0.1, lift: 0.2, woody: [1.6, 0.75] };
 const STUMP = { x: 2.2, z: 1.9 };
 const BED = { x: -3.7, z: -0.1, r: 1.25 };
 const LOGS = { x: -1.7, z: 0.5, turn: 0.5 };
 const LANTERN_ON_STUMP = [STUMP.x, 0.78, STUMP.z];
+const focusPoint = new THREE.Vector3();
 
 function releaseBenchCamera(state) {
  const camera = state.camera;
  if (camera && rig.focus === camera.focus) Object.assign(rig, camera.previous);
  state.camera = null;
+ setSeeThroughNear(0);
+}
+
+const jukebox = { next: 0, playing: null };
+
+function playJukebox() {
+ if (!tracks.length || !isReady()) return;
+ const file = tracks[jukebox.next % tracks.length];
+ jukebox.next += 1;
+ const name = `gramola:${file}`;
+ jukebox.playing = name;
+ hushAmbience(MUSIC.hush);
+ loadExtra({ [name]: { file } }).then(() => jukebox.playing === name && startExtraLoop(name, MUSIC.volume, MUSIC.fade));
+}
+
+function stopJukebox() {
+ if (!jukebox.playing) return;
+ stopExtraLoop(jukebox.playing, MUSIC.fade);
+ jukebox.playing = null;
+ hushAmbience(1);
+}
+
+function createJukebox() {
+ const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+ const RED = ["#7d2a20", "#a8402c"];
+ return [
+  piece(box(0.72, 0.9, 0.46), { bottom: RED[0], top: RED[1], vary: 0.08, position: [0, 0.5, 0] }),
+  piece(new THREE.CylinderGeometry(0.36, 0.36, 0.46, 10, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateY(Math.PI / 2), { bottom: RED[0], top: RED[1], vary: 0.08, position: [0, 0.95, 0] }),
+  piece(box(0.8, 0.08, 0.52), { color: WOOD.dark, position: [0, 0.04, 0] }),
+  piece(box(0.5, 0.3, 0.03), { color: "#2a2622", position: [0, 0.32, 0.235] }),
+  ...[0.24, 0.32, 0.4].map((y) => piece(box(0.46, 0.02, 0.035), { color: "#c9a25a", position: [0, y, 0.24] })),
+  piece(box(0.5, 0.26, 0.03), { color: "#e9dcc0", position: [0, 0.72, 0.235] }),
+  piece(new THREE.CylinderGeometry(0.09, 0.09, 0.02, 10).rotateX(Math.PI / 2), { color: "#1f1c1a", position: [0, 0.72, 0.255] }),
+  ...[-1, 1].map((side) => piece(box(0.05, 0.05, 0.05), { color: "#c9a25a", position: [side * 0.2, 0.52, 0.245] })),
+ ];
 }
 
 function createCorner() {
@@ -47,6 +94,7 @@ function createCorner() {
   ],
   BENCH,
  );
+ placed(createJukebox(), JUKEBOX);
  placed(
   [
    piece(new THREE.CylinderGeometry(0.42, 0.52, 0.56, 9), { bottom: WOOD.dark, top: WOOD.mid, jitter: 0.03, vary: 0.1, position: [0, 0.28, 0] }),
@@ -95,10 +143,12 @@ function useBench() {
   Object.assign(player, { frozen: true, seated: true, facing });
   player.velocity.set(0, 0, 0);
   player.position.set(seat.x, seat.y, seat.z);
-  woody.post = { x: bench.x + Math.cos(facing) * SEAT.woody[0] + fx * SEAT.woody[1], z: bench.z - Math.sin(facing) * SEAT.woody[0] + fz * SEAT.woody[1], look: player.position, lie: true, bench: true };
-  const focus = { x: bench.x - 0.65, y: bench.y + 0.95, z: bench.z + 0.4 };
+  const front = besideBench(SEAT.woody[0], SEAT.woody[1]);
+  woody.post = { x: TREEHOUSE.x + front.x, z: TREEHOUSE.z + front.z, look: player.position, bench: true, sit: true };
+  const focus = { x: bench.x + fx * VIEW.ahead, y: bench.y + VIEW.height, z: bench.z + fz * VIEW.ahead };
   state.current.camera = { focus, previous: { focus: rig.focus, distance: rig.distance, tilt: rig.tilt, yaw: rig.yaw, lift: rig.lift } };
-  Object.assign(rig, { focus, distance: 0.67, tilt: 0, yaw: 0.24, lift: 0.57 });
+  Object.assign(rig, { focus, distance: VIEW.distance, tilt: 0, yaw: VIEW.yaw, lift: VIEW.lift });
+  playJukebox();
   (player.act?.("Astro_Sit", { fade: 0.18 }) ?? Promise.resolve()).then(() => (state.current.busy = false));
  };
  const wake = () => {
@@ -111,6 +161,7 @@ function useBench() {
   if (state.current.busy || !player.seated) return;
   state.current.busy = true;
   wake();
+  stopJukebox();
   releaseBenchCamera(state.current);
   (player.act?.("Astro_StandFromSit", { fade: 0.15 }) ?? Promise.resolve()).then(() => {
    player.position.set(seat.x + fx * 0.5, seat.y, seat.z + fz * 0.5);
@@ -127,7 +178,7 @@ function useBench() {
   enabled: () => !state.current.busy && !player.hidden,
   action: () => (player.seated ? stand() : sit()),
  });
- useFrame((_, rawDelta) => {
+ useFrame(({ camera }, rawDelta) => {
   const bench = state.current;
   if (!player.seated) {
    bench.idle = 0;
@@ -140,6 +191,7 @@ function useBench() {
   }
   if (player.hidden) {
    wake();
+   stopJukebox();
    releaseBenchCamera(bench);
    player.seated = false;
    return;
@@ -154,20 +206,22 @@ function useBench() {
   if (nap && bench.camera) {
    nap.t += Math.min(rawDelta, 0.05);
    const k = Math.min(1, nap.t / SIESTA.pull), ease = k * k * (3 - 2 * k);
-   rig.distance = 0.67 + (SIESTA.distance - 0.67) * ease;
-   rig.lift = 0.57 + (SIESTA.lift - 0.57) * ease;
+   rig.distance = VIEW.distance + (SIESTA.distance - VIEW.distance) * ease;
+   rig.lift = VIEW.lift + (SIESTA.lift - VIEW.lift) * ease;
   }
+  if (bench.camera) setSeeThroughNear(Math.max(0, camera.position.distanceTo(focusPoint.set(bench.camera.focus.x, bench.camera.focus.y, bench.camera.focus.z)) - VIEW.clear));
  });
  useEffect(
   () => () => {
    wake();
+   stopJukebox();
    releaseBenchCamera(state.current);
    if (player.seated) Object.assign(player, { frozen: false, seated: false });
    if (woody.post?.bench) woody.post = null;
   },
   [],
  );
- if (import.meta.env.DEV) window.__world.bench = { sit, stand, at: bench, state: state.current };
+ if (import.meta.env.DEV) window.__world.bench = { sit, stand, at: bench, state: state.current, jukebox };
  return state;
 }
 

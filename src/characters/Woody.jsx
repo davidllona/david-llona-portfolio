@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
@@ -26,7 +26,9 @@ const parentTurn = new THREE.Quaternion();
 const turnBy = new THREE.Quaternion();
 const petAt = new THREE.Vector3();
 
-const TIPS = ["SOCKET_mouth", "ear2L", "ear2R", "frontpawL", "frontpawR", "hockL", "hockR", "hindpawL", "hindpawR", "tail3", "tail5"];
+const SHOW_COLLIDERS = new URLSearchParams(window.location.search).get("debug") === "colisiones";
+const CollisionDebug = lazy(() => import("../dev/CollisionDebug").then((module) => ({ default: module.CollisionDebug })));
+const TIPS = ["SOCKET_mouth", "ear2L", "ear2R", "frontpawL", "frontpawR", "hockL", "hockR", "hindpawL", "hindpawR", "tail2", "tail3", "tail4", "tail5"];
 const tipAt = new THREE.Vector3();
 const LOOK = { aside: 1.1, settle: 0.32, behind: 1.9, rejoin: 1.5, near: 0.8, far: 14, fast: 4.5 };
 const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -219,7 +221,7 @@ export function Woody({ active }) {
     brain.rest = 0;
     controller.play(from === "lie" ? "Woody_WakeUp" : "Woody_StandUp", { loop: false, fade: 0.2, speed: from === "lie" ? 1.9 : 1.5 });
    } else if (brain.posture === "sit") {
-    if (brain.wantsLie && (!world.woodyStaysUp || woody.post?.lie)) {
+    if (brain.wantsLie && !woody.post?.sit && (!world.woodyStaysUp || woody.post?.lie)) {
      brain.posture = "lie";
      controller.play("Woody_LieDown", { loop: false, fade: 0.25 });
     } else controller.play("Woody_SitIdle", { fade: 0.25 });
@@ -279,13 +281,6 @@ export function Woody({ active }) {
    memo.seen = { x: watched.x, z: watched.z };
   }
   memo.speaking = speaking;
-  group.current.updateMatrixWorld(true);
-  bones.tips.forEach((bone, i) => {
-   bone.getWorldPosition(tipAt);
-   const offset = (brain.tips[i] ??= { x: 0, z: 0 });
-   offset.x = tipAt.x - woody.position.x;
-   offset.z = tipAt.z - woody.position.z;
-  });
   damp(memo.gaze, gazeTarget(memo, woody, brain, player, group.current.rotation.y), LOOK.settle, delta);
   if (Math.abs(memo.gaze.value) > 1e-4 && bones.neck && bones.head) {
    const aside = memo.gaze.value * 0.5;
@@ -296,6 +291,14 @@ export function Woody({ active }) {
     bone.quaternion.premultiply(parentTurn.clone().invert().multiply(turnBy).multiply(parentTurn));
    }
   }
+  // Al final, con la cabeza ya girada: son los puntos que el cerebro aparta de los obstáculos
+  group.current.updateMatrixWorld(true);
+  bones.tips.forEach((bone, i) => {
+   bone.getWorldPosition(tipAt);
+   const offset = (brain.tips[i] ??= { x: 0, z: 0 });
+   offset.x = tipAt.x - woody.position.x;
+   offset.z = tipAt.z - woody.position.z;
+  });
  });
 
  const Wears = world.woodyWears;
@@ -308,6 +311,11 @@ export function Woody({ active }) {
      <meshBasicMaterial transparent opacity={0} depthWrite={false} />
     </mesh>
    </group>
+   {SHOW_COLLIDERS && (
+    <Suspense fallback={null}>
+     <CollisionDebug brain={brain} />
+    </Suspense>
+   )}
    {Wears && <Wears neck={bones.neck} head={bones.head} />}
   </>
  );

@@ -377,14 +377,20 @@ function startLoop(name) {
  if (import.meta.env.DEV) loops[name].meter = meter(pan ?? gain);
 }
 
+let hush = 1;
+// Mientras suena otra música (la gramola), el ambiente del mundo baja
+export function hushAmbience(level) {
+ hush = level;
+}
+
 export function setAmbience({ wind: breeze = 0, birds = 0, crickets = 0, sources = {} }) {
  if (!wind) return;
  const time = context.currentTime;
- wind.gain.setTargetAtTime(breeze * 0.05, time, 0.6);
+ wind.gain.setTargetAtTime(breeze * 0.05 * hush, time, 0.6);
  const set = (name, level, side = 0, ease = 0.5) => {
   const loop = loops[name];
   if (!loop) return;
-  loop.level = level * LOOPS[name];
+  loop.level = level * LOOPS[name] * hush;
   loop.side = side;
   loop.gain.gain.setTargetAtTime(loop.level, time, ease);
   loop.pan?.pan.setTargetAtTime(side, time, 0.25);

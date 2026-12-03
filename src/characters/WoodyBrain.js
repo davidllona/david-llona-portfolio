@@ -21,7 +21,7 @@ const TIP_RADIUS = 0.1;
 const tip = { x: 0, z: 0 };
 
 // El círculo del centro no cubre el hocico, las patas ni la cola (llegan a 0,9 m tumbado): se aparta cada punta de la pose real.
-// En marcha no se aplica, porque entre dos obstáculos cercanos lo dejaba encajado
+// En marcha no se aplica, porque entre dos obstáculos cercanos lo dejaba encajado; atascado sin avanzar, sí
 function keepBodyClear(world, position, tips) {
  for (let pass = 0; pass < 2; pass++) {
   for (const offset of tips) {
@@ -67,6 +67,9 @@ export function createBrain() {
   detourFor: null,
   pace: { x: 0, z: 0, speed: 0 },
   tips: [],
+  postFor: null,
+  postSpot: null,
+  restSpot: null,
  };
 }
 
@@ -122,6 +125,53 @@ function clearLine(world, a, b) {
  return true;
 }
 
+const SPOT_RINGS = [0.25, 0.5, 0.8, 1.15, 1.6, 2.2, 3];
+// Parado, el hocico y la cola llegan más lejos que su radio: el sitio tiene que dejar hueco para todo el cuerpo, también de terreno por el que se pueda pasar
+const SPOT_CLEARANCE = 0.8;
+
+const AROUND = Array.from({ length: 8 }, (_, i) => [Math.cos((i / 8) * Math.PI * 2) * SPOT_CLEARANCE, Math.sin((i / 8) * Math.PI * 2) * SPOT_CLEARANCE]);
+
+function spotIsClear(world, x, z) {
+ const y = world.height(x, z);
+ if (world.blocked(x, z, y, AGENT) || AROUND.some(([dx, dz]) => world.blocked(x + dx, z + dz, y, AGENT))) return false;
+ return !world.colliders.some((c) => c.active !== false && distanceTo(c, x, z) < c.r + SPOT_CLEARANCE);
+}
+
+// Donde se sienta, espera o hace de guía: si el punto pedido está ocupado, de los sitios libres de alrededor, el más cercano a Woody.
+// Con «reach», solo valen los que alcanza en línea recta desde ahí
+export function freeSpot(world, spot, from = spot, reach = null) {
+ if (spotIsClear(world, spot.x, spot.z)) return spot;
+ let best = null, bestCost = Infinity;
+ for (const ring of SPOT_RINGS) {
+  for (let i = 0; i < 16; i++) {
+   const x = spot.x + Math.cos((i / 16) * Math.PI * 2) * ring, z = spot.z + Math.sin((i / 16) * Math.PI * 2) * ring;
+   const cost = ring + Math.hypot(x - from.x, z - from.z);
+   if (cost >= bestCost || !spotIsClear(world, x, z) || (reach && crossesSolid(world, reach, { x, z }))) continue;
+   best = { ...spot, x, z };
+   bestCost = cost;
+  }
+ }
+ return best ?? spot;
+}
+
+// Para el sitio libre: que el camino recto no atraviese ningún obstáculo. Si ya está pegado a uno al salir, ese solo cuenta pasados los primeros pasos
+const ESCAPE = 0.45;
+
+function crossesSolid(world, a, b) {
+ const solid = world.colliders.filter((c) => c.active !== false);
+ const touching = new Set(solid.filter((c) => distanceTo(c, a.x, a.z) < c.r + 0.05));
+ const length = Math.hypot(b.x - a.x, b.z - a.z);
+ const steps = Math.max(1, Math.ceil(length / 0.2));
+ for (let i = 1; i <= steps; i++) {
+  const away = (length * i) / steps;
+  const x = a.x + ((b.x - a.x) * i) / steps, z = a.z + ((b.z - a.z) * i) / steps;
+  if (solid.some((c) => (away >= ESCAPE || !touching.has(c)) && distanceTo(c, x, z) < c.r)) return true;
+ }
+ return false;
+}
+
+const freeRoute = (world, route, from) => route?.map((node) => freeSpot(world, node, from));
+
 function findSpotNear(world, player, visible) {
  if (!visible) return null;
  for (const radius of [9, 12, 15]) {
@@ -161,8 +211,9 @@ export function updateBrain(brain, dt, { world, player, woody, busy, attend = fa
  let target = feet;
  let gap = FOLLOW_GAP;
  if (woody.post && brain.mode === "follow") {
-  target = woody.post;
-  gap = 0.4;
+  if (brain.postFor !== woody.post) Object.assign(brain, { postFor: woody.post, postSpot: freeSpot(world, woody.post, position, position) });
+  target = brain.postSpot;
+  gap = 0.2;
  }
  let wantedSpeed = 0;
 
@@ -257,7 +308,7 @@ export function updateBrain(brain, dt, { world, player, woody, busy, attend = fa
    if (sight.crumb < 0) {
     brain.noWay += dt;
     if (brain.detourFor && distance(brain.detourFor, feet) > 6) brain.detourFor = null;
-    const route = !brain.detourFor && world.guide ? findRoute(world.guide, position, nearestNode(world.guide, feet)) : null;
+    const route = !brain.detourFor && world.guide ? freeRoute(world, findRoute(world.guide, position, nearestNode(world.guide, feet)), position) : null;
     if (route?.length) {
      Object.assign(brain, { detour: route, detourIndex: 0, detourTime: 0, stuck: 0, detourFor: { x: feet.x, z: feet.z } });
      target = route[0];
@@ -281,8 +332,21 @@ export function updateBrain(brain, dt, { world, player, woody, busy, attend = fa
  }
  if (waitHere) wantedSpeed = 0;
 
+ // Si se para de pie en un sitio sin hueco para el cuerpo, se recoloca en el libre más cercano antes de sentarse
+ const settling = brain.mode === "follow" && !woody.post && !brain.detour && !following && !waitHere && toPlayer < FOLLOW_GAP + 1.1;
+ if (!settling || brain.posture !== "stand") brain.restSpot = null;
+ else if (!brain.moving && !brain.restSpot && brain.posture === "stand" && !spotIsClear(world, position.x, position.z)) brain.restSpot = { ...freeSpot(world, { x: position.x, z: position.z }, feet, position), reached: false };
+ if (brain.restSpot) {
+  target = brain.restSpot;
+  gap = 0.12;
+ }
  const toTarget = distance(position, target);
- if (brain.mode === "follow" && !brain.detour && !waitHere) {
+ if (brain.restSpot) {
+  // Ya llegado, apartar la cola lo mueve unos centímetros: no vuelve a andar por eso
+  if (toTarget <= gap) brain.restSpot.reached = true;
+  wantedSpeed = toTarget > (brain.restSpot.reached ? 0.6 : gap) ? 1.3 : 0;
+ }
+ else if (brain.mode === "follow" && !brain.detour && !waitHere) {
   if (target === feet || following) {
    const start = FOLLOW_GAP + (brain.moving ? 0.1 : 1.1);
    if (toPlayer > start || (following && brain.moving)) wantedSpeed = Math.min(MAX_SPEED, Math.max(1.1, playerSpeed * 0.9 + (toPlayer - FOLLOW_GAP) * 1.2));
@@ -349,7 +413,7 @@ export function updateBrain(brain, dt, { world, player, woody, busy, attend = fa
   brain.detour = null;
   brain.stuck = 0;
  } else if (tracking && !brain.detour && !brain.detourFor && brain.stuck > 1.4 && world.guide) {
-  const route = findRoute(world.guide, position, nearestNode(world.guide, feet));
+  const route = freeRoute(world, findRoute(world.guide, position, nearestNode(world.guide, feet)), position);
   if (route?.length) Object.assign(brain, { detour: route, detourIndex: 0, detourTime: 0, stuck: 0, detourFor: { x: feet.x, z: feet.z } });
  }
  if (brain.mode !== "guide" && !woody.post && (brain.stuck > 6 || brain.noWay > 3 || toPlayer > LOST_DISTANCE)) {
@@ -376,7 +440,7 @@ export function updateBrain(brain, dt, { world, player, woody, busy, attend = fa
   turn = Math.atan2(Math.sin(turn), Math.cos(turn));
   woody.facing += turn * Math.min(1, dt * 3);
  }
- if (!brain.moving) keepBodyClear(world, position, brain.tips);
+ if (!brain.moving || brain.speed < 0.15) keepBodyClear(world, position, brain.tips);
 
  const playerStill = Math.hypot(player.velocity.x, player.velocity.z) < 0.3;
  if (!brain.moving && (playerStill || woody.post?.lie) && brain.mode === "follow" && !busy) brain.rest += dt * (woody.post?.lie ? 3 : 1);
@@ -390,7 +454,7 @@ export function updateBrain(brain, dt, { world, player, woody, busy, attend = fa
 
 export function startGuide(brain, world, woody, placeId) {
  const place = world.guide?.places.find((entry) => entry.id === placeId);
- const route = place && findRoute(world.guide, woody.position, placeId);
+ const route = place && freeRoute(world, findRoute(world.guide, woody.position, placeId), woody.position);
  if (!route) return false;
  Object.assign(brain, { mode: "guide", route, routeIndex: 0, place, waiting: false, rest: 0, detour: null });
  return true;

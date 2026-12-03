@@ -85,7 +85,22 @@ export function Plants() {
    const kind = surface(r.x, r.z);
    return { ...r, mossy: !["bed", "wetsand", "sand"].includes(kind) };
   });
-  const toRock = (r) => ({ position: [r.x, groundHeight(r.x, r.z) < WATER_LEVEL ? Math.max(r.y - (r.sink ?? 0.06) * r.size, WATER_LEVEL + 0.07 - 0.44 * r.size) : r.y - (r.sink ?? 0.06) * r.size, r.z], rotation: [0, r.turn, 0], scale: [r.size * (0.9 + ((r.seed * 29) % 1) * 0.25), r.size * (r.tall ?? 1), r.size], color: pick(ROCK_TINTS, r.seed) });
+  const footing = (x, z, reach) => Math.min(...[[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dz]) => groundHeight(x + dx * reach, z + dz * reach)));
+  // Para que asomen del agua, las rocas de la orilla se suben; si así quedan en el aire, se estiran hacia abajo hasta el fondo
+  const toRock = (geometry) => (r) => {
+   geometry.computeBoundingBox();
+   const { min, max } = geometry.boundingBox;
+   const wide = r.size * (0.9 + ((r.seed * 29) % 1) * 0.25);
+   let tall = r.size * (r.tall ?? 1);
+   let y = groundHeight(r.x, r.z) < WATER_LEVEL ? Math.max(r.y - (r.sink ?? 0.06) * r.size, WATER_LEVEL + 0.07 - 0.44 * r.size) : r.y - (r.sink ?? 0.06) * r.size;
+   const floor = footing(r.x, r.z, 0.35 * r.size) - 0.03;
+   if (y + min.y * tall > floor) {
+    const top = y + max.y * tall;
+    tall = Math.max(tall, (top - floor) / (max.y - min.y));
+    y = floor - min.y * tall;
+   }
+   return { position: [r.x, y, r.z], rotation: [0, r.turn, 0], scale: [wide, tall, r.size], color: pick(ROCK_TINTS, r.seed) };
+  };
   return {
    tufts,
    flowers,
@@ -95,8 +110,8 @@ export function Plants() {
    shrubs: models.shrubs.map((_, tone) => SCATTER.shrubs.filter((s) => s.tone === tone).map((s) => ({ ...plant(s, [s.scale * (0.9 + ((s.seed * 53) % 1) * 0.25), s.scale * (0.85 + ((s.seed * 31) % 1) * 0.3), s.scale * (0.9 + ((s.seed * 17) % 1) * 0.25)], -0.03), color: pick(GRASS_TINTS, (s.seed * 13) % 1) }))),
    reeds: split(SCATTER.reeds, models.reeds).map((list) => list.map((r) => plant(r, 0.85 + r.seed * 0.5, -0.05))),
    mushrooms: split(SCATTER.mushrooms, models.mushrooms).map((list) => list.map((m) => plant(m, 0.9 + m.seed * 0.9))),
-   rocks: split(grouped.filter((r) => !r.mossy), models.rocks).map((list) => list.map(toRock)),
-   mossy: split(grouped.filter((r) => r.mossy), models.mossy).map((list) => list.map(toRock)),
+   rocks: split(grouped.filter((r) => !r.mossy), models.rocks).map((list, i) => list.map(toRock(models.rocks[i]))),
+   mossy: split(grouped.filter((r) => r.mossy), models.mossy).map((list, i) => list.map(toRock(models.mossy[i]))),
    pebbles: SCATTER.pebbles.map((p) => ({ position: [p.x, p.y + p.scale * 0.2, p.z], rotation: [0, p.turn, 0], scale: p.scale, color: pick(ROCK_TINTS, p.seed) })),
    lilies: split(SCATTER.lilies, models.lilies).map((list) => list.map((l) => ({ position: [l.x, WATER_LEVEL + 0.035, l.z], rotation: [0, l.turn, 0], scale: 0.75 + l.seed * 0.6 }))),
   };

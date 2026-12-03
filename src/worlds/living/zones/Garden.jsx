@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { mix, positionLocal, smoothstep, texture, vec2, vec3 } from "three/tsl";
@@ -29,6 +29,23 @@ const toSegment2 = (px, pz, [ax, az], [bx, bz]) => {
 const WATER_DEPTH = 0.24;
 const LAMP_SIZE = 0.52;
 const dummy = new THREE.Object3D();
+
+const LIGHTING = { gather: 14, ease: 2.5, ring: 0.35, petals: 40, fall: 8, spread: 2.6, drop: 4.5 };
+// Vive fuera de los componentes para no perder los faroles encendidos si la escena se vuelve a montar
+const lanterns = { lit: new Set(), night: false, now: 0, finale: -1 };
+if (import.meta.env.DEV) window.__world.gardenLanterns = lanterns;
+const pondLamp = GARDEN.lamps.reduce((best, lamp, i) => (Math.hypot(lamp[0] - GARDEN.pond.x, lamp[1] - GARDEN.pond.z) < Math.hypot(GARDEN.lamps[best][0] - GARDEN.pond.x, GARDEN.lamps[best][1] - GARDEN.pond.z) ? i : best), 0);
+const gatherAngle = Math.atan2(GARDEN.lamps[pondLamp][1] - GARDEN.pond.z, GARDEN.lamps[pondLamp][0] - GARDEN.pond.x);
+const GATHER = { x: GARDEN.pond.x + Math.cos(gatherAngle) * GARDEN.pond.rx * 0.62, z: GARDEN.pond.z + Math.sin(gatherAngle) * GARDEN.pond.rz * 0.62 };
+const smoothStep = (t) => {
+ const k = Math.min(1, Math.max(0, t));
+ return k * k * (3 - 2 * k);
+};
+const gathering = () => {
+ if (lanterns.finale < 0) return 0;
+ const t = lanterns.now - lanterns.finale;
+ return smoothStep(t / LIGHTING.ease) * smoothStep((LIGHTING.gather - t) / LIGHTING.ease);
+};
 
 const VERMILION = { dark: "#a8281a", mid: "#cf3a1e", light: "#e2502a" };
 function createArchBridge(bridge) {
@@ -135,11 +152,15 @@ function Pond() {
   dummy.updateMatrix();
   fish.current.setMatrixAt(kois.length, dummy.matrix);
   if (import.meta.env.DEV) window.__world.goldenKoi = { still: gold.still, shown, x: dummy.position.x, z: dummy.position.z };
+  const near = gathering();
   kois.forEach((one, i) => {
    const angle = one.phase + time * one.speed;
    const wobble = 1 + Math.sin(time * 0.4 + one.phase) * 0.12;
-   dummy.position.set(x + Math.cos(angle) * rx * one.lane * wobble, y + 0.035, z + Math.sin(angle) * rz * one.lane * wobble);
-   const heading = Math.atan2(-Math.cos(angle) * rz * Math.sign(one.speed), -Math.sin(angle) * rx * Math.sign(one.speed));
+   const around = one.phase + time * one.speed * 2.2;
+   const reach = LIGHTING.ring * (0.6 + one.lane);
+   const swimX = x + Math.cos(angle) * rx * one.lane * wobble, swimZ = z + Math.sin(angle) * rz * one.lane * wobble;
+   dummy.position.set(swimX + (GATHER.x + Math.cos(around) * reach - swimX) * near, y + 0.035, swimZ + (GATHER.z + Math.sin(around) * reach - swimZ) * near);
+   const heading = near > 0.5 ? Math.atan2(-Math.cos(around) * Math.sign(one.speed), -Math.sin(around) * Math.sign(one.speed)) : Math.atan2(-Math.cos(angle) * rz * Math.sign(one.speed), -Math.sin(angle) * rx * Math.sign(one.speed));
    dummy.rotation.set(0, -heading + Math.PI + Math.sin(time * 5 + one.phase) * 0.22, 0);
    dummy.scale.set(KOI_LENGTH * one.size, KOI_LENGTH * one.size * 0.6, KOI_LENGTH * one.size);
    dummy.updateMatrix();
@@ -163,23 +184,83 @@ function Pond() {
  );
 }
 
+function Petals() {
+ const petals = useRef(null);
+ const tree = GARDEN.cherries.reduce((best, one) => (Math.hypot(one[0] - GATHER.x, one[1] - GATHER.z) < Math.hypot(best[0] - GATHER.x, best[1] - GATHER.z) ? one : best));
+ const seeds = useMemo(() => Array.from({ length: LIGHTING.petals }, (_, i) => ({ x: Math.cos(i * 2.4) * LIGHTING.spread * ((i * 0.37) % 1), z: Math.sin(i * 2.4) * LIGHTING.spread * ((i * 0.61) % 1), delay: ((i * 0.29) % 1) * 3, sway: 0.6 + ((i * 0.43) % 1) })), []);
+ const top = groundHeight(tree[0], tree[1]) + LIGHTING.drop;
+ useFrame(() => {
+  const since = lanterns.finale < 0 ? -1 : lanterns.now - lanterns.finale;
+  petals.current.visible = since >= 0 && since < LIGHTING.fall + 3;
+  if (!petals.current.visible) return;
+  seeds.forEach((seed, i) => {
+   const t = Math.min(1, Math.max(0, (since - seed.delay) / LIGHTING.fall));
+   dummy.position.set(tree[0] + seed.x + Math.sin(since * seed.sway + i) * 0.4, top - t * (LIGHTING.drop - 0.05), tree[1] + seed.z + Math.cos(since * seed.sway + i) * 0.3);
+   dummy.rotation.set(since * seed.sway, i, since * 0.7);
+   dummy.scale.setScalar(t > 0 && t < 1 ? 0.09 : 0.0001);
+   dummy.updateMatrix();
+   petals.current.setMatrixAt(i, dummy.matrix);
+  });
+  petals.current.instanceMatrix.needsUpdate = true;
+ });
+ return (
+  <instancedMesh ref={petals} name="pétalos del cerezo" args={[null, null, LIGHTING.petals]} frustumCulled={false} visible={false}>
+   <planeGeometry args={[1, 0.7]} />
+   <meshLambertMaterial color="#ffc2d6" side={THREE.DoubleSide} />
+  </instancedMesh>
+ );
+}
+
+function GardenLamp({ index, item, geometry, material, onLight }) {
+ const [x, , z] = item.position;
+ const click = useInteractable({ position: { x, z }, radius: 1.8, height: 1.4, hint: "Encender el farol", enabled: () => lanterns.night && !lanterns.lit.has(index), action: () => onLight(index) });
+ const lit = !lanterns.night || lanterns.lit.has(index);
+ return <mesh name="farol japonés" userData={{ rests: 0 }} geometry={geometry} material={lit ? material.lamp : material.unlit} position={item.position} rotation={item.rotation} scale={item.scale} castShadow {...click} />;
+}
+
 export function Garden() {
  const torii = useModel("torii");
  const lamp = useModel("farol-japones");
  const bridge = useMemo(() => createArchBridge(BRIDGES.find((one) => one.own)), []);
  const teaHouse = useModel("casa-te");
- const material = useMemo(() => ({ wood: lambert(), house: createModelMaterial(), lamp: createModelMaterial({ seeThrough: false, glow: 1.5 }) }), []);
+ const material = useMemo(() => ({ wood: lambert(), house: createModelMaterial(), lamp: createModelMaterial({ seeThrough: false, glow: 1.5 }), unlit: createModelMaterial({ seeThrough: false, glow: 0 }) }), []);
+ const [, redraw] = useState(0);
  const at = (spot) => [spot.x, height(spot.x, spot.z), spot.z];
  const lamps = useMemo(() => GARDEN.lamps.map(([x, z], i) => ({ position: [x, height(x, z) - 0.02, z], rotation: [0, i * 1.3, 0], scale: LAMP_SIZE })), []);
  const lights = useMemo(() => lamps.map(({ position: [x, y, z] }) => [x, y + LAMP_SIZE * 1.45, z]), [lamps]);
+ const litKey = lanterns.night ? [...lanterns.lit].sort().join() : "día";
+ const shining = useMemo(() => lights.filter((_, i) => !lanterns.night || lanterns.lit.has(i)), [lights, litKey]); // eslint-disable-line react-hooks/exhaustive-deps -- (litKey resume lanterns)
  useEffect(() => {
-  const stop = lights.filter((_, i) => i % 2 === 0).map(([x, y, z]) => addWarmSource({ x, y: y + 0.2, z, reach: 6, power: 0.9, flicker: 0.05 }));
-  return () => {
-   stop.forEach((off) => off());
+  const stop = shining.map(([x, y, z]) => addWarmSource({ x, y: y + 0.2, z, reach: 6, power: 0.9, flicker: 0.05 }));
+  return () => stop.forEach((off) => off());
+ }, [shining]);
+ useEffect(
+  () => () => {
    Object.values(material).forEach((one) => one.dispose());
    bridge.dispose();
-  };
- }, [lights, material, bridge]);
+  },
+  [material, bridge],
+ );
+ // De día los faroles lucen solos; de noche se apagan y hay que encenderlos uno a uno
+ useFrame((_, delta) => {
+  lanterns.now += Math.min(delta, 0.05);
+  const night = uniforms.uNight.value > 0.5;
+  if (night === lanterns.night) return;
+  lanterns.night = night;
+  lanterns.lit.clear();
+  redraw((n) => n + 1);
+ });
+ const light = (index) => {
+  lanterns.lit.add(index);
+  emit("sound", { id: "ui-toggle", x: lights[index][0], z: lights[index][2] });
+  if (lanterns.lit.size === lamps.length) {
+   lanterns.finale = lanterns.now;
+   emit("sound", { id: "chime-song", x: GATHER.x, z: GATHER.z });
+   emit("secret", { id: "el-ultimo-farol" });
+   emit("woody-react", { clip: "Woody_TailWag_Happy" });
+  }
+  redraw((n) => n + 1);
+ };
 
  const [fromX, fromZ] = GARDEN.bridge.from, [toX, toZ] = GARDEN.bridge.to;
  const { teaHouse: house, bench } = GARDEN;
@@ -209,8 +290,11 @@ export function Garden() {
      </mesh>
     ))}
    </group>
-   <Instances name="farol japonés" rests={0} geometry={lamp} material={material.lamp} items={lamps} castShadow />
-   <Halos points={lights} size={1.2} night={0.5} />
+   {lamps.map((item, i) => (
+    <GardenLamp key={i} index={i} item={item} geometry={lamp} material={material} onLight={light} />
+   ))}
+   <Halos points={shining} size={1.2} night={0.5} />
+   <Petals />
   </>
  );
 }

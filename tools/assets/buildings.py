@@ -1,6 +1,6 @@
 import bpy, math, os, sys
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 SOURCE = os.path.join(ROOT, "assets-externos", "modelos")
@@ -32,6 +32,10 @@ ROUND = {"trofeo", "farol-japones", "koi"}
 FACETED = {"casa-rosa", "casa-naranja", "pozo", "faro", "velero", "estrella", "concha", "cofre"}
 # Las estrellas y las conchas se reparten sueltas; la tapa del cofre se abre, así que va aparte con el mismo encuadre
 SPLIT = {"estrella": "roots", "concha": "roots", "cofre": "lid"}
+# Vienen girados o inclinados desde su raíz, como en un expositor: se deshace el giro de esa pieza para que queden rectos
+UPRIGHT = {"pozo": ("Empty.004",), "cofre": ("Cube.187",), "estrella": ("roots",), "concha": ("roots",), "faro": ("Cylinder.003", "Cylinder.001", "Cylinder.002", "Circle")}
+# La manivela del pozo descentra la caja: el pivote va en el centro del aro de piedra
+PIVOT = {"pozo": "Cube.046"}
 FACING_PAINT = {("torii", "Roof"): ((0.3, 0.065, 0.05), (0.83, 0.17, 0.07))}
 TREES = ("daun", "kayu pohon")
 GLASS = (1.0, 0.82, 0.5)
@@ -116,7 +120,7 @@ def split(things, mode):
     if mode == "roots":
         groups = {}
         for thing in things:
-            groups.setdefault(root(thing, things).name, []).append(thing)
+            groups.setdefault(thing.get("root") or root(thing, things).name, []).append(thing)
         return {f"-{i + 1}": group for i, group in enumerate(sorted(groups.values(), key=lambda g: g[0].name))}
     if mode == "lid":
         # Las monedas cuelgan de la caja pero tienen su origen abajo: se reparte por el origen, no por la caja
@@ -154,6 +158,26 @@ def heap(coins):
     for coin in coins:
         bpy.data.objects.remove(coin)
     return thing
+
+
+def upright(things, how, *only):
+    groups = {}
+    for thing in things:
+        if only and thing.name not in (how, *only):
+            continue
+        reference = root(thing, things) if how == "roots" else bpy.data.objects[how]
+        groups.setdefault(reference.name, (reference, []))[1].append(thing)
+    placed = []
+    for reference, group in groups.values():
+        turn = reference.matrix_world.to_quaternion().inverted().to_matrix().to_4x4()
+        at = Matrix.Translation(reference.matrix_world.translation)
+        undo = at @ turn @ at.inverted()
+        placed += [(thing, undo @ thing.matrix_world, root(thing, things).name) for thing in group]
+    for thing, matrix, top in placed:
+        thing["root"] = top
+        thing.parent = None
+        thing.matrix_world = matrix
+    bpy.context.view_layer.update()
 
 
 def bounds(objects):
@@ -283,11 +307,16 @@ for name in wanted:
                 thing.modifiers.remove(modifier)
     if name in FACETED:
         things = [o for o in things if len(o.data.polygons)]
+    if name in UPRIGHT:
+        upright(things, *UPRIGHT[name])
     if name in HEAPS:
         coins = [o for o in things if o.name in HEAPS[name]]
         things = [o for o in things if o.name not in HEAPS[name]] + [heap(coins)]
     bpy.context.view_layer.update()
     parts = split(things, SPLIT.get(name))
     frame = None if SPLIT.get(name) == "roots" else bounds([o for group in parts.values() for o in group])
+    if name in PIVOT:
+        centre = bounds([bpy.data.objects[PIVOT[name]]])[0]
+        frame = (Vector((centre.x, centre.y, frame[0].z)), frame[1])
     for suffix, group in parts.items():
         export(group, name + suffix, budget if SPLIT.get(name) != "lid" else (budget * 3 // 4 if suffix == "" else budget // 4), folder, frame)

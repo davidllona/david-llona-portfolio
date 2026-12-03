@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from "react";
+import { withSeeThrough } from "../../experience/environment/seeThrough";
 import { Staged } from "../Staged";
 import * as THREE from "three";
 import { Instances } from "../../experience/Instances";
@@ -17,8 +18,8 @@ function Lanterns() {
  const geometry = useMemo(() => ({ lamp: createLantern(), glass: new THREE.BoxGeometry(...LANTERN_GLASS_SIZE), pool: new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2) }), []);
  const material = useMemo(
   () => ({
-   lamp: lambert(),
-   glass: new THREE.MeshLambertMaterial({ color: "#000000", emissive: "#ffc878" }),
+   lamp: withSeeThrough(lambert()),
+   glass: withSeeThrough(lambert({ color: "#000000", emissive: "#ffc878", vertexColors: false })),
    pool: new THREE.MeshBasicMaterial({ map: glow, color: "#ffb866", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false }),
   }),
   [glow],

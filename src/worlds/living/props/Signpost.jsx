@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from "react";
+import { withSeeThrough } from "../../../experience/environment/seeThrough";
 import * as THREE from "three";
 import { lambert } from "../../../experience/materials";
 import { createSignTexture } from "../../../experience/textures";
@@ -34,7 +35,7 @@ function createFrame() {
 
 export function SignFace({ text, icon, width = BOARD.width - 0.06, night = 0.62, ...props }) {
  const texture = useMemo(() => createSignTexture(text, icon), [text, icon]);
- const material = useMemo(() => new THREE.MeshLambertMaterial({ map: texture, emissive: "#ffe2b0", emissiveMap: texture }), [texture]);
+ const material = useMemo(() => withSeeThrough(lambert({ map: texture, emissive: "#ffe2b0", emissiveMap: texture, vertexColors: false, flatShading: false })), [texture]);
  useEffect(() => {
   const stop = registerGlow(material, 0.12, night);
   return () => {
@@ -52,7 +53,7 @@ export function SignFace({ text, icon, width = BOARD.width - 0.06, night = 0.62,
 
 export function Signposts() {
  const frame = useMemo(createFrame, []);
- const material = useMemo(() => lambert(), []);
+ const material = useMemo(() => withSeeThrough(lambert()), []);
  const glass = useMemo(() => new THREE.MeshLambertMaterial({ color: "#000000", emissive: "#ffc878" }), []);
  useEffect(() => {
   const stop = registerGlow(glass, 0.5, 1.3);

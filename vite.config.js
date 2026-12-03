@@ -1,10 +1,22 @@
+import { readdirSync } from "node:fs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+
+// Las pistas de la gramola son los MP3 que haya en public/audio/gramola: basta con dejar uno nuevo ahí
+const JUKEBOX = "public/audio/gramola";
+const jukebox = () => ({
+ name: "gramola",
+ resolveId: (id) => (id === "virtual:gramola" ? "\0gramola" : null),
+ load: (id) => (id === "\0gramola" ? `export default ${JSON.stringify(readdirSync(JUKEBOX).filter((file) => file.endsWith(".mp3")).sort().map((file) => `audio/gramola/${file}`))};` : null),
+ configureServer(server) {
+  server.watcher.add(JUKEBOX);
+ },
+});
 
 const OUTSIDE = ["folio-2025-main", "Porfolio_3D_David_Llona", "assets-externos", "capturas", "dist"];
 
 export default defineConfig({
- plugins: [react()],
+ plugins: [react(), jukebox()],
  optimizeDeps: { entries: ["index.html"], include: ["firebase/app", "firebase/app-check", "firebase/firestore/lite"] },
  build: {
   chunkSizeWarningLimit: 1500,

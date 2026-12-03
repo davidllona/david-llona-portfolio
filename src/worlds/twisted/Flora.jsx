@@ -92,7 +92,7 @@ export function Flora() {
    <Instances name="enredadera" rests={0} geometry={models.vine} material={material.low} items={items.vines} colored />
    <Instances name="flor" rests={0} geometry={models.flower} material={material.low} items={items.flowers} colored />
    <Instances name="pie de seta" rests={0} geometry={models.mushroom.stem} material={material.low} items={items.stems} />
-   <Instances name="seta" geometry={models.mushroom.cap} material={material.glow} items={items.caps} colored />
+   <Instances name="sombrero de seta" geometry={models.mushroom.cap} material={material.glow} items={items.caps} colored />
   </>
  );
 }
