@@ -1,6 +1,6 @@
 # Easter eggs: propuesta
 
-2 de diciembre de 2026. **Hechos en C4 (3-12-2026):** Mano caliente, Contra todo pronóstico, Explorador galáctico, Compañeros de aventura (cambiado a «acaricia a Woody en los tres mundos»), Medianoche mágica, Mitólogo, Paciencia de estanque, Viento a favor, Truco o trato, Siesta en la meseta y Melómano (sin sala secreta: tocadiscos en el taller). **Más adelante:** Entre libros, Amante del arte, Las tres señales, El farolillo de Woody, El faro del mar, Salto lunar y El planeta con anillos; no salen en el panel.
+2 de diciembre de 2026. **Hechos en C4 (3-12-2026):** Mano caliente, Contra todo pronóstico, Explorador galáctico, Compañeros de aventura (cambiado a «acaricia a Woody en los tres mundos»), Medianoche mágica, Mitólogo, Paciencia de estanque, Viento a favor, Truco o trato, Siesta en la meseta y Melómano (sin sala secreta: tocadiscos en el taller). **Hecho en C5 (3-12-2026):** Paseo por la orilla (nuevo; ocupa la orilla norte, así que «El faro del mar» de abajo queda por replantear). **Más adelante:** Entre libros, Amante del arte, Las tres señales, El farolillo de Woody, El faro del mar, Salto lunar y El planeta con anillos; no salen en el panel.
 
 Reglas para todos:
 

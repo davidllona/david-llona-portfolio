@@ -6,7 +6,7 @@ import { withSeeThrough } from "../../../experience/environment/seeThrough";
 import { lambert } from "../../../experience/materials";
 import { uniforms } from "../../../experience/theme";
 
-export const modelUrl = (name) => `/models/living/buildings/${name}.glb`;
+export const modelUrl = (name) => `/models/living/${name.includes("/") ? name : `buildings/${name}`}.glb`;
 export const preloadModel = (name) => useGLTF.preload(modelUrl(name));
 
 const GLASS = vec3(1.0, 0.82, 0.5);

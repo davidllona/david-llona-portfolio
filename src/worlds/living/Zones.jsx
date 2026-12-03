@@ -14,6 +14,7 @@ import { Trophies } from "./zones/Trophies";
 import { ProjectVillage } from "./zones/ProjectVillage";
 import { SignFace, Signposts } from "./props/Signpost";
 import { Garden } from "./zones/Garden";
+import { Sea } from "./zones/Sea";
 import { COLORS, CV_KIOSK, LAB_TOTEMS, PITCH, WIND_CHIME, height } from "./layout";
 
 const WOOD = "#c58a55";
@@ -227,6 +228,7 @@ export function Zones() {
    <Pitch />
    <Football />
    <Garden />
+   <Sea />
    <Signposts />
   </Staged>
  );

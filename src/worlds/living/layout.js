@@ -625,6 +625,45 @@ for (let i = 0; i < 300 && shoreRocks.length < 30; i++) {
  if (y < -0.3 && y > -1.5 && !shoreRocks.some((r) => distance(r.x, r.z, x, z) < 3.5)) shoreRocks.push({ x, y, z, seed, turn: random() * 6, scale: 0.5 + seed * 0.95 });
 }
 [[17.6, -6.6], [21.8, -1.6], [25.3, 5.6], [30.2, 10.2]].forEach(([x, z], i) => shoreRocks.push({ x, y: groundHeight(x, z), z, seed: 0.3 + i * 0.17, turn: i * 1.7, scale: 0.72 + (i % 2) * 0.2 }));
+const waterEdge = (angle) => {
+ let r = shoreRadius(angle) - 8;
+ while (groundHeight(Math.cos(angle) * r, Math.sin(angle) * r) > WATER_LEVEL) r += 0.05;
+ return r;
+};
+const onShore = (angle, inland) => {
+ const r = waterEdge(angle) - inland;
+ return { x: Math.cos(angle) * r, z: Math.sin(angle) * r };
+};
+const degrees = (d) => (d * Math.PI) / 180;
+// La cámara mira siempre al norte: la playa del secreto es la orilla norte, para que se vea el mar al recorrerla.
+// El cofre queda al oeste, detrás de unas rocas y con el prado a la espalda, para que la cámara lo vea
+const BEACH = { from: degrees(-113), to: degrees(-68), stretches: 4 };
+const ROCKS_AT = degrees(-117.6);
+const CHEST_AT = degrees(-121.5);
+const chestSpot = onShore(CHEST_AT, 1.4);
+const hideout = [[0.4, 0.6, 1.2], [-0.5, 1.8, 1.05]].map(([d, inland, scale], i) => ({ ...onShore(ROCKS_AT + degrees(d), inland), seed: 0.21 + i * 0.23, turn: 1.1 + i * 2.1, scale }));
+for (const rock of hideout) shoreRocks.push({ ...rock, y: groundHeight(rock.x, rock.z) });
+const trail = Array.from({ length: 9 }, (_, i) => {
+ const angle = BEACH.from + degrees(5) + (CHEST_AT - BEACH.from - degrees(5)) * (i / 8);
+ // Junto a las rocas el rastro pasa por el agua, que es por donde se rodean
+ const rounding = Math.abs(angle - ROCKS_AT) < degrees(1.6);
+ const spot = onShore(angle, rounding ? -0.7 : 0.5 + (i % 2) * 0.35);
+ return { ...spot, turn: i * 2.3, scale: 0.3 + (i % 3) * 0.05 };
+});
+const keepClear = (spot) => !shoreRocks.some((rock) => distance(rock.x, rock.z, spot.x, spot.z) < 1.1 * rock.scale + 0.4);
+const shoreDecor = [[-118, 0.9, "estrella-1"], [-111, 1.6, "concha-1"], [-104, 0.4, "concha-2"], [-97, 2.0, "estrella-2"], [-89, 1.2, "concha-1"], [-81, 0.6, "estrella-1"], [-75, 1.5, "concha-2"], [-140, 1.1, "estrella-2"], [100, 1.5, "concha-1"], [40, 0.8, "estrella-1"], [160, 1.7, "concha-2"], [-160, 1.2, "estrella-2"]]
+ .map(([d, inland, model], i) => ({ ...onShore(degrees(d), inland), model, turn: i * 1.7, scale: (model.startsWith("estrella") ? 0.34 : 0.3) + ((i * 7) % 5) * 0.04 }))
+ .filter(keepClear);
+export const SEA = {
+ beach: BEACH,
+ chest: { ...chestSpot, turn: -CHEST_AT, size: 1.1 },
+ trail,
+ decor: shoreDecor,
+ lighthouse: { x: Math.cos(degrees(-103)) * 59, z: Math.sin(degrees(-103)) * 59, size: 7.5, turn: 0.6 },
+ boat: { radius: 72, lap: 900, size: 4.2 },
+ wade: { low: MAX_WADE, high: WATER_LEVEL - 0.04 },
+};
+export const chestCollider = { x: chestSpot.x, z: chestSpot.z, r: 0.5, active: false };
 const pebbles = scatter(260, { margin: -100, spacing: 0.5, accept: (x, z) => ["sand", "wetsand", "bank", "pathEdge"].includes(surface(x, z)) }).map((p) => ({ ...p, scale: 0.07 + p.seed * 0.12 }));
 
 const lilies = Array.from({ length: 9 }, () => {
@@ -795,15 +834,17 @@ export function grassDensity(x, z, kind = surface(x, z)) {
  return Math.max(edge * 0.95 + 0.05, open);
 }
 
+// La peana de piedra de las farolas mide 0,27 de radio: con el poste solo, la cola de Woody se metía en ella
+const LANTERN_BASE = 0.27;
 const shipCollider = { x: PAD.x, z: PAD.z, r: 2.3, active: true };
 export const blockerCollider = { x: BASKET.hoop.x - 2.17, z: BASKET.hoop.z, r: 0.36 };
 export const markerCollider = { x: BASKET.hoop.x - 5.02, z: BASKET.hoop.z + 2.6, r: 0.36 };
 const colliders = [
  ...SOLIDS,
- ...lanterns.map((l) => ({ x: l.x, z: l.z, r: 0.14 })),
+ ...lanterns.map((l) => ({ x: l.x, z: l.z, r: LANTERN_BASE })),
  ...SIGNPOSTS.map((s, i) => ({ x: signPosts[i * 2].x, z: signPosts[i * 2].z, bx: signPosts[i * 2 + 1].x, bz: signPosts[i * 2 + 1].z, r: 0.16 })),
- { x: PLAZA.x + PLAZA.r + 0.9, z: 2.2, r: 0.14 },
- { x: PLAZA.x - PLAZA.r - 0.2, z: 1.7, r: 0.14 },
+ { x: PLAZA.x + PLAZA.r + 0.9, z: 2.2, r: LANTERN_BASE },
+ { x: PLAZA.x - PLAZA.r - 0.2, z: 1.7, r: LANTERN_BASE },
  { x: WATERFALL.x - 1.5, z: WATERFALL.z + 1.75, bx: WATERFALL.x + 1.5, bz: WATERFALL.z + 1.75, r: 0.55 },
  ...(() => {
   const f = COURT_FENCE, from = f.gate.x - f.gate.width / 2, to = f.gate.x + f.gate.width / 2;
@@ -818,6 +859,7 @@ const colliders = [
  { x: BASKET.hoop.x + 0.38, z: BASKET.hoop.z, r: 0.17 },
  blockerCollider,
  markerCollider,
+ chestCollider,
  { x: TRIPLES_SIGN.x - 0.8, z: TRIPLES_SIGN.z, bx: TRIPLES_SIGN.x + 0.8, bz: TRIPLES_SIGN.z, r: 0.16 },
  { x: TRIPLES_BOARD.x - 1.2, z: TRIPLES_BOARD.z, bx: TRIPLES_BOARD.x + 1.2, bz: TRIPLES_BOARD.z, r: 0.16 },
  ...FOOTBALL_SOLIDS.filter((one) => one.r < 0.2),

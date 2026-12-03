@@ -20,6 +20,7 @@ export const ACHIEVEMENTS = [
  { id: "energia-cosmica", name: "Energía cósmica", description: "Enciende las cuatro máquinas de The Cosmic Lab.", group: "Eventos" },
  { id: "paciencia-de-estanque", name: "Paciencia de estanque", description: "Quédate quieto en el puente del jardín japonés.", group: "Secretos", secret: true, hint: "En el estanque, quien espera ve más." },
  { id: "viento-a-favor", name: "Viento a favor", description: "Toca el carillón tres veces seguidas.", group: "Secretos", secret: true, hint: "El carillón se sabe una canción." },
+ { id: "paseo-por-la-orilla", name: "Paseo por la orilla", description: "Recorre la orilla de la playa por el agua y abre el cofre.", group: "Secretos", secret: true, hint: "La orilla guarda algo para quien no teme mojarse los pies." },
  { id: "siesta-en-la-meseta", name: "Siesta en la meseta", description: "Quédate un minuto sentado en el banco de la meseta.", group: "Secretos", secret: true, hint: "Un buen banco merece un descanso largo." },
  { id: "truco-o-trato", name: "Truco o trato", description: "Da la vuelta a la calabaza que está al revés.", group: "Secretos", secret: true, hint: "Una calabaza de la luna no mira como las demás." },
  { id: "melomano", name: "Melómano", description: "Pon un disco en el tocadiscos.", group: "Secretos", secret: true, hint: "En la luna alguien guarda un disco." },

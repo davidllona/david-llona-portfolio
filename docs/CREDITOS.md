@@ -62,8 +62,14 @@ Descargados por David Llona con su licencia de Envato. Los archivos originales e
 | `public/models/living/buildings/casa-roja.glb` | «Small house with red roof and chimney» | stdgaris | Ídem; → 5.200 triángulos |
 | `public/models/living/buildings/casa-balcones.glb` | «Compact residence with dual contemporary balconies» | stdgaris | Ídem; → 5.200 triángulos |
 | `public/models/living/buildings/casa-te.glb` | «Island cabin with outdoor seating» | stdgaris | Ídem; → 5.200 triángulos |
-| `public/models/living/buildings/casa-rosa.glb` | «Elegante cabina con techo rojo» (`pink house.blend`) | stdgaris | Ídem; 13,9K polígonos → 5.154 triángulos |
-| `public/models/living/buildings/casa-naranja.glb` | «Residencia en miniatura con techo rojo y marrón» (`orange house.blend`) | stdgaris | Ídem; 46,8K polígonos → 5.199 triángulos |
+| `public/models/living/buildings/casa-rosa.glb` | «Elegante cabina con techo rojo» (`pink house.blend`) | stdgaris | Ídem; biseles en un segmento y tejas simplificadas antes de repetirse; → 5.200 triángulos |
+| `public/models/living/buildings/casa-naranja.glb` | «Residencia en miniatura con techo rojo y marrón» (`orange house.blend`) | stdgaris | Ídem; biseles en un segmento; → 5.200 triángulos |
+| `public/models/living/buildings/pozo.glb` | «Cartoon village water well structure» | slabdsgn | Sin la peana verde; biseles en un segmento; 8.924 → 4.800 triángulos |
+| `public/models/living/sea/faro.glb` | «Stylized cartoon lighthouse on sandy isle» | slabdsgn | Con su islote, sin el agua; 3.218 triángulos |
+| `public/models/living/sea/velero.glb` | «Cartoon toy boat with rafts» | slabdsgn | 2.588 triángulos |
+| `public/models/living/sea/cofre.glb`, `cofre-tapa.glb` | «Antique jewel small opulent chest with gold coins» | slabdsgn | Caja y tapa por separado; las monedas, cambiadas por un montón facetado; 2.850 + 950 triángulos; herrajes y oro repintados |
+| `public/models/living/sea/estrella-1.glb`, `estrella-2.glb` | «Pink and orange starfish pair» | slabdsgn | Sin el fondo; una pieza por estrella, 900 triángulos cada una |
+| `public/models/living/sea/concha-1.glb`, `concha-2.glb` | «Cartoon shells duo» | slabdsgn | Sin el fondo; una pieza por concha, 332 triángulos cada una |
 | `public/models/living/buildings/casa-arbol.glb` | «Cartoon treehouse with ladder access» (Envato; el paquete no trae el nombre del autor) | — | Sin el plano de suelo; 229.138 → 7.000 triángulos; ídem |
 | `public/models/living/buildings/observatorio.glb` | «Small observatory with telescope dome» (Envato; ídem) | — | 32.208 → 5.999 triángulos; ídem |
 | `public/models/living/buildings/trofeo.glb` | «World Cup Trophy Football» (Envato; ídem) | — | 228.848 → 4.498 triángulos; vértices soldados antes de reducir; dorado y verde puestos a mano |

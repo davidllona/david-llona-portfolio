@@ -6,6 +6,7 @@ import { uClosed } from "../../../experience/environment/bend";
 import { trailPush } from "../../../experience/environment/trail";
 import { unlit } from "../../../experience/materials";
 import { uniforms } from "../../../experience/theme";
+import { uTide } from "./tide";
 import { POND, RIVER, SCATTER, WATERFALL, WATER_LEVEL, groundHeight } from "../layout";
 
 function createMaterial() {
@@ -24,7 +25,7 @@ function createMaterial() {
  const swell = sin(p.x.mul(0.34).add(uTime.mul(0.9)))
   .add(sin(p.z.mul(0.41).sub(uTime.mul(0.7)).add(p.x.mul(0.12))))
   .add(sin(p.x.add(p.z).mul(0.9).add(uTime.mul(1.6))).mul(0.5));
- const lift = amplitude.mul(swell);
+ const lift = amplitude.mul(swell).sub(uTide.mul(smoothstep(30, 38, p.xz.length())));
  const depth = varying(bed.add(lift));
  const current = varying(flow.length());
  const along = varying(course);

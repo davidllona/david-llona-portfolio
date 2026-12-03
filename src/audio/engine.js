@@ -230,6 +230,11 @@ const SOUNDS = {
   }
  },
  pet: (out, t) => [0, 0.11, 0.22, 0.33].forEach((offset) => hiss(out, t + offset, { filter: "bandpass", from: 2300, q: 3, peak: 0.05, attack: 0.03, decay: 0.05 })),
+ "chest-open": (out, t) => {
+  tone(out, t, { from: 180, to: 120, type: "square", peak: 0.05, decay: 0.18 });
+  [2093, 2637, 3136, 2637, 3520].forEach((f, i) => tone(out, t + 0.16 + i * 0.07, { from: f, type: "triangle", peak: 0.05, attack: 0.003, decay: 0.35 }));
+  hiss(out, t + 0.16, { filter: "highpass", from: 5200, peak: 0.05, decay: 0.4 });
+ },
  "chime-song": (out, t) => [1318.5, 1568, 1760, 1568, 1318.5, 1174.7, 1318.5, 1568, 2093].forEach((f, i) => tone(out, t + i * 0.22, { from: f, type: "sine", peak: 0.1, attack: 0.004, decay: 0.9 })),
  laugh: (out, t) => [330, 300, 270, 240].forEach((f, i) => tone(out, t + i * 0.16, { from: f * 1.15, to: f * 0.85, type: "triangle", peak: 0.14, attack: 0.01, decay: 0.12 })),
  howl: (out, t) => tone(out, t, { from: 440, to: 660, type: "sine", peak: 0.12, attack: 0.25, decay: 1.4 }),

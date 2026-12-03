@@ -550,7 +550,7 @@ export const colliders = [
  ...PUMPKINS.map((one) => ({ x: one.x, z: one.z, r: 0.3 * one.scale })),
  { x: RECORD_PLAYER.x, z: RECORD_PLAYER.z, r: 0.5 },
  ...LANTERNS.map((one) => ({ x: one.x, z: one.z, r: 0.26 })),
- ...LAMPS.map((lamp) => ({ x: lamp.x, z: lamp.z, r: 0.22 })),
+ ...LAMPS.map((lamp) => ({ x: lamp.x, z: lamp.z, r: 0.3 })),
  ...BEACONS.map((beacon) => ({ x: beacon.x, z: beacon.z, r: 0.16 })),
  ...SHARDS.map((shard) => ({ x: shard.x + 0.05 * shard.scale, z: shard.z + 0.05 * shard.scale, r: 0.9 * shard.scale })),
  ...FENCES.map((fence) => ({ x: fence.from[0], z: fence.from[1], bx: fence.to[0], bz: fence.to[1], r: 0.14 })),
