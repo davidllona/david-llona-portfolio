@@ -11,7 +11,7 @@ import { createLabelTexture } from "../../../experience/textures";
 import { Glow } from "../buildings/Glow";
 import { merge, piece } from "../kit/geometry";
 import { CREAM, STONE, WOOD } from "../kit/palette";
-import { PITCH } from "../layout";
+import { PITCH, SCOREBOARD as BOARD, placeScoreboard } from "../layout";
 import { createModelMaterial, preloadModel, useModel } from "../buildings/useModel";
 import { BALL_RADIUS, GOAL, MODES, SWEET, TARGET_PLANE, TURF, createMatch, enter, leave, netBulge, preview, release, setAim, setKeeper, startCharge, startMode, strike, toggleWall, update } from "./match";
 
@@ -25,7 +25,6 @@ import { fontReady } from "../../../ui/fonts";
 const TROPHY = { x: PITCH.x0 + 6.2, z: PITCH.z0 - 1.9 };
 const TROPHY_PLAQUE = "ESPAÑA · CAMPEONA DEL MUNDO · 2010 · 2026";
 preloadModel("trofeo");
-const BOARD = { x: GOAL.x - 1.2, z: GOAL.z - 3.85, turn: Math.PI / 2 - 0.3, scale: 1.15, y: 1.3 };
 const PREVIEW = 18;
 const KEEPER_X = GOAL.x + 0.5;
 
@@ -471,6 +470,7 @@ export function Football() {
   }
   const aside = match.active ? Math.max(0, match.spot.z - GOAL.z) : 0;
   boardGroup.current.position.z += (BOARD.z - aside * 0.5 - boardGroup.current.position.z) * Math.min(1, dt * 3);
+  placeScoreboard(boardGroup.current.position.z);
 
   const dots = aiming ? preview(match, { power: match.phase === "charge" ? Math.max(match.power, 0.12) : SWEET, curl: match.phase === "charge" ? match.curl : 0, y: match.aim.y, z: match.aim.z }, trace, PREVIEW) : 0;
   if (dots > 0 || memo.current.dots > 0) {

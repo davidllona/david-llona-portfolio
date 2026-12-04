@@ -826,34 +826,6 @@
  }
 }
 
-.flash {
- position: fixed;
- inset: 0;
- z-index: 8;
- background: radial-gradient(circle at center, rgba(255, 244, 214, 0.4), rgba(255, 160, 80, 0.12));
- opacity: 0;
- pointer-events: none;
-}
-
-.flash--on {
- animation: teleport-flash 0.45s ease-out;
-}
-
-@keyframes teleport-flash {
- 0% {
-  opacity: 0.95;
- }
- 100% {
-  opacity: 0;
- }
-}
-
-@media (prefers-reduced-motion: reduce) {
- .flash--on {
-  animation-duration: 0.2s;
- }
-}
-
 @keyframes hud-pop {
  from {
   opacity: 0;
@@ -2142,5 +2114,141 @@
 
  .stargaze__star--next::before {
   background: #ffe2a0;
+ }
+}
+
+/* clip y no hidden: con hidden, enfocar un botón fuera de la vista desplaza todo el cielo */
+.telescope__lens {
+ overflow: clip;
+ cursor: grab;
+ touch-action: none;
+ user-select: none;
+}
+
+.telescope__lens:active {
+ cursor: grabbing;
+}
+
+.stargaze__sky .telescope__body {
+ opacity: 1;
+}
+
+.stargaze__sky .telescope__crater {
+ fill: #8d889c;
+ opacity: 0.55;
+}
+
+.stargaze__sky .telescope__ring {
+ fill: none;
+ stroke: #e9c9ff;
+ stroke-width: 1.6;
+ opacity: 0.9;
+}
+
+.stargaze__sky .telescope__ring--back {
+ opacity: 0.45;
+}
+
+.stargaze__sky .telescope__nebula {
+ fill: #5fd8ff;
+ opacity: 0.12;
+ filter: blur(3px);
+}
+
+.stargaze__sky .telescope__band {
+ fill: none;
+ stroke: #c8fbff;
+ stroke-width: 1.1;
+ opacity: 0.7;
+}
+
+.telescope__target {
+ position: absolute;
+ width: var(--r);
+ aspect-ratio: 1;
+ padding: 0;
+ border: 2px dashed transparent;
+ border-radius: 50%;
+ background: none;
+ transform: translate(-50%, -50%);
+ cursor: pointer;
+ transition: border-color 0.3s ease;
+}
+
+.telescope__target:hover,
+.telescope__target--seen {
+ border-color: rgba(255, 217, 138, 0.6);
+}
+
+.telescope__target:focus-visible {
+ outline: 2px solid #f58a5c;
+ outline-offset: 4px;
+}
+
+.telescope__pan {
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 18px;
+ margin-top: 14px;
+}
+
+.telescope__arrow {
+ display: grid;
+ place-items: center;
+ width: 52px;
+ height: 52px;
+ padding: 0;
+ border: 2px solid rgba(255, 255, 255, 0.3);
+ border-radius: 50%;
+ background: rgba(10, 12, 28, 0.75);
+ color: #fff4e0;
+ cursor: pointer;
+}
+
+.telescope__arrow svg {
+ width: 24px;
+ height: 24px;
+ fill: none;
+ stroke: currentColor;
+ stroke-width: 2.6;
+ stroke-linecap: round;
+ stroke-linejoin: round;
+}
+
+.telescope__arrow:disabled {
+ opacity: 0.35;
+ cursor: default;
+}
+
+.telescope__found {
+ min-width: 9em;
+ color: #dfe6ff;
+ font: 600 15px var(--font-sans);
+ text-align: center;
+}
+
+@media (max-height: 520px) {
+ .stargaze__frame:has(.telescope__lens) {
+  width: min(72vmin, 560px);
+ }
+
+ .telescope__pan {
+  position: absolute;
+  inset: calc(50% - 26px) -84px auto;
+  justify-content: space-between;
+  margin: 0;
+  pointer-events: none;
+ }
+
+ .telescope__arrow {
+  pointer-events: auto;
+ }
+
+ .telescope__found {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 14px);
+  left: 50%;
+  transform: translateX(-50%);
  }
 }

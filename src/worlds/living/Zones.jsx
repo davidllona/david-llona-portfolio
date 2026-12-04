@@ -109,28 +109,38 @@ function CvKiosk() {
 }
 
 const SONG = { taps: 3, within: 4 };
+const TUBES = [0.25, 0.55, 0.85];
 
 function WindChime() {
  const tubes = useRef([]);
+ const glows = useRef([]);
+ const strikes = useRef(TUBES.map(() => -10));
  const taps = useRef([]);
  const { x, z } = WIND_CHIME;
  const y = height(x, z);
  const ring = () => {
   const now = performance.now() / 1000;
   taps.current = [...taps.current.filter((at) => now - at < SONG.within), now];
-  if (taps.current.length < SONG.taps) {
-   emit("gust", { x, z });
-   return;
-  }
+  const tube = (taps.current.length - 1) % TUBES.length;
+  strikes.current[tube] = now;
+  emit("sound", { id: `chime-${tube}`, x, z });
+  if (taps.current.length < SONG.taps) return;
   taps.current = [];
-  emit("sound", { id: "chime-song", x, z });
-  emit("gust", { x, z, strength: 1.6 });
+  strikes.current = TUBES.map((_, i) => now + 0.5 + i * 0.22);
+  window.setTimeout(() => emit("sound", { id: "chime-song", x, z }), 450);
+  emit("gust", { x, z, strength: 1.6, quiet: true });
+  emit("toast", { text: "La canción llama al viento", at: { x, y: y + 4, z } });
   emit("secret", { id: "viento-a-favor" });
  };
  const click = useInteractable({ position: { x, z: z + 0.8 }, radius: 2.4, hint: "Tocar el carillón", anywhere: true, action: ring });
  useFrame(({ clock }) => {
+  const now = performance.now() / 1000;
   tubes.current.forEach((tube, i) => {
-   if (tube) tube.rotation.z = Math.sin(clock.elapsedTime * 1.6 + i * 1.3) * 0.16;
+   if (!tube) return;
+   const since = Math.max(0, now - strikes.current[i]);
+   const hit = now >= strikes.current[i] ? Math.exp(-since * 1.6) : 0;
+   tube.rotation.z = Math.sin(clock.elapsedTime * 1.6 + i * 1.3) * 0.06 + Math.sin(since * 11) * 0.45 * hit;
+   glows.current[i].emissiveIntensity = 0.35 + hit * 1.6;
   });
  });
  return (
@@ -143,11 +153,11 @@ function WindChime() {
     <boxGeometry args={[1.2, 0.12, 0.12]} />
     <Flat color={WOOD_DARK} />
    </mesh>
-   {[0.25, 0.55, 0.85].map((dx, i) => (
+   {TUBES.map((dx, i) => (
     <group key={dx} ref={(node) => (tubes.current[i] = node)} position={[dx, 2.85, 0]}>
      <mesh position-y={-0.45 - i * 0.08}>
       <cylinderGeometry args={[0.05, 0.05, 0.7 + i * 0.16, 6]} />
-      <meshLambertMaterial color="#ffd98a" emissive="#ffb84d" emissiveIntensity={0.35} flatShading />
+      <meshLambertMaterial ref={(node) => (glows.current[i] = node)} color="#ffd98a" emissive="#ffb84d" emissiveIntensity={0.35} flatShading />
      </mesh>
     </group>
    ))}

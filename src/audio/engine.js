@@ -141,7 +141,7 @@ function grassStep(out, time, strength) {
  if (index >= lastStep) index += 1;
  lastStep = index;
  stats.steps[index] = (stats.steps[index] ?? 0) + 1;
- return sample(out, time, "pasos-hierba", { offset: index * slot, duration: length + 0.08, gain: 0.3 + 0.5 * strength, rate: vary(strength > 0.8 ? 1.08 : 1, 0.05) });
+ return sample(out, time, "pasos-hierba", { offset: index * slot, duration: length + 0.08, gain: 0.1 + 0.16 * strength, rate: vary(strength > 0.8 ? 1.08 : 1, 0.05) });
 }
 const net = (out, time, strength) => sample(out, time, `red-${1 + Math.floor(Math.random() * 3)}`, { gain: 0.5 + 0.5 * strength, rate: vary(1, 0.04) });
 
@@ -238,6 +238,10 @@ const SOUNDS = {
  "chime-song": (out, t) => [1318.5, 1568, 1760, 1568, 1318.5, 1174.7, 1318.5, 1568, 2093].forEach((f, i) => tone(out, t + i * 0.22, { from: f, type: "sine", peak: 0.1, attack: 0.004, decay: 0.9 })),
  laugh: (out, t) => [330, 300, 270, 240].forEach((f, i) => tone(out, t + i * 0.16, { from: f * 1.15, to: f * 0.85, type: "triangle", peak: 0.14, attack: 0.01, decay: 0.12 })),
  howl: (out, t) => tone(out, t, { from: 440, to: 660, type: "sine", peak: 0.12, attack: 0.25, decay: 1.4 }),
+ ...Object.fromEntries([1568, 1318.5, 1046.5].map((f, i) => [`chime-${i}`, (out, t) => {
+  tone(out, t, { from: f, peak: 0.12, attack: 0.003, decay: 2.2 });
+  tone(out, t, { from: f * 2.76, peak: 0.03, attack: 0.002, decay: 0.7 });
+ }])),
  chime: (out, t) => [1318.5, 1568, 1760, 2093, 1568, 2349.3].forEach((f, i) => tone(out, t + i * 0.13 + Math.random() * 0.05, { from: f, peak: 0.1, attack: 0.003, decay: 1.4 })),
  gust: (out, t, s) => hiss(out, t, { filter: "bandpass", from: 300, to: 1500, q: 0.6, peak: 0.3 * s, attack: 1.4, decay: 3.2 }),
  flutter: (out, t) => {
@@ -252,10 +256,7 @@ const SOUNDS = {
   for (let i = 0; i < 4; i++) tone(out, t + i * 0.055, { from: 4300, type: "square", peak: 0.012, attack: 0.004, decay: 0.03 });
  },
  splash: (out, t) => STEP.water(out, t),
- explosion: (out, t) => {
-  hiss(out, t, { from: 2600, to: 90, peak: 0.7, attack: 0.005, decay: 0.9 });
-  tone(out, t, { from: 120, to: 34, peak: 0.6, decay: 0.6 });
- },
+ blow: (out, t) => hiss(out, t, { filter: "bandpass", from: 1400, to: 500, q: 0.8, peak: 0.12, attack: 0.06, decay: 0.55 }),
  crate: (out, t, s) => tone(out, t, { from: vary(170, 0.15), to: 80, type: "square", peak: 0.09 * s, decay: 0.08 }),
  "rocket-launch": (out, t) => {
   hiss(out, t, { from: 120, to: 2200, peak: 0.6, attack: 1.6, decay: 4.2 });

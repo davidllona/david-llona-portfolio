@@ -26,7 +26,10 @@ const VIEW = { ahead: 0.6, height: 0.8, distance: 0.6, lift: 0.5, yaw: Math.atan
 // La gramola mira a la cámara del banco
 const JUKEBOX = { ...besideBench(-0.05, -1.4), turn: VIEW.yaw - 0.35 };
 const MUSIC = { volume: 0.32, fade: 1.2, hush: 0.25 };
-const SIESTA = { after: 60, pull: 6, distance: 1.55, lift: 1.05 };
+const SIESTA = { after: 25, pull: 6, distance: 1.55, lift: 1.05 };
+// Dormido, tarda en reaccionar y se levanta despacio
+const WAKE = { delay: 2.2, speed: 0.55 };
+const SNORE = { letters: 3, every: 1.1, rise: 1.2 };
 const STARS = { every: [1.4, 3], lasts: 0.9, far: 80 };
 const SEAT = { ahead: 0.1, lift: 0.2, woody: [1.6, 0.75] };
 const STUMP = { x: 2.2, z: 1.9 };
@@ -157,18 +160,25 @@ function useBench() {
   state.current.siesta = null;
   restoreTheme(nap.theme);
  };
- const stand = () => {
-  if (state.current.busy || !player.seated) return;
-  state.current.busy = true;
+ const getUp = (sleepy) => {
   wake();
   stopJukebox();
   releaseBenchCamera(state.current);
-  (player.act?.("Astro_StandFromSit", { fade: 0.15 }) ?? Promise.resolve()).then(() => {
+  (player.act?.("Astro_StandFromSit", { fade: 0.15, speed: sleepy ? WAKE.speed : 1 }) ?? Promise.resolve()).then(() => {
    player.position.set(seat.x + fx * 0.5, seat.y, seat.z + fz * 0.5);
    Object.assign(player, { frozen: false, seated: false });
    if (woody.post?.bench) woody.post = null;
    state.current.busy = false;
   });
+ };
+ const stand = () => {
+  if (state.current.busy || !player.seated) return;
+  state.current.busy = true;
+  const sleepy = player.asleep;
+  player.asleep = false;
+  if (!sleepy) return getUp(false);
+  emit("toast", { text: "Cinco minutitos más…", at: { x: seat.x, y: seat.y + 1.9, z: seat.z } });
+  window.setTimeout(() => (player.seated ? getUp(true) : (state.current.busy = false)), WAKE.delay * 1000);
  };
  useInteractable({
   position: { x: bench.x + fx * 0.4, y: bench.y, z: bench.z + fz * 0.4 },
@@ -193,12 +203,13 @@ function useBench() {
    wake();
    stopJukebox();
    releaseBenchCamera(bench);
-   player.seated = false;
+   Object.assign(player, { seated: false, asleep: false });
    return;
   }
   bench.idle += Math.min(rawDelta, 0.05);
   if (!bench.siesta && !bench.busy && bench.idle >= SIESTA.after) {
    bench.siesta = { theme: theme.manual, t: 0 };
+   player.asleep = true;
    setTheme("night");
    emit("secret", { id: "siesta-en-la-meseta" });
   }
@@ -216,13 +227,52 @@ function useBench() {
    wake();
    stopJukebox();
    releaseBenchCamera(state.current);
-   if (player.seated) Object.assign(player, { frozen: false, seated: false });
+   if (player.seated) Object.assign(player, { frozen: false, seated: false, asleep: false });
    if (woody.post?.bench) woody.post = null;
   },
   [],
  );
  if (import.meta.env.DEV) window.__world.bench = { sit, stand, at: bench, state: state.current, jukebox };
- return state;
+ return { state, seat };
+}
+
+function createLetter() {
+ const canvas = document.createElement("canvas");
+ canvas.width = canvas.height = 128;
+ const ctx = canvas.getContext("2d");
+ ctx.font = '800 112px "Bricolage Grotesque", sans-serif';
+ ctx.textAlign = "center";
+ ctx.textBaseline = "middle";
+ ctx.lineWidth = 14;
+ ctx.strokeStyle = "#2b2350";
+ ctx.strokeText("Z", 64, 68);
+ ctx.fillStyle = "#fff4e0";
+ ctx.fillText("Z", 64, 68);
+ const texture = new THREE.CanvasTexture(canvas);
+ texture.colorSpace = THREE.SRGBColorSpace;
+ return texture;
+}
+
+function Snores({ seat }) {
+ const letters = useRef([]);
+ const texture = useMemo(createLetter, []);
+ useEffect(() => () => texture.dispose(), [texture]);
+ const shown = useRef(0);
+ useFrame(({ clock }, delta) => {
+  shown.current += ((player.asleep ? 1 : 0) - shown.current) * Math.min(1, delta * 2.5);
+  letters.current.forEach((letter, i) => {
+   const t = (clock.elapsedTime / SNORE.every + i / SNORE.letters) % 1;
+   letter.visible = shown.current > 0.02;
+   letter.position.set(seat.x + 0.2 + t * 0.35 + Math.sin(t * 6 + i) * 0.06, seat.y + 1.25 + t * SNORE.rise, seat.z);
+   letter.scale.setScalar(0.3 + t * 0.35);
+   letter.material.opacity = shown.current * Math.min(1, t * 4) * (1 - t);
+  });
+ });
+ return Array.from({ length: SNORE.letters }, (_, i) => (
+  <sprite key={i} name="ronquido" ref={(node) => (letters.current[i] = node)} visible={false}>
+   <spriteMaterial map={texture} transparent depthWrite={false} toneMapped={false} fog={false} />
+  </sprite>
+ ));
 }
 
 function ShootingStars({ bench }) {
@@ -284,7 +334,7 @@ function ShootingStars({ bench }) {
 
 export function Treehouse() {
  const { x, z } = TREEHOUSE;
- const bench = useBench();
+ const { state: bench, seat } = useBench();
  const tree = useModel("casa-arbol");
  const corner = useMemo(createCorner, []);
  const material = useMemo(() => ({ tree: createModelMaterial(), corner: lambert() }), []);
@@ -309,6 +359,7 @@ export function Treehouse() {
     </Glow>
    </group>
    <ShootingStars bench={bench} />
+   <Snores seat={seat} />
   </>
  );
 }

@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Label } from "../../../experience/Label";
 import { useInteractable } from "../../../experience/interact";
 import { emit } from "../../../experience/state";
-import { setTheme, theme } from "../../../experience/theme";
 import { OBSERVATORY, PLATEAU } from "../layout";
 import { Glow } from "./Glow";
 import { createModelMaterial, preloadModel, useModel } from "./useModel";
@@ -57,12 +55,9 @@ export function Observatory() {
  const click = useInteractable({
   position: { x, z: z + 2.5 },
   radius: 3,
-  hint: () => (theme.name === "night" ? "Telescopio: volver al día" : "Telescopio: ver las estrellas"),
+  hint: "Mirar por el telescopio",
   anywhere: true,
-  action: () => {
-   setTheme(theme.name === "night" ? "day" : "night");
-   emit("theme");
-  },
+  action: () => emit("telescope"),
  });
 
  return (

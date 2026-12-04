@@ -36,6 +36,7 @@ export function Tracker({ active }) {
    },
    voyage: (event) => event.detail?.phase === "landed" && collect("explorador-galactico", event.detail.to),
    secret: (event) => unlock(event.detail.id),
+   sky: (event) => collect("astronomo", event.detail.id),
    triples: (event) => event.detail?.type === "end" && event.detail.score >= TRIPLES.goal && unlock("francotirador"),
    pet: () => {
     count("mejor-amigo");

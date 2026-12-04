@@ -1,5 +1,6 @@
 import { MODELS as TREE_MODELS, modelOf } from "./flora/species.js";
 import { SOLIDS } from "./solids.js";
+import { distanceTo } from "../collision.js";
 
 export const WATER_LEVEL = -0.25;
 const MAX_WADE = -0.85;
@@ -192,7 +193,7 @@ export const WELL = { x: PLAZA.x, z: PLAZA.z };
 export const PROJECT_CABINS = [
  { x: -14.2, z: -5.6, turn: -0.34, model: "casa-campo", size: 5.6, window: { x: 2.9, z: 3.2, turn: -0.3 } },
  { x: -20.6, z: -10.4, turn: -0.1, model: "casa-bosque", size: 5.2, window: { x: 2.8, z: 3.1, turn: -0.35 } },
- { x: -28.2, z: -8.7, turn: 0.17, model: "casa-roja", size: 5.2, window: { x: -2.9, z: 3.1, turn: 0.3 } },
+ { x: -28.2, z: -8.7, turn: 0.17, model: "casa-roja", size: 5.2, window: { x: -2.9, z: 3.1, turn: 0.3 }, emblem: 1 },
  { x: -34.7, z: -3.8, turn: 0.44, model: "casa-balcones", size: 5.4, window: { x: -3.0, z: 3.0, turn: 0.38 } },
  { x: -33.5, z: 7.5, turn: Math.PI - 0.55, model: "casa-rosa", size: 5.4, window: { x: -2.9, z: 3.1, turn: 0.3 } },
  { x: -15.8, z: 7.5, turn: 0.55 - Math.PI, model: "casa-naranja", size: 5.2, window: { x: 2.9, z: 3.1, turn: -0.3 } },
@@ -249,6 +250,15 @@ const FOOTBALL_SOLIDS = [
  { x: PITCH.x0 + 6.2 - 0.4, z: PITCH.z0 - 1.9, r: 0.62 },
  { x: PITCH.x0 + 6.2 + 0.4, z: PITCH.z0 - 1.9, r: 0.62 },
 ];
+export const SCOREBOARD = { x: PITCH.x0 + 1.1, z: (PITCH.z0 + PITCH.z1) / 2 - 4.6, turn: Math.PI / 2 - 0.3, scale: 1.15, y: 1.3, half: 1.33 };
+export const scoreboardCollider = { r: 0.16 };
+// El marcador se aparta durante el partido; su choque va con él
+export function placeScoreboard(z) {
+ const along = SCOREBOARD.half * SCOREBOARD.scale;
+ const dx = Math.cos(SCOREBOARD.turn) * along, dz = -Math.sin(SCOREBOARD.turn) * along;
+ Object.assign(scoreboardCollider, { x: SCOREBOARD.x - dx, z: z - dz, bx: SCOREBOARD.x + dx, bz: z + dz });
+}
+placeScoreboard(SCOREBOARD.z);
 export const WIND_CHIME = { x: -27.5, z: -22.5 };
 export const SIGNPOSTS = [
  { text: "NAVE", icon: "rocket", x: -3.7, z: 8.7, turn: 0.22 },
@@ -470,7 +480,20 @@ const FOOTPRINTS = [
  { x: TREEHOUSE.x - 3.9, z: TREEHOUSE.z - 0.2, r: 1.6 },
  { x: CONTACT.post.x, z: CONTACT.post.z, r: 0.9 },
 ];
-const built = (x, z) => FOOTPRINTS.some((f) => (f.x - x) ** 2 + (f.z - z) ** 2 < f.r * f.r);
+// La hierba y las flores no asoman a través de nada sólido: bancos, rocas, peanas, troncos
+const SOLID_CELL = 0.25;
+const cellKey = (x, z) => Math.floor(x / SOLID_CELL) * 4096 + Math.floor(z / SOLID_CELL);
+const solidCells = new Set();
+for (const solid of SOLIDS) {
+ const xs = solid.poly ? solid.poly.map((p) => p[0]) : [solid.x], zs = solid.poly ? solid.poly.map((p) => p[1]) : [solid.z];
+ const reach = solid.r + 0.3;
+ for (let x = Math.min(...xs) - reach; x <= Math.max(...xs) + reach; x += SOLID_CELL / 2) {
+  for (let z = Math.min(...zs) - reach; z <= Math.max(...zs) + reach; z += SOLID_CELL / 2) {
+   if (distanceTo(solid, x, z) < reach) solidCells.add(cellKey(x, z));
+  }
+ }
+}
+const built = (x, z) => solidCells.has(cellKey(x, z)) || FOOTPRINTS.some((f) => (f.x - x) ** 2 + (f.z - z) ** 2 < f.r * f.r);
 
 const GRASS_AMOUNT = { meadow: 1, grass: 0.7, moss: 0.86, shade: 0.5, pathEdge: 0.42 };
 const toRect = (x, z, rect) => Math.hypot(Math.max(rect.x0 - x, 0, x - rect.x1), Math.max(rect.z0 - z, 0, z - rect.z1));
@@ -850,6 +873,7 @@ const colliders = [
  { x: BASKET.hoop.x + 0.38, z: BASKET.hoop.z, r: 0.17 },
  blockerCollider,
  markerCollider,
+ scoreboardCollider,
  chestCollider,
  { x: TRIPLES_SIGN.x - 0.8, z: TRIPLES_SIGN.z, bx: TRIPLES_SIGN.x + 0.8, bz: TRIPLES_SIGN.z, r: 0.16 },
  { x: TRIPLES_BOARD.x - 1.2, z: TRIPLES_BOARD.z, bx: TRIPLES_BOARD.x + 1.2, bz: TRIPLES_BOARD.z, r: 0.16 },
@@ -865,15 +889,22 @@ const colliders = [
  shipCollider,
 ];
 
+export const DANDELIONS = [
+ { x: 13.6, z: 9.4 },
+ { x: 14.8, z: 10.5 },
+ { x: 14.6, z: 8.7 },
+ { x: 15.8, z: 9.6 },
+ { x: -23.6, z: -14.4 },
+ { x: -22.5, z: -15.2 },
+ { x: -24.4, z: -15.7 },
+];
+
 const PROPS = [
  { type: "crate", x: -8.5, z: 12.5 },
  { type: "crate", x: -7.2, z: 13.4 },
  { type: "crate", x: -8.1, z: 14.3 },
- { type: "barrel", x: 13.5, z: 9.5 },
- { type: "barrel", x: 14.9, z: 10.6 },
  { type: "crate", x: 12.9, z: 11.2 },
  { type: "crate", x: -22, z: -13.5 },
- { type: "barrel", x: -23.6, z: -14.4 },
 ];
 
 const FOOTING = { plaza: "stone", rock: "stone", bed: "stone", stone: "stone", path: "path", pathEdge: "path", sand: "sand", wetsand: "sand", bank: "sand" };

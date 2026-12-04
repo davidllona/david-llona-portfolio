@@ -9,6 +9,14 @@ const GROUP_COLORS = {
 };
 
 const GLYPHS = {
+ astronomo: (
+  <>
+   <path d="M4 15l12-7 2 3.5-12 7z" />
+   <path d="M10 15.5L7 21M11 15l3 6" fill="none" />
+   <circle cx="19.5" cy="4.5" r="1.4" />
+   <circle cx="22" cy="9" r="0.9" />
+  </>
+ ),
  "cuatro-engranajes": (
   <>
    <circle cx="12" cy="12" r="5.2" fill="none" />

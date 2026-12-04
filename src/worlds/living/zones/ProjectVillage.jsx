@@ -16,6 +16,7 @@ import { blob, merge, piece, randomFrom } from "../kit/geometry";
 import { STONE, WOOD } from "../kit/palette";
 import { BENCHES, PLAZA, PROJECT_CABINS, WELL, cabinParts } from "../layout";
 import { COBBLE_TONES, SLAB_THICKNESS, createSlab } from "../props/cobbles";
+import { createEmblem } from "./projectEmblems";
 import { LANTERN_GLASS, LANTERN_GLASS_SIZE, createLantern } from "../props/lampModel";
 
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
@@ -122,6 +123,50 @@ const createShowcaseTop = () =>
  ]);
 
 const WALL_LAMP = { y: 1.9, side: 1.2, depth: 0.16 };
+const EMBLEM = { y: 1.62, bob: 0.06, spin: 0.55, size: 1.15, aside: 1.66, plinth: 0.92 };
+
+const createPlinth = () =>
+ merge([
+  piece(box(0.56, 0.14, 0.56), { color: STONE.dark, jitter: 0.02, position: [0, 0.07, 0] }),
+  piece(box(0.42, EMBLEM.plinth - 0.24, 0.42), { bottom: STONE.dark, top: STONE.light, jitter: 0.02, vary: 0.08, position: [0, EMBLEM.plinth / 2, 0] }),
+  piece(box(0.6, 0.1, 0.6), { color: STONE.light, jitter: 0.015, position: [0, EMBLEM.plinth - 0.05, 0] }),
+ ]);
+
+function Emblem({ project, material, near, side }) {
+ const geometry = useMemo(() => createEmblem(project), [project]);
+ const plinth = useMemo(createPlinth, []);
+ useEffect(
+  () => () => {
+   geometry.dispose();
+   plinth.dispose();
+  },
+  [geometry, plinth],
+ );
+ const spinner = useRef(null);
+ const halo = useRef(null);
+ const turn = useRef(0);
+ useFrame(({ clock }, delta) => {
+  const close = near.current;
+  turn.current += delta * EMBLEM.spin * (1 + close * 2.5);
+  spinner.current.rotation.y = turn.current;
+  spinner.current.position.y = EMBLEM.y + Math.sin(clock.elapsedTime * 1.6) * EMBLEM.bob + close * 0.15;
+  spinner.current.scale.setScalar(EMBLEM.size * (1 + close * 0.25));
+  halo.current.material.opacity = 0.45 + close * 0.45;
+  halo.current.scale.setScalar(1 + close * 0.2 + Math.sin(clock.elapsedTime * 2.4) * 0.04);
+ });
+ return (
+  <group position={[side * EMBLEM.aside, 0, 0.15]}>
+   <mesh name="peana del emblema" userData={{ rests: 0 }} geometry={plinth} material={material} castShadow receiveShadow />
+   <mesh ref={halo} position-y={EMBLEM.plinth + 0.012} rotation-x={-Math.PI / 2}>
+    <ringGeometry args={[0.2, 0.27, 32]} />
+    <meshBasicMaterial color={project.color} transparent depthWrite={false} side={THREE.DoubleSide} toneMapped={false} />
+   </mesh>
+   <group ref={spinner} name={`emblema de «${project.name}»`}>
+    <mesh geometry={geometry} material={material} castShadow />
+   </group>
+  </group>
+ );
+}
 
 // El farolillo se cuelga de la fachada del modelo, que no siempre llega al borde de su caja
 function onFacade(geometry, x, size) {
@@ -177,12 +222,17 @@ function Project({ index, site, models }) {
       <meshLambertMaterial color={WOOD.dark} flatShading />
      </mesh>
      <SignFace text={project.name.toUpperCase()} icon="projects" width={SHOWCASE.width + 0.22} position={[0, 1.66, 0.094]} />
-     <group ref={lamp} position={[0, 1.28, 0.12]}>
+     <mesh position={[0, 1.31, 0.1]}>
+      <boxGeometry args={[SHOWCASE.width + 0.32, 0.07, 0.06]} />
+      <meshLambertMaterial color={project.color} flatShading />
+     </mesh>
+     <group ref={lamp} position={[0, 1.24, 0.12]}>
       <Glow power={0.3} reach={6} forward={1.3} drop={0.5} night={1.2}>
        <boxGeometry args={[1.3, 0.05, 0.06]} />
       </Glow>
      </group>
     </group>
+    <Emblem project={project} material={models.material} near={near} side={site.emblem ?? Math.sign(site.window.x)} />
    </group>
   </group>
  );

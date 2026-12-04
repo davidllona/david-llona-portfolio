@@ -27,6 +27,7 @@ const petTarget = new THREE.Vector3(), wrist = new THREE.Vector3(), fingers = ne
 const GAIT_EVENTS = [...eventData.events.filter((event) => event.clip !== GAITS.run.name), ...gaitEvents(GAITS.jog), ...gaitEvents(GAITS.run)];
 
 const DRIBBLE_HAND = { above: 0.21, low: 0.6 };
+const DOZE = { head: 0.38, neck: 0.12, breath: 0.05, fall: 0.5, rise: 0.9 };
 
 export function Astronaut() {
  const group = useRef(null);
@@ -88,6 +89,7 @@ export function Astronaut() {
    controller.play("Astro_SitIdle", { fade: 0.2 });
    wasGrounded.current = true;
    controller.update(delta);
+   doze(delta);
    return;
   }
   if (player.shot !== null && !player.gesture) {
@@ -133,6 +135,18 @@ export function Astronaut() {
   petTarget.set(ball.x, Math.max(ball.y + DRIBBLE_HAND.above, low), ball.z);
   reach(upper, lower, palm, petTarget);
   if (import.meta.env.DEV) window.__world.dribbleHand = { palm: palm.getWorldPosition(fingers).toArray(), ball: ball.toArray() };
+ }
+
+ const drowsy = useRef(0);
+ const neck = useRef(null);
+ // No hay clip de dormir: la cabeza cae sobre el pecho y respira despacio
+ function doze(delta) {
+  drowsy.current += ((player.asleep ? 1 : 0) - drowsy.current) * Math.min(1, delta * (player.asleep ? DOZE.fall : DOZE.rise));
+  if (drowsy.current < 0.01) return;
+  neck.current ??= { head: scene.getObjectByName("Head"), neck: scene.getObjectByName("Neck") };
+  const breath = Math.sin((performance.now() / 1000) * 1.3) * DOZE.breath;
+  neck.current.head.rotation.x += drowsy.current * (DOZE.head + breath);
+  neck.current.neck.rotation.x += drowsy.current * DOZE.neck;
  }
 
  const arm = useRef(null);

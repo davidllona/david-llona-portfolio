@@ -85,7 +85,10 @@ await t.evaluate(() => (window.__world.rig.zoom = 1.6));
 await wait(1600);
 await t.shot("bosque-0-calma");
 const before = await t.evaluate(() => ({ gusts: window.__world.gusts ?? 0, flying: window.__world.birds.filter((bird) => bird.started).length }));
-await t.page.keyboard.press("KeyE");
+for (let i = 0; i < 3; i++) {
+ await t.page.keyboard.press("KeyE");
+ await wait(450);
+}
 const start = await t.pos();
 await t.page.keyboard.down("KeyS");
 const flying = [];
@@ -97,7 +100,7 @@ for (let i = 1; i <= 8; i++) {
 await t.page.keyboard.up("KeyS");
 const during = await t.evaluate(() => ({ gusts: window.__world.gusts ?? 0, front: window.__world.env.windGust.value.z }));
 const end = await t.pos();
-check(during.gusts >= before.gusts + 1, "el carillón lanza la ráfaga");
+check(during.gusts >= before.gusts + 1, "la canción del carillón lanza la ráfaga");
 check(Math.max(...flying) >= 3 && flying[0] < Math.max(...flying), `las aves despegan en cadena, según les llega el frente (en vuelo: ${flying.join(", ")})`);
 check(end.z > start.z + 4, `el jugador conserva el control durante el evento (avanza ${(end.z - start.z).toFixed(1)} m)`);
 await wait(9000);

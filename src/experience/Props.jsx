@@ -1,110 +1,26 @@
 import { useEffect, useMemo, useRef } from "react";
-import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { useInteractable } from "./interact";
-import { emit, player, rig } from "./state";
+import { player } from "./state";
 import { world } from "../worlds";
 import { PLAYER_RADIUS, pushOut } from "../worlds/collision";
 
 const FRICTION = 2.4;
-const BLAST_RADIUS = 7.5;
-const CHAIN_RADIUS = 4;
-const RESPAWN_TIME = 4.5;
 
 function createBodies() {
  return world.props.map((item, id) => ({
   ...item,
   id,
-  home: { x: item.x, z: item.z },
-  r: item.type === "crate" ? 0.58 : 0.46,
+  r: 0.58,
   vx: 0,
   vz: 0,
   spin: 0,
   turn: (id * 1.7) % Math.PI,
-  gone: 0,
-  appear: 1,
  }));
 }
 
 // En cuesta, la caja se apoya en su esquina más baja; con el centro, la de abajo quedaría en el aire
 const FOOTPRINT = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)]);
 const lowestUnder = (body) => FOOTPRINT.reduce((low, [dx, dz]) => Math.min(low, world.height(body.x + dx * body.r, body.z + dz * body.r)), world.height(body.x, body.z));
-
-const CHUNKS = 28;
-const BLASTS = 4;
-const FIRE = ["#fff1a8", "#ffb347", "#ff6b2c", "#ff3d2e", "#3b2a44"].map((c) => new THREE.Color(c));
-
-function Explosions({ pool }) {
- const meshes = useRef([]);
- const flashes = useRef([]);
- const helper = useMemo(() => new THREE.Object3D(), []);
- const geometry = useMemo(() => new THREE.IcosahedronGeometry(1, 0), []);
- const material = useMemo(() => new THREE.MeshBasicMaterial({ toneMapped: false }), []);
-
- useFrame((_, rawDelta) => {
-  const dt = Math.min(rawDelta, 0.05);
-  pool.forEach((blast, index) => {
-   const mesh = meshes.current[index];
-   const flash = flashes.current[index];
-   if (!mesh) return;
-   if (blast.life <= 0) {
-    mesh.visible = flash.visible = false;
-    return;
-   }
-   if (blast.fresh) {
-    blast.fresh = false;
-    blast.chunks.forEach((chunk, i) => {
-     const angle = Math.random() * Math.PI * 2;
-     const lift = 0.25 + Math.random() * 0.9;
-     const speed = 4 + Math.random() * 9;
-     chunk.position.set(blast.x, blast.y + 0.5, blast.z);
-     chunk.velocity.set(Math.cos(angle) * speed, lift * speed, Math.sin(angle) * speed);
-     chunk.size = 0.16 + Math.random() * 0.42;
-     mesh.setColorAt(i, FIRE[Math.floor(Math.random() * FIRE.length)]);
-    });
-    mesh.instanceColor.needsUpdate = true;
-   }
-   blast.life -= dt * 1.15;
-   const t = Math.max(blast.life, 0);
-   blast.chunks.forEach((chunk, i) => {
-    chunk.velocity.y -= 16 * dt;
-    chunk.velocity.multiplyScalar(1 - 1.6 * dt);
-    chunk.position.addScaledVector(chunk.velocity, dt);
-    if (chunk.position.y < 0.1) {
-     chunk.position.y = 0.1;
-     chunk.velocity.y *= -0.35;
-    }
-    helper.position.copy(chunk.position);
-    helper.scale.setScalar(chunk.size * Math.min(1, t * 2.2));
-    helper.rotation.set(t * 5 + i, t * 3, i);
-    helper.updateMatrix();
-    mesh.setMatrixAt(i, helper.matrix);
-   });
-   mesh.instanceMatrix.needsUpdate = true;
-   mesh.visible = true;
-   const burst = Math.max(0, (t - 0.72) / 0.28);
-   flash.visible = burst > 0;
-   flash.position.set(blast.x, blast.y + 0.8, blast.z);
-   flash.scale.setScalar(0.8 + (1 - burst) * 2.4);
-   flash.material.opacity = burst * 0.7;
-  });
- });
-
- return pool.map((_, i) => (
-  <group key={i}>
-   <instancedMesh
-    ref={(node) => (meshes.current[i] = node)}
-    args={[geometry, material, CHUNKS]}
-    visible={false}
-    frustumCulled={false}
-   />
-   <mesh ref={(node) => (flashes.current[i] = node)} visible={false}>
-    <icosahedronGeometry args={[1, 2]} />
-    <meshBasicMaterial color="#fff3c4" transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} fog={false} />
-   </mesh>
-  </group>
- ));
-}
 
 function Crate({ body, register }) {
  return (
@@ -126,84 +42,10 @@ function Crate({ body, register }) {
  );
 }
 
-function Barrel({ body, register, explode }) {
- const click = useInteractable({
-  position: body,
-  radius: 2.4,
-  hint: "Detonar el barril",
-  enabled: () => body.gone <= 0,
-  anywhere: true,
-  action: () => explode(body),
- });
- return (
-  <group name="barril" ref={(node) => register(body.id, node)} {...click}>
-   <mesh position-y={0.6} castShadow>
-    <cylinderGeometry args={[0.44, 0.44, 1.2, 10]} />
-    <meshLambertMaterial color="#ff3d2e" flatShading />
-   </mesh>
-   {[0.26, 0.94].map((y) => (
-    <mesh key={y} position-y={y}>
-     <cylinderGeometry args={[0.47, 0.47, 0.12, 10]} />
-     <meshLambertMaterial color="#ffcf4a" emissive="#ffb000" emissiveIntensity={0.5} flatShading />
-    </mesh>
-   ))}
-   <mesh position-y={1.22}>
-    <cylinderGeometry args={[0.36, 0.44, 0.05, 10]} />
-    <meshLambertMaterial color="#3b2a44" flatShading />
-   </mesh>
-  </group>
- );
-}
-
 export function Props() {
  const bodies = useMemo(createBodies, []);
  const nodes = useRef(new Map());
  const register = (id, node) => nodes.current.set(id, node);
- const blasts = useMemo(
-  () =>
-   Array.from({ length: BLASTS }, () => ({
-    life: 0,
-    fresh: false,
-    x: 0,
-    y: 0,
-    z: 0,
-    chunks: Array.from({ length: CHUNKS }, () => ({ position: new THREE.Vector3(), velocity: new THREE.Vector3(), size: 0.3 })),
-   })),
-  [],
- );
- const pending = useRef([]);
-
- const explode = (barrel) => {
-  if (barrel.gone > 0) return;
-  barrel.gone = RESPAWN_TIME;
-  const blast = blasts.find((b) => b.life <= 0) ?? blasts[0];
-  Object.assign(blast, { life: 1, fresh: true, x: barrel.x, y: world.height(barrel.x, barrel.z), z: barrel.z });
-  rig.shake = Math.min(1.1, rig.shake + 0.8);
-  emit("flash");
-
-  const push = (x, z) => {
-   const dx = x - barrel.x;
-   const dz = z - barrel.z;
-   const d = Math.hypot(dx, dz) || 0.01;
-   const force = Math.max(0, 1 - d / BLAST_RADIUS);
-   return { x: (dx / d) * force, z: (dz / d) * force, force, d };
-  };
-  for (const other of bodies) {
-   if (other === barrel || other.gone > 0) continue;
-   const p = push(other.x, other.z);
-   other.vx += p.x * 14;
-   other.vz += p.z * 14;
-   other.spin += p.force * 9;
-   if (other.type === "barrel" && p.d < CHAIN_RADIUS) pending.current.push({ barrel: other, delay: 0.18 + p.d * 0.05 });
-  }
-  if (!player.hidden) {
-   const p = push(player.position.x, player.position.z);
-   player.velocity.x += p.x * 11;
-   player.velocity.z += p.z * 11;
-   if (p.force > 0.15) player.velocity.y = Math.max(player.velocity.y, 3 + p.force * 5);
-  }
- };
-
  useEffect(() => {
   if (import.meta.env.DEV) window.__world.bodies = bodies;
  }, [bodies]);
@@ -211,24 +53,8 @@ export function Props() {
  useFrame((_, rawDelta) => {
   const dt = Math.min(rawDelta, 0.05);
 
-  pending.current = pending.current.filter((entry) => {
-   entry.delay -= dt;
-   if (entry.delay > 0) return true;
-   explode(entry.barrel);
-   return false;
-  });
-
   const feet = player.position;
   for (const body of bodies) {
-   const node = nodes.current.get(body.id);
-   if (body.gone > 0) {
-    body.gone -= dt;
-    if (node) node.visible = false;
-    if (body.gone <= 0) Object.assign(body, { x: body.home.x, z: body.home.z, vx: 0, vz: 0, appear: 0 });
-    continue;
-   }
-   body.appear = Math.min(1, body.appear + dt * 3);
-
    if (!player.hidden && feet.y - world.height(feet.x, feet.z) < 0.9) {
     const dx = body.x - feet.x;
     const dz = body.z - feet.z;
@@ -274,7 +100,6 @@ export function Props() {
    for (let j = i + 1; j < bodies.length; j++) {
     const a = bodies[i];
     const b = bodies[j];
-    if (a.gone > 0 || b.gone > 0) continue;
     const dx = b.x - a.x;
     const dz = b.z - a.z;
     const d = Math.hypot(dx, dz);
@@ -299,25 +124,18 @@ export function Props() {
 
   for (const body of bodies) {
    const node = nodes.current.get(body.id);
-   if (!node || body.gone > 0) continue;
-   node.visible = true;
+   if (!node) continue;
    const ground = lowestUnder(body);
    node.position.set(body.x, Math.max(ground, world.waterLevel - 0.3), body.z);
    node.rotation.y = body.turn;
-   node.scale.setScalar(body.appear);
   }
  });
 
  return (
   <>
-   {bodies.map((body) =>
-    body.type === "crate" ? (
-     <Crate key={body.id} body={body} register={register} />
-    ) : (
-     <Barrel key={body.id} body={body} register={register} explode={explode} />
-    ),
-   )}
-   <Explosions pool={blasts} />
+   {bodies.map((body) => (
+    <Crate key={body.id} body={body} register={register} />
+   ))}
   </>
  );
 }

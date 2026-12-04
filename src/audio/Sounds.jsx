@@ -88,7 +88,6 @@ export function Sounds({ active }) {
     play("gust", { strength });
    },
    birds: () => play("flutter"),
-   flash: () => play("explosion"),
    ship: (event) => play(at(event).phase === "launch" ? "rocket-launch" : "rocket-land"),
    achievement: () => play("achievement"),
   };

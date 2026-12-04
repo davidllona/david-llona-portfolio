@@ -16,9 +16,9 @@ import { TriplesHud } from "./ui/TriplesHud";
 import { QuickMenu } from "./ui/QuickMenu";
 import { SoundToggle } from "./ui/SoundToggle";
 import { StartOverlay } from "./ui/StartOverlay";
-import { Flash } from "./ui/Flash";
 import { OrbitMenu } from "./ui/OrbitMenu";
 import { Stargazing } from "./ui/Stargazing";
+import { Telescope } from "./ui/Telescope";
 import { ThemeToggle } from "./ui/ThemeToggle";
 import { TouchControls } from "./ui/TouchControls";
 import { TravelOverlay } from "./ui/TravelOverlay";
@@ -95,7 +95,6 @@ function App() {
   <>
    <ErrorBoundary>
     <Experience active={active} lowPower={lowPower} onReady={onReady} />
-    <Flash />
     <TravelOverlay />
     <StartOverlay
      visible={!active}
@@ -119,6 +118,7 @@ function App() {
     {playing && <OrbitMenu touch={touch} />}
     {active && <Modal />}
     {active && <Stargazing />}
+    {active && <Telescope />}
     {playing && !achievements && <QuickMenu onAchievements={() => setAchievements(true)} />}
     {achievements && <AchievementsPanel onClose={closeAchievements} />}
     <Tracker active={active} />

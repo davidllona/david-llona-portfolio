@@ -11,6 +11,7 @@ import { ring, splash } from "../../experience/effects/pools";
 import { merge, piece } from "./kit/geometry";
 import { POND, SCATTER, WATER_LEVEL, height } from "./layout";
 import { Birds } from "./life/Birds";
+import { Dandelions } from "./life/Dandelions";
 import { Leaves, Pollen } from "./life/Leaves";
 
 function seeded(seed) {
@@ -225,6 +226,7 @@ export function Fauna() {
    <Fireflies />
    <Leaves />
    <Pollen />
+   <Dandelions />
   </Staged>
  );
 }
