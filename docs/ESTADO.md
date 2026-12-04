@@ -25,6 +25,12 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** D–G sin empezar.
 
+- **Segunda tanda de cambios tras el C6** (4-12-2026; capturas en `capturas/47-*`, por bloques):
+  - **Pantalla de carga y portada** (`capturas/47-pantalla-carga/`: ancho 1440×900, ventana baja 1288×572, móvil horizontal y vertical):
+    - La portada aterriza solo con el botón «Aterrizar» (naranja, con brillo que late) o con Intro; un clic en otra parte ya no entra.
+    - Los controles son una tira de fichas grandes (teclas de 36–42 px, etiqueta de 16 px y una línea de ayuda), con la misma tira en la pausa. En táctil: mover, correr, saltar, usar y zoom.
+    - Textos en español: «Desarrollador frontend»; entradilla con Woody; pausa «Seguir explorando», más atajos N, M y G.
+    - Frases de carga sin repetir y el texto inicial dice «planeta», como el resto.
 - **Cambios pedidos por David tras el C6** (4-12-2026; capturas en `capturas/46-cambios-mundos/`, ancho y móvil; parado hasta que David lo revise):
   - *Mundo 1*:
     - Woody ya no mueve la cabeza a tirones estando quieto. Había dos causas:

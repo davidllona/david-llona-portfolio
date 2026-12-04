@@ -1,9 +1,9 @@
 const STAGES = [
- { id: "code", upTo: 8, next: "Woody está buscando el camino…" },
+ { id: "code", upTo: 8, next: "Woody busca el camino…" },
  { id: "models", upTo: 18, next: "Encendiendo las estrellas…" },
- { id: "gpu", upTo: 26, next: "Colgando los farolillos…" },
+ { id: "gpu", upTo: 26, next: "Plantando los árboles…" },
  { id: "scene", upTo: 34, next: "Colgando los farolillos…" },
- { id: "shaders", upTo: 42, next: "Despertando el bosque…" },
+ { id: "shaders", upTo: 42, next: "Despertando a las luciérnagas…" },
  { id: "built", upTo: 62, next: "Preparando el aterrizaje…" },
  { id: "world", upTo: 100, next: "" },
 ];

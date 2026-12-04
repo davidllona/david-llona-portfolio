@@ -30,7 +30,7 @@ async function open(viewport, { watch = true } = {}) {
    const loader = document.getElementById("loader");
    if (loader && !loader.classList.contains("is-leaving")) return requestAnimationFrame(look);
    const enter = document.querySelector(".overlay__enter");
-   window.__leave = { at: performance.now(), enabled: Boolean(enter) && !enter.disabled, text: enter?.textContent ?? null, player: Boolean(window.__world?.camera), arrow: Boolean(document.querySelector(".landing__chevron")) };
+   window.__leave = { at: performance.now(), enabled: Boolean(enter) && !enter.disabled, text: enter?.textContent ?? null, player: Boolean(window.__world?.camera), arrow: Boolean(document.querySelector(".landing__icon")) };
   };
   document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(look));
  }, watch);
@@ -77,36 +77,27 @@ const told = (r) => `${r.ms.toFixed(0)} ms; el descenso, a los ${r.descent.toFix
  const { page, logs } = await open(DESKTOP);
  const leave = await page.evaluate(() => window.__leave);
  check(leave?.enabled && leave.player, `la pantalla de carga no empieza a retirarse hasta que se puede entrar: en ese instante (${leave?.at.toFixed(0)} ms) la entrada está habilitada (${leave?.enabled}) y el planeta montado (${leave?.player})`);
- check(leave?.text === "Haz clic para aterrizar" && leave.arrow, `y la portada nunca muestra «Preparando el planeta…»: lo primero que se lee es «${leave?.text}», con la flecha`);
+ check(leave?.text === "Aterrizar" && leave.arrow, `y la portada nunca muestra «Preparando el planeta…»: lo primero que se lee es «${leave?.text}», con la flecha`);
  await wait(900);
 
  const hint = await page.evaluate(() => {
   const enter = document.querySelector(".overlay__enter");
   const style = getComputedStyle(enter);
-  const chevrons = [...document.querySelectorAll(".landing__chevron")];
-  const text = document.querySelector(".landing__text").getBoundingClientRect();
-  const arrow = document.querySelector(".landing__arrow").getBoundingClientRect();
+  const keys = [...document.querySelectorAll(".intro__foot .control .key")];
   return {
    background: style.backgroundColor,
-   radius: style.borderTopLeftRadius,
-   shadow: style.boxShadow,
-   chevrons: chevrons.length,
-   stroke: getComputedStyle(chevrons[0]).stroke,
-   animation: getComputedStyle(chevrons[0]).animationName,
-   delays: chevrons.map((one) => getComputedStyle(one).animationDelay),
-   halo: getComputedStyle(document.querySelector(".landing__arrow"), "::before").animationName,
-   below: arrow.top >= text.bottom - 1,
+   animation: style.animationName,
+   controls: document.querySelectorAll(".intro__foot .control").length,
+   key: keys.length ? Math.min(...keys.map((key) => key.getBoundingClientRect().height)) : 0,
+   label: parseFloat(getComputedStyle(document.querySelector(".control__label")).fontSize),
    box: enter.getBoundingClientRect().toJSON(),
   };
  });
- check(hint.background === "rgba(0, 0, 0, 0)" && hint.shadow === "none", `ya no hay botón naranja en forma de píldora: la indicación no tiene fondo (${hint.background}) ni sombra (${hint.shadow})`);
- check(hint.chevrons === 3 && hint.below && hint.stroke === "rgb(255, 107, 44)" && hint.animation === "landing-fall" && new Set(hint.delays).size === 3, `debajo del texto, tres galones naranjas (${hint.stroke}) que bajan en bucle con desvanecido, uno cada medio segundo (${hint.delays.join(", ")})`);
- check(hint.halo === "landing-halo", "y un halo suave detrás, que late");
- const sample = () => page.evaluate(() => [...document.querySelectorAll(".landing__chevron")].map((one) => `${one.getBoundingClientRect().top.toFixed(1)}/${(+getComputedStyle(one).opacity).toFixed(2)}`).join(" "));
- const first = await sample();
- await wait(350);
- const second = await sample();
- check(first !== second, `la flecha se mueve (y/opacidad de cada galón: ${first} → ${second})`);
+ check(hint.background === "rgb(255, 107, 44)" && hint.animation === "landing-glow" && hint.box.height >= 52, `aterrizar es un botón naranja de verdad (${hint.box.width.toFixed(0)}×${hint.box.height.toFixed(0)} px) que late con un brillo`);
+ check(hint.controls === 6 && hint.key >= 28 && hint.label >= 15, `los controles se ven grandes: ${hint.controls} fichas, teclas de ${hint.key.toFixed(0)} px y etiquetas de ${hint.label} px`);
+ await page.mouse.click(1100, 300, { delay: 90 });
+ await wait(600);
+ check(await page.evaluate(() => window.__world.rig.introTarget === 1), "un clic fuera del botón no aterriza");
 
  const sky = () =>
   page.evaluate(() => {
@@ -155,10 +146,10 @@ const told = (r) => `${r.ms.toFixed(0)} ms; el descenso, a los ${r.descent.toFix
  await page.waitForFunction((count) => window.__world.shooting.count > count, { timeout: 12000, polling: "raf" }, last);
  let starSeen = 0;
  for (let i = 0; i < 8; i++) {
-  const state = await page.evaluate(() => ({ active: window.__world.shooting.active, chevrons: [...document.querySelectorAll(".landing__chevron")].map((one) => (+getComputedStyle(one).opacity).toFixed(2)).join("/") }));
+  const state = await page.evaluate(() => ({ active: window.__world.shooting.active }));
   await page.screenshot({ path: `${out}bienvenida-secuencia-${i + 1}-${tag}.jpg`, type: "jpeg", quality: 86 });
   starSeen += state.active ? 1 : 0;
-  console.log(`     fotograma ${i + 1}: estrella fugaz ${state.active ? "en vuelo" : "no"} · opacidad de los galones ${state.chevrons}`);
+  console.log(`     fotograma ${i + 1}: estrella fugaz ${state.active ? "en vuelo" : "no"}`);
  }
  check(starSeen >= 3, `la estrella fugaz está en vuelo en ${starSeen} de los 8 fotogramas`);
  check(logs.length === 0, logs.length ? `consola: ${logs.join(" | ")}` : "sin errores ni avisos en consola");
@@ -166,16 +157,16 @@ const told = (r) => `${r.ms.toFixed(0)} ms; el descenso, a los ${r.descent.toFix
  await armLatency(page);
  await page.click(".overlay__enter", { delay: 90 });
  const clicked = await latency(page);
- check(clicked.ms < 100 && clicked.descent <= 560, `clic en la indicación → empieza el descenso: ${told(clicked)}`);
+ check(clicked.ms < 100 && clicked.descent <= 560, `clic en «Aterrizar» → empieza el descenso: ${told(clicked)}`);
  await page.close();
 }
 
 const times = [];
 for (const [how, act] of [
- ["clic en cualquier parte, nada más retirarse la carga", (page) => page.mouse.click(1100, 300, { delay: 90 })],
+ ["clic en «Aterrizar», nada más retirarse la carga", (page) => page.click(".overlay__enter", { delay: 90 })],
  ["tecla Enter, nada más retirarse la carga", (page) => page.keyboard.press("Enter")],
- ["clic en la indicación tras 1,5 s", (page) => page.click(".overlay__enter", { delay: 90 })],
- ["clic en la indicación tras 12 s", (page) => page.click(".overlay__enter", { delay: 90 })],
+ ["clic en «Aterrizar» tras 1,5 s", (page) => page.click(".overlay__enter", { delay: 90 })],
+ ["clic en «Aterrizar» tras 12 s", (page) => page.click(".overlay__enter", { delay: 90 })],
  ["peor caso: pulsar y soltar en el mismo instante", (page) => page.click(".overlay__enter")],
 ]) {
  const { page } = await open(DESKTOP, { watch: false });
@@ -201,7 +192,7 @@ console.log(`     tiempos medidos entre el gesto y la respuesta (inicio del desc
   const globe = window.__world.destination.group.getWorldPosition(new window.__world.camera.position.constructor()).project(window.__world.camera);
   return { text: document.querySelector(".landing__text").textContent, enter: enter.toJSON(), globe: [((globe.x + 1) / 2) * innerWidth, ((1 - globe.y) / 2) * innerHeight] };
  });
- check(phone.text === "Toca para aterrizar" && phone.enter.left >= 0 && phone.enter.right <= 390 && phone.enter.bottom < 844, `en móvil vertical la indicación dice «${phone.text}» y cabe entera (de x ${phone.enter.left.toFixed(0)} a ${phone.enter.right.toFixed(0)}, hasta y ${phone.enter.bottom.toFixed(0)})`);
+ check(phone.text === "Aterrizar" && phone.enter.left >= 0 && phone.enter.right <= 390 && phone.enter.bottom < 844, `en móvil vertical el botón dice «${phone.text}» y cabe entero (de x ${phone.enter.left.toFixed(0)} a ${phone.enter.right.toFixed(0)}, hasta y ${phone.enter.bottom.toFixed(0)})`);
  check(phone.globe[0] > 0 && phone.globe[0] < 390 && phone.globe[1] > 0 && phone.globe[1] < 844, `y el planeta de destino se ve (centro en ${phone.globe.map((v) => v.toFixed(0)).join(", ")})`);
  await page.screenshot({ path: `${out}bienvenida-movil-${tag}.jpg`, type: "jpeg", quality: 90 });
  await page.close();

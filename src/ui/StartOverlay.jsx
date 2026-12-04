@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 const Key = ({ children, wide }) => <kbd className={`key${wide ? " key--wide" : ""}`}>{children}</kbd>;
 
 const MoveKeys = () => (
- <span className="keys-cluster" aria-hidden="true">
+ <span className="keys-cluster">
   <Key>W</Key>
   <span className="keys-cluster__row">
    <Key>A</Key>
@@ -13,108 +13,76 @@ const MoveKeys = () => (
  </span>
 );
 
-const MouseIcon = () => (
- <svg className="control__icon" viewBox="0 0 48 64" aria-hidden="true">
-  <rect x="9" y="5" width="30" height="54" rx="15" />
-  <line x1="24" y1="5" x2="24" y2="26" />
-  <rect className="control__icon-fill" x="21.5" y="13" width="5" height="10" rx="2.5" />
+const Icon = ({ children, box = 64 }) => (
+ <svg className="control__icon" viewBox={`0 0 ${box} ${box}`} aria-hidden="true">
+  {children}
  </svg>
+);
+
+const WheelIcon = () => (
+ <Icon>
+  <rect x="19" y="6" width="26" height="46" rx="13" />
+  <rect className="control__fill" x="29.5" y="13" width="5" height="11" rx="2.5" />
+  <path d="M32 31v15m-5-5 5 5 5-5" />
+ </Icon>
 );
 
 const StickIcon = ({ pushed }) => (
- <svg className="control__icon" viewBox="0 0 64 64" aria-hidden="true">
-  <circle cx="32" cy="32" r="25" />
-  <circle className="control__icon-fill" cx={pushed ? 46 : 32} cy={pushed ? 20 : 32} r="10" />
- </svg>
+ <Icon>
+  <circle cx="32" cy="32" r="24" />
+  <circle className="control__fill" cx={pushed ? 47 : 32} cy={pushed ? 17 : 32} r="10" />
+ </Icon>
 );
 
-const SwipeIcon = () => (
- <svg className="control__icon" viewBox="0 0 64 64" aria-hidden="true">
-  <circle cx="32" cy="32" r="22" strokeDasharray="5 6" />
-  <circle className="control__icon-fill" cx="32" cy="32" r="8" />
- </svg>
+const TapIcon = () => (
+ <Icon box={24}>
+  <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-4.6-2.2L4 15.2a1.6 1.6 0 0 1 2.4-2L9 15" />
+ </Icon>
 );
 
 const JumpIcon = () => (
- <svg className="control__icon" viewBox="0 0 64 64" aria-hidden="true">
-  <circle cx="32" cy="32" r="25" />
-  <path d="M32 42V23M24 30l8-8 8 8" />
- </svg>
+ <Icon>
+  <circle cx="32" cy="32" r="24" />
+  <path d="M32 43V21m-9 9 9-9 9 9" />
+ </Icon>
 );
 
-const MOUSE_CONTROLS = [
- { action: "Moverte", art: <MoveKeys /> },
- { action: "Clic en objetos", art: <MouseIcon /> },
+const PinchIcon = () => (
+ <Icon>
+  <path d="M10 54l16-16m0 11V38H15M54 10 38 26m0-11v11h11" />
+ </Icon>
+);
+
+const KEY_CONTROLS = [
+ { action: "Moverte", detail: "o las flechas", art: <MoveKeys /> },
  { action: "Saltar", art: <Key wide>Espacio</Key> },
- { action: "Correr", art: <Key wide>Shift</Key> },
+ { action: "Correr", detail: "mantén pulsado", art: <Key wide>Shift</Key> },
+ { action: "Usar", detail: "o clic encima", art: <Key>E</Key> },
+ { action: "Zoom", detail: "rueda del ratón", art: <WheelIcon /> },
+ { action: "Pausa", art: <Key wide>Esc</Key> },
 ];
 
 const TOUCH_CONTROLS = [
- { action: "Moverte", art: <StickIcon /> },
- { action: "Tocar objetos", art: <SwipeIcon /> },
- { action: "Saltar", art: <JumpIcon /> },
- { action: "Correr", art: <StickIcon pushed /> },
+ { action: "Moverte", detail: "pulgar izquierdo", art: <StickIcon /> },
+ { action: "Correr", detail: "lleva el pulgar al borde", art: <StickIcon pushed /> },
+ { action: "Saltar", detail: "botón de la derecha", art: <JumpIcon /> },
+ { action: "Usar", detail: "toca el objeto", art: <TapIcon /> },
+ { action: "Zoom", detail: "pellizca", art: <PinchIcon /> },
 ];
 
-const WheelIcon = () => (
- <svg className="legend__icon" viewBox="0 0 28 40" aria-hidden="true">
-  <rect x="3" y="2" width="22" height="36" rx="11" />
-  <rect className="legend__icon-fill" x="12" y="8" width="4" height="9" rx="2" />
-  <path d="M14 22v9m-3.5-3 3.5 3.5 3.5-3.5" />
- </svg>
-);
-const GestureIcon = ({ kind }) => (
- <svg className="legend__icon legend__icon--round" viewBox="0 0 40 40" aria-hidden="true">
-  {kind === "stick" && (
-   <>
-    <circle cx="20" cy="20" r="16" />
-    <circle className="legend__icon-fill" cx="25" cy="15" r="6" />
-   </>
-  )}
-  {kind === "tap" && (
-   <>
-    <circle cx="20" cy="20" r="15" strokeDasharray="4 5" />
-    <circle className="legend__icon-fill" cx="20" cy="20" r="6" />
-   </>
-  )}
-  {kind === "pinch" && <path d="M5 35 15 25m0 7v-7H8M35 5 25 15m0-7v7h7" />}
-  {kind === "jump" && (
-   <>
-    <circle cx="20" cy="20" r="16" />
-    <path d="M20 28V13m-6 5 6-6 6 6" />
-   </>
-  )}
- </svg>
-);
-const KEY_LEGEND = [
- { label: "Moverte", art: ["W", "A", "S", "D"].map((key) => <kbd key={key} className="legend__key">{key}</kbd>) },
- { label: "Saltar", art: <kbd className="legend__key legend__key--wide">Espacio</kbd> },
- { label: "Correr", art: <kbd className="legend__key legend__key--wide">Shift</kbd> },
- { label: "Interactuar", art: <kbd className="legend__key">E</kbd> },
- { label: "Rueda: zoom", art: <WheelIcon /> },
-];
-const TOUCH_LEGEND = [
- { label: "Moverte", art: <GestureIcon kind="stick" /> },
- { label: "Tocar: usar", art: <GestureIcon kind="tap" /> },
- { label: "Saltar", art: <GestureIcon kind="jump" /> },
- { label: "Pellizco: zoom", art: <GestureIcon kind="pinch" /> },
-];
-const Legend = ({ touch }) => (
- <ul className="legend" aria-label="Controles">
-  {(touch ? TOUCH_LEGEND : KEY_LEGEND).map((item) => (
-   <li key={item.label} className="legend__item">
-    <span className="legend__art">{item.art}</span>
-    <span className="legend__label">{item.label}</span>
+const Controls = ({ touch }) => (
+ <ul className="controls" aria-label="Controles">
+  {(touch ? TOUCH_CONTROLS : KEY_CONTROLS).map((control) => (
+   <li key={control.action} className="control">
+    <span className="control__art">{control.art}</span>
+    <span className="control__label">{control.action}</span>
+    {control.detail && <span className="control__detail">{control.detail}</span>}
    </li>
   ))}
  </ul>
 );
 
 export function StartOverlay({ visible, intro, ready, touch, onPointerDown, onEnter }) {
- const controls = touch ? TOUCH_CONTROLS : MOUSE_CONTROLS;
- const note = touch
-  ? "Pulgar izquierdo para moverte; toca los objetos para usarlos. Mejor en horizontal."
-  : "También valen las flechas. E usa lo que tengas cerca, N cambia entre día y noche y Esc pausa.";
  const shown = useRef(intro);
  if (visible) shown.current = intro;
  useEffect(() => {
@@ -129,31 +97,33 @@ export function StartOverlay({ visible, intro, ready, touch, onPointerDown, onEn
  }, [visible, onEnter]);
  if (shown.current) {
   return (
-   <div className={`overlay overlay--intro${visible ? "" : " overlay--hidden"}`} aria-hidden={!visible} onPointerDown={onPointerDown} onClick={onEnter}>
+   <div className={`overlay overlay--intro${visible ? "" : " overlay--hidden"}`} aria-hidden={!visible} onPointerDown={onPointerDown}>
     <header className="intro__title">
-     <p className="overlay__eyebrow">Portfolio · Frontend developer</p>
+     <p className="overlay__eyebrow">Desarrollador frontend</p>
      <h1 className="overlay__title">
       David <span>Llona</span>
      </h1>
-     <p className="overlay__lead">Un planeta para explorar con Woody. Dentro está mi trabajo.</p>
+     <p className="overlay__lead">Un planeta pequeño para recorrer con Woody, mi perro. Cada rincón guarda una parte de mi trabajo.</p>
      <div className="intro__hint">
-      <button type="button" className={`overlay__enter landing${ready ? "" : " landing--waiting"}`} tabIndex={visible ? 0 : -1} disabled={!ready}>
-       <span className="landing__text">{!ready ? "Preparando el planeta…" : touch ? "Toca para aterrizar" : "Haz clic para aterrizar"}</span>
+      <button type="button" className={`overlay__enter landing${ready ? "" : " landing--waiting"}`} tabIndex={visible ? 0 : -1} disabled={!ready} onClick={onEnter}>
+       <span className="landing__text">{ready ? "Aterrizar" : "Preparando el planeta…"}</span>
        {ready && (
-        <span className="landing__arrow" aria-hidden="true">
-         {[0, 1, 2].map((i) => (
-          <svg key={i} className="landing__chevron" viewBox="0 0 36 16" style={{ animationDelay: `${i * -0.5}s` }}>
-           <path d="M4 3l14 10L32 3" />
-          </svg>
-         ))}
-        </span>
+        <svg className="landing__icon" viewBox="0 0 24 24" aria-hidden="true">
+         <path d="M12 4v14m-6-6 6 6 6-6M5 21h14" />
+        </svg>
        )}
       </button>
+      {ready && !touch && (
+       <p className="landing__alt">
+        o pulsa <kbd className="key">Intro</kbd>
+       </p>
+      )}
      </div>
     </header>
 
     <footer className="intro__foot">
-     <Legend touch={touch} />
+     <p className="intro__foot-title">Cómo moverte</p>
+     <Controls touch={touch} />
     </footer>
    </div>
   );
@@ -166,22 +136,15 @@ export function StartOverlay({ visible, intro, ready, touch, onPointerDown, onEn
     <h1 className="overlay__title">
      David <span>Llona</span>
     </h1>
-    <p className="overlay__lead">Frontend developer. Explora el planeta para ver mi trabajo.</p>
+    <p className="overlay__lead">El planeta te espera donde lo dejaste.</p>
 
     <button type="button" className="overlay__enter" tabIndex={visible ? 0 : -1} disabled={!ready}>
-     {touch ? "Toca para seguir" : "Haz clic para seguir"}
+     Seguir explorando
      <span aria-hidden="true">→</span>
     </button>
 
-    <ul className="controls">
-     {controls.map((control) => (
-      <li key={control.action} className="control">
-       <span className="control__art">{control.art}</span>
-       <span className="control__label">{control.action}</span>
-      </li>
-     ))}
-    </ul>
-    <p className="overlay__note">{note}</p>
+    <Controls touch={touch} />
+    {!touch && <p className="overlay__note">Más atajos: N cambia entre día y noche, M silencia el sonido y G abre el menú de Woody.</p>}
    </div>
   </div>
  );
