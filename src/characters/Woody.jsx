@@ -29,7 +29,7 @@ const petAt = new THREE.Vector3();
 
 const SHOW_COLLIDERS = new URLSearchParams(window.location.search).get("debug") === "colisiones";
 const CollisionDebug = lazy(() => import("../dev/CollisionDebug").then((module) => ({ default: module.CollisionDebug })));
-const TIPS = ["SOCKET_mouth", "ear2L", "ear2R", "frontpawL", "frontpawR", "hockL", "hockR", "hindpawL", "hindpawR", "tail2", "tail3", "tail4", "tail5"];
+const TIPS = ["SOCKET_mouth", "SOCKET_head_top", "head", "ear2L", "ear2R", "frontpawL", "frontpawR", "hockL", "hockR", "hindpawL", "hindpawR", "tail2", "tail3", "tail4", "tail5"];
 const tipAt = new THREE.Vector3();
 const LOOK = { aside: 1.1, settle: 0.32, behind: 1.9, rejoin: 1.5, near: 0.8, far: 14, fast: 4.5 };
 const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -192,7 +192,7 @@ export function Woody({ active }) {
    point.set(x, world.height(x, z) + 0.5, z).project(camera);
    return point.z < 1 && Math.abs(point.x) < 1.08 && Math.abs(point.y) < 1.08;
   };
-  const out = updateBrain(brain, active ? delta : 0, { world, player, woody, busy, attend: speaking, visible });
+  const out = updateBrain(brain, active ? delta : 0, { world, player, woody, busy, attend: speaking, visible, eye: camera.position });
   group.current.visible = !brain.hidden;
   if (woody.leadOut > 0) leadOut(delta);
 
@@ -306,6 +306,7 @@ export function Woody({ active }) {
    offset.x = tipAt.x - woody.position.x;
    offset.z = tipAt.z - woody.position.z;
   });
+  brain.bodyTurn = group.current.rotation.y;
  });
 
  const Wears = world.woodyWears;

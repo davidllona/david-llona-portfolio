@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { woody } from "../experience/state";
-import { WOODY_RADIUS } from "../characters/WoodyBrain";
+import { BODY, WOODY_RADIUS } from "../characters/WoodyBrain";
 import { world } from "../worlds";
 
 const SIDES = 20;
@@ -22,6 +22,15 @@ function ring(out, x, z, r, y = world.height(x, z) + LIFT) {
 }
 function segment(out, ax, az, bx, bz) {
  out.push(ax, world.height(ax, az) + LIFT, az, bx, world.height(bx, bz) + LIFT, bz);
+}
+
+// El cuerpo en planta, del hocico a la cola, tal como lo mira el cerebro al elegir sitio
+function body(out, x, z, facing, y) {
+ const ax = -Math.sin(facing), az = -Math.cos(facing), sx = -az * BODY.half, sz = ax * BODY.half;
+ const nose = [x + ax * BODY.nose, z + az * BODY.nose], tail = [x - ax * BODY.tail, z - az * BODY.tail];
+ ring(out, ...nose, BODY.half, y);
+ ring(out, ...tail, BODY.half, y);
+ for (const side of [1, -1]) out.push(nose[0] + sx * side, y, nose[1] + sz * side, tail[0] + sx * side, y, tail[1] + sz * side);
 }
 
 function outline(collider) {
@@ -59,9 +68,10 @@ export function CollisionDebug({ brain }) {
   const p = woody.position, y = p.y + LIFT;
   const around = [];
   ring(around, p.x, p.z, WOODY_RADIUS, y);
-  for (const tip of brain.tips) ring(around, p.x + tip.x, p.z + tip.z, 0.1, y);
+  body(around, p.x, p.z, woody.facing, y);
+  for (const tip of brain.tips) ring(around, p.x + tip.x, p.z + tip.z, 0.12, y);
   const spots = [];
-  if (woody.post && brain.postSpot) ring(spots, brain.postSpot.x, brain.postSpot.z, WOODY_RADIUS);
+  for (const spot of [woody.post && brain.postSpot, brain.restSpot]) if (spot) ring(spots, spot.x, spot.z, WOODY_RADIUS);
   if (!brain.moving) ring(spots, p.x, p.z, 0.08, y);
   const route = [];
   for (const node of [...(brain.route ?? []), ...(brain.detour ?? [])]) ring(route, node.x, node.z, WOODY_RADIUS);

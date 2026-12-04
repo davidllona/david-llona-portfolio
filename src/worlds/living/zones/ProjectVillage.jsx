@@ -121,6 +121,15 @@ const createShowcaseTop = () =>
   piece(box(SHOWCASE.width + 0.3, 0.07, 0.16), { color: WOOD.dark, position: [0, 1.97, 0.03] }),
  ]);
 
+const WALL_LAMP = { y: 1.9, side: 1.2, depth: 0.16 };
+
+// El farolillo se cuelga de la fachada del modelo, que no siempre llega al borde de su caja
+function onFacade(geometry, x, size) {
+ const ray = new THREE.Raycaster(new THREE.Vector3(x / size, WALL_LAMP.y / size, 1), new THREE.Vector3(0, 0, -1));
+ const [hit] = ray.intersectObject(new THREE.Mesh(geometry));
+ return (hit ? hit.point.z : 0.5) * size + WALL_LAMP.depth / 2;
+}
+
 PROJECT_CABINS.forEach((site) => preloadModel(site.model));
 preloadModel("pozo");
 const WELL_SIZE = 3.2;
@@ -130,6 +139,8 @@ function Project({ index, site, models }) {
  const { x, z, turn } = site;
  const house = useModel(site.model);
  const lamp = useRef(null);
+ const lampX = site.window.x > 0 ? -WALL_LAMP.side : WALL_LAMP.side;
+ const lampZ = useMemo(() => onFacade(house, lampX, site.size), [house, lampX, site.size]);
 
  const front = useMemo(() => cabinParts(site).at(0, 4), [site]);
  const click = useInteractable({ position: front, radius: 3.6, hint: `Ver «${project.name}»`, anywhere: true, action: () => openProject(index) });
@@ -144,8 +155,8 @@ function Project({ index, site, models }) {
  return (
   <group name={`casa de «${project.name}»`} userData={{ rests: 0 }} position={[x, 0, z - 1.6]} rotation-y={turn} {...click}>
    <mesh geometry={house} material={models.house} scale={site.size} castShadow receiveShadow />
-   <Glow power={0.55} forward={1.0} drop={0.4} position={[site.window.x > 0 ? -1.2 : 1.2, 1.9, site.size * 0.5 + 0.1]}>
-    <boxGeometry args={[0.16, 0.24, 0.16]} />
+   <Glow power={0.55} forward={1.0} drop={0.4} position={[lampX, WALL_LAMP.y, lampZ]}>
+    <boxGeometry args={[WALL_LAMP.depth, 0.24, WALL_LAMP.depth]} />
    </Glow>
 
    <group position={[site.window.x, 0, site.window.z]} rotation-y={site.window.turn}>

@@ -91,6 +91,8 @@ export function ground(x, z) {
  const k = smooth(1.5, -5, e), rim = 2.1 * Math.exp(-(((e + 3.2) / 2.6) ** 2));
  return plain(x, z) * (1 - k) + hills(x, z) * k + rim;
 }
+// Una base redonda se apoya en su punto más bajo: con el centro, en cuesta queda en el aire por un lado
+export const footing = (x, z, r) => Array.from({ length: 8 }, (_, i) => ground(x + Math.cos((i * Math.PI) / 4) * r, z + Math.sin((i * Math.PI) / 4) * r)).reduce((low, y) => Math.min(low, y), ground(x, z));
 function surface(x, z) {
  if (Math.hypot(x - PAD.x, z - PAD.z) < PAD.padRadius || Math.hypot(x - CORE.x, z - CORE.z) < CORE.r) return "stone";
  return "sand";

@@ -13,7 +13,7 @@ import { isSpeaking, say } from "../../experience/speech";
 import { emit, events, player, rig, ui, voyage, woody } from "../../experience/state";
 import { darkness, uniforms } from "../../experience/theme";
 import { lab } from "../../game/labQuest";
-import { ANTENNA, CORE, MACHINES, MACHINE_KINDS, MACHINE_LAMP, MACHINE_TIP, SLABS, SPAWN, TUBES, ground } from "./layout";
+import { ANTENNA, CORE, MACHINES, MACHINE_KINDS, MACHINE_LAMP, MACHINE_TIP, SLABS, SPAWN, TUBES, footing, ground } from "./layout";
 import { beam, flowing, powered, solid } from "./materials";
 import { ENERGY, createCore, createCoreLamp, createMachineBase, createPipe, createSlab, createStatusPost } from "./models";
 import { Signal } from "./Signal";
@@ -22,6 +22,7 @@ import { preloadLabModel, useLabModel } from "./useLabModel";
 const SEQUENCE = { lights: 0.9, beam: 1.5, panel: 2.7 };
 const FINALE = { wave: [0.4, 2.8], light: [0.8, 3.4], antenna: 2.9, done: 3.8, release: 5.6 };
 const WAVE_REACH = 30;
+const MACHINE_FOOT = 2.3;
 // Cada máquina aclara un poco el planeta; la luz completa queda para el final
 const litFor = (count) => (lab.flag("lit") ? 1 : count * 0.12);
 const STATUS_TINT = { published: new THREE.Color(0.86, 1.3, 0.22), building: new THREE.Color(1.42, 0.78, 0.1) };
@@ -44,7 +45,7 @@ function createPowers() {
 }
 
 export function LabScene() {
- const base = useMemo(() => ({ core: ground(CORE.x, CORE.z), ...Object.fromEntries(MACHINE_ORDER.map((id) => [id, ground(MACHINES[id].x, MACHINES[id].z)])) }), []);
+ const base = useMemo(() => ({ core: ground(CORE.x, CORE.z), ...Object.fromEntries(MACHINE_ORDER.map((id) => [id, footing(MACHINES[id].x, MACHINES[id].z, MACHINE_FOOT)])) }), []);
  const power = useMemo(() => ({ ...createPowers(), core: uniform(coreLevel(lab.count())), antenna: uniform(MACHINE_ORDER.every((id) => lab.isOn(id)) ? 1 : 0) }), []);
  const models = useMemo(
   () => ({

@@ -26,6 +26,10 @@ function createBodies() {
  }));
 }
 
+// En cuesta, la caja se apoya en su esquina más baja; con el centro, la de abajo quedaría en el aire
+const FOOTPRINT = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)]);
+const lowestUnder = (body) => FOOTPRINT.reduce((low, [dx, dz]) => Math.min(low, world.height(body.x + dx * body.r, body.z + dz * body.r)), world.height(body.x, body.z));
+
 const CHUNKS = 28;
 const BLASTS = 4;
 const FIRE = ["#fff1a8", "#ffb347", "#ff6b2c", "#ff3d2e", "#3b2a44"].map((c) => new THREE.Color(c));
@@ -297,7 +301,7 @@ export function Props() {
    const node = nodes.current.get(body.id);
    if (!node || body.gone > 0) continue;
    node.visible = true;
-   const ground = world.height(body.x, body.z);
+   const ground = lowestUnder(body);
    node.position.set(body.x, Math.max(ground, world.waterLevel - 0.3), body.z);
    node.rotation.y = body.turn;
    node.scale.setScalar(body.appear);

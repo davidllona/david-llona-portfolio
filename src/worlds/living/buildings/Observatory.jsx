@@ -25,6 +25,18 @@ function Armillary({ position }) {
      <meshLambertMaterial color={i === 1 ? BRASS[0] : BRASS[1]} flatShading />
     </mesh>
    ))}
+   <mesh position-y={-1.38} castShadow receiveShadow>
+    <cylinderGeometry args={[0.2, 0.26, 0.08, 8]} />
+    <meshLambertMaterial color={BRASS[0]} flatShading />
+   </mesh>
+   <mesh position-y={-0.93} castShadow>
+    <cylinderGeometry args={[0.035, 0.05, 0.86, 6]} />
+    <meshLambertMaterial color={BRASS[0]} flatShading />
+   </mesh>
+   <mesh position-y={-0.5} castShadow>
+    <cylinderGeometry args={[0.11, 0.03, 0.06, 8]} />
+    <meshLambertMaterial color={BRASS[1]} flatShading />
+   </mesh>
    <mesh>
     <icosahedronGeometry args={[0.11, 0]} />
     <meshLambertMaterial color="#5fb7e6" emissive="#2f7fd0" emissiveIntensity={0.5} flatShading />

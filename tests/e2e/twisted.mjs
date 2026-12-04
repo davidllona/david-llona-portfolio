@@ -79,11 +79,12 @@ const seats = await t.evaluate(() => {
     const e = m.elements;
     out.push({ name: o.name, gap: e[13] - world.height(e[12], e[14]) });
    }
-  } else out.push({ name: o.name, gap: o.position.y - world.height(o.position.x, o.position.z), y: o.position.y });
+  } else out.push({ name: o.name, gap: o.position.y - world.height(o.position.x, o.position.z), y: o.position.y, sink: o.userData.sink });
  });
  return out;
 });
-const off = seats.filter((one) => one.gap > 0.03 || one.gap < -0.25);
+// Un edificio en cuesta declara cuánto se hunde por el centro para que su zócalo toque también por el lado de abajo
+const off = seats.filter((one) => one.gap > 0.03 || one.gap < -(one.sink ?? 0.25) - 0.01);
 check(seats.length > 200 && off.length === 0, `${seats.length} objetos apoyados en el suelo: ninguno flota ni queda enterrado${off.length ? ` — ${off.slice(0, 4).map((one) => `${one.name} ${one.gap.toFixed(2)}`).join(", ")}` : ""}`);
 const level = (name) => seats.find((one) => one.name === name)?.y ?? NaN;
 check(Math.abs(level("torre") - LEVELS[3]) < 0.4 && Math.abs(level("observatorio") - LEVELS[2]) < 0.4 && Math.abs(level("casa-arbol") - LEVELS[2]) < 0.4 && Math.abs(level("casa-tronco") - LEVELS[1]) < 0.4 && Math.abs(level("casita")) < 0.4, `la torre está en lo más alto (${level("torre").toFixed(1)} m), observatorio y casa del árbol en sus picos (${level("observatorio").toFixed(1)} y ${level("casa-arbol").toFixed(1)} m), la casa sobre tronco en la primera terraza (${level("casa-tronco").toFixed(1)} m) y la casita abajo`);

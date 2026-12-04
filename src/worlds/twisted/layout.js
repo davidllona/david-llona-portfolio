@@ -165,6 +165,8 @@ export const ISLETS = (() => {
 export function ground(x, z) {
  return Math.max(island(x, z), cragHeight(x, z));
 }
+// Los que están en cuesta se hunden más, para que el zócalo no quede en el aire por el lado de abajo
+export const siteFloor = (site) => ground(site.x, site.z) - (site.sink ?? 0.05);
 function island(x, z) {
  const edge = islandEdge(x, z);
  if (edge < -1.2) return SEA_BED;
@@ -234,7 +236,7 @@ export const SPAWN = { x: 0, z: 7.5 };
 export const PAD = { x: 0, z: 0, padRadius: 4.6, color: "#6a6588" };
 export const BUILDINGS = {
  torre: { own: true, painted: true, x: 0, z: -36, turn: 0, size: 4.1, solid: [3.9, 5.0] },
- observatorio: { model: "observatorio", from: "living", painted: true, x: -17.4, z: -27.4, turn: 0.5, size: 6.2, solid: 3.2, solidAt: [-0.35, -0.4] },
+ observatorio: { model: "observatorio", from: "living", painted: true, x: -17.4, z: -27.4, turn: 0.5, size: 6.2, sink: 0.36, solid: 3.2, solidAt: [-0.35, -0.4] },
  "casa-arbol": { model: "casa-arbol", from: "living", saturation: 0.3, x: 17.2, z: -27.8, turn: -0.4, size: 7.6, solid: 2.0 },
  "casa-tronco": { model: "casa-tronco", saturation: 0.25, x: 16, z: -21.2, turn: -0.5, size: 9, solid: 3.0 },
  casita: { model: "casita", painted: true, x: -17.6, z: -9.2, turn: 0.35, size: 5.2, solid: [4.8, 5] },
@@ -375,7 +377,7 @@ export const TREES = [
  { x: 19.6, z: -8.4, kind: 2, scale: 0.9, turn: 1.4 },
  { x: 8.2, z: -24.4, kind: 0, scale: 0.84, turn: 3.2 },
  { x: -20.4, z: -24.2, kind: 2, scale: 0.7, turn: 1.2 },
- { x: -3.4, z: -37.2, kind: 0, scale: 0.72, turn: 4.4 },
+ { x: -2.7, z: -36.6, kind: 0, scale: 0.72, turn: 4.4 },
 ];
 export const LAMPS = [
  { x: -3.0, z: -6.2, turn: 0.4 },

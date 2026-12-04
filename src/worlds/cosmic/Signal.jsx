@@ -6,15 +6,16 @@ import { terminalCard } from "../../content/contact";
 import { CONTACT_ICONS } from "../../experience/contactIcons";
 import { useInteractable } from "../../experience/interact";
 import { emit, ui } from "../../experience/state";
-import { ANTENNA, TERMINALS, ground } from "./layout";
+import { ANTENNA, TERMINALS, footing } from "./layout";
 import { powered } from "./materials";
 import { ENERGY, TERMINAL_SCREEN, createTerminal } from "./models";
 
 const RISE = 2.6;
+const TERMINAL_FOOT = 0.6;
 const WAVE = 4.5;
 
 function Terminal({ spot, geometry, material }) {
- const y = ground(spot.x, spot.z);
+ const y = footing(spot.x, spot.z, TERMINAL_FOOT);
  const texture = useMemo(() => CONTACT_ICONS[spot.id](), [spot.id]);
  useEffect(() => () => texture.dispose(), [texture]);
  useInteractable({

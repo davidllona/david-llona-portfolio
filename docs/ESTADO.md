@@ -1,6 +1,6 @@
 # Estado del universo de tres planetas
 
-Actualizado: 2 de diciembre de 2026 · rama `estacion-espacial`.
+Actualizado: 4 de diciembre de 2026 · rama `estacion-espacial`.
 
 Encargo completo: `Porfolio_3D_David_Llona/01_PROMPTS/03_CLAUDE_CODE_PORFOLIO_3D_COMPLETO.txt` (carpeta fuera de git). Texto íntegro del objetivo 16: `docs/OBJETIVO-16.md`.
 **Objetivo 29 — varios cambios (pantalla de entrada y mundo 1)** (`docs/OBJETIVO-29.md`): **hecho** (30-11 y 1-12-2026), los doce puntos. Pendiente de que David lo revise. Ver «Objetivo 29» abajo.
@@ -23,7 +23,44 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 ## Encargo por bloques A–G (2-12-2026)
 
-Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026), parado hasta que David lo revise.** D–G sin empezar.
+Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** D–G sin empezar.
+
+- **C6, revisión «arreglos y secretos rehechos»** (4-12-2026; capturas en `capturas/45-c6c/`, ancho y móvil):
+  - *Pozo*: sigue recto desde el C6. Se conserva el cambio de David que no estaba en un commit (`WELL` en el centro de la plaza y sus sólidos).
+  - *Piedras y adornos en el aire*: `apoyo.mjs` ahora mira toda la base de cada objeto, es decir, los puntos que quedan a 3 cm de su parte más baja, y no solo el punto más bajo. Antes, una roca de base plana en una cuesta tocaba por arriba y pasaba la prueba aunque flotara por abajo. Lo que encontró y ya está corregido:
+    - Mundo 1:
+      - 16 rocas en cuesta, hasta 25 cm (`footing` en `toRock`) y los tréboles.
+      - Las estrellas de mar, de adorno y varadas, que ahora siguen la pendiente de la arena (`lieOnSand`).
+      - Cajas y barriles, que se apoyan en su punto más bajo (`Props.jsx`).
+      - Los farolillos de pared de las casas de proyecto colgaban hasta 1 m por delante de la fachada. Ahora se cuelgan de la fachada del modelo con un rayo (`onFacade`).
+      - La esfera armilar del observatorio flotaba a 1 m y ahora tiene un pie de latón.
+    - Mundo 2:
+      - Un árbol rizado estaba al borde del cortado junto a la torre; se ha movido 1 m a suelo llano.
+      - El observatorio está en cuesta y se hunde 36 cm (`sink` y `siteFloor`; `twisted.mjs` lo acepta).
+    - Mundo 3: las terminales y las máquinas se apoyan en su punto más bajo (`footing`).
+    - Los tres mundos pasan, y los sólidos están horneados de nuevo.
+  - *Woody en farolas, postes y carteles* (`WoodyBrain.js`):
+    - En la plaza se le veía «encima» de la farola porque se sentaba justo detrás de ella, en la línea de la cámara. Ahora no elige un sitio que una farola, un poste o una casa le tape desde la cámara.
+    - En el sitio elegido tiene que caberle el cuerpo entero orientado hacia donde mira (hocico, cola y costados), con margen para girar.
+    - Si no hay sitio así, se relaja primero la vista y después el cuerpo, y la búsqueda llega hasta 4,6 m. Solo se queda en un sitio ocupado si no hay ninguno libre.
+    - Junto al cartel del staging se metía en la valla y trotaba en el sitio. Ahora cuenta como atasco no avanzar en 0,4 s, y las puntas se apartan antes de medir la velocidad.
+    - Las puntas que se apartan son 15 (se añaden la coronilla y el cráneo) y se giran con el giro que va a dar el cuerpo. Parado, solo gira si el hocico le queda libre.
+    - Se recoloca siempre que se queda quieto encajado o en un sitio que no está libre.
+    - `?debug=colisiones` pinta además la silueta del cuerpo y sus sitios de espera y de descanso.
+  - *`woody-farolas.mjs`*:
+    - Mide los vértices reales de la malla animada y, si toca algo, dice qué parte del cuerpo y con qué choca. Además saca una captura con `?debug=colisiones`.
+    - Prueba 36 obstáculos del mundo 1, 22 del mundo 2 y las 3 terminales del mundo 3. En cada uno, Woody sentado, tumbado, esperando y siguiendo.
+    - Comprueba también los 21, 34 y 13 sitios de las rutas de guía. Todo bien.
+  - *Límite conocido*: el puente rojo del jardín deja 1,46 m entre barandillas y Woody mide 1,5 m. Si da la vuelta encima del puente mientras anda, el hocico roza la barandilla 12 cm. La prueba lo da como aviso. Para quitarlo hay que ensanchar el puente: decide David.
+  - *Pruebas*:
+    - En verde:
+      - `secretos-c6` ancho y móvil, entera; la parte `colliders` saca a Woody con `?debug=colisiones` junto a cada tipo de farola, poste y cartel de los tres mundos, y `stones`, los sitios corregidos a ras de suelo.
+      - `woody-farolas` en los tres mundos, `apoyo` en los tres, `collisions` del mundo 1 y del mundo 3 (0 puntos), `woody`, `caricia`, `progress`, `garden` y `cosmic`.
+      - Build y ESLint (3 avisos que ya estaban).
+    - Fallos que ya estaban (se comprobó apartando estos cambios):
+      - `collisions` en el mundo 2: 11 puntos del astronauta y 15 de Woody, antes 25.
+      - `twisted.mjs`: la luna y la cuenta de setas y calabazas.
+  - *Gramola*: en `assets-externos` no hay ninguna con licencia. La de `folio-2025-main` es parte del portfolio de otra persona y no se usa. Sigue la low poly hecha con el kit del proyecto. Si se quiere un modelo, hay que buscarlo en Envato.
 
 - **C6 — Arreglos y dos secretos rehechos** (prueba `tests/e2e/secretos-c6.mjs ancho|movil [well|stones|colliders|shore|bench|tale|silentTale|garden|hints]`, capturas en `capturas/43-c6/` y `capturas/44-c6b/`):
   - *Pozo torcido*: no estaba inclinado, sino girado 28,4° desde su vacío raíz, y con el centro puesto en la caja con la manivela, así que el aro no caía en su sitio. `buildings.py` tiene ahora `UPRIGHT`, que deshace el giro de la pieza de referencia (pozo, cofre inclinado 14,7° y 8,1°, cada estrella y cada concha), y `PIVOT`, que centra el pozo en el aro de piedra. Al revisar el resto: la torre del faro estaba inclinada 1,7° y se ha enderezado sola, sin el islote. En las casas no hay giros de raíz; sus piezas inclinadas son tejados y adornos hechos así a propósito. Las estrellas ya vienen tumbadas, así que `Sea.jsx` solo tumba las conchas.

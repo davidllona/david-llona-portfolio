@@ -118,9 +118,23 @@ function Boat({ material }) {
  );
 }
 
+const UP = new THREE.Vector3(0, 1, 0);
+
+// Lo que se tumba en la arena sigue la pendiente de la playa; plano, flotaría por el lado de abajo
+function lieOnSand(x, z) {
+ const e = 0.3;
+ const normal = new THREE.Vector3(groundHeight(x - e, z) - groundHeight(x + e, z), 2 * e, groundHeight(x, z - e) - groundHeight(x, z + e)).normalize();
+ return new THREE.Quaternion().setFromUnitVectors(UP, normal);
+}
+
 function Decor({ item, material }) {
  const geometry = useLying(`sea/${item.model}`);
- return <mesh name="estrella de mar" geometry={geometry} material={material} position={[item.x, groundHeight(item.x, item.z) - 0.02, item.z]} rotation-y={item.turn} scale={item.scale} receiveShadow />;
+ const tilt = useMemo(() => lieOnSand(item.x, item.z), [item]);
+ return (
+  <group position={[item.x, groundHeight(item.x, item.z) - 0.02, item.z]} quaternion={tilt}>
+   <mesh name="estrella de mar" geometry={geometry} material={material} rotation-y={item.turn} scale={item.scale} receiveShadow />
+  </group>
+ );
 }
 
 const STAR = { hop: 1.1, reach: 2.4 };
@@ -129,7 +143,9 @@ const STAR = { hop: 1.1, reach: 2.4 };
 function StrandedStar({ index, spot, material }) {
  const geometry = useLying(index === 1 ? "sea/estrella-2" : "sea/estrella-1");
  const star = useRef(null);
+ const body = useRef(null);
  const ground = groundHeight(spot.x, spot.z);
+ const tilt = useMemo(() => lieOnSand(spot.x, spot.z), [spot]);
  const seaward = Math.atan2(spot.z, spot.x);
  const touch = () => {
   walk.found.add(index);
@@ -145,9 +161,13 @@ function StrandedStar({ index, spot, material }) {
   if (t < 0) return;
   const k = smooth(t);
   star.current.position.set(spot.x + Math.cos(seaward) * STAR.reach * k, ground - 0.02 + Math.sin(Math.PI * Math.min(1, t)) * 0.8 - k * 0.4, spot.z + Math.sin(seaward) * STAR.reach * k);
-  star.current.rotation.y = spot.turn + k * 4;
+  body.current.rotation.y = spot.turn + k * 4;
  });
- return <mesh ref={star} name="estrella de mar varada" geometry={geometry} material={material} position={[spot.x, ground - 0.02, spot.z]} rotation-y={spot.turn} scale={spot.scale} castShadow receiveShadow {...click} />;
+ return (
+  <group ref={star} position={[spot.x, ground - 0.02, spot.z]} quaternion={tilt}>
+   <mesh ref={body} name="estrella de mar varada" geometry={geometry} material={material} rotation-y={spot.turn} scale={spot.scale} castShadow receiveShadow {...click} />
+  </group>
+ );
 }
 
 const GLINTS = Array.from({ length: 7 }, (_, i) => ({ x: Math.cos(i * 2.4) * 0.22, z: Math.sin(i * 2.4) * 0.18, rise: 0.5 + (i % 3) * 0.2, delay: i * 0.08 }));

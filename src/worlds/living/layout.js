@@ -188,7 +188,7 @@ export const COLORS = {
 export const SPAWN = { x: 0, z: 7.5 };
 export const PAD = { x: 0, z: 0, padRadius: 4.6, color: "#8f8c99" };
 export const PLAZA = { x: -24.5, z: -1.6, r: 5.5 };
-export const WELL = { x: -24.5, z: -3.5 };
+export const WELL = { x: PLAZA.x, z: PLAZA.z };
 export const PROJECT_CABINS = [
  { x: -14.2, z: -5.6, turn: -0.34, model: "casa-campo", size: 5.6, window: { x: 2.9, z: 3.2, turn: -0.3 } },
  { x: -20.6, z: -10.4, turn: -0.1, model: "casa-bosque", size: 5.2, window: { x: 2.8, z: 3.1, turn: -0.35 } },

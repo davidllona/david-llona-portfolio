@@ -85,7 +85,18 @@ export function Plants() {
    const kind = surface(r.x, r.z);
    return { ...r, mossy: !["bed", "wetsand", "sand"].includes(kind) };
   });
-  const footing = (x, z, reach) => Math.min(...[[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dz]) => groundHeight(x + dx * reach, z + dz * reach)));
+  // La base de la roca es plana y llega hasta su borde: en una cuesta, el punto más bajo del terreno bajo ella está en el borde
+  const footing = (r, rx, rz) => {
+   let low = groundHeight(r.x, r.z);
+   const cos = Math.cos(r.turn), sin = Math.sin(r.turn);
+   for (let i = 0; i < 12; i++) {
+    for (const k of [0.5, 1]) {
+     const lx = Math.cos((i / 12) * Math.PI * 2) * rx * k, lz = Math.sin((i / 12) * Math.PI * 2) * rz * k;
+     low = Math.min(low, groundHeight(r.x + lx * cos + lz * sin, r.z - lx * sin + lz * cos));
+    }
+   }
+   return low;
+  };
   // Para que asomen del agua, las rocas de la orilla se suben; si así quedan en el aire, se estiran hacia abajo hasta el fondo
   const toRock = (geometry) => (r) => {
    geometry.computeBoundingBox();
@@ -93,7 +104,7 @@ export function Plants() {
    const wide = r.size * (0.9 + ((r.seed * 29) % 1) * 0.25);
    let tall = r.size * (r.tall ?? 1);
    let y = groundHeight(r.x, r.z) < WATER_LEVEL ? Math.max(r.y - (r.sink ?? 0.06) * r.size, WATER_LEVEL + 0.07 - 0.44 * r.size) : r.y - (r.sink ?? 0.06) * r.size;
-   const floor = footing(r.x, r.z, 0.35 * r.size) - 0.03;
+   const floor = footing(r, Math.max(-min.x, max.x) * wide, Math.max(-min.z, max.z) * r.size) - 0.03;
    if (y + min.y * tall > floor) {
     const top = y + max.y * tall;
     tall = Math.max(tall, (top - floor) / (max.y - min.y));
@@ -104,7 +115,7 @@ export function Plants() {
   return {
    tufts,
    flowers,
-   clover: SCATTER.clover.map((c) => plant(c, 0.9 + c.seed * 0.7)),
+   clover: SCATTER.clover.map((c) => plant(c, 0.9 + c.seed * 0.7, -0.03)),
    ferns: split(SCATTER.ferns, models.ferns).map((list) => list.map((f) => plant(f, 0.75 + f.seed * 0.7))),
    bushes: split(SCATTER.bushes, BUSH_LEAF).map((list) => list.map((b) => ({ ...plant(b, [b.scale * (0.7 + ((b.seed * 53) % 1) * 0.3), b.scale * (0.75 + ((b.seed * 31) % 1) * 0.4), b.scale * (0.7 + ((b.seed * 17) % 1) * 0.3)], -0.04), color: pick(GRASS_TINTS, (b.seed * 13) % 1) }))),
    shrubs: models.shrubs.map((_, tone) => SCATTER.shrubs.filter((s) => s.tone === tone).map((s) => ({ ...plant(s, [s.scale * (0.9 + ((s.seed * 53) % 1) * 0.25), s.scale * (0.85 + ((s.seed * 31) % 1) * 0.3), s.scale * (0.9 + ((s.seed * 17) % 1) * 0.25)], -0.03), color: pick(GRASS_TINTS, (s.seed * 13) % 1) }))),

@@ -5,7 +5,7 @@ import path from "node:path";
 import { open, check, wait } from "./common.mjs";
 import { TANABATA_TALE } from "../../src/content/garden.js";
 import { SECRET_HINTS } from "../../src/content/woody.js";
-import { GARDEN, PROJECT_CABINS, PLAZA, SCATTER, SEA, SIGNPOSTS, WELL, cabinParts } from "../../src/worlds/living/layout.js";
+import { GARDEN, PROJECT_CABINS, SEA, WELL, cabinParts } from "../../src/worlds/living/layout.js";
 
 const VIEWS = {
  ancho: { viewport: { width: 1920, height: 800 } },
@@ -35,7 +35,6 @@ const use = async (t) => {
 const unlocked = (t, id) => t.evaluate((id) => Boolean(JSON.parse(localStorage.getItem("planeta-logros") ?? "{}").unlocked?.[id]), id);
 const focus = (t, at, { distance = 0.5, tilt = 0.3, lift = 1, yaw = 0 } = {}) => t.evaluate((at, distance, tilt, lift, yaw) => Object.assign(window.__world.rig, { focus: { x: at.x, y: at.y ?? 0.5, z: at.z }, distance, tilt, lift, yaw }), at, distance, tilt, lift, yaw);
 const release = (t) => t.evaluate(() => (window.__world.rig.focus = null));
-const near = (list, spot) => list.reduce((best, one) => (Math.hypot(one.x - spot.x, one.z - spot.z) < Math.hypot(best.x - spot.x, best.z - spot.z) ? one : best));
 
 async function well() {
  const t = await start();
@@ -47,42 +46,52 @@ async function well() {
  await t.done();
 }
 
+// A ras de suelo, donde había algo en el aire: rocas en cuesta, la esfera armilar junto al río, estrellas de mar y cajas
+const GROUNDED = [
+ ["rocas-en-cuesta", { x: -3.4, z: -35.2 }, 2.5, 0.6],
+ ["rocas-del-rio-y-esfera", { x: 13.9, z: -25.8 }, 0.4, 0.3],
+ ["estrella-de-mar", { x: 35.1, z: 29.4 }, 2.2, 0.3],
+ ["caja", { x: -23.3, z: -13.5 }, -0.6, 0.3],
+];
 async function stones() {
  const t = await start();
- await t.put(-19.4, -38.5, { withWoody: false, settle: 1500 });
- await focus(t, { x: -19.4, y: 0, z: -41.2 }, { distance: view.mobile ? 0.6 : 0.45, tilt: 0.25 });
- await wait(2500);
- await shot(t, "piedras-orilla");
- await t.put(12.8, 41, { withWoody: false, settle: 1500 });
- await focus(t, { x: 12.8, y: 0, z: 43.5 }, { distance: view.mobile ? 0.6 : 0.45, tilt: 0.25, yaw: Math.PI });
- await wait(2500);
- await shot(t, "piedras-playa");
+ for (const [what, at, yaw, distance] of GROUNDED) {
+  await t.put(at.x + Math.sin(yaw) * 4, at.z + Math.cos(yaw) * 4, { withWoody: false, settle: 1200 });
+  const y = await t.evaluate((at) => window.__world.world().height(at.x, at.z), at);
+  await focus(t, { ...at, y: y + 0.3 }, { distance: view.mobile ? distance * 1.4 : distance, tilt: 0.12, yaw });
+  await wait(2500);
+  await shot(t, `apoyo-${what}`);
+ }
+ await release(t);
  await t.done();
 }
 
-// Woody esperando junto a cada tipo de farola, poste y cartel, con los colisionadores pintados
+// Woody esperando junto a cada tipo de farola, poste y cartel de los tres mundos, con los colisionadores pintados
+const KINDS = {
+ living: ["farola", "farola de la plaza", "poste de PROYECTOS", "poste de contacto", "cartel del concurso de triples", "tablón de triples", "farol japonés"],
+ twisted: ["farola doblada", "farolillo", "farolillo de papel", "baliza", "farol del invernadero"],
+ cosmic: ["terminal de GitHub"],
+};
 async function colliders() {
- const living = [
-  ["farola", near(SCATTER.lanterns, { x: -12, z: -3 })],
-  ["farola-plaza", { x: PLAZA.x + PLAZA.r + 0.9, z: 2.2 }],
-  ["poste", { x: SIGNPOSTS[0].x, z: SIGNPOSTS[0].z }],
-  ["cartel-staging", cabinParts(PROJECT_CABINS[1]).stand],
-  ["farol-japones", { x: GARDEN.lamps[0][0], z: GARDEN.lamps[0][1] }],
- ];
- for (const [world, list] of [["living", living], ["twisted", null]]) {
+ for (const [world, kinds] of Object.entries(KINDS)) {
   const t = await start({ query: `?debug=colisiones${world === "living" ? "" : `&world=${world}`}` });
-  const spots = list ?? (await t.evaluate(() => {
+  const spots = await t.evaluate((kinds) => {
    const w = window.__world, out = {};
    for (const one of w.probe.meshes()) {
-    const label = one.label.split("/").pop();
-    if (!/^(farola doblada|farolillo|baliza)$/.test(label) || out[label]) continue;
-    const mesh = w.scene.getObjectById(one.id), m = new mesh.matrixWorld.constructor(), p = new mesh.position.constructor();
-    if (mesh.isInstancedMesh) mesh.getMatrixAt(0, m);
-    p.setFromMatrixPosition(mesh.isInstancedMesh ? m.premultiply(mesh.matrixWorld) : mesh.matrixWorld);
-    out[label] = { x: p.x, z: p.z };
+    const kind = kinds.find((k) => one.label === k || one.label.startsWith(`${k}/`) || one.label.endsWith(`/${k}`));
+    if (!kind || out[kind]) continue;
+    const mesh = w.scene.getObjectById(one.id);
+    if (mesh.isInstancedMesh) {
+     const m = new mesh.matrixWorld.constructor(), p = new mesh.position.constructor();
+     mesh.getMatrixAt(0, m);
+     p.setFromMatrixPosition(m.premultiply(mesh.matrixWorld));
+     out[kind] = { x: p.x, z: p.z };
+    } else out[kind] = { x: (one.box[0] + one.box[3]) / 2, z: (one.box[2] + one.box[5]) / 2 };
    }
-   return Object.entries(out).map(([label, spot]) => [label.replace(/ /g, "-"), spot]);
-  }));
+   return kinds.filter((kind) => out[kind]).map((kind) => [kind, out[kind]]);
+  }, kinds);
+  if (world === "living") spots.splice(3, 0, ["cartel de proyecto", cabinParts(PROJECT_CABINS[1]).stand]);
+  check(spots.length === kinds.length + (world === "living" ? 1 : 0), `${world}: están todos los tipos de farola, poste y cartel (${spots.map(([kind]) => kind).join(", ")})`);
   for (const [kind, spot] of spots) {
    await t.evaluate((spot) => {
     const w = window.__world, world = w.world(), away = Math.atan2(world.spawn.z - spot.z, world.spawn.x - spot.x);
@@ -90,10 +99,11 @@ async function colliders() {
     w.player.position.set(px, world.height(px, pz), pz);
     w.woody.position.set(spot.x + Math.cos(away) * 0.6, world.height(spot.x, spot.z), spot.z + Math.sin(away) * 0.6);
     w.woody.post = { x: spot.x, z: spot.z, look: { x: px, y: 0, z: pz } };
+    Object.assign(w.woodyBrain, { velocity: { x: 0, z: 0 }, posture: "stand", rest: 0, postFor: null, restSpot: null, detour: null, trail: [] });
    }, spot);
    await focus(t, { x: spot.x, y: 0.6, z: spot.z }, { distance: view.mobile ? 0.75 : 0.6, tilt: 0.5 });
    await wait(4500);
-   await shot(t, `colisiones-${kind}`);
+   await shot(t, `colisiones-${world}-${kind.replace(/[ /]/g, "-")}`);
    await t.evaluate(() => (window.__world.woody.post = null));
   }
   await release(t);

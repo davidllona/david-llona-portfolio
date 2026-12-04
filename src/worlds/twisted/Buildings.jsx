@@ -18,7 +18,7 @@ import { clockwork, GEAR_IN, SPIN_AT } from "./clockwork";
 import { Smoke } from "./Details";
 import { quest } from "../../game/moonQuest";
 import { Greenhouse } from "./Greenhouse";
-import { BUILDINGS, HOUSE, QUEST_STOPS, STORY_DOOR, ground } from "./layout";
+import { BUILDINGS, HOUSE, QUEST_STOPS, STORY_DOOR, ground, siteFloor } from "./layout";
 import { glass, moonlit, pool, solid } from "./materials";
 import { STONE, WARM, createGear } from "./models";
 import { TOWER, createTower } from "./tower";
@@ -68,7 +68,7 @@ function useConverted(site) {
 function Building({ name, site, material, children }) {
  const geometry = useConverted(site);
  return (
-  <group name={name} userData={{ rests: 0 }} position={[site.x, ground(site.x, site.z) - 0.05, site.z]} rotation-y={site.turn}>
+  <group name={name} userData={{ rests: 0, sink: site.sink }} position={[site.x, siteFloor(site), site.z]} rotation-y={site.turn}>
    <mesh geometry={geometry} material={material} scale={site.size} castShadow receiveShadow />
    {children}
   </group>
@@ -101,7 +101,7 @@ function Tower({ site }) {
  const cog = useMemo(() => createGear(9), []);
  const pinion = useMemo(() => createGear(7), []);
  const wheels = useRef([]);
- const y = ground(site.x, site.z) - 0.05;
+ const y = siteFloor(site);
  const placed = useMemo(() => {
   const lean = new THREE.Euler(...LEAN), up = new THREE.Vector3(0, 1, 0);
   const toWorld = (at) => new THREE.Vector3(...at).applyEuler(lean).applyAxisAngle(up, site.turn).add(new THREE.Vector3(site.x, y, site.z)).toArray();
@@ -231,7 +231,7 @@ function ObservatoryWindow({ site, material }) {
   };
  }, []);
  const lit = useMemo(() => glass(WARM), []);
- const base = ground(site.x, site.z) - 0.05;
+ const base = siteFloor(site);
  const halo = useMemo(() => {
   const { yaw, y, r } = OBS_WINDOW, turn = site.turn + yaw;
   return [[site.x + Math.sin(turn) * (r + 0.3), base + y, site.z + Math.cos(turn) * (r + 0.3)]];
@@ -261,7 +261,7 @@ function chimneyTop(site) {
  const [cx, base, cz] = CASITA_CHIMNEY.map((v) => v * site.size);
  const tall = site.size * 0.42;
  const x = site.x + cx * Math.cos(site.turn) + cz * Math.sin(site.turn), z = site.z - cx * Math.sin(site.turn) + cz * Math.cos(site.turn);
- return [x, ground(site.x, site.z) - 0.05 + base + tall + 0.1, z];
+ return [x, siteFloor(site) + base + tall + 0.1, z];
 }
 function Chimney({ site, material }) {
  const model = useMemo(() => {
