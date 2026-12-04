@@ -146,7 +146,7 @@ await wait(3600);
 w = await t.woody();
 p = await t.pos();
 check(w.mode === "guide" && w.waiting && Math.hypot(w.x - p.x, w.z - p.z) > 3, `va delante y, si no le sigues, te espera a ${Math.hypot(w.x - p.x, w.z - p.z).toFixed(1)} m`);
-check(/GuideWait/.test(await dog()) && (await t.speech()) === GUIDE.waiting, `mirando atrás: ${await dog()}, "${await t.speech()}"`);
+check(/TailWag_Happy/.test(await dog()) && (await t.speech()) === GUIDE.waiting, `esperando mueve la cola y te mira: ${await dog()}, "${await t.speech()}"`);
 await t.shot("guia-1-espera");
 let frame = 2;
 const arrived = await t.followWoody({ each: async (i) => i % 12 === 6 && (await t.shot(`guia-${frame++}`)) });

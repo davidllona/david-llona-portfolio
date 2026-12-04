@@ -4,7 +4,7 @@ import { randomFrom } from "../kit/geometry";
 
 export const BLUESTONE = { dark: "#5f6a7a", mid: "#8793a3", light: "#aab5c3", edge: "#c3ccd8" };
 export const WET_STONE = { dark: "#454d5a", mid: "#626c7a", light: "#7f8a98", edge: "#97a2b0" };
-const MOSS = ["#3f562d", "#7b9252"].map((color) => new THREE.Color(color));
+const MOSS = { top: ["#5d7a3a", "#6c8a43", "#7b9752"].map((color) => new THREE.Color(color)), lip: new THREE.Color("#4a6430"), thick: 0.05, drop: 0.13 };
 
 const SHAPES = {
  chunk: { x: 0.9, z: 0.74, top: 0.86, taper: 0.8 },
@@ -15,6 +15,55 @@ const SHAPES = {
 export const ROCK_SHAPES = Object.keys(SHAPES);
 
 const hex = (value) => new THREE.Color(value);
+
+// Musgo como capa propia: un cojín facetado sobre la coronación, con una esquina calva y un fleco que cae por los lados
+function addMoss(place, normal, shape, random, positions, colors) {
+ const key = (v) => `${v.x.toFixed(4)},${v.y.toFixed(4)},${v.z.toFixed(4)}`;
+ const bald = random() * Math.PI * 2, baldReach = shape.x * (0.2 + random() * 0.3);
+ const tops = [];
+ for (let i = 0; i < place.count; i += 3) {
+  if (normal.getY(i) < 0.55) continue;
+  const tri = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(place, i + k));
+  const cx = (tri[0].x + tri[1].x + tri[2].x) / 3, cz = (tri[0].z + tri[1].z + tri[2].z) / 3;
+  if (cx * Math.cos(bald) + cz * Math.sin(bald) > baldReach) continue;
+  tops.push({ tri, n: new THREE.Vector3(normal.getX(i), normal.getY(i), normal.getZ(i)) });
+ }
+ const lifts = new Map();
+ for (const { tri, n } of tops) for (const v of tri) lifts.set(key(v), (lifts.get(key(v)) ?? new THREE.Vector3()).add(n));
+ const lifted = (v) => v.clone().addScaledVector(lifts.get(key(v)).clone().normalize(), MOSS.thick);
+ const drops = new Map();
+ const dropped = (v) => {
+  if (!drops.has(key(v))) {
+   const out = new THREE.Vector3(v.x, 0, v.z).normalize();
+   const fall = MOSS.drop * (0.45 + random() * 1.1);
+   drops.set(key(v), lifted(v).add(new THREE.Vector3(0, -fall, 0)).addScaledVector(out, 0.03 + fall * (1 - shape.taper) * 0.9));
+  }
+  return drops.get(key(v));
+ };
+ const face = (a, b, c, color) => {
+  for (const v of [a, b, c]) {
+   positions.push(v.x, v.y, v.z);
+   colors.push(color.r, color.g, color.b);
+  }
+ };
+ const edges = new Map();
+ for (const { tri } of tops) {
+  face(lifted(tri[0]), lifted(tri[1]), lifted(tri[2]), MOSS.top[Math.floor(random() * MOSS.top.length)]);
+  for (let k = 0; k < 3; k++) {
+   const a = tri[k], b = tri[(k + 1) % 3], id = [key(a), key(b)].sort().join("|");
+   edges.set(id, edges.has(id) ? null : [a, b]);
+  }
+ }
+ const normalOf = new THREE.Vector3(), side = new THREE.Vector3();
+ for (const rim of edges.values()) {
+  if (!rim) continue;
+  let [a, b] = rim;
+  normalOf.subVectors(lifted(b), lifted(a)).cross(side.subVectors(dropped(b), lifted(b)));
+  if (normalOf.dot(side.set(a.x + b.x, 0, a.z + b.z)) < 0) [a, b] = [b, a];
+  face(lifted(a), lifted(b), dropped(b), MOSS.lip);
+  face(lifted(a), dropped(b), dropped(a), MOSS.lip);
+ }
+}
 
 export function createBlock(seed, { shape = "chunk", moss = 1, stone = BLUESTONE, position, rotation, scale } = {}) {
  const random = randomFrom(seed);
@@ -38,54 +87,24 @@ export function createBlock(seed, { shape = "chunk", moss = 1, stone = BLUESTONE
  const place = hull.attributes.position, normal = hull.attributes.normal;
  const positions = [], colors = [];
  const dark = hex(stone.dark), mid = hex(stone.mid), light = hex(stone.light), edge = hex(stone.edge);
- const tone = new THREE.Color(), green = new THREE.Color();
- const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
- const ab = new THREE.Vector3(), ac = new THREE.Vector3(), point = new THREE.Vector3();
- const phase = random() * Math.PI * 2;
+ const tone = new THREE.Color(), point = new THREE.Vector3();
  const clamp = THREE.MathUtils.clamp;
- const smooth = THREE.MathUtils.smoothstep;
  for (let i = 0; i < place.count; i += 3) {
   const nx = normal.getX(i), ny = normal.getY(i), nz = normal.getZ(i);
   const broad = Math.max(Math.abs(nx), Math.abs(ny), Math.abs(nz)) > 0.9;
   const vary = 0.94 + random() * 0.12;
-  a.fromBufferAttribute(place, i);
-  b.fromBufferAttribute(place, i + 1);
-  c.fromBufferAttribute(place, i + 2);
-  ab.subVectors(b, a);
-  ac.subVectors(c, a);
-  const upper = moss > 0 && ny > -0.3 && Math.max(a.y, b.y, c.y) > s.top * 0.45;
-  const divisions = upper ? clamp(Math.ceil(Math.max(ab.length(), ac.length(), b.distanceTo(c)) / 0.38), 1, 5) : 1;
-  const vertex = (u, v) => {
-   const { x, y, z } = point.copy(a).addScaledVector(ab, u / divisions).addScaledVector(ac, v / divisions);
+  for (let k = 0; k < 3; k++) {
+   const { x, y, z } = point.fromBufferAttribute(place, i + k);
    const up = clamp((y - bottom) / (s.top - bottom), 0, 1);
    if (ny > 0.72) tone.copy(light).lerp(edge, 0.35);
    else if (!broad && ny > -0.2) tone.copy(light).lerp(edge, 0.3 + up * 0.5);
    else tone.copy(dark).lerp(mid, up * 0.9 + 0.1);
-   if (upper) {
-    const islands = Math.sin(x * 7.7 + z * 4.3 + phase) * Math.cos(z * 6.6 - y * 1.8 + phase);
-    const grain = Math.sin(z * 16.7 - x * 11.6 + y * 9.1 + phase);
-    const growth = islands * 0.52 + grain * 0.16 + smooth(ny, -0.25, 0.75) * 0.27;
-    const cover = smooth(growth, 0.1, 0.4) * smooth(up, 0.64, 0.88) * Math.min(moss, 1);
-    green.copy(MOSS[0]).lerp(MOSS[1], 0.49 + grain * 0.17);
-    tone.lerp(green, cover * 0.88);
-   }
    tone.multiplyScalar(vary);
    positions.push(x, y, z);
    colors.push(tone.r, tone.g, tone.b);
-  };
-  for (let u = 0; u < divisions; u++) {
-   for (let v = 0; v < divisions - u; v++) {
-    vertex(u, v);
-    vertex(u + 1, v);
-    vertex(u, v + 1);
-    if (u + v + 1 < divisions) {
-     vertex(u + 1, v);
-     vertex(u + 1, v + 1);
-     vertex(u, v + 1);
-    }
-   }
   }
  }
+ if (moss > 0) addMoss(place, normal, s, random, positions, colors);
  hull.dispose();
  const whole = new THREE.BufferGeometry();
  whole.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));

@@ -37,5 +37,5 @@ export function createModelMaterial({ seeThrough = true, glow = 1.25 } = {}) {
  const colour = attribute("color", "vec3");
  const window = float(1).sub(colour.sub(GLASS).length().mul(30).clamp(0, 1));
  material.emissiveNode = vec3(1, 0.74, 0.42).mul(window).mul(uniforms.uGlow).mul(glow);
- return seeThrough ? withSeeThrough(material) : material;
+ return seeThrough ? withSeeThrough(material, { whole: true }) : material;
 }

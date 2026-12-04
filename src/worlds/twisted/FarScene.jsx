@@ -2,10 +2,9 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { attribute, diffuseColor, positionLocal, smoothstep, vec3 } from "three/tsl";
-import { uCurve } from "../../experience/environment/bend";
 import { lambert } from "../../experience/materials";
 import { rig } from "../../experience/state";
-import { FAR_FALLS, farMesh, farPatch, farScatter, stretch } from "./farland";
+import { FAR_FALLS, farMesh, farPatch, farScatter } from "./farland";
 import { createFarBroad, createFarHouse, createFarLantern, createFarSpiral, createFarWillow } from "./farModels";
 import { GRASS, ROCK } from "./ground";
 import { WATER_LEVEL, createRandom } from "./layout";
@@ -77,12 +76,12 @@ function createSectors(land, layers) {
  return [...boxes.values()];
 }
 
-const helper = { frustum: new THREE.Frustum(), view: new THREE.Matrix4(), matrix: new THREE.Matrix4(), turn: new THREE.Matrix4(), wide: new THREE.Matrix4(), size: new THREE.Vector3(), color: new THREE.Color() };
-function place(mesh, layer, curve) {
+const helper = { frustum: new THREE.Frustum(), view: new THREE.Matrix4(), matrix: new THREE.Matrix4(), turn: new THREE.Matrix4(), size: new THREE.Vector3(), color: new THREE.Color() };
+// Sin ensanchar al curvarse el mundo: el ensanchado cambiaba de forma los árboles mientras la nave sube o baja
+function place(mesh, layer) {
  layer.items.forEach((one, i) => {
-  const across = Math.atan2(-one.x / one.d, -one.z / one.d), scale = layer.scale(one);
-  helper.matrix.makeTranslation(one.x, one.y + (layer.lift ?? 0), one.z);
-  helper.matrix.multiply(helper.turn.makeRotationY(across)).multiply(helper.wide.makeScale(stretch(one.d, curve), 1, 1)).multiply(helper.turn.makeRotationY(one.turn - across));
+  const scale = layer.scale(one);
+  helper.matrix.makeTranslation(one.x, one.y + (layer.lift ?? 0), one.z).multiply(helper.turn.makeRotationY(one.turn));
   helper.matrix.scale(Array.isArray(scale) ? helper.size.set(...scale) : helper.size.setScalar(scale));
   mesh.setMatrixAt(i, helper.matrix);
  });
@@ -124,8 +123,9 @@ export function FarScene() {
  const sectors = useMemo(() => createSectors(land.near, layers), [land, layers]);
  const near = useRef(null);
  const drops = useRef(null);
- const state = useRef({ curve: -1, shown: null });
+ const state = useRef({ shown: null });
  useEffect(() => {
+  layers.forEach((layer, i) => place(meshes.current[i], layer));
   layers.forEach((layer, i) => {
    if (!layer.colored) return;
    layer.items.forEach((one, k) => meshes.current[i].setColorAt(k, helper.color.set(one.tint)));
@@ -143,15 +143,11 @@ export function FarScene() {
  }, [land, falls, glowPool, layers, material, sectors]);
 
  useFrame(({ camera }) => {
-  const flying = rig.space > 0.004 || rig.bend > 0, curve = uCurve.value;
+  const flying = rig.space > 0.004 || rig.bend > 0;
   let shown = 2;
   if (!flying) {
    helper.frustum.setFromProjectionMatrix(helper.view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
    shown = sectors.some((box) => helper.frustum.intersectsBox(box)) ? 1 : 0;
-  }
-  if (curve !== state.current.curve) {
-   state.current.curve = curve;
-   layers.forEach((layer, i) => place(meshes.current[i], layer, curve));
   }
   if (shown !== state.current.shown) {
    state.current.shown = shown;

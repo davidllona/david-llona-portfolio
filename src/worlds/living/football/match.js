@@ -13,11 +13,15 @@ const SUBSTEP = 1 / 240;
 const KEEPER_X = GOAL.x + 0.5;
 const KEEPER_TALL = 1.7;
 const WALL_DISTANCE = 4.6;
+// Como en una falta de verdad: la barrera tapa el lado del primer palo y deja el otro al portero; salta poco
+const WALL = { nearPost: 2.1, jump: 2.6, jumpSpread: 1 };
+// Con barrera, el portero ve salir el balón más tarde
+const WALL_SIGHT = 0.24;
 export const TARGET_PLANE = GOAL.x - 0.08;
 
 export const MODES = {
  penaltis: { name: "Penaltis", shots: 5, keeper: 0.78, wall: false, goal: 100 },
- faltas: { name: "Tiros libres", shots: 5, keeper: 0.7, wall: true, goal: 150 },
+ faltas: { name: "Tiros libres", shots: 5, keeper: 0.3, wall: true, goal: 150 },
  precision: { name: "Precisión", shots: 8, keeper: 0, wall: false, goal: 0, targets: true },
  contrarreloj: { name: "Contrarreloj", time: 45, keeper: 0.6, wall: false, goal: 100 },
 };
@@ -178,11 +182,14 @@ function updateKeeper(match, dt) {
 
 function placeWall(match) {
  const on = match.active && MODES[match.mode].wall && match.wallOn;
- const side = new THREE.Vector3(-match.toGoal.z, 0, match.toGoal.x);
+ const aside = match.spot.z - GOAL.z;
+ const coverZ = GOAL.z + (aside < 0 ? -1 : 1) * WALL.nearPost;
+ const toWall = new THREE.Vector3(GOAL.x - match.spot.x, 0, coverZ - match.spot.z).normalize();
+ const side = new THREE.Vector3(-toWall.z, 0, toWall.x);
  match.wall.forEach((one, i) => {
   one.on = on;
-  one.x = match.spot.x + match.toGoal.x * WALL_DISTANCE + side.x * (i - 1) * 0.62;
-  one.z = match.spot.z + match.toGoal.z * WALL_DISTANCE + side.z * (i - 1) * 0.62;
+  one.x = match.spot.x + toWall.x * WALL_DISTANCE + side.x * (i - 1) * 0.62;
+  one.z = match.spot.z + toWall.z * WALL_DISTANCE + side.z * (i - 1) * 0.62;
   one.y = one.vy = 0;
   one.jumped = false;
   one.body.active = on;
@@ -197,7 +204,7 @@ function updateWall(match, dt) {
   if (!one.on) continue;
   if (match.shot && !one.jumped && match.shot.time >= one.delay) {
    one.jumped = true;
-   one.vy = 3.4 + Math.random() * 1.6;
+   one.vy = WALL.jump + Math.random() * WALL.jumpSpread;
   }
   one.vy -= GRAVITY * dt;
   one.y = Math.max(0, one.y + one.vy * dt);
@@ -359,7 +366,7 @@ export function strike(match) {
  match.shot = { time: 0, tags: new Set(), result: null, still: 0, crossed: null, nearest: Infinity, net: false, free: MODES[match.mode].wall, impacts: [] };
  match.wall.forEach((one) => (one.delay = 0.03 + Math.random() * 0.36));
  const keeper = match.keeper;
- if (keeper.on) Object.assign(keeper, { state: "react", timer: 0, reaction: 0.3 - keeper.skill * 0.14 + Math.random() * 0.08 });
+ if (keeper.on) Object.assign(keeper, { state: "react", timer: 0, reaction: 0.3 - keeper.skill * 0.14 + Math.random() * 0.08 + (MODES[match.mode].wall && match.wallOn ? WALL_SIGHT : 0) });
  match.phase = "flight";
  match.stats.attempts += 1;
  if (match.stats.left) match.stats.left -= 1;

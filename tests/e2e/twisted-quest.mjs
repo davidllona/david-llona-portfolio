@@ -1,7 +1,6 @@
 import { open, check, wait } from "./common.mjs";
-import { aboutText } from "../../src/content/about.js";
 import { TALE_CARDS } from "../../src/content/cards.js";
-import { CLOCK, CURRENT_COMPANY, FUTURE, STOPS, STOP_ORDER, TIMELINE } from "../../src/content/twisted.js";
+import { CLOCK, FUTURE, STOPS, STOP_ORDER, STORY, TIMELINE } from "../../src/content/twisted.js";
 import { QUEST_STOPS, TELESCOPE, TOWER_DOOR } from "../../src/worlds/twisted/layout.js";
 
 const t = await open({ query: "?world=twisted" });
@@ -35,9 +34,10 @@ const modal = () =>
    next: card.querySelector(".modal__guide")?.textContent.trim() ?? null,
    object: [...card.classList].find((name) => name.startsWith("card--"))?.slice(6),
    photos: card.querySelectorAll(".colgante__polaroid").length,
+   steps: card.querySelectorAll(".proceso__step").length,
    title: card.querySelector(".modal__title")?.textContent ?? null,
    text: [...card.querySelectorAll(".modal__text")].map((one) => one.textContent),
-   timeline: [...card.querySelectorAll(".modal__timeline li")].map((one) => [one.querySelector("b").textContent, one.querySelector("span").textContent]),
+   timeline: [...card.querySelectorAll(".modal__timeline > li")].map((one) => [one.querySelector("b").textContent, one.querySelector("span").textContent, [...one.querySelectorAll(".modal__tools li")].map((tool) => tool.textContent)]),
    soon: card.querySelector(".modal__soon") ? { text: card.querySelector(".modal__soon").textContent.replace(/\s+/g, " ").trim(), disabled: card.querySelector(".modal__soon").disabled } : null,
    voyage: card.querySelector(".modal__voyage") ? { text: card.querySelector(".modal__voyage").textContent.replace(/\s+/g, " ").replace("→", "").trim(), disabled: card.querySelector(".modal__voyage").disabled } : null,
   };
@@ -82,7 +82,7 @@ for (const id of STOP_ORDER) {
  const card = await modal();
  const sameText = card && card.text.length === text.paragraphs.length && card.text.every((line, i) => line === text.paragraphs[i]);
  check(hint === text.hint && card?.title === text.title && sameText, `${text.place}: la E («${hint}») abre «${card?.title}» con su texto tal cual (${card?.text.length} párrafos)`);
- check(card?.object === "colgante" && card.photos === 2 && card.gear === `${STOP_ORDER.indexOf(id) + 1}/4` && card.next === CLOCK.next && card.subtitle === (TALE_CARDS[id].subtitle ?? text.place), `   es un cartel colgante con sus dos polaroids, su engranaje («${card?.gear}») y el botón «${card?.next}»`);
+ check(card?.object === "colgante" && card.photos === (text.steps ? 0 : 2) && card.steps === (text.steps?.length ?? 0) && card.gear === `${STOP_ORDER.indexOf(id) + 1}/4` && card.next === CLOCK.next && card.subtitle === (TALE_CARDS[id].subtitle ?? text.place), `   es un cartel colgante con ${text.steps ? `su esquema en 3D (${card?.steps} pasos)` : "sus dos polaroids"}, su engranaje («${card?.gear}») y el botón «${card?.next}»`);
  const before = await t.evaluate(() => window.__world.quest.count());
  await close();
  have += 1;
@@ -124,8 +124,8 @@ state = await clock();
 check(state.cogs === 4 && state.level > 0.3 && state.level < 1, `a los ${state.sequence.toFixed(1)} s están los cuatro y las esferas se van encendiendo (nivel ${state.level.toFixed(2)})`);
 await t.page.waitForSelector(".modal__card", { timeout: 8000 }).catch(() => {});
 let card = await modal();
-check(card?.title === TIMELINE.title && card.timeline.length === 5 && card.timeline.every(([when, what], i) => when === TIMELINE.milestones[i][0] && what === TIMELINE.milestones[i][1]), `al acabar se abre «${card?.title}» con sus cinco hitos: ${card?.timeline.map(([when]) => when).join(" · ")}`);
-check(card?.timeline.some(([when]) => when === (CURRENT_COMPANY ?? "Ahora")) && !card.timeline.some(([when, what]) => /\[/.test(when + what)), `el nombre de la empresa, por confirmar, no se enseña: ese hito sale como «${CURRENT_COMPANY ?? "Ahora"}»`);
+check(card?.title === TIMELINE.title && card.timeline.length === TIMELINE.milestones.length && card.timeline.every(([when, what], i) => when === TIMELINE.milestones[i].when && what === TIMELINE.milestones[i].what), `al acabar se abre «${card?.title}» con sus ${card?.timeline.length} hitos: ${card?.timeline.map(([when]) => when).join(" · ")}`);
+check(card?.timeline.every(([, , tools], i) => tools.join() === TIMELINE.milestones[i].tools.join()), `cada hito lleva sus herramientas: ${card?.timeline.map(([, , tools]) => tools.length).join(" · ")}`);
 state = await clock();
 check(state.running && state.level > 0.99 && Math.abs(state.hour - 12) < 0.05 && state.hourAngle % (Math.PI * 2) < 0.03 && state.minuteAngle % (Math.PI * 2) < 0.03, `el reloj anda y marca la hora del visitante (${state.hour.toFixed(2)} h; esferas al ${Math.round(state.level * 100)} %)`);
 await wait(7000);
@@ -152,7 +152,7 @@ const about = await t.evaluate(() => {
  const sheet = document.querySelector(".sheet .about");
  return sheet ? { titles: [...sheet.querySelectorAll(".about__title")].map((one) => one.textContent), text: sheet.textContent, walk: Boolean(sheet.querySelector(".about__walk button")) } : null;
 });
-const all = [...aboutText.paragraphs, ...STOP_ORDER.flatMap((id) => STOPS[id].paragraphs), ...TIMELINE.milestones.flat(), ...FUTURE.paragraphs];
+const all = [...STORY.paragraphs, ...STOP_ORDER.flatMap((id) => STOPS[id].paragraphs), ...TIMELINE.milestones.flatMap(({ when, what }) => [when, what]), ...FUTURE.paragraphs];
 check(about && all.every((line) => about.text.includes(line)) && about.walk, `el botón «Sobre mí» abre un panel con todo: ${about?.titles.join(" · ")} (${all.length} textos, tal cual)`);
 check((await t.woody()).mode !== "guide", "y leerlo no pone a Woody a guiar");
 await t.page.keyboard.press("Escape");

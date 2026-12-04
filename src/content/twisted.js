@@ -1,13 +1,19 @@
-export const CURRENT_COMPANY = null;
-
 export const STOPS = {
  alquimista: {
   place: "Casa del alquimista",
   title: "Cómo trabajo",
   hint: "Cómo trabajo",
   paragraphs: [
-   "Antes de tocar código, dibujo. Empiezo por bocetos de la web.",
-   "Con proyectos propios como Dosia es distinto: son ideas que voy teniendo, cosas que veo y voy añadiendo. Lo junto todo, lo agrupo y entonces le doy forma.",
+   "Antes de tocar código, dibujo: bocetos de la web y, si hace falta, un prototipo en Figma.",
+   "En proyectos propios como Dosia voy apuntando ideas y cosas que veo. Lo junto todo, lo agrupo y entonces le doy forma.",
+   "Y nada sale sin probarlo: en los emails del banco, cada envío pasa por sus pruebas y por accesibilidad.",
+  ],
+  steps: [
+   ["Boceto", "papel o Figma"],
+   ["Ideas", "lo que voy viendo"],
+   ["Agrupo", "y ordeno"],
+   ["Código", "HTML, CSS, JS"],
+   ["Pruebo", "pruebas y WCAG"],
   ],
  },
  "casa-arbol": {
@@ -26,20 +32,27 @@ export const STOPS = {
   place: "Invernadero",
   title: "Aventurero",
   hint: "Aventurero",
-  paragraphs: ["Soy muy aventurero y me gusta aprender cosas nuevas.", "El primer sitio de la lista: Japón. Todavía no he ido. Me engancha toda su cultura."],
+  paragraphs: [
+   "Soy muy aventurero y me gusta aprender cosas nuevas: ahora mismo, el certificado profesional de IBM en IA.",
+   "Hablo español e inglés (B2), y tengo nociones de francés y alemán.",
+   "El primer sitio de la lista: Japón. Todavía no he ido, pero me engancha toda su cultura.",
+  ],
  },
 };
 export const STOP_ORDER = ["alquimista", "casa-arbol", "casita", "invernadero"];
 
+// Del CV: fechas, empresas y herramientas de cada etapa
 export const TIMELINE = {
  place: "Torre del reloj",
  title: "Mi recorrido",
  milestones: [
-  ["2021", "Empiezo a estudiar programación."],
-  ["2024", "Termino los estudios."],
-  ["BBVA", "Mi primer trabajo serio: cambios en webs y el simulador de hipotecas."],
-  [CURRENT_COMPANY ?? "Ahora", "Donde estoy ahora."],
-  ["Hoy", "Este porfolio."],
+  { when: "2018 – 2023", what: "Bachillerato de Ciencias y el ciclo de Desarrollo de Aplicaciones Web (DAW). En 2021, un curso de apps móviles.", tools: ["HTML", "CSS", "JavaScript", "Java"] },
+  { when: "2023", what: "Primeros trabajos: un planner web a medida en Prakticalia, webs en WordPress en Dinamiq y la app de Betfit.", tools: ["Django", "SQL", "WordPress", "Figma"] },
+  { when: "Accenture · BBVA", what: "Frontend en AEM, código migrado a TypeScript, el simulador de hipotecas y tests inestables arreglados para Latinoamérica.", tools: ["AEM", "TypeScript"] },
+  { when: "Ádraba · Sabadell", what: "Desde 2024: emails, newsletters y journeys del banco, la migración desde Eloqua, accesibilidad y un simulador de diplomas en 3D.", tools: ["Adobe Campaign", "Eloqua", "WCAG", "Three.js"] },
+  { when: "Ádraba · e-commerce", what: "Una tienda migrada de PrestaShop 1.7 a 9.1 con SQL, pedidos B2B con Leroy Merlin y webs en WooCommerce.", tools: ["PrestaShop", "PHP", "SQL"] },
+  { when: "Mis apps", what: "Dosia, publicada en Google Play y App Store. Epidos, en prueba cerrada.", tools: ["Kotlin", "Compose", "Firebase"] },
+  { when: "Hoy", what: "El certificado de IBM en IA y este porfolio.", tools: ["IA", "React", "Three.js"] },
  ],
 };
 
@@ -47,12 +60,25 @@ export const FUTURE = {
  place: "Observatorio",
  title: "Lo que viene",
  hint: "Lo que viene",
- paragraphs: ["Quiero llegar más lejos con el 3D.", "Con la IA, cualquiera puede tener una web. Lo difícil ahora es que alguien la recuerde. Por eso hago esto."],
+ paragraphs: [
+  "Quiero llegar más lejos con el 3D: ya lo he llevado a un simulador de diplomas y a este porfolio.",
+  "También amplío mi perfil con IA aplicada al desarrollo y a la automatización.",
+  "Con la IA, cualquiera puede tener una web. Lo difícil ahora es que alguien la recuerde. Por eso hago esto.",
+ ],
  go: "Viajar a The Cosmic Lab",
  goTo: "cosmic",
 };
 
-export const STORY = { place: "Casa sobre tronco", title: "Mi historia" };
+export const STORY = {
+ place: "Casa sobre tronco",
+ title: "Mi historia",
+ headline: "Entre lo visual y lo interactivo",
+ paragraphs: [
+  "Soy David, desarrollador frontend y martech en Madrid. Llevo 3 años, casi todos en banca: BBVA con Accenture y Banco Sabadell con Ádraba.",
+  "Combino la web con el email marketing: newsletters y journeys en Adobe Campaign, accesibilidad en web y email y, cuando el proyecto lo pide, 3D con Three.js.",
+  "Empecé explorando la tecnología desde lo físico, construyendo y experimentando.",
+ ],
+};
 
 export const CLOCK = {
  counter: "Engranajes",

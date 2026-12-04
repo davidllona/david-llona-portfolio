@@ -164,7 +164,7 @@ export function Player({ active }) {
   }
   camera.lookAt(look);
   camera.updateMatrixWorld();
-  updateSeeThrough(camera, size);
+  updateSeeThrough(camera, size, dt);
  });
 
  return (

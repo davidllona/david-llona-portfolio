@@ -1,6 +1,7 @@
 import { open, check, wait } from "./common.mjs";
 import twisted, { BIG_TREES, BRIDGES, BUILDINGS, FERNS, FLOWERS, LANTERNS, LEVELS, MUSHROOMS, PUMPKINS, STAIRS, STORY_DOOR, TREES, VINES } from "../../src/worlds/twisted/layout.js";
-import { aboutText } from "../../src/content/about.js";
+import { STORY } from "../../src/content/twisted.js";
+import { TOOLBOX } from "../../src/content/tools.js";
 
 const t = await open({ query: "?world=twisted" });
 await t.enter();
@@ -127,8 +128,9 @@ await t.put(STORY_DOOR.x - 0.2, STORY_DOOR.z + 0.3, { settle: 1200 });
 check((await t.hint()) === "Leer mi historia", `ante la puerta de la casa sobre tronco: «${await t.hint()}»`);
 await t.page.keyboard.press("KeyE");
 await wait(1400);
-const card = await t.evaluate(() => ({ title: document.querySelector(".modal__title")?.textContent, text: [...document.querySelectorAll(".modal__text")].map((p) => p.textContent) }));
-check(card.title === aboutText.headline.join(" ") && card.text.join("|") === aboutText.paragraphs.join("|"), `con E se abre su historia, con el texto real de «Sobre mí»: «${card.title}»`);
+const card = await t.evaluate(() => ({ title: document.querySelector(".modal__title")?.textContent, text: [...document.querySelectorAll(".modal__text")].map((p) => p.textContent), tools: document.querySelectorAll(".toolbox dd span").length }));
+check(card.title === STORY.headline && card.text.join("|") === STORY.paragraphs.join("|"), `con E se abre su historia, con el texto real de «Sobre mí»: «${card.title}»`);
+check(card.tools === TOOLBOX.flatMap((one) => one.tools).length, `y la caja de herramientas del CV (${card.tools} herramientas)`);
 await t.page.keyboard.press("Escape");
 await wait(900);
 const house = BUILDINGS["casa-tronco"];

@@ -7,7 +7,7 @@ SOURCE = os.path.join(ROOT, "assets-externos", "mundo2")
 OUT = os.path.join(ROOT, "public", "models", "twisted")
 MODELS = {
     "torre": ("big-ben-landmark-clock-tower/1.gltf", 7600),
-    "casa-tronco": ("stylized-treehouse-cottage/[FBX] House FBX/House FBX.FBX", 3600),
+    "casa-tronco": ("stylized-treehouse-cottage/[FBX] House FBX/House FBX.FBX", 5300),
     "casita": ("whimsical-toon-cottage-with-stone-roof/[BLEND] cartoon_house_v2/cartoon_house_v2.blend", 5000),
     "helecho": ("stylized-fern-plant/[BLEND] carton_fern/carton_fern.blend", 1400),
 }

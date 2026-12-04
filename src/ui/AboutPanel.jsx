@@ -1,5 +1,4 @@
 import { useRef } from "react";
-import { aboutText } from "../content/about";
 import { FUTURE, STOPS, STOP_ORDER, STORY, TIMELINE } from "../content/twisted";
 import { useDialog } from "./useDialog";
 
@@ -19,7 +18,7 @@ export function AboutPanel({ onClose, onWalk }) {
      <section className="about__part">
       <p className="modal__eyebrow">{STORY.place}</p>
       <h3 className="about__title">{STORY.title}</h3>
-      {aboutText.paragraphs.map((paragraph) => (
+      {STORY.paragraphs.map((paragraph) => (
        <p key={paragraph} className="modal__text">
         {paragraph}
        </p>
@@ -40,10 +39,12 @@ export function AboutPanel({ onClose, onWalk }) {
       <p className="modal__eyebrow">{TIMELINE.place}</p>
       <h3 className="about__title">{TIMELINE.title}</h3>
       <ol className="modal__timeline">
-       {TIMELINE.milestones.map(([when, what]) => (
+       {TIMELINE.milestones.map(({ when, what, tools }) => (
         <li key={when}>
          <b>{when}</b>
-         <span>{what}</span>
+         <span>
+          {what} <em>{tools.join(" · ")}</em>
+         </span>
         </li>
        ))}
       </ol>

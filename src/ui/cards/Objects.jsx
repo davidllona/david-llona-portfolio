@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { FlowSketch, PhoneSketch, Silhouette } from "./Markers";
+import { ClockScene, FlowSketch, PhoneSketch, Process3D, Silhouette } from "./Markers";
 import { Arrow, ChipLink, CloseButton, MainAction, Picture, SideAction } from "./Parts";
 import { FitTitle } from "./FitTitle";
 
@@ -13,13 +13,48 @@ const Paragraphs = ({ list }) =>
 const Timeline = ({ items }) =>
  items ? (
   <ol className="modal__timeline">
-   {items.map(([when, what]) => (
-    <li key={when}>
+   {items.map(({ when, what, tools }, i) => (
+    <li key={when} style={{ "--i": i }}>
      <b>{when}</b>
      <span>{what}</span>
+     {tools && (
+      <ul className="modal__tools" aria-label="Herramientas">
+       {tools.map((tool) => (
+        <li key={tool}>{tool}</li>
+       ))}
+      </ul>
+     )}
     </li>
    ))}
   </ol>
+ ) : null;
+const Toolbox = ({ groups, title }) =>
+ groups ? (
+  <section className="toolbox" aria-label={title}>
+   <p className="toolbox__title">{title}</p>
+   <dl className="toolbox__groups">
+    {groups.map(({ group, tools }, i) => (
+     <div key={group} className="toolbox__group" style={{ "--i": i }}>
+      <dt>{group}</dt>
+      <dd>
+       {tools.map((tool) => (
+        <span key={tool}>{tool}</span>
+       ))}
+      </dd>
+     </div>
+    ))}
+   </dl>
+  </section>
+ ) : null;
+const Features = ({ list }) =>
+ list ? (
+  <ul className="maquina__features" aria-label="Qué hace">
+   {list.map((feature, i) => (
+    <li key={feature} style={{ "--i": i }}>
+     {feature}
+    </li>
+   ))}
+  </ul>
  ) : null;
 const Ranking = ({ rows, empty }) =>
  rows ? (
@@ -124,6 +159,7 @@ export function WoodSign({ content, close, act, mobile }) {
       </p>
      )}
      <Timeline items={content.timeline} />
+     <Toolbox groups={content.toolbox} title={content.toolboxTitle} />
      <Ranking rows={content.rows} empty={content.rowsEmpty} />
      {content.body}
      {content.tags && (
@@ -168,7 +204,7 @@ const Polaroid = ({ className, pins, photo, drawing, caption, label }) => (
 export function HangingSign({ content, close, act, mobile }) {
  const photos = Boolean(content.images);
  return (
-  <div className={`colgante${photos ? "" : " colgante--solo"}${content.portrait ? " colgante--retratos" : ""}`}>
+  <div className={`colgante${photos || content.steps || content.scene ? "" : " colgante--solo"}${content.portrait ? " colgante--retratos" : ""}`}>
    {mobile ? (
     <svg className="colgante__hook" aria-hidden="true" width="120" height="70" viewBox="0 0 120 70">
      <path d="M60 0v20q0 14 14 14q12 0 12-12q0-10-10-10q-8 0-8 8" fill="none" stroke="#151020" strokeWidth="7" strokeLinecap="round" />
@@ -214,7 +250,25 @@ export function HangingSign({ content, close, act, mobile }) {
     ))}
     <CloseButton className="colgante__close" close={close} />
     <div className="colgante__in">
-     {photos && (
+     {content.steps && (
+      <div className="colgante__photos colgante__photos--esquema">
+       <Process3D steps={content.steps} label={content.title} />
+      </div>
+     )}
+     {content.scene === "reloj" && (
+      <div className="colgante__photos colgante__photos--escena">
+       <ClockScene label={content.title} />
+      </div>
+     )}
+     {content.toolbox && (
+      <div className="colgante__photos colgante__photos--ficha">
+       <div className="colgante__ficha">
+        <span className="colgante__pin colgante__pin--mid" aria-hidden="true" />
+        <Toolbox groups={content.toolbox} title={content.toolboxTitle} />
+       </div>
+      </div>
+     )}
+     {photos && !content.toolbox && (
       <div className="colgante__photos">
        <Polaroid className="colgante__polaroid--top" pins={1} photo={content.images[0]} drawing={content.drawing} caption={content.captions?.[0]} label={content.title} />
        <Polaroid className="colgante__polaroid--bottom" pins={2} photo={content.images[1]} drawing={content.drawing} caption={content.captions?.[1]} label={content.title} />
@@ -324,9 +378,11 @@ export function LabMachine({ content, close, act }) {
       <FitTitle className={titleClass(content.title)}>{content.title}</FitTitle>
       {content.tagline && <p className="maquina__tagline">{content.tagline}</p>}
       <Paragraphs list={content.paragraphs} />
+      <Features list={content.features} />
       <Timeline items={content.timeline} />
+      <Toolbox groups={content.toolbox} title={content.toolboxTitle} />
       {content.tags && (
-       <ul className="modal__tags">
+       <ul className="modal__tags" aria-label="Con qué está hecha">
         {content.tags.map((tag) => (
          <li key={tag}>{tag}</li>
         ))}

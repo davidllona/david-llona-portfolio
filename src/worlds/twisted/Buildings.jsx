@@ -4,9 +4,9 @@ import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { attribute, float, mix, vec3 } from "three/tsl";
 import { MeshBasicNodeMaterial } from "three/webgpu";
-import { aboutCard } from "../../content/about";
 import { taleCard } from "../../content/cards";
 import { CLOCK, STORY } from "../../content/twisted";
+import { TOOLBOX, TOOLBOX_TITLE } from "../../content/tools";
 import { withSeeThrough } from "../../experience/environment/seeThrough";
 import { useInteractable } from "../../experience/interact";
 import { addWarmSource } from "../../experience/lightSources";
@@ -37,8 +37,10 @@ function createNightMaterial(veil = 1, saturation = 0.42) {
  const grey = tone.dot(vec3(0.3, 0.5, 0.2));
  const night = mix(tone, mix(vec3(grey), tone, saturation).mul(vec3(0.76, 0.68, 0.98)).mul(0.95), veil);
  material.colorNode = mix(night, vec3(0.05, 0.03, 0.02), window);
- material.emissiveNode = vec3(1.25, 0.82, 0.4).mul(window).mul(uniforms.uGlow);
- return withSeeThrough(material);
+ // Con la luna a la espalda la lambert se quedaba en negro: el mismo relleno de luna que la torre y los riscos
+ moonlit(material, 0.2, 0.22);
+ material.emissiveNode = material.emissiveNode.add(vec3(1.25, 0.82, 0.4).mul(window).mul(uniforms.uGlow));
+ return withSeeThrough(material, { whole: true });
 }
 
 function useConverted(site) {
@@ -197,7 +199,21 @@ function Tower({ site }) {
 
 const mixed = (a, b, t) => a.clone().lerp(b, Math.min(1, Math.max(0, t)));
 const OBS_TONES = { stone: new THREE.Color("#9a96b2"), stoneDark: new THREE.Color("#6f6b88"), band: new THREE.Color("#3d3a55"), copper: new THREE.Color("#4aa08e"), copperLight: new THREE.Color("#8fd6bd"), brass: new THREE.Color("#d2a044"), brassLight: new THREE.Color("#e2bb62") };
+// La casa sobre tronco trae marrones y grises de su textura; con el velo de la noche quedaba negra
+const TRUNK_HOUSE = [
+ { from: [0.83, 0.83, 0.82], low: "#8d86a8", high: "#c4b2c8" },
+ { from: [0.28, 0.12, 0.04], low: "#4a3550", high: "#4a3550" },
+ { from: [0.45, 0.28, 0.12], low: "#6e5878", high: "#8a6a62" },
+ { from: [0.46, 0.3, 0.14], low: "#7c6170", high: "#a07a64" },
+ { from: [0.46, 0.46, 0.46], low: "#5a6290", high: "#5a6290" },
+ { from: [0.34, 0.34, 0.34], low: "#414873", high: "#414873" },
+].map((one) => ({ ...one, low: new THREE.Color(one.low), high: new THREE.Color(one.high) }));
+const TRUNK_TOP = 0.42;
 const RECOLOR = {
+ "casa-tronco": (r, g, b, y, out) => {
+  const near = TRUNK_HOUSE.reduce((best, one) => (Math.hypot(r - one.from[0], g - one.from[1], b - one.from[2]) < Math.hypot(r - best.from[0], g - best.from[1], b - best.from[2]) ? one : best));
+  return out.copy(y < TRUNK_TOP ? near.low : near.high);
+ },
  observatorio: (r, g, b, y, out) => {
   const T = OBS_TONES;
   if (Math.abs(r - GLASS_RGB[0]) + Math.abs(g - GLASS_RGB[1]) + Math.abs(b - GLASS_RGB[2]) < 0.04) return out.setRGB(r, g, b);
@@ -298,8 +314,8 @@ export function Buildings() {
   height: 2.6,
   hint: "Leer mi historia",
   action: () => {
-   const about = aboutCard(), next = quest.missing()[0];
-   emit("open", { ...taleCard("historia", { place: STORY.place, title: about.title, paragraphs: about.paragraphs }), kind: "about", tags: about.tags, guide: next ? QUEST_STOPS[next].node : "torre", guideLabel: CLOCK.next, at: { x: story.x, y: ground(story.x, story.z) + 3, z: story.z + 1, distance: 0.9 } });
+   const next = quest.missing()[0];
+   emit("open", { ...taleCard("historia", { place: STORY.place, title: STORY.headline, paragraphs: STORY.paragraphs }), kind: "about", toolbox: TOOLBOX, toolboxTitle: TOOLBOX_TITLE, guide: next ? QUEST_STOPS[next].node : "torre", guideLabel: CLOCK.next, at: { x: story.x, y: ground(story.x, story.z) + 3, z: story.z + 1, distance: 0.9 } });
   },
  });
  useEffect(() => {

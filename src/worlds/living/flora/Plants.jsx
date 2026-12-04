@@ -5,13 +5,17 @@ import { WIND, withWind } from "../../../experience/environment/wind";
 import { withSeeThrough } from "../../../experience/environment/seeThrough";
 import { lambert } from "../../../experience/materials";
 import { randomFrom } from "../kit/geometry";
-import { POND, SCATTER, WATER_LEVEL, groundHeight, settle, surface } from "../layout";
+import { ANCIENT_TREES, POND, SCATTER, WATER_LEVEL, groundHeight, settle, surface } from "../layout";
 import { createPlantModels } from "./plantModels";
 import { BUSH_LEAF } from "./species";
 import { useFlora } from "./useFlora";
 
 const GRASS_TINTS = ["#ffffff", "#f2ffe6", "#fff8dc", "#e6f6ea", "#f6f0d2"];
 const ROCK_TINTS = ["#ffffff", "#eef1f6", "#e2e6ee", "#f6f4ee"];
+// Una roca no puede crecer alrededor de un tronco: radio del tronco por unidad de escala del árbol
+const TRUNKS = [...SCATTER.trees.map((t) => ({ x: t.x, z: t.z, r: 0.3 * t.scale })), ...ANCIENT_TREES.map((t) => ({ x: t.x, z: t.z, r: 0.6 * t.scale }))];
+const clearOfTrunks = (r) => TRUNKS.every((t) => Math.hypot(r.x - t.x, r.z - t.z) > r.size * 1.05 + t.r + 0.15);
+
 const pick = (list, seed) => list[Math.floor(seed * list.length) % list.length];
 const blocksPath = (x, z, size) => size < 0.5 && ["path", "stone", "plaza"].includes(surface(x, z));
 const split = (list, variants, by = (item) => item.seed) => variants.map((_, i) => list.filter((item) => Math.floor(by(item) * 997) % variants.length === i));
@@ -81,7 +85,7 @@ export function Plants() {
     group.push({ x, y, z, seed, turn, size, sink: r.sink });
    }
    return group;
-  }).map((r) => {
+  }).filter(clearOfTrunks).map((r) => {
    const kind = surface(r.x, r.z);
    return { ...r, mossy: !["bed", "wetsand", "sand"].includes(kind) };
   });

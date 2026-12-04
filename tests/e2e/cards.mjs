@@ -141,12 +141,12 @@ check(after.modal === 0 && after.gear && after.mode === "guide" && /^luna-/.test
 await t.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyG" })));
 await useIt(t, [STORY_DOOR.x, STORY_DOOR.z], 1400);
 const story = await read(t);
-check(story?.object === "colgante" && (await count(t, ".colgante__gear")) === 0 && (await count(t, ".colgante__polaroid")) === 2 && story.buttons.length === 1, `la casa sobre tronco, sin engranaje («${story?.title}»)`);
+check(story?.object === "colgante" && (await count(t, ".colgante__gear")) === 0 && (await count(t, ".colgante__ficha .toolbox dd span")) > 30 && story.buttons.length === 1, `la casa sobre tronco, sin engranaje y con la ficha de herramientas («${story?.title}»)`);
 await close(t);
 await t.evaluate(() => { const q = window.__world.quest; ["alquimista", "casa-arbol", "casita", "invernadero"].forEach((id) => q.collect(id)); q.start(); });
 await useIt(t, [TOWER_DOOR.x, TOWER_DOOR.z], 1600);
 const tower = await read(t);
-const line = await t.evaluate(() => ({ items: [...document.querySelectorAll(".colgante .modal__timeline li")].map((one) => one.querySelector("b").textContent), drawn: getComputedStyle(document.querySelector(".colgante .modal__timeline"), "::before").backgroundImage, font: getComputedStyle(document.querySelector(".colgante .modal__timeline b")).fontFamily.split(",")[0].replace(/"/g, "") }));
+const line = await t.evaluate(() => ({ items: [...document.querySelectorAll(".colgante .modal__timeline > li")].map((one) => one.querySelector("b").textContent), drawn: getComputedStyle(document.querySelector(".colgante .modal__timeline"), "::before").backgroundImage, font: getComputedStyle(document.querySelector(".colgante .modal__timeline b")).fontFamily.split(",")[0].replace(/"/g, "") }));
 check(tower?.object === "colgante" && tower.title === TIMELINE.title && line.items.length === TIMELINE.milestones.length && /svg/.test(line.drawn) && line.font === "Caveat" && !tower.pending, `«${tower?.title}»: la misma hoja con la línea de tiempo dibujada a mano (${line.items.length} hitos, fechas en ${line.font})`);
 await close(t);
 await t.done();

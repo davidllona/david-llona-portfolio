@@ -8,7 +8,7 @@ import { Fixtures } from "./Fixtures";
 import { Flora } from "./Flora";
 import { prepareGround } from "./ground";
 import { House } from "./House";
-import { Bats, Fireflies } from "./Life";
+import { Bats, Fireflies, Leaves, ShootingStars } from "./Life";
 import { TwistedSounds } from "./TwistedSounds";
 import { Drops, Smoke } from "./Details";
 import { LEVELS, SPRING, WATERFALLS } from "./layout";
@@ -55,6 +55,8 @@ export default function TwistedScene({ onBuilt }) {
    <Details />
    <Fireflies />
    <Bats />
+   <Leaves />
+   <ShootingStars />
    <Smoke name="espuma de las cascadas" sources={FOAM} color="#5fe0da" speed={0.5} rise={0.7} size={1.0} opacity={0.34} puffs={9} additive spread={0.6} />
    <Smoke name="niebla de las cascadas" sources={FOAM} color="#8fb4c6" speed={0.16} rise={2.2} size={2.6} opacity={0.2} puffs={6} spread={1.3} />
    <Drops sources={FOAM} />

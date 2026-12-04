@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { float, max, positionView, screenUV, smoothstep, uniform, vec2 } from "three/tsl";
+import { dot, float, fract, max, positionView, screenCoordinate, screenUV, smoothstep, step, uniform, vec2 } from "three/tsl";
 import { player, woody } from "../state";
 
 const CLEAR = 0.105, EDGE = 0.17;
@@ -8,16 +8,49 @@ const WOODY_CLEAR = 0.045, WOODY_EDGE = 0.085;
 
 const view = { screen: uniform(new THREE.Vector2(0.5, 0.5)), depth: uniform(-20), aspect: uniform(1.6), woody: uniform(new THREE.Vector2(0.5, 0.5)), woodyDepth: uniform(1e4), near: uniform(0) };
 const point = new THREE.Vector3();
+const box = new THREE.Box3(), caster = new THREE.Raycaster(), aim = new THREE.Vector3();
+// Una casa que tapa al astronauta se desvanece entera con un tramado fino: el círculo difuminado dejaba ver sus paredes por dentro
+const WHOLE = { gone: 0.6, rate: 7, lifts: [0.35, 1, 1.6], every: 4 };
+const frame = { count: 0, dt: 0, camera: null };
 
 const holeAt = (screen, depth, clear, edge) => {
  const away = screenUV.sub(screen).mul(vec2(view.aspect, 1)).length();
  return smoothstep(edge, clear, away).mul(smoothstep(depth.add(0.35), depth.add(1.5), positionView.z));
 };
 
-export function withSeeThrough(material) {
+// Primero la caja y, si la cruza, la malla: la caja de un edificio grande tapa mucho más que el edificio
+function hides(object) {
+ if (player.hidden) return false;
+ if (!object.geometry.boundingBox) object.geometry.computeBoundingBox();
+ box.copy(object.geometry.boundingBox).applyMatrix4(object.matrixWorld);
+ const covers = (target, lift) => {
+  aim.set(target.x, target.y + lift, target.z);
+  caster.set(frame.camera.position, aim.sub(frame.camera.position).normalize());
+  caster.far = frame.camera.position.distanceTo(aim.set(target.x, target.y + lift, target.z)) - 0.4;
+  return caster.ray.intersectsBox(box) && caster.intersectObject(object, false).length > 0;
+ };
+ return WHOLE.lifts.some((lift) => covers(player.position, lift) || covers(woody.position, lift * 0.4));
+}
+
+function wholeFade(object) {
+ const memo = object.userData;
+ if (memo.fadeFrame === frame.count || !frame.camera) return memo.fade ?? 0;
+ memo.fadeFrame = frame.count;
+ if ((frame.count + object.id) % WHOLE.every === 0) memo.fadeTarget = hides(object) ? WHOLE.gone : 0;
+ const target = memo.fadeTarget ?? 0;
+ memo.fade = (memo.fade ?? 0) + (target - (memo.fade ?? 0)) * Math.min(1, frame.dt * WHOLE.rate);
+ return memo.fade;
+}
+
+export function withSeeThrough(material, { whole = false } = {}) {
  const close = smoothstep(view.near.sub(0.8), view.near, positionView.z.negate()).oneMinus();
- const hole = max(max(holeAt(view.screen, view.depth, CLEAR, EDGE), holeAt(view.woody, view.woodyDepth, WOODY_CLEAR, WOODY_EDGE)), close);
- material.opacityNode = float(1).sub(hole);
+ let hole = max(holeAt(view.screen, view.depth, CLEAR, EDGE), holeAt(view.woody, view.woodyDepth, WOODY_CLEAR, WOODY_EDGE));
+ if (whole) {
+  const fade = uniform(0).onObjectUpdate(({ object }) => wholeFade(object));
+  const noise = fract(float(52.9829189).mul(fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715)))));
+  hole = step(noise.add(1e-3), fade);
+ }
+ material.opacityNode = float(1).sub(max(hole, close));
  material.blending = THREE.CustomBlending;
  material.blendSrc = THREE.SrcAlphaFactor;
  material.blendDst = THREE.OneMinusSrcAlphaFactor;
@@ -54,7 +87,10 @@ function project(target, lift, camera, screen) {
  return depth;
 }
 
-export function updateSeeThrough(camera, size) {
+export function updateSeeThrough(camera, size, delta) {
+ frame.count += 1;
+ frame.dt = delta;
+ frame.camera = camera;
  view.woodyDepth.value = player.hidden ? 1e4 : project(woody.position, 0.4, camera, view.woody.value);
  point.copy(player.position).setY(player.position.y + 1).applyMatrix4(camera.matrixWorldInverse);
  view.depth.value = player.hidden ? 1e4 : point.z;

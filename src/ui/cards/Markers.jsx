@@ -26,6 +26,7 @@ export function FlowSketch({ steps, color = "#c97a36", label }) {
  );
 }
 
+const GEAR = "M44 4h8l3 12 9 4 11-6 6 6-6 11 4 9 12 3v8l-12 3-4 9 6 11-6 6-11-6-9 4-3 12h-8l-3-12-9-4-11 6-6-6 6-11-4-9-12-3v-8l12-3 4-9-6-11 6-6 11 6 9-4z";
 const SHAPES = {
  dog: (
   <g transform="translate(55,22)">
@@ -35,13 +36,15 @@ const SHAPES = {
    <path d="M112 30l12-14 2 22z" />
    <rect x="24" y="92" width="10" height="24" rx="4" />
    <rect x="84" y="92" width="10" height="24" rx="4" />
-   <path d="M16 72q-18-6-16-26" stroke="#3a2f4a" strokeWidth="8" fill="none" strokeLinecap="round" />
+   <path className="marker__tail" d="M16 72q-18-6-16-26" stroke="#3a2f4a" strokeWidth="8" fill="none" strokeLinecap="round" />
   </g>
  ),
  gear: (
   <g transform="translate(67,22)">
-   <path d="M44 4h8l3 12 9 4 11-6 6 6-6 11 4 9 12 3v8l-12 3-4 9 6 11-6 6-11-6-9 4-3 12h-8l-3-12-9-4-11 6-6-6 6-11-4-9-12-3v-8l12-3 4-9-6-11 6-6 11 6 9-4z" />
-   <circle cx="48" cy="48" r="16" fill="#dcd3c0" />
+   <g className="marker__spin">
+    <path d={GEAR} />
+    <circle cx="48" cy="48" r="16" fill="#dcd3c0" />
+   </g>
   </g>
  ),
  pad: (
@@ -49,39 +52,44 @@ const SHAPES = {
    <rect x="0" y="6" width="128" height="62" rx="31" />
    <rect x="22" y="33" width="26" height="8" rx="3" fill="#dcd3c0" />
    <rect x="31" y="24" width="8" height="26" rx="3" fill="#dcd3c0" />
-   <circle cx="88" cy="30" r="6" fill="#dcd3c0" />
-   <circle cx="104" cy="44" r="6" fill="#dcd3c0" />
+   <circle className="marker__blink" cx="88" cy="30" r="6" fill="#dcd3c0" />
+   <circle className="marker__blink marker__blink--late" cx="104" cy="44" r="6" fill="#dcd3c0" />
   </g>
  ),
  map: (
   <g transform="translate(55,28)">
    <path d="M0 14l40-14 40 14 40-14v84l-40 14-40-14-40 14z" />
    <path d="M40 0v84M80 14v84" stroke="#dcd3c0" strokeWidth="3" fill="none" />
-   <circle cx="60" cy="46" r="7" fill="#dcd3c0" />
+   <path className="marker__route" d="M14 70q20-30 46-24" stroke="#dcd3c0" strokeWidth="3" strokeDasharray="5 5" fill="none" />
+   <circle className="marker__hop" cx="60" cy="46" r="7" fill="#dcd3c0" />
   </g>
  ),
  clock: (
   <g transform="translate(65,20)">
    <circle cx="50" cy="50" r="48" />
    <circle cx="50" cy="50" r="37" fill="#dcd3c0" />
-   <path d="M50 22v28l20 12" stroke="#3a2f4a" strokeWidth="7" fill="none" strokeLinecap="round" />
+   <path className="marker__hand marker__hand--hours" d="M50 50l18 10" stroke="#3a2f4a" strokeWidth="7" fill="none" strokeLinecap="round" />
+   <path className="marker__hand" d="M50 50v-28" stroke="#3a2f4a" strokeWidth="5" fill="none" strokeLinecap="round" />
   </g>
  ),
  star: (
   <g transform="translate(63,18)">
-   <path d="M52 2l12 32 34 3-26 22 8 34-28-19-28 19 8-34-26-22 34-3z" />
+   <path className="marker__twinkle" d="M52 2l12 32 34 3-26 22 8 34-28-19-28 19 8-34-26-22 34-3z" />
   </g>
  ),
  home: (
   <g transform="translate(57,20)">
    <path d="M4 52L58 6l54 46v8H94v40H22V60H4z" />
    <rect x="48" y="66" width="20" height="34" rx="3" fill="#dcd3c0" />
+   <rect className="marker__window" x="26" y="58" width="14" height="14" rx="2" fill="#ffc24a" />
+   <circle className="marker__smoke" cx="90" cy="10" r="6" />
+   <circle className="marker__smoke marker__smoke--late" cx="90" cy="10" r="5" />
   </g>
  ),
 };
 export function Silhouette({ drawing = "star", label }) {
  return (
-  <svg className="marker" role="img" aria-label={label ? `Dibujo: ${label}` : "Dibujo"} viewBox="0 0 230 140" preserveAspectRatio="xMidYMid slice">
+  <svg className={`marker marker--${drawing}`} role="img" aria-label={label ? `Dibujo: ${label}` : "Dibujo"} viewBox="0 0 230 140" preserveAspectRatio="xMidYMid slice">
    <rect width="230" height="140" fill="#dcd3c0" />
    <rect width="230" height="77" fill="#cfc4ad" />
    <g fill="#3a2f4a">{SHAPES[drawing] ?? SHAPES.star}</g>
@@ -97,6 +105,64 @@ export function PhoneSketch({ label }) {
     <rect key={y} x="21" y={y} width={i % 2 ? 72 : 108} height="8.75" rx="3" fill="#5ff2d6" opacity="0.6" />
    ))}
    <rect x="21" y="205" width="108" height="20" rx="10" fill="#ff7ad9" />
+  </svg>
+ );
+}
+
+// Escalera que sube hacia el fondo: cada paso, más alto que el anterior
+const STAIR = { run: 96, base: 16, rise: 16 };
+export function Process3D({ steps, label }) {
+ return (
+  <div className="proceso" role="img" aria-label={`${label}: ${steps.map(([name]) => name).join(", luego ")}`}>
+   <div className="proceso__stage">
+    {steps.map(([name, detail], i) => (
+     <div key={name} className="proceso__step" style={{ "--i": i, "--x": "0px", "--y": `${((steps.length - 1) / 2 - i) * STAIR.run}px`, "--h": `${STAIR.base + i * STAIR.rise}px` }}>
+      <span className="proceso__top" />
+      <span className="proceso__side proceso__side--front" />
+      <span className="proceso__side proceso__side--right" />
+      <span className="proceso__label">
+       <b>
+        {i + 1}. {name}
+       </b>
+       <small>{detail}</small>
+      </span>
+     </div>
+    ))}
+   </div>
+  </div>
+ );
+}
+
+const TICKS = Array.from({ length: 12 }, (_, i) => i * 30);
+export function ClockScene({ label }) {
+ return (
+  <svg className="reloj" role="img" aria-label={`Dibujo: ${label}`} viewBox="0 0 300 560">
+   <g fill="#8a6418" stroke="#4a3208" strokeWidth="3">
+    <g transform="translate(0 296) scale(1.15)">
+     <g className="marker__spin">
+      <path d={GEAR} />
+      <circle cx="48" cy="48" r="14" fill="#2a2238" />
+     </g>
+    </g>
+    <g transform="translate(206 372) scale(0.9)">
+     <g className="marker__spin reloj__back">
+      <path d={GEAR} />
+      <circle cx="48" cy="48" r="12" fill="#2a2238" />
+     </g>
+    </g>
+   </g>
+   <g className="reloj__pendulum">
+    <path d="M150 262V440" stroke="#151020" strokeWidth="6" strokeLinecap="round" />
+    <circle cx="150" cy="458" r="26" fill="#c8901f" stroke="#6b4a0c" strokeWidth="4" />
+   </g>
+   <circle cx="150" cy="150" r="122" fill="#151020" />
+   <circle cx="150" cy="150" r="104" fill="#f4ecda" stroke="#6a3fa0" strokeWidth="3" />
+   {TICKS.map((angle) => (
+    <path key={angle} d="M150 56v14" stroke="#2b2340" strokeWidth={angle % 90 ? 3 : 6} strokeLinecap="round" transform={`rotate(${angle} 150 150)`} />
+   ))}
+   <path className="marker__hand marker__hand--hours reloj__hour" d="M150 150V98" stroke="#2b2340" strokeWidth="9" strokeLinecap="round" />
+   <path className="marker__hand" d="M150 150V72" stroke="#6a3fa0" strokeWidth="5" strokeLinecap="round" />
+   <circle cx="150" cy="150" r="9" fill="#c8901f" stroke="#6b4a0c" strokeWidth="3" />
   </svg>
  );
 }

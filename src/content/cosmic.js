@@ -1,22 +1,29 @@
 export const MACHINES = {
  dosia: {
   name: "Dosia",
-  tagline: "App para enfermería y medicina",
-  paragraphs: ["Preguntas de práctica, calculadoras de dosis, noticias y práctica del examen EIR."],
+  tagline: "App de enfermería y medicación",
+  paragraphs: ["La diseñé, la programé y la publiqué yo solo, en Google Play y en App Store. Se mantiene con anuncios."],
+  features: ["Buscador de fármacos con datos oficiales", "Calculadoras de dosis y escalas de enfermería", "Simulacros del examen EIR y MIR", "Modo sencillo: letra grande y lectura en voz alta, para quien toma medicación o cuida de alguien"],
+  tags: ["Android e iOS", "AdMob"],
  },
  epidos: {
   name: "Epidos",
   tagline: "Forja tu siguiente nivel",
-  paragraphs: ["App de gimnasio, comida, etc."],
+  paragraphs: ["Entrenar fuerza como en un juego: cada entreno suma experiencia y sube de nivel. Ahora está en prueba cerrada."],
+  features: ["Seguimiento de entrenos con XP y niveles", "Ligas privadas entre amigos", "Running con mapa", "Nutrición"],
+  tags: ["Kotlin", "Jetpack Compose", "Material 3", "MVVM", "Hilt", "Room", "Firebase"],
  },
  chuchometro: {
   name: "Chuchómetro",
-  paragraphs: ["Mapa para quienes pasean perros, donde se marcan sitios para los demás; con diario del perro y consejos."],
+  tagline: "El mapa de los que pasean perros",
+  paragraphs: ["Quien pasea a su perro marca en el mapa los sitios que conoce, y los demás los encuentran."],
+  features: ["Mapa compartido de sitios", "Diario del perro", "Consejos y avisos"],
  },
  viajes: {
   name: "Nokei",
   tagline: "Viajes que permanecen",
-  paragraphs: ["Galería de viajes como dioramas 3D: cada lugar es una pieza que se desbloquea al llegar."],
+  paragraphs: ["Una galería de viajes hecha de dioramas 3D."],
+  features: ["Cada lugar es una pieza en 3D", "La pieza se desbloquea al llegar al sitio"],
  },
 };
 export const MACHINE_ORDER = ["dosia", "epidos", "chuchometro", "viajes"];
@@ -31,6 +38,7 @@ export const LAB = {
  corePanel: {
   title: "El núcleo",
   paragraphs: ["El laboratorio está apagado. Cada máquina que se enciende manda su energía aquí.", "Con todas encendidas, se activa la antena del fondo. (La antena es el contacto: funciona siempre.)"],
+  tools: "Y esto es lo que mueve las máquinas: las herramientas con las que trabajo.",
  },
  antennaHint: "Envía una señal",
  lit: "The Cosmic Lab, encendido",

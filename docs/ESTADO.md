@@ -25,6 +25,54 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** D–G sin empezar.
 
+- **Cambios pedidos por David tras el C6** (4-12-2026; capturas en `capturas/46-cambios-mundos/`, ancho y móvil; parado hasta que David lo revise):
+  - *Mundo 1*:
+    - Woody ya no mueve la cabeza a tirones estando quieto. Había dos causas:
+      - Los gestos de ladear la cabeza (fuera de la lista; los demás, más lentos y espaciados).
+      - La mirada, que se sumaba fotograma a fotograma: three solo reescribe un hueso si el clip cambia su valor. `Woody.jsx` guarda el cuello y la cabeza limpios antes de mezclar.
+      - Al esperar guiando, mueve la cola en vez del clip que giraba la cabeza.
+      - Medido: deriva de 135° a 6° y picos de 2205°/s a 181°/s.
+    - Ver a través de las casas: la casa que tapa al astronauta o a Woody se desvanece entera con un tramado fino (`withSeeThrough(material, { whole: true })` en casas, edificios del mundo 2 y carteles). Antes, el círculo difuminado dejaba ver las paredes por dentro.
+    - Rocas: ninguna crece alrededor de un tronco (`clearOfTrunks` en `Plants.jsx`; prueba nueva `arboles-rocas.mjs`, antes 9 troncos dentro de rocas).
+    - Musgo: un cojín facetado sobre la coronación, con una esquina calva y un fleco que cae (`addMoss` en `rockModel.js`), en lugar de manchas de color.
+    - Sólidos horneados de nuevo.
+    - Faltas más fáciles:
+      - La barrera tapa el lado del primer palo y deja el otro al portero, y salta menos.
+      - El portero reacciona más tarde con barrera y tiene 0,3 de nivel en faltas (antes 0,7).
+      - De 30 faltas, antes entraba un 3 % (27 en la barrera). Ahora entra un 67 % de las tiradas al lado libre y un 27 % de las tiradas al azar.
+      - Prueba nueva `faltas.mjs`: al lado libre entran 12 de 20.
+  - *Mundo 2*:
+    - Árboles del fondo: ya no se ensanchan al curvarse el mundo, que los deformaba al subir o bajar con la nave (`FarScene.jsx`).
+    - Casa sobre tronco:
+      - El modelo se exporta sin diezmar (5245 triángulos) y con paleta propia (`TRUNK_HOUSE`).
+      - Salía negra porque la luna le daba por detrás y la lambert se quedaba sin luz: el material de noche de los edificios lleva ahora el mismo relleno de luna que la torre y los riscos (`moonlit`).
+    - Telescopio: el planeta se dibujaba sin profundidad, así que las lunas de detrás salían encima y se veía «raro». Ahora está pegado a la cámara y a escala, con profundidad, luz de vista y borde de luna.
+    - Más vida: estrellas fugaces que cruzan el cielo y hojas que caen de las copas grandes (`Life.jsx`).
+    - Textos repasados con el CV (`content/twisted.js`):
+      - «Mi historia» (`STORY.paragraphs`).
+      - «Mi recorrido»: siete hitos con fechas, empresas y herramientas de cada etapa; aparecen uno a uno y la línea se dibuja.
+      - «Cómo trabajo», «Aventurero» (certificado de IBM e idiomas) y «Lo que viene».
+      - `about.js` se ha borrado: ya solo se usaba su titular, que pasa a `STORY.headline`.
+    - Animaciones en las cartas, en lugar de imágenes:
+      - «Cómo trabajo» lleva un esquema en 3D con CSS: cinco escalones que se encienden por turno y giran despacio (`Process3D`).
+      - «Mi recorrido» lleva un reloj con péndulo y engranajes (`ClockScene`).
+      - Los dibujos de las polaroids se mueven (engranaje, manecillas, cola, mando, mapa, estrella, humo).
+      - «Mi historia» lleva la ficha «Con qué trabajo» en lugar de dos polaroids de relleno.
+    - **El texto anterior decía «2021 Empiezo a estudiar programación» y «2024 Termino los estudios». El CV dice DAW 2020–2023 y manda el CV.**
+  - *Mundo 3*: cada máquina explica qué es, qué hace (lista) y con qué está hecha. Solo se ponen herramientas para Dosia y Epidos, porque el CV no da las de Chuchómetro ni Nokei.
+  - *Los tres mundos*: las herramientas del CV (`content/tools.js`) salen en:
+    - Mundo 1: el CV.
+    - Mundo 2: «Mi historia» y cada hito de «Mi recorrido».
+    - Mundo 3: el núcleo del laboratorio y las máquinas.
+  - *Pruebas*:
+    - En verde: `arboles-rocas`, `apoyo` (mundos 1 y 2), `collisions` (mundo 1, horneado), `football`, `faltas`, `cabeza-woody`, `woody`, `twisted-quest`, `cards`, `cosmic`, `lab`, `travel`, `contacto` y `secretos-c6 ancho`; además, ESLint (3 avisos que ya estaban) y build.
+    - `football.mjs` acepta saltos de barrera desde 15 cm, y `woody.mjs` espera la cola en lugar del clip de mirar atrás.
+    - Fallos que ya estaban (comprobado apartando los cambios):
+      - `rocket.mjs`: «la luna y los otros dos mundos… en la pantalla» (cuenta 8 cuerpos y espera 5).
+      - `carteles.mjs`: el encuadre del cartel «movimiento galáctico» se va a un punto y Puppeteer corta.
+      - `twisted.mjs`: la cuenta de setas y calabazas, y a ratos la luna.
+    - `twisted-quest.mjs` falló una vez en «Woody se tumba en su hueco» y repetida pasó.
+
 - **C6, revisión «arreglos y secretos rehechos»** (4-12-2026; capturas en `capturas/45-c6c/`, ancho y móvil):
   - *Pozo*: sigue recto desde el C6. Se conserva el cambio de David que no estaba en un commit (`WELL` en el centro de la plaza y sus sólidos).
   - *Piedras y adornos en el aire*: `apoyo.mjs` ahora mira toda la base de cada objeto, es decir, los puntos que quedan a 3 cm de su parte más baja, y no solo el punto más bajo. Antes, una roca de base plana en una cuesta tocaba por arriba y pasaba la prueba aunque flotara por abajo. Lo que encontró y ya está corregido:

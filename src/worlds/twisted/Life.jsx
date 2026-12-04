@@ -1,13 +1,13 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { abs, attribute, cameraPosition, cos, float, fract, positionGeometry, sin, smoothstep, uniform, uv, vec3 } from "three/tsl";
+import { abs, attribute, cameraPosition, cos, cross, float, fract, mix, positionGeometry, sin, smoothstep, step, uniform, uv, vec3 } from "three/tsl";
 import { MeshBasicNodeMaterial } from "three/webgpu";
 import { bendWorld } from "../../experience/environment/bend";
 import { createGlowTexture } from "../../experience/textures";
 import { uniforms } from "../../experience/theme";
 import { clockwork } from "./clockwork";
-import { BELL, FIREFLIES, height } from "./layout";
+import { BELL, BIG_TREES, FIREFLIES, height } from "./layout";
 
 function billboards(count, attributes) {
  const plane = new THREE.PlaneGeometry(1, 1);
@@ -121,4 +121,87 @@ export function Bats() {
   [geometry, material],
  );
  return <mesh name="murciélagos" geometry={geometry} material={material} frustumCulled={false} />;
+}
+
+// Cada hoja cae en bucle desde su copa: una vuelta por caída y sin física
+const LEAVES = { perTree: 4, fall: 5.5, top: 4.2, size: 0.17 };
+export function Leaves() {
+ const basis = useCameraBasis();
+ const geometry = useMemo(() => {
+  const origin = [], drop = [], phase = [], tint = [], color = new THREE.Color();
+  BIG_TREES.forEach((tree, t) => {
+   for (let i = 0; i < LEAVES.perTree; i++) {
+    const angle = t * 2.3 + i * 1.9, r = 0.8 + (i % 3) * 0.7;
+    const x = tree.x + Math.cos(angle) * r, z = tree.z + Math.sin(angle) * r;
+    origin.push(x, height(x, z) + LEAVES.top * tree.scale, z);
+    drop.push(LEAVES.top * tree.scale);
+    phase.push(t * 0.37 + i * 0.29);
+    color.set(tree.tint).multiplyScalar(0.6);
+    tint.push(color.r, color.g, color.b);
+   }
+  });
+  return billboards(drop.length, [["origin", 3, origin], ["drop", 1, drop], ["phase", 1, phase], ["tint", 3, tint]]);
+ }, []);
+ const material = useMemo(() => {
+  const one = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  one.userData.flat = true;
+  const t = uniforms.uTime.div(LEAVES.fall).add(attribute("phase", "float")), k = fract(t);
+  const sway = vec3(sin(t.mul(9.4)).mul(0.55), 0, cos(t.mul(6.9)).mul(0.45)).mul(k);
+  const centre = bendWorld(attribute("origin", "vec3").sub(vec3(0, k.mul(attribute("drop", "float")), 0)).add(sway));
+  const flip = cos(uniforms.uTime.mul(3.1).add(attribute("phase", "float").mul(17)));
+  one.positionNode = centre.add(basis.right.mul(positionGeometry.x.mul(flip).mul(LEAVES.size))).add(basis.up.mul(positionGeometry.y.mul(LEAVES.size * 0.7)));
+  one.colorNode = attribute("tint", "vec3").mul(flip.abs().mul(0.5).add(0.5));
+  const leaf = smoothstep(0.52, 0.44, abs(uv().x.sub(0.5)).add(abs(uv().y.sub(0.5))));
+  one.opacityNode = leaf.mul(smoothstep(0, 0.06, k)).mul(smoothstep(1, 0.92, k));
+  return one;
+ }, [basis]);
+ useEffect(
+  () => () => {
+   geometry.dispose();
+   material.dispose();
+  },
+  [geometry, material],
+ );
+ return <mesh name="hojas que caen" geometry={geometry} material={material} frustumCulled={false} renderOrder={4} />;
+}
+
+// Estrellas fugaces: cada una cruza su trozo de cielo una vez cada tanto, siempre a la misma distancia de la cámara
+const METEORS = [
+ { from: [-70, 75, -150], to: [10, 42, -160], every: 11, offset: 0 },
+ { from: [90, 85, -110], to: [35, 52, -165], every: 15, offset: 6 },
+ { from: [-140, 70, -30], to: [-110, 38, -110], every: 19, offset: 12 },
+];
+const STREAK = { show: 0.09, length: 26, width: 0.5 };
+export function ShootingStars() {
+ const geometry = useMemo(
+  () =>
+   billboards(METEORS.length, [
+    ["start", 3, METEORS.flatMap((one) => one.from)],
+    ["finish", 3, METEORS.flatMap((one) => one.to)],
+    ["every", 1, METEORS.map((one) => one.every)],
+    ["offset", 1, METEORS.map((one) => one.offset)],
+   ]),
+  [],
+ );
+ const material = useMemo(() => {
+  const one = new MeshBasicNodeMaterial({ color: new THREE.Color(1.5, 1.4, 1.9), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false });
+  one.userData.flat = true;
+  const from = attribute("start", "vec3"), to = attribute("finish", "vec3");
+  const k = fract(uniforms.uTime.add(attribute("offset", "float")).div(attribute("every", "float")));
+  const p = k.div(STREAK.show).min(1);
+  const along = to.sub(from).normalize(), head = mix(from, to, p);
+  const side = cross(along, head).normalize();
+  const x = positionGeometry.x.add(0.5);
+  one.positionNode = cameraPosition.add(head).sub(along.mul(float(1).sub(x).mul(STREAK.length))).add(side.mul(positionGeometry.y.mul(STREAK.width)));
+  one.opacityNode = step(k, STREAK.show).mul(sin(p.mul(Math.PI))).mul(x.mul(x)).mul(smoothstep(0.5, 0.1, abs(uv().y.sub(0.5))));
+  return one;
+ }, []);
+ useEffect(
+  () => () => {
+   geometry.dispose();
+   material.dispose();
+  },
+  [geometry, material],
+ );
+ return <mesh name="estrella fugaz" geometry={geometry} material={material} frustumCulled={false} renderOrder={-7} />;
 }

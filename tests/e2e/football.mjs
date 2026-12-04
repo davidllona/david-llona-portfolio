@@ -220,7 +220,7 @@ const wallAim = await t.evaluate(() => {
 });
 r = await shoot("barrera", { y: 0.5, z: wallAim, power: 0.5, curl: 0 });
 check(r.tags.includes("wall") && r.result === "barrera", `la barrera bloquea de verdad (resultado «${r.result}»)`);
-check(r.wallJump.every((y) => y > 0.25) && new Set(r.wallJump.map((y) => y.toFixed(2))).size > 1, `los maniquíes saltan, cada uno a su aire (alturas ${r.wallJump.map((y) => y.toFixed(2)).join(", ")} m)`);
+check(r.wallJump.every((y) => y > 0.15) && new Set(r.wallJump.map((y) => y.toFixed(2))).size > 1, `los maniquíes saltan, cada uno a su aire (alturas ${r.wallJump.map((y) => y.toFixed(2)).join(", ")} m)`);
 await page.waitForFunction(() => window.__world.football.match.phase === "aim", { timeout: 9000 });
 await t.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyB" })));
 await wait(300);

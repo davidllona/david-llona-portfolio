@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { attribute, mix, normalLocal, uniform, vec3 } from "three/tsl";
+import { attribute, mix, normalView, uniform, vec3 } from "three/tsl";
 import { addWarmSource } from "../../experience/lightSources";
 import { lambert, unlit } from "../../experience/materials";
 import { events, player, woody } from "../../experience/state";
@@ -18,7 +18,8 @@ const PHOTO_URL = "/images/woody/woody-ahora.webp";
 const seat = (prop, lift = 0) => [prop.x, height(prop.x, prop.z) + lift, prop.z];
 const inWorld = (prop, [px, py, pz]) => [prop.x + px * Math.cos(prop.turn ?? 0) + pz * Math.sin(prop.turn ?? 0), height(prop.x, prop.z) + py, prop.z - px * Math.sin(prop.turn ?? 0) + pz * Math.cos(prop.turn ?? 0)];
 const NOTES_TIME = 1.25;
-const SCOPE_AWAY = 6;
+// Pegada a la cámara y a escala, para que el planeta pueda usar profundidad sin que la tape el observatorio
+const SCOPE = { away: 0.9, scale: 0.15 };
 
 export function Stops() {
  const models = useMemo(() => ({ board: createBoard(), note: createNote(), table: createSketchTable(), shelf: createShelf(), console: createConsole(), bed: createDogBed(), hollow: createHollow(), stand: createPortraitStand(), map: createMapTable(), suitcase: createSuitcase(), porch: createExplorerPorch(PORCH, PORCH_DECK, GLASSHOUSE.eave), lantern: createPaperLantern(), planet: createAlienWorld(), plane: new THREE.PlaneGeometry(1, 1), disc: new THREE.CircleGeometry(1, 40), floor: new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2) }), []);
@@ -32,8 +33,10 @@ export function Stops() {
   const star = unlit({ transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false });
   star.colorNode = vec3(0.9, 0.95, 1.2);
   star.opacityNode = live.scope;
-  const planet = unlit({ transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false });
-  planet.colorNode = attribute("color", "vec3").mul(normalLocal.dot(vec3(-0.5, 0.55, 0.67)).max(0).mul(0.95).add(0.3));
+  // Sin profundidad, las lunas de detrás se pintaban encima del planeta
+  const planet = unlit({ transparent: true, fog: false, toneMapped: false });
+  const rim = normalView.z.abs().oneMinus().pow(3);
+  planet.colorNode = attribute("color", "vec3").mul(normalView.dot(vec3(-0.5, 0.55, 0.67).normalize()).max(0).mul(0.85).add(0.32)).add(vec3(0.45, 0.6, 1.1).mul(rim).mul(0.7));
   for (const one of [backdrop, star, planet]) one.userData.flat = true;
   return { solid: solid(), flat: lambert({ side: THREE.DoubleSide }), notes: new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), screen: glass("#58d8ff"), spill: pool("#48c8ff", 0.4), warm: pool("#ff9a3c", 0.5), paper, backdrop, star, planet };
  }, [live]);
@@ -140,8 +143,9 @@ export function Stops() {
   live.scope.value = view.k;
   overlay.style.opacity = view.k.toFixed(3);
   if (view.group) {
-   view.group.position.copy(camera.position).add(helper.object.position.set(0, 0, -SCOPE_AWAY).applyQuaternion(camera.quaternion));
+   view.group.position.copy(camera.position).add(helper.object.position.set(0, 0, -SCOPE.away).applyQuaternion(camera.quaternion));
    view.group.quaternion.copy(camera.quaternion);
+   view.group.scale.setScalar(SCOPE.scale);
    view.planet.scale.setScalar(Math.max(0.0001, view.k * view.k) * 0.92);
    view.planet.rotation.y += delta * 0.25;
   }

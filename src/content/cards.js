@@ -33,7 +33,7 @@ export const TALE_CARDS = {
   captions: ["Así llegó", "Así es ahora"],
  },
  invernadero: { drawing: "map", subtitle: null, photos: [null, null], captions: [null, null] },
- torre: { drawing: "clock", subtitle: null, photos: [null, null], captions: [null, null] },
+ torre: { drawing: "clock", scene: "reloj", subtitle: null, photos: [null, null], captions: [null, null] },
  observatorio: { drawing: "star", subtitle: null, photos: [null, null], captions: [null, null] },
 };
 export function taleCard(id, text) {
@@ -50,7 +50,10 @@ export function taleCard(id, text) {
   note,
   drawing: extra.drawing ?? "star",
   portrait: extra.portrait ?? false,
-  images: extra.photos ?? [null, null],
+  // Sin fotos que enseñar, «Cómo trabajo» pone su esquema y la torre su reloj donde irían las polaroids
+  images: text.steps || extra.scene ? null : (extra.photos ?? [null, null]),
+  steps: text.steps ?? null,
+  scene: extra.scene ?? null,
   captions: [extra.captions?.[0] ?? text.place ?? null, extra.captions?.[1] ?? text.title ?? null],
  };
 }
@@ -97,6 +100,8 @@ export function appCard(id, text, energy) {
   title: text.name,
   tagline: text.tagline ?? null,
   paragraphs: text.paragraphs ?? [],
+  features: text.features ?? null,
+  tags: text.tags ?? null,
   energy: energy ? `Energía enviada al núcleo · ${energy[0]}/${energy[1]}` : null,
   images: extra.screens ?? [null, null],
   video: extra.video ?? null,

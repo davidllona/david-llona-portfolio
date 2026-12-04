@@ -5,6 +5,7 @@ import { attribute, mix, sin, uniform, vec3 } from "three/tsl";
 import { APP_CARDS, appCard } from "../../content/cards";
 import { signalCard } from "../../content/contact";
 import { LAB, MACHINES as TEXT, MACHINE_ORDER, WOODY_LAB } from "../../content/cosmic";
+import { TOOLBOX, TOOLBOX_TITLE } from "../../content/tools";
 import { Instances } from "../../experience/Instances";
 import { useInteractable } from "../../experience/interact";
 import { Label } from "../../experience/Label";
@@ -156,7 +157,7 @@ export function LabScene() {
   height: 2.9,
   hint: () => (lab.count() ? LAB.coreSome(lab.count(), lab.total) : LAB.coreOff),
   enabled: () => !ui.open && sequence.current === null,
-  action: () => emit("open", { kind: "core", title: LAB.corePanel.title, paragraphs: LAB.corePanel.paragraphs, energy: `Energía en el núcleo · ${lab.count()}/${lab.total}`, at: { x: CORE.x, y: base.core + 2.8, z: CORE.z, distance: 1.15 } }),
+  action: () => emit("open", { kind: "core", title: LAB.corePanel.title, paragraphs: [...LAB.corePanel.paragraphs, LAB.corePanel.tools], toolbox: TOOLBOX, toolboxTitle: TOOLBOX_TITLE, energy: `Energía en el núcleo · ${lab.count()}/${lab.total}`, at: { x: CORE.x, y: base.core + 2.8, z: CORE.z, distance: 1.15 } }),
  });
  const antennaY = ground(ANTENNA.x, ANTENNA.z);
  useInteractable({

@@ -19,7 +19,9 @@ const CLIP_SPEED = { walk: 0.56 * SCALE, trot: 1.42 * SCALE, run: 3.5 * SCALE };
 const GAIT_CLIP = { walk: "Woody_Walk", trot: "Woody_Trot", run: "Woody_Run" };
 const TROT_FROM = 1.25, RUN_FROM = 4.5, HOLD = 0.35;
 
-const IDLE_GESTURES = ["Woody_SniffGround", "Woody_HeadTiltLeft", "Woody_HeadTiltRight", "Woody_TailWag_Slow", "Woody_SniffObject"];
+// Sin ladeos de cabeza: giran 143°/s y, sueltos al azar, parecen tirones
+const IDLE_GESTURES = ["Woody_SniffGround", "Woody_TailWag_Slow", "Woody_SniffObject"];
+const GESTURE = { fade: 0.6, speed: 0.75, every: 7, spread: 6 };
 
 const UP = new THREE.Vector3(0, 1, 0);
 const point = new THREE.Vector3();
@@ -63,7 +65,7 @@ export function Woody({ active }) {
   aliases: clipData.aliases,
   onEvent: (name) => emit("anim", { who: "woody", name }),
  });
- const bones = useMemo(() => ({ neck: scene.getObjectByName("neck"), head: scene.getObjectByName("head"), headTop: scene.getObjectByName("SOCKET_head_top"), back: scene.getObjectByName("SOCKET_back"), tips: TIPS.map((name) => scene.getObjectByName(name)) }), [scene]);
+ const bones = useMemo(() => ({ neck: scene.getObjectByName("neck"), head: scene.getObjectByName("head"), clean: [new THREE.Quaternion(), new THREE.Quaternion()], headTop: scene.getObjectByName("SOCKET_head_top"), back: scene.getObjectByName("SOCKET_back"), tips: TIPS.map((name) => scene.getObjectByName(name)) }), [scene]);
 
  useEffect(() => {
   const place = () => {
@@ -248,7 +250,8 @@ export function Woody({ active }) {
    } else if (woody.wag && brain.posture === "stand" && brain.mode === "follow") {
     controller.play("Woody_TailWag_Happy", { fade: 0.3 });
    } else if (brain.mode === "guide" && brain.waiting) {
-    controller.play("Woody_GuideWait", { fade: 0.25 });
+    // La espera del clip gira la cabeza a la vez que la mirada; mueve la cola y la mirada hace el resto
+    controller.play("Woody_TailWag_Happy", { fade: 0.35 });
    } else if (brain.wantsSit) {
     brain.posture = "sit";
     controller.play("Woody_SitDown", { loop: false, fade: 0.2 });
@@ -257,12 +260,15 @@ export function Woody({ active }) {
     pause.timer += delta;
     if (pause.timer > pause.next && !speaking && !woody.post) {
      pause.timer = 0;
-     pause.next = 4 + Math.random() * 4;
-     controller.play(IDLE_GESTURES[Math.floor(Math.random() * IDLE_GESTURES.length)], { loop: false, fade: 0.25, hold: false });
+     pause.next = GESTURE.every + Math.random() * GESTURE.spread;
+     controller.play(IDLE_GESTURES[Math.floor(Math.random() * IDLE_GESTURES.length)], { loop: false, fade: GESTURE.fade, speed: GESTURE.speed, hold: false });
     } else controller.play("Woody_Idle_Breathe", { fade: 0.3 });
    }
   }
+  // three solo reescribe un hueso si el clip cambia su valor: sin esto, con la cabeza quieta en el clip, la mirada se suma fotograma a fotograma
+  if (memo.gazed) [bones.neck, bones.head].forEach((bone, i) => bone.quaternion.copy(bones.clean[i]));
   controller.update(delta);
+  [bones.neck, bones.head].forEach((bone, i) => bones.clean[i].copy(bone.quaternion));
 
   group.current.position.copy(woody.position);
   if (world.gravity) {
@@ -289,7 +295,8 @@ export function Woody({ active }) {
   }
   memo.speaking = speaking;
   damp(memo.gaze, gazeTarget(memo, woody, brain, player, group.current.rotation.y), LOOK.settle, delta);
-  if (Math.abs(memo.gaze.value) > 1e-4 && bones.neck && bones.head) {
+  memo.gazed = Math.abs(memo.gaze.value) > 1e-4;
+  if (memo.gazed) {
    const aside = memo.gaze.value * 0.5;
    if (import.meta.env.DEV) window.__world.woodyLook = aside;
    for (const bone of [bones.neck, bones.head]) {

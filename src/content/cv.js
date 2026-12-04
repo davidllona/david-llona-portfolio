@@ -1,3 +1,5 @@
+import { TOOLBOX, TOOLBOX_TITLE } from "./tools";
+
 export const CV = {
  file: "/cv/CV_David_Llona_ES.pdf",
  updated: "noviembre de 2026",
@@ -18,6 +20,8 @@ export function cvCard() {
   eyebrow: "Currículum",
   title: "CV de David Llona",
   paragraphs: [CV.summary, CV.updated ? `Última versión: ${CV.updated}.` : "Versión actual en PDF."],
+  toolbox: TOOLBOX,
+  toolboxTitle: TOOLBOX_TITLE,
   link: CV.file,
   linkLabel: "Descargar el PDF",
   download: true,

@@ -238,7 +238,7 @@ export const BUILDINGS = {
  torre: { own: true, painted: true, x: 0, z: -36, turn: 0, size: 4.1, solid: [3.9, 5.0] },
  observatorio: { model: "observatorio", from: "living", painted: true, x: -17.4, z: -27.4, turn: 0.5, size: 6.2, sink: 0.36, solid: 3.2, solidAt: [-0.35, -0.4] },
  "casa-arbol": { model: "casa-arbol", from: "living", saturation: 0.3, x: 17.2, z: -27.8, turn: -0.4, size: 7.6, solid: 2.0 },
- "casa-tronco": { model: "casa-tronco", saturation: 0.25, x: 16, z: -21.2, turn: -0.5, size: 9, solid: 3.0 },
+ "casa-tronco": { model: "casa-tronco", painted: true, x: 16, z: -21.2, turn: -0.5, size: 9, solid: 3.0 },
  casita: { model: "casita", painted: true, x: -17.6, z: -9.2, turn: 0.35, size: 5.2, solid: [4.8, 5] },
 };
 export const HOUSE = { x: -18, z: -18.2, turn: 0.5, scale: 0.62, width: 5.2, depth: 4.6 };
