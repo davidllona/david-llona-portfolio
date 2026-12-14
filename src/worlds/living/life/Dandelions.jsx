@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -97,9 +97,7 @@ export function Dandelions() {
   }
  };
 
- useEffect(() => {
-  if (import.meta.env.DEV) window.__world.dandelions = { flowers, blow };
- }, [flowers]);
+ if (import.meta.env.DEV) window.__world.dandelions = { flowers, blow };
 
  useFrame((_, rawDelta) => {
   const dt = Math.min(rawDelta, 0.05);

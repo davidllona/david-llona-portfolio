@@ -250,7 +250,7 @@ const FOOTBALL_SOLIDS = [
  { x: PITCH.x0 + 6.2 - 0.4, z: PITCH.z0 - 1.9, r: 0.62 },
  { x: PITCH.x0 + 6.2 + 0.4, z: PITCH.z0 - 1.9, r: 0.62 },
 ];
-export const SCOREBOARD = { x: PITCH.x0 + 1.1, z: (PITCH.z0 + PITCH.z1) / 2 - 4.6, turn: Math.PI / 2 - 0.3, scale: 1.15, y: 1.3, half: 1.33 };
+export const SCOREBOARD = { x: PITCH.x0 + 1.1, z: (PITCH.z0 + PITCH.z1) / 2 - 3.85, turn: Math.PI / 2 - 0.3, scale: 1.15, y: 1.3, half: 1.33 };
 export const scoreboardCollider = { r: 0.16 };
 // El marcador se aparta durante el partido; su choque va con él
 export function placeScoreboard(z) {

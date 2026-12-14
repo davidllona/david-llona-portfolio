@@ -31,6 +31,14 @@ Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-
     - Los controles son una tira de fichas grandes (teclas de 36–42 px, etiqueta de 16 px y una línea de ayuda), con la misma tira en la pausa. En táctil: mover, correr, saltar, usar y zoom.
     - Textos en español: «Desarrollador frontend»; entradilla con Woody; pausa «Seguir explorando», más atajos N, M y G.
     - Frases de carga sin repetir y el texto inicial dice «planeta», como el resto.
+  - **Mundo 1, el planeta** (`capturas/47-mundo1/`; prueba `tests/e2e/mundo1-c7.mjs`):
+    - Fuera los barriles explosivos y el destello. En su lugar, siete dientes de león (junto al jardín y en la pradera del este): al soplarlos sueltan vilanos y los de al lado se deshacen detrás; vuelven a crecer a los 9 s.
+    - Colisiones: la hierba, las flores y los matojos no salen dentro de ningún obstáculo horneado (bancos, rocas, peanas). El marcador del fútbol tiene choque propio y se mueve con él cuando se aparta durante el partido. Solids rehorneados: 745 obstáculos, 0 puntos alcanzables dentro de algo sólido.
+    - Casetas de proyectos: cada una tiene una peana de piedra con un emblema 3D que gira, del color del proyecto y con un halo (carrito, ramas, sobre, alfombra, cajas, diploma). Gira más rápido y crece al acercarse.
+    - Carillón: cada toque suena a una nota (tres tubos). Tres toques seguidos tocan la canción, levantan una ráfaga y dan «Viento a favor».
+    - Pisadas en el césped mucho más bajas.
+    - Banco de la meseta: la siesta llega a los 25 s sentado. El astronauta cabecea y le salen zetas. Al levantarse dice «Cinco minutitos más…» y se levanta despacio 2 s después.
+    - Telescopio: ya no cambia día y noche. Ahora abre un ocular con el cielo para recorrer arrastrando, con flechas o con A/D: la luna con cráteres, The Twisted Moon, The Cosmic Lab y la Osa Mayor para unir estrella a estrella. Encontrar los cuatro da el logro nuevo «Astrónomo» (29 en total).
 - **Cambios pedidos por David tras el C6** (4-12-2026; capturas en `capturas/46-cambios-mundos/`, ancho y móvil; parado hasta que David lo revise):
   - *Mundo 1*:
     - Woody ya no mueve la cabeza a tirones estando quieto. Había dos causas:
