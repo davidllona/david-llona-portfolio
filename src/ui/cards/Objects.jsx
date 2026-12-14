@@ -10,7 +10,6 @@ const Paragraphs = ({ list }) =>
    {paragraph}
   </p>
  )) ?? null;
-// Con onOpen, la línea del tiempo se pliega: se ven todas las fechas y solo se abre un hito
 const Timeline = ({ items, open, onOpen }) =>
  items ? (
   <ol className={`modal__timeline${onOpen ? " modal__timeline--plegada" : ""}`}>

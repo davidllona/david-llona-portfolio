@@ -1,9 +1,6 @@
 import { open, check, wait } from "./common.mjs";
 import { BRIDGES, PROJECT_CABINS, cabinParts } from "../../src/worlds/living/layout.js";
 
-// Woody junto a cada farola, farolillo, baliza, poste y cartel de los tres mundos: sentado, tumbado, esperando y siguiendo.
-// Se mide su malla ya deformada, vértice a vértice, contra todos los colisionadores: ninguno puede quedar dentro.
-// Los sitios que elige para sentarse, esperar o guiar dejan además su radio libre
 // En The Cosmic Lab no hay farolas ni carteles: lo que hace de poste son los terminales de la antena
 const LAMPS = /^(farola|farol japonés|poste de |farolillo$|farolillo de papel$|baliza|invernadero\/farol|cartel|letrero|tablón de triples|terminal de )/;
 const WOODY_RADIUS = 0.36;
@@ -77,7 +74,6 @@ const until = async (t, test, ms) => {
  for (let left = ms; left > 0 && !(await t.evaluate(test)); left -= 250) await wait(250);
 };
 
-// Todos los nodos de las rutas de guía, ya recolocados por el cerebro, dejan libre el radio de Woody
 async function guideNodes(t) {
  return t.evaluate(async (radius) => {
   const { freeSpot } = await import("/src/characters/WoodyBrain.js");
@@ -122,7 +118,6 @@ for (const spec of worlds) {
  check(nodes.bad.length === 0, `${name}: los ${nodes.count} sitios de las rutas de guía dejan libre el radio de Woody${nodes.bad.length ? ` — ${nodes.bad.length}: ${nodes.bad.join(" · ")}` : ""}`);
 
  const bad = [], notes = [];
- // Cada fallo deja su captura, con los colisionadores pintados
  const report = async (lamp, mode, result, what = "piel") => {
   await t.shot(`woody-farolas-${name}-${from + lamps.indexOf(lamp)}-${mode}`);
   bad.push(`#${from + lamps.indexOf(lamp)} ${lamp.label} (${lamp.x.toFixed(1)}, ${lamp.z.toFixed(1)}) ${mode}, ${result.posture}: ${what} ${(-result.gap).toFixed(2)} m dentro${what === "piel" ? ` a ${result.height.toFixed(2)} m del suelo, ${result.part}, ${result.moving ? "andando" : "parado"}, ${result.inside}` : ""}`);
@@ -149,7 +144,6 @@ for (const spec of worlds) {
   if (waiting.gap < 0) await report(lamp, "esperando", waiting);
   if (waiting.spot < WOODY_RADIUS - 0.01) await report(lamp, "esperando", { ...waiting, gap: waiting.spot - WOODY_RADIUS }, "sitio de espera");
 
-  // El astronauta pasa por delante del obstáculo y Woody va detrás
   const goal = await t.evaluate(place, lamp, "siguiendo");
   let worst = null;
   for (let step = 1; step <= 12; step++) {

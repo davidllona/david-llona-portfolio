@@ -194,7 +194,6 @@ function wingGeometry() {
  return geometry;
 }
 
-// El río de estrellas corre a ras del agua y pasa bajo el puente; las dos estrellas salen de cada orilla del puente y se encuentran en lo alto del arco
 function TanabataSky() {
  const { x, z, rx } = GARDEN.pond;
  const water = groundHeight(x, z) + WATER_DEPTH;
@@ -321,7 +320,6 @@ export function Garden() {
   },
   [material, bridge],
  );
- // De día los faroles lucen solos; de noche se apagan y hay que encenderlos uno a uno
  useFrame((_, delta) => {
   lanterns.now += Math.min(delta, 0.05);
   const night = uniforms.uNight.value > 0.5;

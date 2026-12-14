@@ -37,7 +37,7 @@ function createNightMaterial(veil = 1, saturation = 0.42) {
  const grey = tone.dot(vec3(0.3, 0.5, 0.2));
  const night = mix(tone, mix(vec3(grey), tone, saturation).mul(vec3(0.76, 0.68, 0.98)).mul(0.95), veil);
  material.colorNode = mix(night, vec3(0.05, 0.03, 0.02), window);
- // Con la luna a la espalda la lambert se quedaba en negro: el mismo relleno de luna que la torre y los riscos
+ // Con la luna a la espalda la lambert quedaría en negro: el mismo relleno de luna que la torre y los riscos
  moonlit(material, 0.2, 0.22);
  material.emissiveNode = material.emissiveNode.add(vec3(1.25, 0.82, 0.4).mul(window).mul(uniforms.uGlow));
  return withSeeThrough(material, { whole: true });
@@ -199,7 +199,7 @@ function Tower({ site }) {
 
 const mixed = (a, b, t) => a.clone().lerp(b, Math.min(1, Math.max(0, t)));
 const OBS_TONES = { stone: new THREE.Color("#9a96b2"), stoneDark: new THREE.Color("#6f6b88"), band: new THREE.Color("#3d3a55"), copper: new THREE.Color("#4aa08e"), copperLight: new THREE.Color("#8fd6bd"), brass: new THREE.Color("#d2a044"), brassLight: new THREE.Color("#e2bb62") };
-// La casa sobre tronco trae marrones y grises de su textura; con el velo de la noche quedaba negra
+// La casa sobre tronco trae marrones y grises de su textura; con el velo de la noche quedaría negra
 const TRUNK_HOUSE = [
  { from: [0.83, 0.83, 0.82], low: "#8d86a8", high: "#c4b2c8" },
  { from: [0.28, 0.12, 0.04], low: "#4a3550", high: "#4a3550" },

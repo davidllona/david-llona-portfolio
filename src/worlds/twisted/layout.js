@@ -463,7 +463,6 @@ export const FERNS = [
  }).filter((one) => open(one.x, one.z, 0.3)),
  ...clusters(20261131, 18, 4, 2.6, 0.35, (random) => ({ tint: random() < 0.22 ? "#a24a6c" : random() < 0.5 ? "#4fa092" : "#3f8a7e" })),
 ].filter(clearOfProps);
-// Las setas que pasan de medio metro ya no se atraviesan
 const TALL_MUSHROOM = 0.9;
 export const MUSHROOMS = clusters(20261132, 34, 5, 1.4, 0.25, (random) => ({ scale: 0.5 + random() * 0.9, tint: random() < 0.5 ? "#18c8ff" : "#9a4dff" })).filter(clearOfProps);
 export const FLOWERS = clusters(20261133, 46, 6, 1.8, 0.2, (random) => ({ scale: 0.7 + random() * 0.6, tint: VIOLETS[Math.floor(random() * VIOLETS.length)] })).filter(clearOfProps);

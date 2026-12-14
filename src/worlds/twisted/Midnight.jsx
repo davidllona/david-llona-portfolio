@@ -29,7 +29,6 @@ export function Midnight() {
    if (midnight.t >= MIDNIGHT.strikes) begin("settling");
   } else if (midnight.t >= MIDNIGHT.settle) {
    begin("idle");
-   // Tras el evento hace falta alejarse un rato antes de que pueda repetirse
    midnight.still = -MIDNIGHT.rest;
   }
   const swell = midnight.phase === "striking" ? ease(Math.min(1, midnight.t / 4)) : midnight.phase === "settling" ? midnight.moon * (1 - Math.min(1, dt / 0.6)) : 0;

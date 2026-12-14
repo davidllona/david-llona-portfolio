@@ -4,7 +4,6 @@ import { isUnlocked } from "./store";
 
 let given = 0;
 
-// Primero los secretos del mundo en el que estás; si allí no queda ninguno, los de los otros
 export function nextHint(worldId) {
  const pending = Object.keys(SECRET_HINTS).filter((id) => !isUnlocked(id));
  if (!pending.length) return [HINT_DONE];

@@ -9,7 +9,7 @@ const WOODY_CLEAR = 0.045, WOODY_EDGE = 0.085;
 const view = { screen: uniform(new THREE.Vector2(0.5, 0.5)), depth: uniform(-20), aspect: uniform(1.6), woody: uniform(new THREE.Vector2(0.5, 0.5)), woodyDepth: uniform(1e4), near: uniform(0) };
 const point = new THREE.Vector3();
 const box = new THREE.Box3(), caster = new THREE.Raycaster(), aim = new THREE.Vector3();
-// Una casa que tapa al astronauta se desvanece entera con un tramado fino: el círculo difuminado dejaba ver sus paredes por dentro
+// Una casa que tapa al astronauta se desvanece entera con un tramado fino: con un círculo difuminado se le verían las paredes por dentro
 const WHOLE = { gone: 0.6, rate: 7, lifts: [0.35, 1, 1.6], every: 4 };
 const frame = { count: 0, dt: 0, camera: null };
 
@@ -59,7 +59,6 @@ export function withSeeThrough(material, { whole = false } = {}) {
  return material;
 }
 
-// En las escenas con la cámara fija (el banco), lo que quede a menos de esta distancia de la cámara se desvanece
 export function setSeeThroughNear(meters) {
  view.near.value = meters;
 }

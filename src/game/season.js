@@ -1,4 +1,3 @@
-// Del 10 de diciembre al 6 de enero, ambos incluidos, con la fecha local de quien visita
 export function isChristmas(date) {
  const month = date.getMonth(), day = date.getDate();
  return (month === 11 && day >= 10) || (month === 0 && day <= 6);

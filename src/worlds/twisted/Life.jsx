@@ -123,7 +123,6 @@ export function Bats() {
  return <mesh name="murciélagos" geometry={geometry} material={material} frustumCulled={false} />;
 }
 
-// Cada hoja cae en bucle desde su copa: una vuelta por caída y sin física
 const LEAVES = { perTree: 4, fall: 5.5, top: 4.2, size: 0.17 };
 export function Leaves() {
  const basis = useCameraBasis();
@@ -165,7 +164,6 @@ export function Leaves() {
  return <mesh name="hojas que caen" geometry={geometry} material={material} frustumCulled={false} renderOrder={4} />;
 }
 
-// Estrellas fugaces: cada una cruza su trozo de cielo una vez cada tanto, siempre a la misma distancia de la cámara
 const METEORS = [
  { from: [-70, 75, -150], to: [10, 42, -160], every: 11, offset: 0 },
  { from: [90, 85, -110], to: [35, 52, -165], every: 15, offset: 6 },

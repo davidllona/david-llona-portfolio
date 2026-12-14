@@ -77,7 +77,7 @@ function createSectors(land, layers) {
 }
 
 const helper = { frustum: new THREE.Frustum(), view: new THREE.Matrix4(), matrix: new THREE.Matrix4(), turn: new THREE.Matrix4(), size: new THREE.Vector3(), color: new THREE.Color() };
-// Sin ensanchar al curvarse el mundo: el ensanchado cambiaba de forma los árboles mientras la nave sube o baja
+// Sin ensanchar al curvarse el mundo: el ensanchado cambiaría de forma los árboles mientras la nave sube o baja
 function place(mesh, layer) {
  layer.items.forEach((one, i) => {
   const scale = layer.scale(one);

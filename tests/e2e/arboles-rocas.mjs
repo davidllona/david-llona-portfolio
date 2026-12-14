@@ -1,6 +1,5 @@
 import { open, check } from "./common.mjs";
 
-// Ningún tronco puede atravesar una roca: se mira un anillo alrededor del tronco a varias alturas contra la caja de cada roca, algo recogida
 const TREES = /^(árbol|árbol viejo)$/;
 const ROCKS = /^(roca|roca con musgo|piedra del estanque)$/;
 const worlds = process.argv.slice(2).length ? process.argv.slice(2) : ["living"];

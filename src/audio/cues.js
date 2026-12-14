@@ -13,8 +13,6 @@ const levelsOf = (buffer) => {
  return levels;
 };
 
-// Dónde empieza cada frase: las pausas más largas de la grabación separan las frases;
-// si no hay tantas pausas claras como frases, se reparte el tiempo según lo largas que son
 export function cuesFromAudio(buffer, lengths) {
  const levels = levelsOf(buffer);
  const quiet = levels.reduce((most, level) => Math.max(most, level), 0) * QUIET;

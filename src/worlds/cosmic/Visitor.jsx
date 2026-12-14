@@ -14,7 +14,6 @@ import { MODEL_URL } from "./useLabModel";
 const SIZE = 0.72;
 const HOVER = 0.3;
 const PAINT = { "Light green": "#86d95b", Purple: "#5a3fd9", "Dark purple": "#1a0b33", Blue: "#43b8ff", "Light yellow": "#ffd35c" };
-// Los adornos que flotan alrededor giran aparte del cuerpo
 const ORBITING = new Set(["Blue", "Light yellow"]);
 const LOOK_RANGE = 9;
 const HANDS = 1.25;

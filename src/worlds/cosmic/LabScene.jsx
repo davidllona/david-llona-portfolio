@@ -24,7 +24,6 @@ const SEQUENCE = { lights: 0.9, beam: 1.5, panel: 2.7 };
 const FINALE = { wave: [0.4, 2.8], light: [0.8, 3.4], antenna: 2.9, done: 3.8, release: 5.6 };
 const WAVE_REACH = 30;
 const MACHINE_FOOT = 2.3;
-// Cada máquina aclara un poco el planeta; la luz completa queda para el final
 const litFor = (count) => (lab.flag("lit") ? 1 : count * 0.12);
 const STATUS_TINT = { published: new THREE.Color(0.86, 1.3, 0.22), building: new THREE.Color(1.42, 0.78, 0.1) };
 const smooth = (a, b, x) => {

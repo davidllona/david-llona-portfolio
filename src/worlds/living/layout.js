@@ -480,7 +480,6 @@ const FOOTPRINTS = [
  { x: TREEHOUSE.x - 3.9, z: TREEHOUSE.z - 0.2, r: 1.6 },
  { x: CONTACT.post.x, z: CONTACT.post.z, r: 0.9 },
 ];
-// La hierba y las flores no asoman a través de nada sólido: bancos, rocas, peanas, troncos
 const SOLID_CELL = 0.25;
 const cellKey = (x, z) => Math.floor(x / SOLID_CELL) * 4096 + Math.floor(z / SOLID_CELL);
 const solidCells = new Set();
@@ -848,7 +847,7 @@ export function grassDensity(x, z, kind = surface(x, z)) {
  return Math.max(edge * 0.95 + 0.05, open);
 }
 
-// La peana de piedra de las farolas mide 0,27 de radio: con el poste solo, la cola de Woody se metía en ella
+// La peana de piedra de las farolas mide 0,27 de radio: con el poste solo, la cola de Woody se metería en ella
 const LANTERN_BASE = 0.27;
 const shipCollider = { x: PAD.x, z: PAD.z, r: 2.3, active: true };
 export const blockerCollider = { x: BASKET.hoop.x - 2.17, z: BASKET.hoop.z, r: 0.36 };

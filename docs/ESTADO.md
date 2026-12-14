@@ -25,6 +25,7 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** D–G sin empezar.
 
+- **Limpieza de comentarios** (14-12-2026; sin cambios de lógica): repaso de los 172 comentarios de `src/`, `tests/`, `tools/` (no hay carpeta `scripts/`) y la configuración (`vite.config.js`, `eslint.config.js`, `index.html`, `firestore.rules`). Se quitan 47 que contaban lo que hace el código o describían una prueba, en 29 ficheros. Se reescriben 10 que explicaban un porqué contando la historia («quedaba negra», «se metía»). Se mantienen los que explican un porqué y las directivas de ESLint. ESLint, la build, `npm run fechas` y la suite e2e dan lo mismo que antes.
 - **Bloque N — Navidad en The Living World** (14-12-2026; capturas en `capturas/48-navidad/`, ancho y móvil; pruebas `tests/e2e/navidad.mjs` y `tests/fechas-navidad.mjs`; parado hasta que David lo revise):
   - Solo del 10 de diciembre al 6 de enero, ambos incluidos, con la fecha local de quien visita (`src/game/season.js`). Fuera de esas fechas no se descarga nada de Navidad y el mundo queda igual. `?navidad=1` y `?navidad=0` solo sirven en desarrollo. Las pruebas e2e fijan `navidad=0` salvo que pidan otra cosa, para que no dependan del día.
   - Todo lo de Navidad va en su propio trozo (`src/worlds/living/christmas/`, 17 kB) más 592 kB de modelos y sonido, que solo se piden dentro de las fechas.
@@ -1587,6 +1588,19 @@ Rendimiento medido en el Mac a 2880 × 1620 sobre WebGPU: 192–221 fps tras el 
 - Una pasada de `progress.mjs` falló una vez en las caricias a Woody y no se ha vuelto a reproducir en cinco pasadas seguidas. Causa sin identificar.
 - El paquete principal pesa 1,36 MB (413 kB comprimido); Vite avisa. Trocearlo queda para la fase 12.
 - En el planeta antiguo (`cosmic`) los pasos suenan siempre a camino y no hay sonido de agua.
+
+- **Pruebas e2e que ya fallaban antes de la Navidad** (comprobado el 14-12-2026 con el commit `e2fa1d3`, igual que ahora):
+  - `characters.mjs`: «si no le sigues, te espera».
+  - `portfolio.mjs`: `src/content/cv.js` importa `./tools` sin extensión y Node no lo encuentra.
+  - `camera.mjs`: la tarjeta de Woody mide 0 × 0.
+  - `rocket.mjs`: la luna y los otros mundos en pantalla.
+  - `terrain.mjs`: una espiga flota 19 cm en (−3,2, −33,9).
+  - `triples.mjs`: el farol japonés compila en caliente.
+  - `triples-remoto.mjs`: falta `.env.local` con Firebase.
+  - `carteles.mjs`: recorte de altura negativa en la captura.
+  - `cambios29.mjs`: espera 24 medallas y hay 30.
+  - `arreglos-c1.mjs`: un botón que ya no existe.
+  - `proyectos-c2.mjs`: tres comprobaciones de las cartas en móvil.
 
 ## Siguiente paso exacto
 

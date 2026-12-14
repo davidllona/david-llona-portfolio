@@ -16,7 +16,6 @@ export const ROCK_SHAPES = Object.keys(SHAPES);
 
 const hex = (value) => new THREE.Color(value);
 
-// Musgo como capa propia: un cojín facetado sobre la coronación, con una esquina calva y un fleco que cae por los lados
 function addMoss(place, normal, shape, random, positions, colors) {
  const key = (v) => `${v.x.toFixed(4)},${v.y.toFixed(4)},${v.z.toFixed(4)}`;
  const bald = random() * Math.PI * 2, baldReach = shape.x * (0.2 + random() * 0.3);

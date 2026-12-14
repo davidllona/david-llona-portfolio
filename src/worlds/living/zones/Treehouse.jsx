@@ -23,11 +23,9 @@ const RIGHT = { x: -AHEAD.z, z: AHEAD.x };
 const besideBench = (ahead, right) => ({ x: BENCH.x + AHEAD.x * ahead + RIGHT.x * right, z: BENCH.z + AHEAD.z * ahead + RIGHT.z * right });
 // De tres cuartos, desde delante y del lado de la gramola: el astronauta de frente y Woody de perfil
 const VIEW = { ahead: 0.6, height: 0.8, distance: 0.6, lift: 0.5, yaw: Math.atan2(AHEAD.x * 0.64 - RIGHT.x * 0.77, AHEAD.z * 0.64 - RIGHT.z * 0.77), clear: 1.6 };
-// La gramola mira a la cámara del banco
 const JUKEBOX = { ...besideBench(-0.05, -1.4), turn: VIEW.yaw - 0.35 };
 const MUSIC = { volume: 0.32, fade: 1.2, hush: 0.25 };
 const SIESTA = { after: 25, pull: 6, distance: 1.55, lift: 1.05 };
-// Dormido, tarda en reaccionar y se levanta despacio
 const WAKE = { delay: 2.2, speed: 0.55 };
 const SNORE = { letters: 3, every: 1.1, rise: 1.2 };
 const STARS = { every: [1.4, 3], lasts: 0.9, far: 80 };

@@ -33,7 +33,7 @@ export function Stops() {
   const star = unlit({ transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false });
   star.colorNode = vec3(0.9, 0.95, 1.2);
   star.opacityNode = live.scope;
-  // Sin profundidad, las lunas de detrás se pintaban encima del planeta
+  // Sin profundidad, las lunas de detrás se pintarían encima del planeta
   const planet = unlit({ transparent: true, fog: false, toneMapped: false });
   const rim = normalView.z.abs().oneMinus().pow(3);
   planet.colorNode = attribute("color", "vec3").mul(normalView.dot(vec3(-0.5, 0.55, 0.67).normalize()).max(0).mul(0.85).add(0.32)).add(vec3(0.45, 0.6, 1.1).mul(rim).mul(0.7));

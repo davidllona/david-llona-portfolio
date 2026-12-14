@@ -46,7 +46,6 @@ async function well() {
  await t.done();
 }
 
-// A ras de suelo, donde había algo en el aire: rocas en cuesta, la esfera armilar junto al río, estrellas de mar y cajas
 const GROUNDED = [
  ["rocas-en-cuesta", { x: -3.4, z: -35.2 }, 2.5, 0.6],
  ["rocas-del-rio-y-esfera", { x: 13.9, z: -25.8 }, 0.4, 0.3],
@@ -66,7 +65,6 @@ async function stones() {
  await t.done();
 }
 
-// Woody esperando junto a cada tipo de farola, poste y cartel de los tres mundos, con los colisionadores pintados
 const KINDS = {
  living: ["farola", "farola de la plaza", "poste de PROYECTOS", "poste de contacto", "cartel del concurso de triples", "tablón de triples", "farol japonés"],
  twisted: ["farola doblada", "farolillo", "farolillo de papel", "baliza", "farol del invernadero"],
@@ -297,7 +295,6 @@ async function garden() {
  await t.done();
 }
 
-// Al acariciar a Woody suelta pistas de los secretos que faltan, primero los del mundo en el que estás
 async function hints() {
  const t = await start();
  const said = [];

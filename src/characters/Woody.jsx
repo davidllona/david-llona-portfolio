@@ -126,7 +126,6 @@ export function Woody({ active }) {
   return () => events.removeEventListener("guide", onGuide);
  }, [brain, controller]);
 
- // Al acariciarlo, Woody suelta una pista de algún secreto que aún no tengas
  const petted = () => {
   emit("pet");
   say(nextHint(world.id), { now: true });
@@ -173,7 +172,6 @@ export function Woody({ active }) {
   return () => (woody.petAt = null);
  }, [brain, bones]); // eslint-disable-line react-hooks/exhaustive-deps -- (petSpot solo lee brain y bones)
 
- // Al aterrizar tras «Compañeros de aventura» Woody sale el primero, a saltos, desde la escotilla
  const leadOut = (delta) => {
   woody.leadOut = Math.max(0, woody.leadOut - delta);
   const t = 1 - woody.leadOut / WOODY_LEAD;

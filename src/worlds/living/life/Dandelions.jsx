@@ -18,7 +18,6 @@ function createSeedGeometry() {
  return mergeGeometries([stalk.toNonIndexed(), fluff.toNonIndexed()]);
 }
 
-// Al soplar se deshace de golpe y vuelve a crecer en el último segundo y medio
 const puffScale = (bare) => (bare <= 0 ? 1 : Math.max(0, 1 - (REGROW - bare) * 6) + Math.max(0, (1.5 - bare) / 1.5));
 
 function Dandelion({ flower, register, blow }) {

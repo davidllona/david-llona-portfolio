@@ -393,7 +393,6 @@ function startLoop(name) {
 }
 
 let hush = 1;
-// Mientras suena otra cosa (la gramola o una narración), el ambiente y la música del mundo bajan
 export function hushAmbience(level) {
  hush = level;
  for (const [name, loop] of Object.entries(extraLoops)) {

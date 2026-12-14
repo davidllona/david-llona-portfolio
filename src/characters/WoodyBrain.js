@@ -190,7 +190,6 @@ export function isFreeSpot(world, spot, look, eye) {
  return spotIsClear(world, nearby(world, spot, BODY.tail + SIGHT + 0.5), spot.x, spot.z, look, eye);
 }
 
-// Si el punto está ocupado, el sitio libre más cercano a «from»; con «reach», solo los que se alcanzan en línea recta desde ahí
 export function freeSpot(world, spot, from = spot, reach = null, look = from, eye = null) {
  const colliders = nearby(world, spot, SPOT_RINGS.at(-1) + BODY.tail + SIGHT + 0.5);
  for (const need of LEVELS) {
@@ -226,7 +225,7 @@ function bodyTouches(world, position, tips) {
  return tips.some((tp) => close.some((c) => distanceTo(c, position.x + tp.x, position.z + tp.z) < c.r));
 }
 
-// Para el sitio libre: que el camino recto no atraviese ningún obstáculo. Si ya está pegado a uno al salir, ese solo cuenta pasados los primeros pasos
+// Si ya sale pegado a un obstáculo, ese solo cuenta pasados los primeros pasos
 const ESCAPE = 0.45;
 
 function crossesSolid(world, a, b) {
@@ -405,7 +404,6 @@ export function updateBrain(brain, dt, { world, player, woody, busy, attend = fa
  }
  if (waitHere) wantedSpeed = 0;
 
- // Parado sin hueco para el cuerpo, se recoloca antes de sentarse; si el astronauta echa a andar, vuelve a seguirle
  const settling = brain.mode === "follow" && !woody.post && !brain.detour && !following && (brain.playerIdle > 0.4 || brain.wedged);
  if (!settling || brain.posture !== "stand") brain.restSpot = null;
  else if (!brain.moving && (!brain.restSpot || (brain.restSpot.reached && brain.wedged)) && brain.posture === "stand" && (brain.wedged || !isFreeSpot(world, position, feet, eye))) brain.restSpot = { ...freeSpot(world, { x: position.x, z: position.z }, feet, position, feet, eye), reached: false };
@@ -470,7 +468,6 @@ export function updateBrain(brain, dt, { world, player, woody, busy, attend = fa
   [...brain.tips.slice(0, HEAD_TIPS), ...brain.tips.slice(-TAIL_TIPS)].forEach((one, i) => leading.push(Object.assign(swung[i], { x: one.x * cos + one.z * sin, z: -one.x * sin + one.z * cos })));
   keepBodyClear(world, position, leading);
  }
- // Lo que de verdad avanza, ya apartado
  const travelled = Math.hypot(position.x - fromX, position.z - fromZ);
  brain.speed = dt > 0 ? travelled / dt : 0;
  if (dt > 0) {

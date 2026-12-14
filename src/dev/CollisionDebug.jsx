@@ -24,7 +24,6 @@ function segment(out, ax, az, bx, bz) {
  out.push(ax, world.height(ax, az) + LIFT, az, bx, world.height(bx, bz) + LIFT, bz);
 }
 
-// El cuerpo en planta, del hocico a la cola, tal como lo mira el cerebro al elegir sitio
 function body(out, x, z, facing, y) {
  const ax = -Math.sin(facing), az = -Math.cos(facing), sx = -az * BODY.half, sz = ax * BODY.half;
  const nose = [x + ax * BODY.nose, z + az * BODY.nose], tail = [x - ax * BODY.tail, z - az * BODY.tail];
@@ -58,7 +57,7 @@ function Lines({ points, colour, lines }) {
  return <lineSegments ref={lines} geometry={geometry} material={material} renderOrder={20} frustumCulled={false} />;
 }
 
-// ?debug=colisiones: los colisionadores del mundo, el radio de Woody con sus puntas y los sitios donde se sienta, espera o guía
+// Se enseña con ?debug=colisiones
 export function CollisionDebug({ brain }) {
  const [shown, setShown] = useState(null);
  const fixed = useMemo(() => ({ on: shown?.colliders.flatMap((c) => (c.active === false ? [] : outline(c))), off: shown?.colliders.flatMap((c) => (c.active === false ? outline(c) : [])) }), [shown]);

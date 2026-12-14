@@ -48,7 +48,6 @@ export function trackAt(along, offset = 0) {
 
 const SNOW = new THREE.Color("#e9f0f7"), PACKED = new THREE.Color("#c2d1e2"), GROOVE = new THREE.Color("#a7bad1"), RIDGE = new THREE.Color("#f4f8fc");
 
-// Una cinta de nieve pisada con un caballón a cada lado
 export function createTrackGeometry() {
  const across = [
   [-HALF_WIDTH - BANK.width, 0, SNOW],

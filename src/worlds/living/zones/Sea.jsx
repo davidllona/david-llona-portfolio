@@ -139,7 +139,6 @@ function Decor({ item, material }) {
 
 const STAR = { hop: 1.1, reach: 2.4 };
 
-// Al tocarla, la estrella da un salto hacia el agua y se hunde
 function StrandedStar({ index, spot, material }) {
  const geometry = useLying(index === 1 ? "sea/estrella-2" : "sea/estrella-1");
  const star = useRef(null);
@@ -241,7 +240,6 @@ function ShoreWalk() {
  useFrame((_, delta) => {
   walk.now += delta;
   const now = walk.now;
-  // La marea baja cuando la última estrella ya ha vuelto al agua
   if (walk.phase === "hidden" && walk.found.size === SEA.stars.length && now - Math.max(...walk.touchedAt) > STAR.hop) {
    walk.phase = "revealed";
    walk.revealedAt = now;

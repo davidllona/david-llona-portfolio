@@ -114,7 +114,7 @@ const createShowcaseBase = () =>
 const createShowcaseTop = () =>
  merge([
   piece(box(SHOWCASE.width - 0.08, 1.24, 0.08), { color: "#2a211b", position: [0, 0.66, 0] }),
-  // Desde detrás de las casas el fondo oscuro se veía como un agujero negro: se tapa con tablas
+  // Desde detrás de las casas el fondo oscuro parecería un agujero: se tapa con tablas
   piece(box(SHOWCASE.width - 0.08, 1.24, 0.02), { bottom: WOOD.dark, top: WOOD.mid, vary: 0.1, position: [0, 0.66, -0.05] }),
   ...[-1, 1].map((side) => piece(box(0.11, 1.32, 0.16), { bottom: WOOD.dark, top: WOOD.mid, vary: 0.08, position: [(side * (SHOWCASE.width - 0.03)) / 2, 0.66, 0.02] })),
   piece(box(SHOWCASE.width + 0.08, 0.1, 0.18), { color: WOOD.dark, position: [0, 0.05, 0.02] }),

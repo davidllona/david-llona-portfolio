@@ -1,7 +1,5 @@
 import { open, check } from "./common.mjs";
 
-// Ningún objeto decorativo puede quedar en el aire: toda su base (los puntos a ras de su parte más baja) tiene que tocar el terreno, con 5 cm de margen.
-// Así se ve también la roca de base plana en una cuesta, que toca por arriba y flota por abajo.
 // Las piezas de un objeto se juntan si se llaman igual y se solapan en planta: dos cajas iguales en sitios distintos son dos objetos.
 // Fuera quedan las zonas de clic invisibles, las rocas que flotan en The Cosmic Lab (a propósito), lo que hay más allá de 48 m y los picos de pizarra (decorado del horizonte, pisan su propio suelo lejano),
 // las piezas de pared o de remate (chimeneas, ventanas, testigos, sombreros de seta), que cuelgan de su objeto; los puentes, que cruzan el agua; lo de la pista y el campo, que pisa su suelo y no el terreno;
@@ -56,7 +54,6 @@ for (const name of worlds) {
   return list;
  }, SKIP.source, ASIDE.source, BASE);
 
- // Junta en objetos las piezas que se llaman igual y se solapan en planta
  const parent = parts.map((_, i) => i);
  const root = (i) => (parent[i] === i ? i : (parent[i] = root(parent[i])));
  const overlap = (a, b) => a[0] <= b[2] + 0.05 && b[0] <= a[2] + 0.05 && a[1] <= b[3] + 0.05 && b[1] <= a[3] + 0.05;

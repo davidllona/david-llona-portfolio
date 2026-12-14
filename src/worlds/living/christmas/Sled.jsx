@@ -137,7 +137,6 @@ export function SledRun() {
    state.offset += state.side * dt;
    const room = HALF_WIDTH - SLED.half;
    if (Math.abs(state.offset) > room) {
-    // Contra el caballón: rebota hacia dentro y pierde algo de velocidad, pero nunca se queda parado
     state.offset = Math.sign(state.offset) * room;
     state.side = -state.side * RIDE.bounce;
     state.speed = Math.max(RIDE.least, state.speed * RIDE.knock);
@@ -149,7 +148,6 @@ export function SledRun() {
    state.along += state.speed * dt;
    state.slide -= dt;
    if (state.slide < 0) {
-    // El crujido de la nieve se repite más seguido cuanto más deprisa va
     state.slide = SLIDE.gap - state.speed * SLIDE.quick;
     playSample("deslizamiento", { gain: SLIDE.gain + state.speed * SLIDE.loud, rate: 0.9 + Math.random() * 0.25 });
    }

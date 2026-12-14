@@ -41,7 +41,6 @@ export const STOPS = {
 };
 export const STOP_ORDER = ["alquimista", "casa-arbol", "casita", "invernadero"];
 
-// Del CV: fechas, empresas y herramientas de cada etapa
 export const TIMELINE = {
  place: "Torre del reloj",
  title: "Mi recorrido",

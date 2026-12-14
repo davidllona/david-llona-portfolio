@@ -109,7 +109,7 @@ export function PhoneSketch({ label }) {
  );
 }
 
-// Escalera que sube hacia el fondo: cada paso, más alto que el anterior. Los nombres van en la leyenda, que en 3D se pisaban con el paso siguiente
+// Los nombres van en la leyenda: en 3D se pisarían con el paso siguiente
 const STAIR = { run: 88, base: 16, rise: 16 };
 export function Process3D({ steps, label }) {
  return (
@@ -142,7 +142,6 @@ export function Process3D({ steps, label }) {
 }
 
 const TICKS = Array.from({ length: 12 }, (_, i) => i * 30);
-// Cada hito que se abre en la línea del tiempo da una vuelta entera a las agujas
 export function ClockScene({ label, turn = 0 }) {
  return (
   <svg className="reloj" role="img" aria-label={`Dibujo: ${label}`} viewBox="0 0 300 560">
