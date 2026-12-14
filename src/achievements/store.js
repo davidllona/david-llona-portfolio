@@ -1,5 +1,5 @@
 import { emit } from "../experience/state";
-import { BY_ID } from "./list";
+import { ACHIEVEMENTS, BY_ID } from "./list";
 
 const STORAGE_KEY = "planeta-logros";
 const VERSION = 1;
@@ -23,7 +23,7 @@ function save() {
 }
 
 export const isUnlocked = (id) => Boolean(state.unlocked[id]);
-export const unlockedCount = () => Object.keys(state.unlocked).length;
+export const unlockedCount = () => ACHIEVEMENTS.filter((achievement) => state.unlocked[achievement.id]).length;
 export const itemsOf = (id) => state.sets[id] ?? [];
 export const progressOf = (id) => (isUnlocked(id) ? (BY_ID[id].goal ?? 1) : (state.sets[id]?.length ?? state.counts[id] ?? 0));
 

@@ -8,14 +8,23 @@ import { Zones } from "./Zones";
 import { useEffect, useRef, useState } from "react";
 import { breathe, busy, Staged } from "../Staged";
 import { prepareTerrain } from "./terrainData";
+import { christmas } from "../../game/season";
+
+// La nieve cambia los materiales al compilarlos: el módulo tiene que estar cargado antes de que se construya el mundo
+const festive = christmas ? import("./christmas/Christmas") : null;
 
 export default function LivingScene({ quality, onBuilt }) {
  const [terrain, setTerrain] = useState(false);
+ const [Christmas, setChristmas] = useState(null);
  const working = useRef(null);
  useEffect(() => {
   let live = true;
   working.current = busy();
-  prepareTerrain(breathe).then(() => live && setTerrain(true));
+  Promise.all([prepareTerrain(breathe), festive]).then(([, season]) => {
+   if (!live) return;
+   if (season) setChristmas(() => season.default);
+   setTerrain(true);
+  });
   return () => {
    live = false;
    working.current();
@@ -34,6 +43,7 @@ export default function LivingScene({ quality, onBuilt }) {
    <Court />
    <Fauna />
    <Space />
+   {Christmas && <Christmas quality={quality} />}
   </Staged>
  );
 }

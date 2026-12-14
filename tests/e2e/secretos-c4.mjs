@@ -183,7 +183,7 @@ async function worlds() {
  await t.evaluate(() => sessionStorage.setItem("e2e-conservar", "1"));
  for (const world of ["", "world=twisted&", "world=cosmic&"]) {
   if (world) {
-   await t.page.goto(`${BASE}?${world}hora=12:00`, { waitUntil: "load" });
+   await t.page.goto(`${BASE}?${world}hora=12:00&navidad=0`, { waitUntil: "load" });
    await t.page.waitForFunction(() => !document.querySelector("#loader"), { timeout: 90000 });
    await t.page.waitForFunction(() => { const enter = document.querySelector(".overlay__enter"); return enter && !enter.disabled; }, { timeout: 90000 });
    if (view.mobile) await t.page.tap(".overlay__enter");

@@ -155,3 +155,17 @@ Descargados de Envato con la cuenta de David (20-11-2026); ningún ZIP trae arch
 | «Telemetry Radio Transmission Type Beeps» | autor: no figura en el ZIP | La antena |
 
 Letras de las cartas (Google Fonts, licencia SIL Open Font): Titan One, Nunito, Mystery Quest, Caveat, Fredoka y JetBrains Mono. Se piden a fonts.googleapis.com al entrar en el juego (no con la portada).
+
+### Navidad · The Living World (bloque N)
+
+Descargados de Envato con la cuenta de David; ningún ZIP trae archivo de licencia. Originales en `assets-externos/navidad/` (fuera de git). Solo se usa la forma de los modelos, reducida y pintada con colores por vértice. El estado de cada uno, en `docs/RECURSOS.md`.
+
+| Original | Autor | Para qué |
+|---|---|---|
+| «Cartoon Christmas Tree with Ornaments» | Krafted | El árbol de Navidad |
+| «Winter Sled with Snow» | slabdsgn | El trineo de la pista |
+| «Friendly Santa in Sleigh» | RakataStudio | Papá Noel al despegar |
+| «Cold Wind Winter Ambience Loop» | autor: no figura en el ZIP | Viento de invierno de fondo |
+| «Distant Sleigh Bells» | autor: no figura en el ZIP | Cascabeles lejanos |
+| «Crunchy Snow Slide 1» | autor: no figura en el ZIP | El trineo sobre la nieve |
+| «Snow Footsteps Loop» | autor: no figura en el ZIP | Pasos en la nieve |

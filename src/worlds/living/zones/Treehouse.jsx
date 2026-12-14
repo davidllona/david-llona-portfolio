@@ -190,7 +190,8 @@ function useBench() {
  });
  useFrame(({ camera }, rawDelta) => {
   const bench = state.current;
-  if (!player.seated) {
+  // Solo manda en el jugador si lo ha sentado el banco: el trineo también lo sienta
+  if (!player.seated || !bench.camera) {
    bench.idle = 0;
    return;
   }
@@ -227,7 +228,7 @@ function useBench() {
    wake();
    stopJukebox();
    releaseBenchCamera(state.current);
-   if (player.seated) Object.assign(player, { frozen: false, seated: false, asleep: false });
+   if (player.seated && state.current.camera) Object.assign(player, { frozen: false, seated: false, asleep: false });
    if (woody.post?.bench) woody.post = null;
   },
   [],

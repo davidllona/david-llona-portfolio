@@ -1133,6 +1133,19 @@
  accent-color: var(--color-primary);
 }
 
+.achievements__season {
+ margin-top: 28px;
+ font-size: 1.1rem;
+ font-weight: 800;
+ letter-spacing: 0.12em;
+ text-transform: uppercase;
+ color: #ff8d8d;
+}
+
+.achievements--season {
+ padding-top: 12px;
+}
+
 .achievements__note,
 .achievements__reset {
  margin-top: 18px;

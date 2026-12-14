@@ -54,7 +54,9 @@ export async function open({ mobile = false, viewport, query = "", uncapped = fa
   }
  }, tips);
  await prepare?.(page);
- await page.goto(BASE + (/[?&]hora=/.test(query) ? query : `${query}${query.includes("?") ? "&" : "?"}hora=12:00`), { waitUntil: "load", timeout: 60000 });
+ // La hora y la Navidad se fijan salvo que la prueba las pida: así el resultado no depende del día en que se pase
+ const pinned = [["hora", "12:00"], ["navidad", "0"]].reduce((url, [key, value]) => (new RegExp(`[?&]${key}=`).test(url) ? url : `${url}${url.includes("?") ? "&" : "?"}${key}=${value}`), query);
+ await page.goto(BASE + pinned, { waitUntil: "load", timeout: 60000 });
  const startedAt = Date.now();
  await page.waitForFunction(() => !document.querySelector("#loader"), { timeout: 90000 });
  if (!early) await page.waitForFunction(() => { const enter = document.querySelector(".overlay__enter"); return !enter || !enter.disabled; }, { timeout: 90000 });

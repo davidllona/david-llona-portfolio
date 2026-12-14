@@ -1,6 +1,6 @@
 # Estado del universo de tres planetas
 
-Actualizado: 4 de diciembre de 2026 · rama `estacion-espacial`.
+Actualizado: 14 de diciembre de 2026 · rama `estacion-espacial`.
 
 Encargo completo: `Porfolio_3D_David_Llona/01_PROMPTS/03_CLAUDE_CODE_PORFOLIO_3D_COMPLETO.txt` (carpeta fuera de git). Texto íntegro del objetivo 16: `docs/OBJETIVO-16.md`.
 **Objetivo 29 — varios cambios (pantalla de entrada y mundo 1)** (`docs/OBJETIVO-29.md`): **hecho** (30-11 y 1-12-2026), los doce puntos. Pendiente de que David lo revise. Ver «Objetivo 29» abajo.
@@ -25,6 +25,19 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** D–G sin empezar.
 
+- **Bloque N — Navidad en The Living World** (14-12-2026; capturas en `capturas/48-navidad/`, ancho y móvil; pruebas `tests/e2e/navidad.mjs` y `tests/fechas-navidad.mjs`; parado hasta que David lo revise):
+  - Solo del 10 de diciembre al 6 de enero, ambos incluidos, con la fecha local de quien visita (`src/game/season.js`). Fuera de esas fechas no se descarga nada de Navidad y el mundo queda igual. `?navidad=1` y `?navidad=0` solo sirven en desarrollo. Las pruebas e2e fijan `navidad=0` salvo que pidan otra cosa, para que no dependan del día.
+  - Todo lo de Navidad va en su propio trozo (`src/worlds/living/christmas/`, 17 kB) más 592 kB de modelos y sonido, que solo se piden dentro de las fechas.
+  - Nieve que cae en todo el mundo (1.600 copos; 750 en táctil y 380 en calidad baja), que se aparta del astronauta. Manto blanco en el shader, según hacia dónde mire cada cara: suelo, tejados, copas, rocas, vallas y carteles. Los caminos y las losas se nevan a medias, el agua sigue líquida y las orillas tienen algo de escarcha. La hierba asoma poco y escarchada. La luz es más fría de día y, de noche, más baja, para que la nieve no se queme.
+  - Pasos en la nieve en todo el suelo menos la madera y el agua, y viento de invierno de fondo, bajo.
+  - Árbol de Navidad (3.973 triángulos) junto a la plataforma del cohete, entre el camino del este y el estanque (5,6, −4,4). Tiene choque, y de noche sus luces parpadean despacio y la estrella brilla fija.
+  - Papá Noel en su trineo cruza delante de la cámara al despegar desde The Living World: saluda, deja una estela de chispas y suenan cascabeles lejanos. Dura 4,4 s y se va antes de que salgan los planetas; pasa una vez por visita. Va estático: el brazo que saluda gira por el codo (el esqueleto del original no aguantaba la reducción).
+  - Trineo aparcado en la cima de la colina del noroeste, detrás de las casas del bosque y la roja. Con E (o el botón en móvil) baja una pista nevada de 15 m hasta el llano. La pista pasa al sur del carillón y entre el arce y la casa roja, sin agua ni carteles.
+    - El trineo acelera con la pendiente y se gira con A/D, las flechas o el joystick. Los caballones lo hacen rebotar y frenar sin que se quede atascado.
+    - La cámara va más alta y abierta, y las copas cercanas se desvanecen. Mientras baja no se ofrece ninguna otra acción.
+    - Abajo el astronauta se baja solo, el trineo vuelve a su sitio con un fundido y Woody llega corriendo.
+  - Logro de temporada «Cuesta abajo»: no cuenta en el total, sale en la sección «Navidad» del panel solo dentro de las fechas y queda guardado para el año siguiente.
+  - Arreglado de paso: el banco de la meseta levantaba al astronauta de cualquier asiento al pulsar una tecla (ahora solo si lo ha sentado él).
 - **Segunda tanda de cambios tras el C6** (4-12-2026; capturas en `capturas/47-*`, por bloques):
   - **Pantalla de carga y portada** (`capturas/47-pantalla-carga/`: ancho 1440×900, ventana baja 1288×572, móvil horizontal y vertical):
     - La portada aterriza solo con el botón «Aterrizar» (naranja, con brillo que late) o con Intro; un clic en otra parte ya no entra.

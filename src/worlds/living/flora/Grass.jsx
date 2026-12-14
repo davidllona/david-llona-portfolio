@@ -4,6 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { atan, attribute, cameraPosition, cos, float, fract, mix, mod, positionGeometry, sin, smoothstep, step, texture, transformNormalToView, uniform, vec2, vec3 } from "three/tsl";
 import { MeshLambertNodeMaterial } from "three/webgpu";
 import { noiseTexture } from "../../../experience/environment/noise";
+import { uSnow } from "../../../experience/environment/snowCover";
 import { drawAfterSeeThrough } from "../../../experience/environment/seeThrough";
 import { trailPush } from "../../../experience/environment/trail";
 import { WIND, windOffset } from "../../../experience/environment/wind";
@@ -72,7 +73,8 @@ function createMaterial(centre, size, rise) {
   .mul(rolling)
   .mul(amount.mul(0.85).add(0.3))
   .mul(grows)
-  .mul(rise);
+  .mul(rise)
+  .mul(uSnow.mul(-0.55).add(1));
  const width = float(0.058).mul(mix(0.75, 1.3, fract(own.mul(7.7)))).mul(grows).mul(rise.mul(0.5).add(0.5));
 
  const toCamera = cameraPosition.xz.sub(root);
@@ -102,7 +104,10 @@ function createMaterial(centre, size, rise) {
  const green = mix(mix(vec3(0.68, 0.94, 0.82), vec3(1.0, 1.2, 0.78), smoothstep(0.28, 0.36, pick)), vec3(1.36, 1.32, 0.56), smoothstep(0.7, 0.78, pick));
  const shaded = mix(vec3(1), vec3(0.8, 0.94, 1.08), terrain.g.mul(0.8));
  const base = soil.mul(vec3(0.36, 0.5, 0.44)).mul(mix(0.8, 1, radial));
- material.colorNode = mix(base, soil.mul(green), along.pow(1.15)).mul(shaded);
+ // Con nieve la hierba asoma poco y escarchada: el pie queda enterrado en blanco y la punta conserva algo de verde
+ const blade = mix(base, soil.mul(green), along.pow(1.15)).mul(shaded);
+ material.colorNode = mix(blade, vec3(0.74, 0.79, 0.86), uSnow.mul(mix(0.95, 0.4, along)));
+ material.userData.snow = 0;
  material.normalNode = transformNormalToView(vec3(0, 1, 0));
  return drawAfterSeeThrough(material);
 }

@@ -163,7 +163,7 @@ function createPadStones() {
 }
 function PadSlabs() {
  const geometry = useMemo(createPadStones, []);
- const material = useMemo(() => new THREE.MeshLambertMaterial({ flatShading: true, vertexColors: true }), []);
+ const material = useMemo(() => new THREE.MeshLambertMaterial({ flatShading: true, vertexColors: true, userData: { snow: 0.5 } }), []);
  useEffect(
   () => () => {
    geometry.dispose();
@@ -186,6 +186,7 @@ function createGroundMaterial() {
  const inside = smoothstep(0.02, -0.02, edge);
  const border = smoothstep(0.02, -0.02, edge.sub(0.07)).mul(smoothstep(-0.16, -0.05, edge));
  material.colorNode = mix(attribute("color", "vec3"), mix(earth, rim, border), inside.max(border));
+ material.userData.paths = inside.max(border);
  return material;
 }
 

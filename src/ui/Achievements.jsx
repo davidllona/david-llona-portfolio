@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "../achievements/Badge";
-import { ACHIEVEMENTS } from "../achievements/list";
+import { ACHIEVEMENTS, SEASONAL } from "../achievements/list";
 import { isUnlocked, progressOf, startOver, unlockedCount } from "../achievements/store";
 import { events } from "../experience/state";
+import { christmas } from "../game/season";
 import { useDialog } from "./useDialog";
 
 function useProgress() {
@@ -16,6 +17,32 @@ function useProgress() {
    events.removeEventListener("achievement-progress", onChange);
   };
  }, []);
+}
+
+function Entry({ achievement }) {
+ const unlocked = isUnlocked(achievement.id);
+ const progress = progressOf(achievement.id);
+ const hidden = achievement.secret && !unlocked;
+ return (
+  <li className={`achievement${unlocked ? " achievement--unlocked" : ""}${hidden ? " achievement--secret" : ""}`}>
+   <Badge achievement={achievement} locked={!unlocked} hidden={hidden} size={64} />
+   <div>
+    <p className="achievement__group">{achievement.group}</p>
+    <h3 className="achievement__name">{hidden ? "???" : achievement.name}</h3>
+    <p className="achievement__text">{hidden ? achievement.hint : achievement.description}</p>
+    {unlocked ? (
+     <p className="achievement__state achievement__state--done">Conseguido</p>
+    ) : achievement.goal ? (
+     <p className="achievement__state">
+      {progress} de {achievement.goal}
+      <progress value={progress} max={achievement.goal} aria-label={`Progreso de ${achievement.name}`} />
+     </p>
+    ) : (
+     <p className="achievement__state">{hidden ? "Secreto" : "Sin conseguir"}</p>
+    )}
+   </div>
+  </li>
+ );
 }
 
 export function AchievementsButton({ onOpen }) {
@@ -52,32 +79,20 @@ export function AchievementsPanel({ onClose }) {
     </header>
     <div className="sheet__scroll">
      <ul className="achievements">
-      {ACHIEVEMENTS.map((achievement) => {
-       const unlocked = isUnlocked(achievement.id);
-       const progress = progressOf(achievement.id);
-       const hidden = achievement.secret && !unlocked;
-       return (
-        <li key={achievement.id} className={`achievement${unlocked ? " achievement--unlocked" : ""}${hidden ? " achievement--secret" : ""}`}>
-         <Badge achievement={achievement} locked={!unlocked} hidden={hidden} size={64} />
-         <div>
-          <p className="achievement__group">{achievement.group}</p>
-          <h3 className="achievement__name">{hidden ? "???" : achievement.name}</h3>
-          <p className="achievement__text">{hidden ? achievement.hint : achievement.description}</p>
-          {unlocked ? (
-           <p className="achievement__state achievement__state--done">Conseguido</p>
-          ) : achievement.goal ? (
-           <p className="achievement__state">
-            {progress} de {achievement.goal}
-            <progress value={progress} max={achievement.goal} aria-label={`Progreso de ${achievement.name}`} />
-           </p>
-          ) : (
-           <p className="achievement__state">{hidden ? "Secreto" : "Sin conseguir"}</p>
-          )}
-         </div>
-        </li>
-       );
-      })}
+      {ACHIEVEMENTS.map((achievement) => (
+       <Entry key={achievement.id} achievement={achievement} />
+      ))}
      </ul>
+     {christmas && (
+      <section aria-label="Navidad">
+       <h2 className="achievements__season">Navidad</h2>
+       <ul className="achievements achievements--season">
+        {SEASONAL.map((achievement) => (
+         <Entry key={achievement.id} achievement={achievement} />
+        ))}
+       </ul>
+      </section>
+     )}
      <p className="achievements__note">¿Te falta algún secreto? Acaricia a Woody y te dará una pista.</p>
      <p className="achievements__note">El progreso se guarda solo en este navegador.</p>
      {confirming ? (

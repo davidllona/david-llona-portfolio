@@ -171,6 +171,7 @@ const STEP = {
   tone(out, t, { from: vary(130), to: 70, peak: 0.07, decay: 0.06 });
  },
  sand: (out, t) => hiss(out, t, { filter: "highpass", from: vary(2400, 0.2), peak: 0.07, attack: 0.012, decay: 0.12 }),
+ snow: (out, t) => hiss(out, t, { filter: "bandpass", from: vary(1700, 0.25), q: 0.9, peak: 0.07, attack: 0.012, decay: 0.13 }),
  stone: (out, t) => {
   hiss(out, t, { filter: "bandpass", from: vary(2600, 0.15), q: 1.4, peak: 0.1, decay: 0.045 });
   tone(out, t, { from: vary(210), to: 120, type: "triangle", peak: 0.08, decay: 0.05 });
@@ -527,7 +528,7 @@ export function playClip(name, offset = 0) {
  return source;
 }
 
-export function setStepSound(id, name) {
+export function setStepSound(id, name, level = 1) {
  if (!name) {
   delete SAMPLED[id];
   return;
@@ -539,7 +540,7 @@ export function setStepSound(id, name) {
   let index = Math.floor(Math.random() * (info.slots - 1));
   if (index >= last) index += 1;
   last = index;
-  return sample(out, time, name, { offset: index * info.slot, duration: info.length + 0.06, gain: 0.35 + 0.45 * strength, rate: vary(1, 0.05) });
+  return sample(out, time, name, { offset: index * info.slot, duration: info.length + 0.06, gain: (0.35 + 0.45 * strength) * level, rate: vary(1, 0.05) });
  };
 }
 

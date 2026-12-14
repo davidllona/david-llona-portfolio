@@ -1,0 +1,30 @@
+{
+ "viento": {
+  "file": "audio/navidad/viento.mp3",
+  "bytes": 131700,
+  "duration": 18.75,
+  "loop": [
+   0.25,
+   18.25
+  ]
+ },
+ "campanas": {
+  "file": "audio/navidad/campanas.mp3",
+  "bytes": 70575,
+  "duration": 7.0
+ },
+ "deslizamiento": {
+  "file": "audio/navidad/deslizamiento.mp3",
+  "bytes": 6521,
+  "duration": 0.755
+ },
+ "pasos-nieve": {
+  "file": "audio/navidad/pasos-nieve.mp3",
+  "bytes": 24493,
+  "duration": 3.0,
+  "slots": 6,
+  "slot": 0.5,
+  "lead": 0.05,
+  "length": 0.37
+ }
+}

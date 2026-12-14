@@ -246,7 +246,7 @@ const createBench = () =>
  ]);
 
 export function ProjectVillage() {
- const models = useMemo(() => ({ house: createModelMaterial(), material: withSeeThrough(lambert()), ground: lambert(), showcaseBase: createShowcaseBase(), showcaseTop: createShowcaseTop(), bench: createBench(), lamp: createLantern() }), []);
+ const models = useMemo(() => ({ house: createModelMaterial(), material: withSeeThrough(lambert()), ground: lambert({ userData: { snow: 0.5 } }), showcaseBase: createShowcaseBase(), showcaseTop: createShowcaseTop(), bench: createBench(), lamp: createLantern() }), []);
  const stone = useMemo(createSlab, []);
  const well = useModel("pozo");
  useEffect(

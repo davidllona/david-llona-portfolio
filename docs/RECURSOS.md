@@ -122,3 +122,19 @@ Originales en `assets-externos/mundo3/` (fuera de git; movidos de Descargas el 2
 | «Telemetry Radio Transmission Type Beeps» | `…OCP-1447-032.wav` (65 s) | — | `antena.mp3` (los primeros 3,2 s; 26 kB) | Al usar la antena | **en uso** |
 
 Peso: modelos, 446 kB (siete GLB); sonido, 4.865 kB con las tres músicas (de ellas solo se descarga la elegida: con la 3, la de por defecto, unos 1,53 MB).
+
+## Navidad · The Living World (bloque N)
+
+Originales en `assets-externos/navidad/` (fuera de git; descomprimidos desde Descargas el 14-12-2026, cada ZIP en su carpeta). Conversión de modelos: `tools/assets/navidad.py`; de sonido: `tools/assets/navidad_sonidos.py` (las dos con Blender 5.0; el importador de FBX de Blender 5 falla con las luces del archivo y el script lo sortea). Solo se descargan del 10 de diciembre al 6 de enero.
+
+| Original | Archivo de partida | Triángulos | Sale | Uso | Estado |
+|---|---|---|---|---|---|
+| «Cartoon Christmas Tree with Ornaments» (Krafted) | `1 Christmas Tree.blend` | 234.964 | `public/models/living/navidad/arbol.glb` (3.973, 92 kB; cuerpo y luces por separado, sin peana) | El árbol junto a la plataforma del cohete | **en uso** |
+| «Winter Sled with Snow» (slabdsgn) | `15. SLED.blend` | 228.828 | `trineo.glb` (1.008, 17 kB; sin las bolas de nieve sueltas) | El trineo de la colina del noroeste | **en uso** |
+| «Friendly Santa in Sleigh» (RakataStudio) | `2 naik sledge sambil dadah.fbx` (con esqueleto) | 10,2 millones de polígonos, según la ficha | `papa-noel.glb` (14.600, 242 kB; el cuerpo y el antebrazo que saluda por separado, sin esqueleto) | Papá Noel al despegar | **en uso** |
+| «Cold Wind Winter Ambience Loop» | `Cold Wind Winter Ambience Loop.wav` (120 s) | — | `public/audio/navidad/viento.mp3` (bucle de 18 s, 132 kB) | Viento de fondo, bajo | **en uso** |
+| «Distant Sleigh Bells» | `Distant Sleigh Bells.wav` (31 s) | — | `campanas.mp3` (7 s, 71 kB) | Cascabeles de Papá Noel | **en uso** |
+| «Crunchy Snow Slide 1» | `Crunchy Snow Slide 1.wav` (0,8 s) | — | `deslizamiento.mp3` (7 kB) | El trineo sobre la nieve y los choques con los caballones | **en uso** |
+| «Snow Footsteps Loop» | `Snow Footsteps Loop.wav` (4,9 s) | — | `pasos-nieve.mp3` (seis pisadas sueltas, 24 kB) | Pasos sobre la nieve | **en uso** |
+
+Peso: modelos, 352 kB (tres GLB); sonido, 233 kB. Con el trozo de código, unos 610 kB en total.

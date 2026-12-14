@@ -6,6 +6,7 @@ const GROUP_COLORS = {
  Espacio: "#8b6bff",
  Secretos: "#e0a526",
  Eventos: "#e0568f",
+ Navidad: "#c8323c",
 };
 
 const GLYPHS = {
@@ -228,6 +229,15 @@ const GLYPHS = {
    <ellipse cx="12" cy="14" rx="9" ry="7" />
    <path d="M12 7V3l3 1" fill="none" />
    <path d="M7 12l2 2 2-2M13 12l2 2 2-2M8 17q4 3 8 0" fill="none" stroke="#3a3648" strokeWidth="1.3" />
+  </>
+ ),
+ "cuesta-abajo": (
+  <>
+   <path d="M3 6l18 11" fill="none" strokeWidth="1" />
+   <path d="M6 11.5l9 5.4M7.4 9.3l-1.8 3.1M13.3 12.9l-1.8 3.1" fill="none" strokeWidth="2" />
+   <path d="M4 15.5c2 2.5 6 4.6 13 5.5" fill="none" />
+   <circle cx="18" cy="5" r="1.2" />
+   <circle cx="21" cy="9" r="0.8" />
   </>
  ),
  mitologo: (

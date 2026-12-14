@@ -31,4 +31,7 @@ export const ACHIEVEMENTS = [
  { id: "encuentro-cercano", name: "Encuentro cercano", description: "Saluda al alien de The Cosmic Lab y deja que te haga volar.", group: "Secretos", secret: true, hint: "En el laboratorio vive alguien que no es de este planeta." },
 ];
 
-export const BY_ID = Object.fromEntries(ACHIEVEMENTS.map((achievement) => [achievement.id, achievement]));
+// Los de temporada no cuentan en el total: salen en su sección solo en sus fechas y se guardan como los demás
+export const SEASONAL = [{ id: "cuesta-abajo", name: "Cuesta abajo", description: "Baja entera la pista de trineo de The Living World.", group: "Navidad" }];
+
+export const BY_ID = Object.fromEntries([...ACHIEVEMENTS, ...SEASONAL].map((achievement) => [achievement.id, achievement]));
