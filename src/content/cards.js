@@ -21,7 +21,16 @@ export function projectCard(project, index, total) {
 export const TALE_CARDS = {
  historia: { drawing: "home", subtitle: null, photos: [null, null], captions: [null, null] },
  alquimista: { drawing: "gear", subtitle: null, photos: [null, null], captions: [null, null] },
- "casa-arbol": { drawing: "pad", subtitle: null, photos: [null, null], captions: [null, null] },
+ "casa-arbol": {
+  drawing: "pad",
+  subtitle: null,
+  photos: [
+   { src: "/images/juegos/assassins-creed.webp", alt: "Ezio, de Assassin's Creed, en lo alto de un campanario sobre Florencia al amanecer" },
+   { src: "/images/juegos/red-dead.webp", alt: "Un jinete a caballo ante un valle dorado al atardecer, como en Red Dead Redemption" },
+   { src: "/images/juegos/resident-evil.webp", alt: "Leon, Jill y Chris, de Resident Evil, en una instalación de Umbrella" },
+  ],
+  captions: ["Assassin's Creed", "Red Dead Redemption", "Resident Evil"],
+ },
  casita: {
   drawing: "dog",
   subtitle: "el guía de esta isla",
@@ -54,7 +63,7 @@ export function taleCard(id, text) {
   images: text.steps || extra.scene ? null : (extra.photos ?? [null, null]),
   steps: text.steps ?? null,
   scene: extra.scene ?? null,
-  captions: [extra.captions?.[0] ?? text.place ?? null, extra.captions?.[1] ?? text.title ?? null],
+  captions: (extra.photos ?? [null, null]).map((_, i) => extra.captions?.[i] ?? [text.place, text.title][i] ?? null),
  };
 }
 

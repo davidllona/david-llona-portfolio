@@ -1,6 +1,6 @@
 import { BASE, open, check, wait } from "./common.mjs";
 import { BASKET, GARDEN, WIND_CHIME } from "../../src/worlds/living/layout.js";
-import { BELL, PUMPKINS, RECORD_PLAYER, TELESCOPE } from "../../src/worlds/twisted/layout.js";
+import { BELL, PUMPKINS, RECORD_PLAYER, STOP_PROPS, TELESCOPE } from "../../src/worlds/twisted/layout.js";
 import { ACHIEVEMENTS } from "../../src/achievements/list.js";
 
 const VIEWS = {
@@ -146,24 +146,27 @@ async function moon() {
   const q = window.__world.quest;
   ["alquimista", "casa-arbol", "casita", "invernadero"].forEach((id) => q.collect(id));
   q.start();
-  q.setFlag("telescope");
  });
- await t.put(TELESCOPE.x + 1.2, TELESCOPE.z + 1.2, { settle: 900 });
+ await t.put(STOP_PROPS.spyglass.x + 0.25, STOP_PROPS.spyglass.z + 1.3, { withWoody: false, settle: 900 });
  await use(t);
- await t.page.waitForSelector(".stargaze", { timeout: 5000 }).catch(() => {});
- for (let i = 0; i < 6; i++) {
-  const at = await t.evaluate(() => { const r = document.querySelector(".stargaze__star--next")?.getBoundingClientRect(); return r ? [r.x + r.width / 2, r.y + r.height / 2] : null; });
-  if (!at) break;
+ await t.page.waitForSelector(".sky-guide", { timeout: 5000 }).catch(() => {});
+ await wait(2200);
+ const stars = await t.evaluate(() => window.__world.canisMajor.points.map((p) => [p.x, p.y, p.z]));
+ for (const star of stars) {
+  const at = await t.screen(...star);
   if (view.mobile) await t.page.touchscreen.tap(...at);
   else await t.page.mouse.click(...at);
-  await wait(250);
+  await wait(400);
  }
  await wait(500);
- check(await unlocked(t, "mitologo"), "Mitólogo: unidas en orden, las estrellas dibujan el Can Mayor");
+ check(await unlocked(t, "mitologo"), "Mitólogo: con el catalejo de la torre, las estrellas unidas en orden dibujan el Can Mayor");
  await shot(t, "can-mayor");
- await t.evaluate(() => document.querySelector(".stargaze__close").click());
+ const closed = await until(t, () => !document.querySelector(".sky-guide") && window.__world.rig.focus === null, 8000);
+ check(closed, "el cielo se cierra solo y la cámara vuelve al jugador");
+ await t.put(TELESCOPE.x + 1.2, TELESCOPE.z + 1.2, { settle: 900 });
+ await use(t);
  const card = await until(t, () => Boolean(document.querySelector(".modal__card")), 8000);
- check(card, "al cerrar el cielo sigue saliendo la carta del observatorio, con su viaje");
+ check(card, "el observatorio enseña el planeta y abre su carta, con su viaje");
  await t.page.keyboard.press("Escape");
  await wait(700);
  await t.put(BELL.x + 1.5, BELL.z + 5, { withWoody: false, settle: 300 });

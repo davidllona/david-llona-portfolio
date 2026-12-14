@@ -39,6 +39,13 @@ Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-
     - Pisadas en el césped mucho más bajas.
     - Banco de la meseta: la siesta llega a los 25 s sentado. El astronauta cabecea y le salen zetas. Al levantarse dice «Cinco minutitos más…» y se levanta despacio 2 s después.
     - Telescopio: ya no cambia día y noche. Ahora abre un ocular con el cielo para recorrer arrastrando, con flechas o con A/D: la luna con cráteres, The Twisted Moon, The Cosmic Lab y la Osa Mayor para unir estrella a estrella. Encontrar los cuatro da el logro nuevo «Astrónomo» (29 en total).
+  - **Mundo 2, The Twisted Moon** (`capturas/47-mundo2/`: ancho, móvil vertical y móvil tumbado; prueba `tests/e2e/mundo2-c7.mjs`):
+    - Cartas: la línea del tiempo de la torre se pliega (se ven las siete fechas y se abre una; cada fecha que se abre da una vuelta a las agujas del reloj). El esquema del alquimista es una escalera que sube hacia el fondo, con los nombres en una leyenda debajo. Nada se sale del cartel en ancho, portátil, tableta ni móvil.
+    - La casa del árbol cuelga tres polaroids con las imágenes de `public/images/juegos/` (Assassin's Creed, Red Dead Redemption y Resident Evil, pasadas a WebP de 720 px).
+    - Easter egg del Can Mayor: junto a la torre hay un catalejo. Con el reloj en marcha, una estrella parpadea sobre la torre; mirando por él se unen las seis (Mirzam, Sirio, Muliphein, Wezen, Aludra, Adhara) en orden, con clic, toque o E. Al terminar se dibuja el perro, aúlla Woody y salta «Mitólogo»; queda guardado en la partida de la luna y las líneas siguen en el cielo.
+    - El observatorio ya no abre constelaciones: enseña el planeta y luego su carta.
+    - Colisiones: troncos más gruesos, la rama colgante del sauce acaba a la altura de la cabeza, choque en las setas altas, el escalón de la torre, la escalera de la casa del árbol, una raíz y el escalón del invernadero. Barrido: 0 puntos dentro de algo sólido para el astronauta y para Woody.
+    - Arreglado de paso: la luna gigante se había quedado en 1 m de radio (la medianoche le reescribía la escala) y Woody no iba a su hueco de la casita cuando una farola lo tapaba desde la cámara.
 - **Cambios pedidos por David tras el C6** (4-12-2026; capturas en `capturas/46-cambios-mundos/`, ancho y móvil; parado hasta que David lo revise):
   - *Mundo 1*:
     - Woody ya no mueve la cabeza a tirones estando quieto. Había dos causas:

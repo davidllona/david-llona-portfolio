@@ -47,7 +47,7 @@ const got = (x, z, reach = 0.6) => {
 const places = [
  ["la puerta de la casa sobre tronco", STORY_DOOR.x, STORY_DOOR.z, LEVELS[1]],
  ["la puerta de la casa del alquimista", HOUSE_DOOR.x, HOUSE_DOOR.z, LEVELS[1]],
- ["el pie de la torre del reloj", 0.2, -33.4, LEVELS[3]],
+ ["el pie de la torre del reloj", 0.2, -32.6, LEVELS[3]],
  ["el observatorio", BUILDINGS.observatorio.x + 2.4, BUILDINGS.observatorio.z + 2.6, LEVELS[2]],
  ["la casa del árbol", BUILDINGS["casa-arbol"].x - 2.2, BUILDINGS["casa-arbol"].z + 2, LEVELS[2]],
  ["la casita", BUILDINGS.casita.x + 2.6, BUILDINGS.casita.z + 2.6, LEVELS[0]],

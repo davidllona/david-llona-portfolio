@@ -283,7 +283,8 @@ export function updateBrain(brain, dt, { world, player, woody, busy, attend = fa
  let target = feet;
  let gap = FOLLOW_GAP;
  if (woody.post && brain.mode === "follow") {
-  if (brain.postFor !== woody.post) Object.assign(brain, { postFor: woody.post, postSpot: freeSpot(world, woody.post, position, position, woody.post.look ?? feet, eye) });
+  // Un hueco hecho para tumbarse no se cambia por otro porque desde la cámara lo tape algo
+  if (brain.postFor !== woody.post) Object.assign(brain, { postFor: woody.post, postSpot: freeSpot(world, woody.post, position, position, woody.post.look ?? feet, woody.post.lie ? null : eye) });
   target = brain.postSpot;
   gap = 0.2;
  }

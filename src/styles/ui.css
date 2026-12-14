@@ -1990,10 +1990,6 @@
  overflow: hidden;
 }
 
-.stargaze__lens--miss {
- animation: stargaze-miss 0.3s ease-in-out;
-}
-
 .stargaze__sky {
  position: absolute;
  inset: 0;
@@ -2011,11 +2007,6 @@
  stroke-width: 0.5;
  stroke-linecap: round;
  opacity: 0.85;
-}
-
-.stargaze__lens--done .stargaze__sky line {
- stroke: #ffe8b0;
- filter: drop-shadow(0 0 1.5px #ffcf6a);
 }
 
 .stargaze__star {
@@ -2097,18 +2088,8 @@
  }
 }
 
-@keyframes stargaze-miss {
- 25% {
-  transform: translateX(-6px);
- }
- 75% {
-  transform: translateX(6px);
- }
-}
-
 @media (prefers-reduced-motion: reduce) {
- .stargaze__star--next::before,
- .stargaze__lens--miss {
+ .stargaze__star--next::before {
   animation: none;
  }
 
@@ -2250,5 +2231,69 @@
   top: calc(env(safe-area-inset-top) + 14px);
   left: 50%;
   transform: translateX(-50%);
+ }
+}
+
+.sky-guide {
+ position: fixed;
+ bottom: calc(env(safe-area-inset-bottom) + 26px);
+ left: 50%;
+ z-index: 30;
+ display: grid;
+ justify-items: center;
+ gap: 8px;
+ width: min(92vw, 460px);
+ padding: 16px 20px 18px;
+ border: 1px solid rgba(255, 255, 255, 0.16);
+ border-radius: 22px;
+ background: rgba(10, 12, 28, 0.78);
+ backdrop-filter: blur(10px);
+ color: #eef1ff;
+ text-align: center;
+ transform: translateX(-50%);
+ animation: stargaze-in 0.4s ease-out;
+}
+
+.sky-guide__caption {
+ margin: 0;
+ font: 600 16px/1.35 var(--font-sans);
+}
+
+.sky-guide__count {
+ margin: 0;
+ color: #ffd98a;
+ font: 700 13px var(--font-sans);
+ letter-spacing: 0.04em;
+}
+
+.sky-guide__close {
+ min-height: 44px;
+ padding: 0 20px;
+ border: 2px solid rgba(255, 255, 255, 0.3);
+ border-radius: 999px;
+ background: rgba(255, 255, 255, 0.08);
+ color: #fff4e0;
+ font: 700 14px var(--font-sans);
+ cursor: pointer;
+}
+
+.sky-guide__close:hover,
+.sky-guide__close:focus-visible {
+ border-color: #ffd98a;
+}
+
+@media (max-height: 520px) {
+ .sky-guide {
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  left: auto;
+  gap: 4px;
+  width: 270px;
+  padding: 10px 16px 12px;
+  transform: none;
+ }
+
+ .sky-guide__caption {
+  font-size: 14px;
  }
 }

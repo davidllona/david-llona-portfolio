@@ -238,6 +238,10 @@ const SOUNDS = {
  "chime-song": (out, t) => [1318.5, 1568, 1760, 1568, 1318.5, 1174.7, 1318.5, 1568, 2093].forEach((f, i) => tone(out, t + i * 0.22, { from: f, type: "sine", peak: 0.1, attack: 0.004, decay: 0.9 })),
  laugh: (out, t) => [330, 300, 270, 240].forEach((f, i) => tone(out, t + i * 0.16, { from: f * 1.15, to: f * 0.85, type: "triangle", peak: 0.14, attack: 0.01, decay: 0.12 })),
  howl: (out, t) => tone(out, t, { from: 440, to: 660, type: "sine", peak: 0.12, attack: 0.25, decay: 1.4 }),
+ ...Object.fromEntries([1046.5, 1318.5, 1568, 1760, 2093, 2637].map((f, i) => [`star-${i}`, (out, t) => {
+  tone(out, t, { from: f, peak: 0.09, attack: 0.003, decay: 1.4 });
+  tone(out, t, { from: f * 2, peak: 0.025, attack: 0.002, decay: 0.5 });
+ }])),
  ...Object.fromEntries([1568, 1318.5, 1046.5].map((f, i) => [`chime-${i}`, (out, t) => {
   tone(out, t, { from: f, peak: 0.12, attack: 0.003, decay: 2.2 });
   tone(out, t, { from: f * 2.76, peak: 0.03, attack: 0.002, decay: 0.7 });

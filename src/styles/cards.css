@@ -700,7 +700,7 @@
 
 .colgante__polaroid--bottom {
  width: 194px;
- margin-top: -34px;
+ margin-top: -6px;
  margin-left: 110px;
  transform: rotate(5deg);
 }
@@ -933,6 +933,41 @@
  font-weight: 700;
  line-height: 1.35;
  color: #3b3150;
+}
+
+.modal__timeline--plegada [hidden] {
+ display: none;
+}
+
+.modal__hito {
+ padding: 0;
+ border: 0;
+ background: none;
+ font: inherit;
+ text-align: left;
+ cursor: pointer;
+}
+
+.modal__hito b {
+ text-decoration: underline dotted rgba(106, 63, 160, 0.45);
+ text-underline-offset: 4px;
+}
+
+.modal__hito:hover b,
+.modal__hito:focus-visible b {
+ color: #c25a1b;
+}
+
+.modal__hito[aria-expanded="true"] b {
+ text-decoration: none;
+}
+
+.colgante .modal__timeline--plegada > li.is-abierto::before {
+ background: #ffc24a;
+}
+
+.colgante .modal__timeline--plegada > li.is-abierto {
+ animation: hito 0.35s cubic-bezier(0.3, 0.7, 0.3, 1) both;
 }
 
 .is-movil .colgante {
@@ -1902,6 +1937,60 @@
  aspect-ratio: 4 / 5;
 }
 
+.colgante--trio .colgante__polaroid {
+ transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+.colgante--trio .colgante__polaroid--top {
+ width: 236px;
+ transform: rotate(-5deg);
+}
+
+.colgante--trio .colgante__polaroid--bottom {
+ width: 222px;
+ margin-top: -4px;
+ margin-left: 104px;
+ transform: rotate(4deg);
+}
+
+.colgante--trio .colgante__polaroid--third {
+ width: 228px;
+ margin-top: -4px;
+ margin-left: 18px;
+ transform: rotate(-2deg);
+}
+
+.colgante--trio .colgante__photo,
+.colgante--trio .colgante__polaroid--bottom .colgante__photo {
+ height: auto;
+ aspect-ratio: 16 / 9;
+}
+
+.colgante--trio .colgante__print {
+ padding-bottom: 30px;
+}
+
+.colgante--trio .colgante__polaroid:hover {
+ z-index: 2;
+ transform: rotate(0deg) scale(1.08);
+}
+
+.is-movil .colgante--trio .colgante__photos {
+ flex-wrap: wrap;
+ gap: 6px 0;
+}
+
+.is-movil .colgante--trio .colgante__polaroid--top,
+.is-movil .colgante--trio .colgante__polaroid--bottom {
+ width: 158px;
+ margin: 0;
+}
+
+.is-movil .colgante--trio .colgante__polaroid--third {
+ width: 170px;
+ margin: -6px 0 0;
+}
+
 .colgante--retratos .colgante__photo .marker {
  object-position: center;
 }
@@ -2249,15 +2338,21 @@
 }
 
 .proceso {
- position: relative;
+ display: grid;
+ grid-template-rows: minmax(0, 1fr) auto;
+ gap: 10px;
  width: 100%;
  height: 440px;
+}
+
+.proceso__view {
+ position: relative;
  perspective: 1100px;
 }
 
 .proceso__stage {
  position: absolute;
- top: 62%;
+ top: 58%;
  left: 50%;
  transform-style: preserve-3d;
  transform: rotateX(58deg) rotateZ(var(--giro));
@@ -2277,11 +2372,22 @@
 .proceso__top {
  position: absolute;
  inset: 0;
+ display: grid;
+ place-items: center;
  border-radius: 6px;
  background: #f4ecda;
  box-shadow: inset 0 0 0 3px #2b2340;
  transform: translateZ(var(--h));
  animation: proceso-luz 7.5s calc(var(--i) * 1.5s) ease-in-out infinite both;
+}
+
+.proceso__num {
+ font-family: "Caveat", cursive;
+ font-size: 40px;
+ font-weight: 700;
+ line-height: 1;
+ color: #2b2340;
+ transform: rotateZ(calc(var(--giro) * -1));
 }
 
 .proceso__side {
@@ -2308,34 +2414,35 @@
  transform: rotateY(90deg);
 }
 
-.proceso__label {
- position: absolute;
- bottom: 50%;
- left: 50%;
+.proceso__legend {
  display: grid;
- justify-items: center;
- width: 130px;
- margin-left: -65px;
- text-align: center;
- pointer-events: none;
- transform-origin: 50% 100%;
- transform: translateZ(var(--h)) rotateZ(calc(var(--giro) * -1)) rotateX(-58deg) translateY(-22px);
+ grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+ gap: 6px 12px;
+ margin: 0;
+ padding: 0 8px;
+ list-style: none;
 }
 
-.proceso__label b {
+.proceso__legend li {
+ display: grid;
+ padding: 4px 8px;
+ border-radius: 8px;
+ animation: proceso-nombre 7.5s calc(var(--i) * 1.5s) ease-in-out infinite both;
+}
+
+.proceso__legend b {
  font-family: "Caveat", cursive;
- font-size: 25px;
+ font-size: 23px;
  font-weight: 700;
- line-height: 0.95;
+ line-height: 1;
  color: #f4ecda;
- text-shadow: 0 2px 0 #151020, 0 0 10px #151020;
 }
 
-.proceso__label small {
- font-size: 11.5px;
+.proceso__legend small {
+ font-size: 12px;
  font-weight: 800;
+ line-height: 1.25;
  color: #d9c9f0;
- text-shadow: 0 1px 0 #151020, 0 0 8px #151020;
 }
 
 .is-movil .colgante__photos--esquema {
@@ -2343,7 +2450,8 @@
 }
 
 .is-movil .proceso {
- height: 300px;
+ grid-template-rows: 250px auto;
+ height: auto;
 }
 
 .is-movil .proceso__stage {
@@ -2457,6 +2565,19 @@
  }
 }
 
+@keyframes proceso-nombre {
+ 0%,
+ 24%,
+ 100% {
+  background: transparent;
+ }
+
+ 6%,
+ 16% {
+  background: rgba(255, 194, 74, 0.22);
+ }
+}
+
 @keyframes proceso-luz {
  0%,
  24%,
@@ -2480,7 +2601,8 @@
  .maquina__features li::before,
  [class*="marker__"],
  .proceso__stage,
- .proceso__top {
+ .proceso__top,
+ .proceso__legend li {
   animation: none;
  }
 }
@@ -2499,6 +2621,11 @@
 
 .reloj__hour {
  animation-delay: -22s;
+}
+
+.reloj__agujas {
+ transform-origin: 150px 150px;
+ transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.3, 1);
 }
 
 .reloj__back {

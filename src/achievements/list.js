@@ -27,7 +27,7 @@ export const ACHIEVEMENTS = [
  { id: "truco-o-trato", name: "Truco o trato", description: "Da la vuelta a la calabaza que está al revés.", group: "Secretos", secret: true, hint: "Una calabaza de la luna no mira como las demás." },
  { id: "melomano", name: "Melómano", description: "Pon un disco en el tocadiscos.", group: "Secretos", secret: true, hint: "En la luna alguien guarda un disco." },
  { id: "medianoche-magica", name: "Medianoche mágica", description: "Espera junto a la torre a que el reloj dé las doce.", group: "Secretos", secret: true, hint: "La torre guarda algo para quien sabe esperar." },
- { id: "mitologo", name: "Mitólogo", description: "Dibuja el Can Mayor en el cielo de la luna.", group: "Secretos", secret: true, hint: "Por el telescopio se ve más que un planeta." },
+ { id: "mitologo", name: "Mitólogo", description: "Dibuja el Can Mayor en el cielo de la luna.", group: "Secretos", secret: true, hint: "Junto a la torre hay un catalejo. Cuando el reloj anda, apunta a unas estrellas." },
 ];
 
 export const BY_ID = Object.fromEntries(ACHIEVEMENTS.map((achievement) => [achievement.id, achievement]));

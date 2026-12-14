@@ -9,6 +9,7 @@ import { Flora } from "./Flora";
 import { prepareGround } from "./ground";
 import { House } from "./House";
 import { Bats, Fireflies, Leaves, ShootingStars } from "./Life";
+import { CanisMajor } from "./CanisMajor";
 import { TwistedSounds } from "./TwistedSounds";
 import { Drops, Smoke } from "./Details";
 import { LEVELS, SPRING, WATERFALLS } from "./layout";
@@ -64,6 +65,7 @@ export default function TwistedScene({ onBuilt }) {
    <Stops />
    <RecordPlayer />
    <Midnight />
+   <CanisMajor />
    <Quest />
    <TwistedSounds />
    <Space />

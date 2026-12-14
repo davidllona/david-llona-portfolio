@@ -76,7 +76,7 @@ export const SECRET_HINTS = {
  "truco-o-trato": { world: "twisted", line: "Hay una calabaza que no mira hacia el mismo lado que las demás. Dale la vuelta." },
  melomano: { world: "twisted", line: "Hay un tocadiscos esperando a que alguien le ponga un disco." },
  "medianoche-magica": { world: "twisted", line: "Con el reloj de la torre en marcha, quédate a su lado hasta que den las doce." },
- mitologo: { world: "twisted", line: "Asómate al telescopio del observatorio: hay estrellas que parpadean. Únelas en orden." },
+ mitologo: { world: "twisted", line: "Al lado de la torre hay un catalejo. Con el reloj en marcha, una estrella parpadea encima: únelas en orden." },
 };
 export const HINT_ELSEWHERE = (place) => `Una pista para ${place}:`;
 export const HINT_DONE = "Ya has encontrado todos los secretos. ¡Ni yo tengo tan buen olfato!";

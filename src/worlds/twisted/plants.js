@@ -16,6 +16,8 @@ function curl(from, heading, reach, rise, radius, turns, flip = 1) {
  return points;
 }
 
+// Las ramas del sauce cuelgan hasta la cabeza, no más: por debajo se atravesarían al pasar
+const WILLOW_CLEAR = 1.45;
 export function createWillow() {
  const random = randomFrom(0.917);
  const parts = [piece(tube([[0, 0, 0], [0.3, 1.1, 0.1], [-0.2, 2.3, -0.1], [0.15, 3.3, 0.05], [0.05, 4.0, 0]], (t) => 0.4 * (1 - t) ** 1.1 + 0.12, { sides: 7, segments: 10 }), { bottom: BARK.dark, top: BARK.mid, vary: 0.1 })];
@@ -32,8 +34,9 @@ export function createWillow() {
  }
  crown.push([0, 5.1, 0]);
  crown.forEach(([x, y, z], i) => parts.push(piece(blob(1), { bottom: FOLIAGE.low, top: FOLIAGE.high, jitter: 0.12, vary: 0.12, seed: 4 + i, position: [x, y, z], scale: [1.05, 0.42, 1.05] })));
- const strand = (a, r, [cx, cy, cz], long, width, seed) => {
+ const strand = (a, r, [cx, cy, cz], reach, width, seed) => {
   const x0 = cx + Math.cos(a) * r, z0 = cz + Math.sin(a) * r, y0 = cy + 0.05;
+  const long = Math.min(reach, y0 - WILLOW_CLEAR);
   const ox = Math.cos(a), oz = Math.sin(a), sway = (random() - 0.5) * 0.3;
   const path = [[x0, y0, z0], [x0 + ox * 0.26, y0 - long * 0.3, z0 + oz * 0.26], [x0 + ox * 0.36 + sway * oz, y0 - long * 0.66, z0 + oz * 0.36 - sway * ox], [x0 + ox * 0.3 + sway * oz, y0 - long, z0 + oz * 0.3 - sway * ox]];
   parts.push(piece(blade(path, width, { facing: a + Math.PI / 2, tipWidth: 0.05 }), { bottom: "#ffffff", top: "#8f899f", vary: 0.12, seed }));

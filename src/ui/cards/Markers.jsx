@@ -109,32 +109,41 @@ export function PhoneSketch({ label }) {
  );
 }
 
-// Escalera que sube hacia el fondo: cada paso, más alto que el anterior
-const STAIR = { run: 96, base: 16, rise: 16 };
+// Escalera que sube hacia el fondo: cada paso, más alto que el anterior. Los nombres van en la leyenda, que en 3D se pisaban con el paso siguiente
+const STAIR = { run: 88, base: 16, rise: 16 };
 export function Process3D({ steps, label }) {
  return (
-  <div className="proceso" role="img" aria-label={`${label}: ${steps.map(([name]) => name).join(", luego ")}`}>
-   <div className="proceso__stage">
-    {steps.map(([name, detail], i) => (
-     <div key={name} className="proceso__step" style={{ "--i": i, "--x": "0px", "--y": `${((steps.length - 1) / 2 - i) * STAIR.run}px`, "--h": `${STAIR.base + i * STAIR.rise}px` }}>
-      <span className="proceso__top" />
-      <span className="proceso__side proceso__side--front" />
-      <span className="proceso__side proceso__side--right" />
-      <span className="proceso__label">
-       <b>
-        {i + 1}. {name}
-       </b>
-       <small>{detail}</small>
-      </span>
-     </div>
-    ))}
+  <div className="proceso">
+   <div className="proceso__view" role="img" aria-label={`${label}: una escalera de ${steps.length} pasos`}>
+    <div className="proceso__stage">
+     {steps.map(([name], i) => (
+      <div key={name} className="proceso__step" style={{ "--i": i, "--x": "0px", "--y": `${((steps.length - 1) / 2 - i) * STAIR.run}px`, "--h": `${STAIR.base + i * STAIR.rise}px` }}>
+       <span className="proceso__top">
+        <span className="proceso__num">{i + 1}</span>
+       </span>
+       <span className="proceso__side proceso__side--front" />
+       <span className="proceso__side proceso__side--right" />
+      </div>
+     ))}
+    </div>
    </div>
+   <ol className="proceso__legend">
+    {steps.map(([name, detail], i) => (
+     <li key={name} style={{ "--i": i }}>
+      <b>
+       {i + 1}. {name}
+      </b>
+      <small>{detail}</small>
+     </li>
+    ))}
+   </ol>
   </div>
  );
 }
 
 const TICKS = Array.from({ length: 12 }, (_, i) => i * 30);
-export function ClockScene({ label }) {
+// Cada hito que se abre en la línea del tiempo da una vuelta entera a las agujas
+export function ClockScene({ label, turn = 0 }) {
  return (
   <svg className="reloj" role="img" aria-label={`Dibujo: ${label}`} viewBox="0 0 300 560">
    <g fill="#8a6418" stroke="#4a3208" strokeWidth="3">
@@ -160,8 +169,10 @@ export function ClockScene({ label }) {
    {TICKS.map((angle) => (
     <path key={angle} d="M150 56v14" stroke="#2b2340" strokeWidth={angle % 90 ? 3 : 6} strokeLinecap="round" transform={`rotate(${angle} 150 150)`} />
    ))}
-   <path className="marker__hand marker__hand--hours reloj__hour" d="M150 150V98" stroke="#2b2340" strokeWidth="9" strokeLinecap="round" />
-   <path className="marker__hand" d="M150 150V72" stroke="#6a3fa0" strokeWidth="5" strokeLinecap="round" />
+   <g className="reloj__agujas" style={{ transform: `rotate(${turn * 360}deg)` }}>
+    <path className="marker__hand marker__hand--hours reloj__hour" d="M150 150V98" stroke="#2b2340" strokeWidth="9" strokeLinecap="round" />
+    <path className="marker__hand" d="M150 150V72" stroke="#6a3fa0" strokeWidth="5" strokeLinecap="round" />
+   </g>
    <circle cx="150" cy="150" r="9" fill="#c8901f" stroke="#6b4a0c" strokeWidth="3" />
   </svg>
  );

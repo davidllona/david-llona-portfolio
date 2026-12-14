@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { ClockScene, FlowSketch, PhoneSketch, Process3D, Silhouette } from "./Markers";
 import { Arrow, ChipLink, CloseButton, MainAction, Picture, SideAction } from "./Parts";
 import { FitTitle } from "./FitTitle";
@@ -10,22 +10,32 @@ const Paragraphs = ({ list }) =>
    {paragraph}
   </p>
  )) ?? null;
-const Timeline = ({ items }) =>
+// Con onOpen, la línea del tiempo se pliega: se ven todas las fechas y solo se abre un hito
+const Timeline = ({ items, open, onOpen }) =>
  items ? (
-  <ol className="modal__timeline">
-   {items.map(({ when, what, tools }, i) => (
-    <li key={when} style={{ "--i": i }}>
-     <b>{when}</b>
-     <span>{what}</span>
-     {tools && (
-      <ul className="modal__tools" aria-label="Herramientas">
-       {tools.map((tool) => (
-        <li key={tool}>{tool}</li>
-       ))}
-      </ul>
-     )}
-    </li>
-   ))}
+  <ol className={`modal__timeline${onOpen ? " modal__timeline--plegada" : ""}`}>
+   {items.map(({ when, what, tools }, i) => {
+    const shown = !onOpen || i === open;
+    return (
+     <li key={when} className={onOpen && shown ? "is-abierto" : undefined} style={{ "--i": i }}>
+      {onOpen ? (
+       <button type="button" className="modal__hito" aria-expanded={shown} onClick={() => onOpen(i)}>
+        <b>{when}</b>
+       </button>
+      ) : (
+       <b>{when}</b>
+      )}
+      <span hidden={!shown}>{what}</span>
+      {tools && (
+       <ul className="modal__tools" aria-label="Herramientas" hidden={!shown}>
+        {tools.map((tool) => (
+         <li key={tool}>{tool}</li>
+        ))}
+       </ul>
+      )}
+     </li>
+    );
+   })}
   </ol>
  ) : null;
 const Toolbox = ({ groups, title }) =>
@@ -188,6 +198,7 @@ export function WoodSign({ content, close, act, mobile }) {
  );
 }
 
+const POLAROIDS = ["top", "bottom", "third"];
 const Polaroid = ({ className, pins, photo, drawing, caption, label }) => (
  <div className={`colgante__polaroid ${className}`}>
   <div className="colgante__print">
@@ -203,8 +214,9 @@ const Polaroid = ({ className, pins, photo, drawing, caption, label }) => (
 );
 export function HangingSign({ content, close, act, mobile }) {
  const photos = Boolean(content.images);
+ const [milestone, setMilestone] = useState(0);
  return (
-  <div className={`colgante${photos || content.steps || content.scene ? "" : " colgante--solo"}${content.portrait ? " colgante--retratos" : ""}`}>
+  <div className={`colgante${photos || content.steps || content.scene ? "" : " colgante--solo"}${content.portrait ? " colgante--retratos" : ""}${content.images?.length === 3 ? " colgante--trio" : ""}`}>
    {mobile ? (
     <svg className="colgante__hook" aria-hidden="true" width="120" height="70" viewBox="0 0 120 70">
      <path d="M60 0v20q0 14 14 14q12 0 12-12q0-10-10-10q-8 0-8 8" fill="none" stroke="#151020" strokeWidth="7" strokeLinecap="round" />
@@ -257,7 +269,7 @@ export function HangingSign({ content, close, act, mobile }) {
      )}
      {content.scene === "reloj" && (
       <div className="colgante__photos colgante__photos--escena">
-       <ClockScene label={content.title} />
+       <ClockScene label={content.title} turn={milestone} />
       </div>
      )}
      {content.toolbox && (
@@ -270,8 +282,9 @@ export function HangingSign({ content, close, act, mobile }) {
      )}
      {photos && !content.toolbox && (
       <div className="colgante__photos">
-       <Polaroid className="colgante__polaroid--top" pins={1} photo={content.images[0]} drawing={content.drawing} caption={content.captions?.[0]} label={content.title} />
-       <Polaroid className="colgante__polaroid--bottom" pins={2} photo={content.images[1]} drawing={content.drawing} caption={content.captions?.[1]} label={content.title} />
+       {content.images.map((photo, i) => (
+        <Polaroid key={POLAROIDS[i]} className={`colgante__polaroid--${POLAROIDS[i]}`} pins={i % 2 ? 2 : 1} photo={photo} drawing={content.drawing} caption={content.captions?.[i]} label={content.title} />
+       ))}
       </div>
      )}
      <div className="colgante__paper">
@@ -283,7 +296,7 @@ export function HangingSign({ content, close, act, mobile }) {
        {content.subtitle && <p className="colgante__subtitle">{content.subtitle}</p>}
        <Paragraphs list={content.paragraphs} />
        {content.note && <p className="modal__text colgante__note">{content.note}</p>}
-       <Timeline items={content.timeline} />
+       <Timeline items={content.timeline} open={milestone} onOpen={setMilestone} />
        {content.tags && <p className="colgante__tags">{content.tags.join(" · ")}</p>}
        <div className="colgante__actions">
         <MainAction content={content} act={act} />

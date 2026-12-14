@@ -94,7 +94,7 @@ export function Night() {
   const seen = Math.min(1, Math.max(0, (0.85 - rig.space) / 0.3));
   shown.value = seen;
   group.current.visible = halo.current.visible = seen > 0.01;
-  group.current.scale.setScalar(1 + midnight.moon * 0.35);
+  group.current.scale.setScalar(MOON_RADIUS * (1 + midnight.moon * 0.35));
   halo.current.scale.setScalar(((MOON_RADIUS * HALO_REACH) / 1.05) * (1 + midnight.moon * 0.35));
   if (import.meta.env.DEV) window.__world.bigMoon = group.current;
  });
