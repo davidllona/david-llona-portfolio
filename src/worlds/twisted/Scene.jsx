@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { newYearsEve } from "../../game/season";
 import { breathe, busy, Staged } from "../Staged";
 import { Buildings } from "./Buildings";
 import { CollarLantern } from "./CollarLantern";
@@ -26,6 +27,7 @@ import { Terrain } from "./Terrain";
 twisted.woodyWears = CollarLantern;
 const BUBBLING = [[SPRING.x, LEVELS[SPRING.level] - 0.14, SPRING.z]];
 const FOAM = WATERFALLS.map((fall) => [fall.x, fall.to + 0.15, fall.z]);
+const NewYear = newYearsEve ? lazy(() => import("./newYear/NewYear")) : null;
 
 export default function TwistedScene({ onBuilt }) {
  const [ground, setGround] = useState(false);
@@ -68,6 +70,11 @@ export default function TwistedScene({ onBuilt }) {
    <CanisMajor />
    <Quest />
    <TwistedSounds />
+   {NewYear && (
+    <Suspense fallback={null}>
+     <NewYear />
+    </Suspense>
+   )}
    <Space />
   </Staged>
  );

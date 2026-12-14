@@ -14,7 +14,7 @@ export function Midnight() {
   const still = Math.hypot(player.velocity.x, player.velocity.z) < 0.3;
   midnight.t += dt;
   if (midnight.phase === "idle") {
-   const ready = quest.running() && clockwork.level >= 1 && !ui.open && !player.hidden;
+   const ready = quest.running() && clockwork.level >= 1 && !ui.open && !player.hidden && midnight.toll === 0;
    midnight.still = ready && away < MIDNIGHT.near && still ? midnight.still + dt : Math.min(midnight.still, 0);
    if (midnight.still >= MIDNIGHT.wait) begin("winding");
   } else if (midnight.phase === "winding") {

@@ -1,10 +1,10 @@
 import { open, check, wait } from "./common.mjs";
 import { ACHIEVEMENTS } from "../../src/achievements/list.js";
-import { PAD } from "../../src/worlds/living/layout.js";
+import { GARDEN, PAD } from "../../src/worlds/living/layout.js";
 import { TREE } from "../../src/worlds/living/christmas/places.js";
 import { HALF_WIDTH, LENGTH, trackAt } from "../../src/worlds/living/christmas/track.js";
 
-const FESTIVE = /\/models\/living\/navidad\/|\/audio\/navidad\/|\/christmas\//;
+const FESTIVE = /\/models\/living\/navidad\/|\/audio\/navidad\/|\/christmas\/|\/musica\/navidad\.mp3/;
 const watch = (list) => (page) => page.on("request", (request) => list.push(request.url()));
 const enterTouch = async (t) => {
  await t.page.tap(".overlay__enter");
@@ -48,7 +48,20 @@ const world = await t.evaluate(async () => {
 check(world.snow && world.cover === 1, "nieva y el manto blanco está puesto");
 check(world.ground === "snow", `los pasos suenan a nieve sobre el suelo (${world.ground})`);
 check(world.tree, "el árbol de Navidad está junto a la plataforma del cohete");
+const lights = await t.evaluate(() => {
+ const group = window.__world.scene.getObjectByName("luces de Navidad");
+ return { bulbs: (group?.getObjectByName("bombillas")?.geometry.attributes.position.count ?? 0) / 60, wires: Boolean(group?.getObjectByName("cables de las luces")) };
+});
+check(lights.bulbs > 700 && lights.wires, `hay luces de colores en farolas, guirnaldas y carteles (${lights.bulbs} bombillas)`);
 await t.shot("dia-pueblo");
+
+const tune = () => t.evaluate(() => ({ christmas: window.__world.audio.extraLoops().musica?.set ?? 0, garden: window.__world.audio.extraLoops().japan?.set ?? 0 }));
+await t.page.waitForFunction(() => window.__world.audio.extraLoops().musica?.set > 0.1, { timeout: 20000 }).catch(() => {});
+const music = await tune();
+check(music.christmas > 0.1 && requests.some((url) => url.includes("/musica/navidad.mp3")), `suena la música de Navidad por el pueblo (volumen ${music.christmas})`);
+await t.put(GARDEN.x - 3, GARDEN.z, { settle: 4500 });
+const garden = await tune();
+check(garden.christmas < 0.02 && garden.garden > 0.1, `en el jardín japonés se apaga y deja sonar la suya (Navidad ${garden.christmas}, jardín ${garden.garden})`);
 
 await t.put(TREE.x, TREE.z + 2.4, { settle: 1200 });
 await t.hold("KeyW", 1600);
@@ -63,6 +76,8 @@ const night = await t.evaluate(async () => {
 });
 check(night.glow > 0.9 && night.lights, "de noche las luces del árbol brillan");
 await t.shot("noche-arbol");
+await t.put(-22, 1, { settle: 1500 });
+await t.shot("noche-luces-plaza");
 await t.moment("day", 3000);
 
 const parked = await t.evaluate(() => window.__world.sled.parked);

@@ -190,6 +190,10 @@ export const SPAWN = { x: 0, z: 7.5 };
 export const PAD = { x: 0, z: 0, padRadius: 4.6, color: "#8f8c99" };
 export const PLAZA = { x: -24.5, z: -1.6, r: 5.5 };
 export const WELL = { x: PLAZA.x, z: PLAZA.z };
+export const PLAZA_LAMPS = [
+ { x: PLAZA.x + PLAZA.r + 0.9, z: 2.2, turn: 0 },
+ { x: PLAZA.x - PLAZA.r - 0.2, z: 1.7, turn: Math.PI },
+];
 export const PROJECT_CABINS = [
  { x: -14.2, z: -5.6, turn: -0.34, model: "casa-campo", size: 5.6, window: { x: 2.9, z: 3.2, turn: -0.3 } },
  { x: -20.6, z: -10.4, turn: -0.1, model: "casa-bosque", size: 5.2, window: { x: 2.8, z: 3.1, turn: -0.35 } },
@@ -275,6 +279,7 @@ const FORMER_SIGNS = [
  { x: TREEHOUSE.x + 3.5, z: TREEHOUSE.z + 1.1, turn: -0.12, scale: 1.2 },
 ];
 export const SIGN_SPAN = 1.0;
+export const SIGN_BOARD = { width: 2.36, height: 0.8, y: 1.66, tilt: -0.3, depth: 0.08 };
 const postsOf = (signs) => signs.flatMap((s) => [-1, 1].map((side) => ({ x: s.x + Math.cos(s.turn) * SIGN_SPAN * (s.scale ?? 1) * side, z: s.z - Math.sin(s.turn) * SIGN_SPAN * (s.scale ?? 1) * side })));
 const signPosts = postsOf(SIGNPOSTS);
 export const ANCIENT_TREES = [

@@ -8,7 +8,6 @@ import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SOURCE = os.path.join(ROOT, "assets-externos", "navidad")
-OUT = os.path.join(ROOT, "public", "audio", "navidad")
 DATA = os.path.join(ROOT, "src", "worlds", "living", "christmas", "soundData.json")
 RATE = 44100
 LEAD = 0.25
@@ -89,16 +88,17 @@ manifest = {}
 total = 0
 
 
-def emit(name, data, bitrate, **info):
+def emit(name, data, bitrate, file=None, **info):
     global total
-    os.makedirs(OUT, exist_ok=True)
-    path = os.path.join(OUT, name + ".mp3")
+    file = file or f"audio/navidad/{name}.mp3"
+    path = os.path.join(ROOT, "public", file)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     data = np.ascontiguousarray(np.clip(data, -1, 1), dtype=np.float32)
     channels = aud.CHANNELS_STEREO if data.shape[1] == 2 else aud.CHANNELS_MONO
     aud.Sound.buffer(data, RATE).write(path, aud.RATE_44100, channels, aud.FORMAT_S16, aud.CONTAINER_MP3, aud.CODEC_MP3, bitrate * 1000, 16384)
     size = os.path.getsize(path)
     total += size
-    manifest[name] = {"file": f"audio/navidad/{name}.mp3", "bytes": size, "duration": round(len(data) / RATE, 3), **info}
+    manifest[name] = {"file": file, "bytes": size, "duration": round(len(data) / RATE, 3), **info}
     print(f"{name:16s} {size / 1000:7.1f} kB  {len(data) / RATE:6.2f} s")
 
 
@@ -130,6 +130,11 @@ for index, at in enumerate(marks):
     a = index * int(SLOT * RATE) + int(0.05 * RATE)
     sheet[a : a + len(step)] = step
 emit("pasos-nieve", sheet, 64, slots=len(marks), slot=SLOT, lead=0.05, length=0.37)
+
+# La pista acaba en un final que se apaga: se funde con la entrada, también tranquila, y el bucle no se nota
+data = read(find("christmas-audiocopper/Full Track.wav"))
+period = len(data) / RATE - 3.05
+emit("musica", to_rms(seamless(data, period, 3.0), 0.09), 96, file="musica/navidad.mp3", loop=[LEAD, round(LEAD + period, 4)])
 
 os.makedirs(os.path.dirname(DATA), exist_ok=True)
 with open(DATA, "w") as file:

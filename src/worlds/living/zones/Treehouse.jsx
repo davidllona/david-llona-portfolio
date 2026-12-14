@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import tracks from "virtual:gramola";
+import { christmas } from "../../../game/season";
 import { hushAmbience, isReady, loadExtra, startExtraLoop, stopExtraLoop } from "../../../audio/engine";
 import { setSeeThroughNear } from "../../../experience/environment/seeThrough";
 import { useInteractable } from "../../../experience/interact";
@@ -43,11 +44,12 @@ function releaseBenchCamera(state) {
  setSeeThroughNear(0);
 }
 
+const playlist = tracks.filter((file) => christmas || !file.endsWith("/navidad.mp3"));
 const jukebox = { next: 0, playing: null };
 
 function playJukebox() {
- if (!tracks.length || !isReady()) return;
- const file = tracks[jukebox.next % tracks.length];
+ if (!playlist.length || !isReady()) return;
+ const file = playlist[jukebox.next % playlist.length];
  jukebox.next += 1;
  const name = `gramola:${file}`;
  jukebox.playing = name;

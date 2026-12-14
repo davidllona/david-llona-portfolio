@@ -2,12 +2,12 @@ import { readdirSync } from "node:fs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// Las pistas de la gramola son los MP3 que haya en public/audio/gramola: basta con dejar uno nuevo ahí
-const JUKEBOX = "public/audio/gramola";
+// La gramola pone toda la música del portfolio, que vive junta en public/musica: basta con dejar ahí un MP3 nuevo
+const JUKEBOX = "public/musica";
 const jukebox = () => ({
  name: "gramola",
  resolveId: (id) => (id === "virtual:gramola" ? "\0gramola" : null),
- load: (id) => (id === "\0gramola" ? `export default ${JSON.stringify(readdirSync(JUKEBOX).filter((file) => file.endsWith(".mp3")).sort().map((file) => `audio/gramola/${file}`))};` : null),
+ load: (id) => (id === "\0gramola" ? `export default ${JSON.stringify(readdirSync(JUKEBOX).filter((file) => file.endsWith(".mp3")).sort().map((file) => `musica/${file}`))};` : null),
  configureServer(server) {
   server.watcher.add(JUKEBOX);
  },

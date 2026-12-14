@@ -50,6 +50,10 @@ export function TwistedSounds() {
    loadExtra({ [RECORD.name]: { file: RECORD.file } }).then(() => live && startExtraLoop(RECORD.name, RECORD.volume, 1.2));
   };
   const onMidnight = () => strike(12, 0.55);
+  const onGrapes = (event) => {
+   const phase = event.detail?.phase;
+   if (phase === "start" || phase === "end") setExtraVolume(MUSIC, phase === "start" ? RECORD.under : MUSIC_VOLUME, phase === "start" ? 1.5 : 4);
+  };
   const onInteract = () => sparkle(0.5);
   const onQuest = (event) => {
    if (event.detail?.type === "gear") sparkle(0.6);
@@ -58,6 +62,7 @@ export function TwistedSounds() {
   events.addEventListener("voyage", onVoyage);
   events.addEventListener("record", onRecord);
   events.addEventListener("midnight", onMidnight);
+  events.addEventListener("uvas", onGrapes);
   events.addEventListener("interact", onInteract);
   events.addEventListener("quest", onQuest);
 
@@ -98,6 +103,7 @@ export function TwistedSounds() {
    pending.forEach((one) => window.clearTimeout(one));
    events.removeEventListener("record", onRecord);
    events.removeEventListener("midnight", onMidnight);
+   events.removeEventListener("uvas", onGrapes);
    events.removeEventListener("voyage", onVoyage);
    events.removeEventListener("interact", onInteract);
    events.removeEventListener("quest", onQuest);

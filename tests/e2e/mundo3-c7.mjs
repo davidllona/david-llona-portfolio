@@ -20,9 +20,9 @@ const use = async () => {
 };
 const unlocked = (id) => t.evaluate((id) => Boolean(JSON.parse(localStorage.getItem("planeta-logros") ?? "{}").unlocked?.[id]), id);
 
-await t.page.waitForFunction(() => performance.getEntriesByType("resource").some((entry) => /sounds\/cosmic\/musica-/.test(entry.name)), { timeout: 20000 }).catch(() => {});
-const music = await t.evaluate(() => ({ track: window.__world.cosmicSounds.track, files: performance.getEntriesByType("resource").map((entry) => entry.name.split("/").pop()).filter((file) => file.startsWith("musica-")) }));
-check(music.track === 3 && music.files.join() === "musica-3.mp3", `de fondo suena «Space Ambient» de alexshulgin (${music.files.join(", ")})`);
+await t.page.waitForFunction(() => performance.getEntriesByType("resource").some((entry) => /\/musica\//.test(entry.name)), { timeout: 20000 }).catch(() => {});
+const music = await t.evaluate(() => ({ track: window.__world.cosmicSounds.track, files: performance.getEntriesByType("resource").map((entry) => entry.name).filter((name) => /\/musica\//.test(name)).map((name) => name.split("/").pop()) }));
+check(music.track === 3 && music.files.join() === "ambiente-espacial.mp3", `de fondo suena «Space Ambient» de alexshulgin (${music.files.join(", ")})`);
 
 const alien = await t.evaluate(() => {
  let meshes = 0;

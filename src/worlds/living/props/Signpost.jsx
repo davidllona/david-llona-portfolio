@@ -6,10 +6,9 @@ import { createSignTexture } from "../../../experience/textures";
 import { registerGlow } from "../../../experience/theme";
 import { limb, merge, piece } from "../kit/geometry";
 import { ROCK, WOOD } from "../kit/palette";
-import { SIGNPOSTS, SIGN_SPAN, height } from "../layout";
+import { SIGNPOSTS, SIGN_BOARD as BOARD, SIGN_SPAN, height } from "../layout";
 import { Halos } from "./Halos";
 
-const BOARD = { width: 2.36, height: 0.8, y: 1.66, tilt: -0.3, depth: 0.08 };
 const LAMP = [0, BOARD.y + BOARD.height / 2 + 0.2, 0.36];
 const IRON = "#2c2f36";
 export const SIGN_RATIO = 1024 / 330;

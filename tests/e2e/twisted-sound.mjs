@@ -1,6 +1,7 @@
 import { open, check, wait } from "./common.mjs";
 import { BELL, BRIDGES, STORY_DOOR, WATERFALLS } from "../../src/worlds/twisted/layout.js";
 
+const TWISTED_MUSIC = ["vals-de-cuento.mp3", "caja-misteriosa.mp3", "caja-de-musica.mp3"];
 const f = (value) => value.toFixed(4);
 async function heard(t, seconds = 1.6) {
  const sum = { extra: {}, loops: {} };
@@ -15,14 +16,15 @@ async function heard(t, seconds = 1.6) {
 
 let t = await open({ query: "?world=twisted" });
 const requested = [];
-t.page.on("request", (request) => /\/sounds\/twisted\//.test(request.url()) && requested.push(request.url().split("/").pop()));
+t.page.on("request", (request) => /\/sounds\/twisted\/|\/musica\//.test(request.url()) && requested.push(request.url().split("/").pop()));
 await t.enter();
 await t.page.waitForFunction(() => Object.keys(window.__world.audio.extraLoops?.() ?? {}).length >= 2, { timeout: 30000 }).catch(() => {});
 await wait(5000);
 let now = await heard(t, 2);
 const music = Object.keys(now.extra).filter((name) => name.startsWith("musica"));
 check(music.join() === "musica-1" && now.extra["musica-1"] > 0.004, `suena la música 1 por defecto, «Mysterious Fairy Tale Waltz» (señal ${f(now.extra["musica-1"] ?? 0)})`);
-check(requested.filter((name) => name.startsWith("musica")).join() === "musica-1.mp3", `solo se descarga la pista elegida (${requested.filter((name) => name.startsWith("musica")).join(", ")})`);
+const tracks = requested.filter((name) => TWISTED_MUSIC.includes(name));
+check(tracks.join() === TWISTED_MUSIC[0], `solo se descarga la pista elegida (${tracks.join(", ")})`);
 check((now.extra["grillos-noche"] ?? 0) > 0.002, `suenan los grillos de este mundo (${f(now.extra["grillos-noche"] ?? 0)})`);
 check((now.loops.grillos ?? 0) < 0.0005 && (now.loops.pajaros ?? 0) < 0.0005, `los grillos y pájaros del primer mundo callan (${f(now.loops.grillos ?? 0)}, ${f(now.loops.pajaros ?? 0)})`);
 

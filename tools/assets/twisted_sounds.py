@@ -98,35 +98,35 @@ manifest = {}
 total = 0
 
 
-def write(name, data, bitrate):
-    os.makedirs(OUT, exist_ok=True)
-    path = os.path.join(OUT, name + ".mp3")
+def write(path, data, bitrate):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     data = np.ascontiguousarray(np.clip(data, -1, 1), dtype=np.float32)
     channels = aud.CHANNELS_STEREO if data.shape[1] == 2 else aud.CHANNELS_MONO
     aud.Sound.buffer(data, RATE).write(path, aud.RATE_44100, channels, aud.FORMAT_S16, aud.CONTAINER_MP3, aud.CODEC_MP3, bitrate * 1000, 16384)
     return os.path.getsize(path)
 
 
-def emit(name, data, bitrate, **info):
+def emit(name, data, bitrate, file=None, **info):
     global total
-    size = write(name, data, bitrate)
+    file = file or f"sounds/twisted/{name}.mp3"
+    size = write(os.path.join(ROOT, "public", file), data, bitrate)
     total += size
-    manifest[name] = {"file": f"sounds/twisted/{name}.mp3", "bytes": size, "duration": round(len(data) / RATE, 3), **info}
+    manifest[name] = {"file": file, "bytes": size, "duration": round(len(data) / RATE, 3), **info}
     print(f"{name:16s} {size / 1000:7.1f} kB  {len(data) / RATE:6.2f} s")
 
 
-def music(name, pattern, rms=0.09, bitrate=96, blend=3.0):
+def music(name, title, pattern, rms=0.09, bitrate=96, blend=3.0):
     data = read(find(pattern))
     if data.shape[1] == 1:
         data = np.concatenate([data, data], axis=1)
     period = len(data) / RATE - blend - 0.05
     data = seamless(data, period, blend)
-    emit(name, to_rms(data, rms), bitrate, loop=[LEAD, round(LEAD + period, 4)])
+    emit(name, to_rms(data, rms), bitrate, file=f"musica/{title}.mp3", loop=[LEAD, round(LEAD + period, 4)])
 
 
-music("musica-1", "mysterious-fairy-tale-waltz/*.wav")
-music("musica-2", "curious-mystery-box/*_loop.wav")
-music("musica-3", "quirky-music-box/**/Quirky Music Box.wav")
+music("musica-1", "vals-de-cuento", "mysterious-fairy-tale-waltz/*.wav")
+music("musica-2", "caja-misteriosa", "curious-mystery-box/*_loop.wav")
+music("musica-3", "caja-de-musica", "quirky-music-box/**/Quirky Music Box.wav")
 
 data = mono(read(find("crickets-night-ambience-loop/**/*.wav")))
 data = seamless(data[int(20 * RATE) : int((20 + 22 + 2.1) * RATE)], 22, 2)

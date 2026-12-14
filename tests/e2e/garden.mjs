@@ -3,7 +3,7 @@ import { open, check, wait } from "./common.mjs";
 const t = await open();
 const musicRequests = [];
 t.page.on("request", (request) => {
- if (new URL(request.url()).pathname.endsWith("/sounds/japan.mp3")) musicRequests.push(request.url());
+ if (new URL(request.url()).pathname.endsWith("/musica/jardin-japones.mp3")) musicRequests.push(request.url());
 });
 await t.enter();
 check(musicRequests.length === 0, "la música del jardín aún no se descarga al aterrizar");
@@ -48,7 +48,7 @@ await t.page.waitForFunction(() => {
  return loop?.set > 0.18 && loop.heard > 0.0005;
 }, { timeout: 12000 }).catch(() => {});
 const music = await t.evaluate(() => ({ loop: window.__world.audio.extraLoops().japan, duration: window.__world.audio.loaded().japan }));
-check(musicRequests.length === 1 && music.loop?.set > 0.18 && music.loop.heard > 0.0005 && music.duration > 120, "al acercarse al jardín se descarga y se reproduce Japan.mp3");
+check(musicRequests.length === 1 && music.loop?.set > 0.18 && music.loop.heard > 0.0005 && music.duration > 120, "al acercarse al jardín se descarga y se reproduce jardin-japones.mp3");
 check((await t.hint()) === "Leer «La leyenda de Tanabata»", `junto al banco aparece «${await t.hint()}»`);
 await t.page.keyboard.press("KeyE");
 const story = '[role="dialog"][aria-label="La leyenda de Tanabata"]';

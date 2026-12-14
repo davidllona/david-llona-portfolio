@@ -141,11 +141,12 @@ function Tower({ site }) {
   const forward = (from, to) => from + ((((to - from) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) * run;
   let hours = run >= 1 ? realHours : forward(stoppedHours, realHours);
   let minute = run >= 1 ? realMinutes : forward(stoppedMinutes, realMinutes) + (run > 0 ? Math.PI * 4 * run : 0);
-  if (midnight.phase !== "idle") {
-   const toMidnight = Math.PI * 2 - realHours;
-   const wound = midnight.phase === "winding" ? ease(Math.min(1, midnight.t / MIDNIGHT.wind)) : midnight.phase === "striking" ? 1 : 1 - ease(Math.min(1, midnight.t / MIDNIGHT.settle));
-   hours = realHours + toMidnight * wound;
-   minute = realMinutes + (toMidnight * 12 - realMinutes) * wound;
+  const wound = Math.max(midnight.toll, midnight.phase === "idle" ? 0 : midnight.phase === "winding" ? ease(Math.min(1, midnight.t / MIDNIGHT.wind)) : midnight.phase === "striking" ? 1 : 1 - ease(Math.min(1, midnight.t / MIDNIGHT.settle)));
+  if (wound > 0) {
+   // La aguja larga da doce vueltas por cada una de la corta: así las dos llegan juntas a las doce
+   const toTwelve = Math.PI * 2 - (((hours % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2));
+   hours += toTwelve * wound;
+   minute += toTwelve * 12 * wound;
   }
   for (const face of hands.current) {
    if (face?.hour) face.hour.rotation.z = -hours;

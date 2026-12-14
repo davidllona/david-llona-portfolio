@@ -13,6 +13,8 @@ import { stage } from "./ui/loaderControl";
 import { Modal } from "./ui/Modal";
 import { FootballHud } from "./ui/FootballHud";
 import { TriplesHud } from "./ui/TriplesHud";
+import { GrapesHud } from "./ui/GrapesHud";
+import { newYearsEve } from "./game/season";
 import { QuickMenu } from "./ui/QuickMenu";
 import { SoundToggle } from "./ui/SoundToggle";
 import { StartOverlay } from "./ui/StartOverlay";
@@ -110,6 +112,7 @@ function App() {
     {playing && touch && !football && <TouchControls onPause={() => setActive(false)} />}
     {playing && <FootballHud touch={touch} />}
     {playing && <TriplesHud />}
+    {playing && newYearsEve && <GrapesHud />}
     <Sounds active={active} />
     {playing && <ThemeToggle />}
     {playing && <SoundToggle />}

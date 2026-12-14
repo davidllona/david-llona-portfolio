@@ -3,6 +3,7 @@ import { APP_STATUS } from "../../src/content/cards.js";
 import { LAB, MACHINES as TEXT, MACHINE_ORDER } from "../../src/content/cosmic.js";
 import cosmic, { CORE, GRAVITY, MACHINES, edge } from "../../src/worlds/cosmic/layout.js";
 
+const COSMIC_MUSIC = ["energia-solar.mp3", "espacio-tranquilo.mp3", "ambiente-espacial.mp3"];
 const t = await open();
 const state = () =>
  t.evaluate(() => {
@@ -118,9 +119,12 @@ check(after.core > 0.15 && after.core < 0.4 && after.lamps[0] > 0.9 && after.lam
 check((await counter()) === `${LAB.counter} 1/${MACHINE_ORDER.length}` && (await t.hint()) === LAB.hintOn(TEXT.dosia.name), `el contador pasa a «${await counter()}» y la E vuelve a abrir «${await t.hint()}»`);
 check((await t.evaluate(() => JSON.parse(window.localStorage.getItem("planeta-logros") ?? "{}").unlocked?.["mente-inquieta"])) > 0, "logro «Mente inquieta» conseguido");
 check((await t.evaluate(() => JSON.parse(window.localStorage.getItem("lab-energia")).on.join())) === "dosia", "queda guardado en la visita");
-const heard = await t.evaluate(() => ({ played: window.__world.audio.played, track: window.__world.cosmicSounds.track, files: performance.getEntriesByType("resource").map((entry) => entry.name).filter((name) => /sounds\/cosmic\//.test(name)).map((name) => name.split("/").pop()) }));
+const heard = await t.evaluate(() => {
+ const named = (pattern) => performance.getEntriesByType("resource").map((entry) => entry.name).filter((name) => pattern.test(name)).map((name) => name.split("/").pop());
+ return { played: window.__world.audio.played, track: window.__world.cosmicSounds.track, files: named(/sounds\/cosmic\//), music: named(/\/musica\//) };
+});
 check(heard.played["muestra:encendido"] >= 1 && heard.played["muestra:rayo"] >= 1 && heard.played["muestra:salto"] >= 1, `al encenderla suenan el arranque y el rayo, y al saltar, su salto (${["encendido", "rayo", "salto"].map((name) => `${name}: ${heard.played["muestra:" + name] ?? 0}`).join(", ")})`);
-check(heard.files.filter((name) => /^musica-/.test(name)).join() === `musica-${heard.track}.mp3` && ["ambiente.mp3", "zumbido.mp3", "antena.mp3"].every((name) => heard.files.includes(name)), `se descargan sus sonidos y, de las tres músicas, solo la elegida (${heard.files.filter((name) => /^musica-/.test(name)).join(", ")})`);
+check(heard.music.join() === COSMIC_MUSIC[heard.track - 1] && ["ambiente.mp3", "zumbido.mp3", "antena.mp3"].every((name) => heard.files.includes(name)), `se descargan sus sonidos y, de las tres músicas, solo la elegida (${heard.music.join(", ")})`);
 const lights = await t.evaluate(() => {
  const found = {};
  window.__world.scene.traverse((node) => {

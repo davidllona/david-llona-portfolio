@@ -393,6 +393,7 @@ function startLoop(name) {
 }
 
 let hush = 1;
+export const hushed = () => hush < 1;
 export function hushAmbience(level) {
  hush = level;
  for (const [name, loop] of Object.entries(extraLoops)) {

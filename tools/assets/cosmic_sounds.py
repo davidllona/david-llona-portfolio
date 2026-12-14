@@ -98,33 +98,24 @@ manifest = {}
 total = 0
 
 
-def write(name, data, bitrate):
-    os.makedirs(OUT, exist_ok=True)
-    path = os.path.join(OUT, name + ".mp3")
+def write(path, data, bitrate):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     data = np.ascontiguousarray(np.clip(data, -1, 1), dtype=np.float32)
     channels = aud.CHANNELS_STEREO if data.shape[1] == 2 else aud.CHANNELS_MONO
     aud.Sound.buffer(data, RATE).write(path, aud.RATE_44100, channels, aud.FORMAT_S16, aud.CONTAINER_MP3, aud.CODEC_MP3, bitrate * 1000, 16384)
     return os.path.getsize(path)
 
 
-def emit(name, data, bitrate, **info):
+def emit(name, data, bitrate, file=None, **info):
     global total
-    size = write(name, data, bitrate)
+    file = file or f"sounds/cosmic/{name}.mp3"
+    size = write(os.path.join(ROOT, "public", file), data, bitrate)
     total += size
-    manifest[name] = {"file": f"sounds/cosmic/{name}.mp3", "bytes": size, "duration": round(len(data) / RATE, 3), **info}
+    manifest[name] = {"file": file, "bytes": size, "duration": round(len(data) / RATE, 3), **info}
     print(f"{name:16s} {size / 1000:7.1f} kB  {len(data) / RATE:6.2f} s")
 
 
-def music(name, pattern, rms=0.09, bitrate=96, blend=3.0):
-    data = read(find(pattern))
-    if data.shape[1] == 1:
-        data = np.concatenate([data, data], axis=1)
-    period = len(data) / RATE - blend - 0.05
-    data = seamless(data, period, blend)
-    emit(name, to_rms(data, rms), bitrate, loop=[LEAD, round(LEAD + period, 4)])
-
-
-def music(name, pattern, rms=0.085, bitrate=96, blend=3.0, most=None):
+def music(name, title, pattern, rms=0.085, bitrate=96, blend=3.0, most=None):
     data = read(find(pattern))
     if data.shape[1] == 1:
         data = np.concatenate([data, data], axis=1)
@@ -132,12 +123,12 @@ def music(name, pattern, rms=0.085, bitrate=96, blend=3.0, most=None):
         data = data[: int(most * RATE)]
     period = len(data) / RATE - blend - 0.05
     data = seamless(data, period, blend)
-    emit(name, to_rms(data, rms), bitrate, loop=[LEAD, round(LEAD + period, 4)])
+    emit(name, to_rms(data, rms), bitrate, file=f"musica/{title}.mp3", loop=[LEAD, round(LEAD + period, 4)])
 
 
-music("musica-1", "pixels-of-solar-energy/*main-full.wav")
-music("musica-2", "chill-ambient-space/*.wav")
-music("musica-3", "space-ambient/*.wav")
+music("musica-1", "energia-solar", "pixels-of-solar-energy/*main-full.wav")
+music("musica-2", "espacio-tranquilo", "chill-ambient-space/*.wav")
+music("musica-3", "ambiente-espacial", "space-ambient/*.wav")
 
 
 def trimmed(pattern, most, lead=0.006, floor=0.03):

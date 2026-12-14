@@ -14,7 +14,7 @@ import { SIGN_RATIO, SignFace } from "../props/Signpost";
 import { withSeeThrough } from "../../../experience/environment/seeThrough";
 import { blob, merge, piece, randomFrom } from "../kit/geometry";
 import { STONE, WOOD } from "../kit/palette";
-import { BENCHES, PLAZA, PROJECT_CABINS, WELL, cabinParts } from "../layout";
+import { BENCHES, PLAZA, PLAZA_LAMPS, PROJECT_CABINS, WELL, cabinParts } from "../layout";
 import { COBBLE_TONES, SLAB_THICKNESS, createSlab } from "../props/cobbles";
 import { createEmblem } from "./projectEmblems";
 import { LANTERN_GLASS, LANTERN_GLASS_SIZE, createLantern } from "../props/lampModel";
@@ -275,11 +275,6 @@ export function ProjectVillage() {
   }
   return list;
  }, []);
- const lamps = [
-  [PLAZA.x + PLAZA.r + 0.9, 2.2, 0],
-  [PLAZA.x - PLAZA.r - 0.2, 1.7, Math.PI],
- ];
-
  return (
   <>
    <Instances name="adoquín de plaza" geometry={stone} material={models.ground} items={cobbles} colored receiveShadow />
@@ -287,8 +282,8 @@ export function ProjectVillage() {
    {BENCHES.map((bench) => (
     <mesh key={bench.x} name="banco" userData={{ rests: 0 }} geometry={models.bench} material={models.material} position={[bench.x, 0, bench.z]} rotation-y={bench.turn} castShadow />
    ))}
-   {lamps.map(([lx, lz, turn], i) => (
-    <group key={i} position={[lx, 0, lz]} rotation-y={turn}>
+   {PLAZA_LAMPS.map((lamp, i) => (
+    <group key={i} position={[lamp.x, 0, lamp.z]} rotation-y={lamp.turn}>
      <mesh name="farola de la plaza" userData={{ rests: 0 }} geometry={models.lamp} material={models.material} castShadow />
      <Glow power={0.9} reach={10} forward={0.7} drop={0.9} night={3} position={LANTERN_GLASS}>
       <boxGeometry args={LANTERN_GLASS_SIZE} />

@@ -3,6 +3,7 @@ import { setPalette } from "../../../experience/theme";
 import { world } from "../../index";
 import { SCATTER, living } from "../layout";
 import { ChristmasSounds } from "./ChristmasSounds";
+import { ChristmasLights } from "./Lights";
 import { SantaFlyby } from "./Santa";
 import { SledRun } from "./Sled";
 import { Snowfall } from "./Snowfall";
@@ -36,6 +37,7 @@ export default function Christmas({ quality }) {
   <>
    <Snowfall quality={quality} />
    <ChristmasSounds />
+   <ChristmasLights />
    <Suspense fallback={null}>
     <ChristmasTree />
     <SledRun />

@@ -123,9 +123,9 @@ Descargados de Envato con la cuenta de David (15-11-2026); ningún ZIP trae arch
 | «Whimsical Toon Cottage with Stone Roof» | TurboSquid (licencia de TurboSquid) | Casita de cuento | En uso: `casita.glb`, solo la forma, pintada a mano; no se distribuye ninguna textura |
 | «Greenhouse» | spacepixelcreative | Invernadero | No se usa (el del juego es hecho a mano) |
 | «Stylized Fern Plant» | TurboSquid (licencia de TurboSquid) | Helechos | En uso: `helecho.glb`, solo la forma; no se distribuye ninguna textura |
-| «Mysterious Fairy Tale Waltz» | ereymusic | Música del mundo 2 (opción 1) y gramola | En uso (C3): `public/sounds/twisted/`; copia en `public/audio/gramola/vals-de-cuento.mp3` (C6) |
-| «Curious Mystery Box» | SCOREWIZARDS | Música (opción 2) y gramola | En uso (C3): `public/sounds/twisted/`; copia en `public/audio/gramola/caja-misteriosa.mp3` (C6) |
-| «Quirky Music Box» | AudioAgent | Música (opción 3) y gramola | En uso (C3): `public/sounds/twisted/`; copia en `public/audio/gramola/caja-de-musica.mp3` (C6) |
+| «Mysterious Fairy Tale Waltz» | ereymusic | Música del mundo 2 (opción 1) y gramola | En uso (C3): `public/musica/vals-de-cuento.mp3`, que también suena en la gramola (C6) |
+| «Curious Mystery Box» | SCOREWIZARDS | Música (opción 2) y gramola | En uso (C3): `public/musica/caja-misteriosa.mp3`, que también suena en la gramola (C6) |
+| «Quirky Music Box» | AudioAgent | Música (opción 3) y gramola | En uso (C3): `public/musica/caja-de-musica.mp3`, que también suena en la gramola (C6) |
 | «Crickets Night Ambience Loop» | OhmLab | Grillos de fondo | En uso (C3): `public/sounds/twisted/` |
 | «Classic Clock Tower Chime» | HollywoodEdge | Campanadas de la torre | En uso (C3): `public/sounds/twisted/` |
 | «Magic Sparkle Twinkle Shimmer» | AetherFX | Destello mágico | En uso (C3): `public/sounds/twisted/` |
@@ -169,3 +169,4 @@ Descargados de Envato con la cuenta de David; ningún ZIP trae archivo de licenc
 | «Distant Sleigh Bells» | autor: no figura en el ZIP | Cascabeles lejanos |
 | «Crunchy Snow Slide 1» | autor: no figura en el ZIP | El trineo sobre la nieve |
 | «Snow Footsteps Loop» | autor: no figura en el ZIP | Pasos en la nieve |
+| «Christmas» (el archivo: «Full Track») | AudioCopper (audiocopper.com; según el «Read Me.pdf», que solo da las gracias por la compra) | Música del pueblo en Navidad: `public/musica/navidad.mp3` |

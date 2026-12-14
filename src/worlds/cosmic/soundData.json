@@ -1,6 +1,6 @@
 {
  "musica-1": {
-  "file": "sounds/cosmic/musica-1.mp3",
+  "file": "musica/energia-solar.mp3",
   "bytes": 1749203,
   "duration": 145.7,
   "loop": [
@@ -9,7 +9,7 @@
   ]
  },
  "musica-2": {
-  "file": "sounds/cosmic/musica-2.mp3",
+  "file": "musica/espacio-tranquilo.mp3",
   "bytes": 1587766,
   "duration": 132.245,
   "loop": [
@@ -18,7 +18,7 @@
   ]
  },
  "musica-3": {
-  "file": "sounds/cosmic/musica-3.mp3",
+  "file": "musica/ambiente-espacial.mp3",
   "bytes": 1334796,
   "duration": 111.16,
   "loop": [

@@ -27,6 +27,21 @@ Se convierten con `tools/assets/sounds.py` (Blender, porque en el Mac no hay ffm
 | Balón a la red | `football-ball-hit-net/Football Ball Hit Net 01…03.wav` | `public/sounds/red-1.mp3`, `red-2.mp3`, `red-3.mp3` (10 kB cada uno) | Fútbol: el balón entra en la red (una de las tres al azar) | **usado** |
 | «Pop» de interfaz | `puzzle-game-ui-pop-04/Puzzle_Game_UI_Pop_04.wav` | `public/sounds/pop.mp3` (5 kB) | Cualquier botón o enlace de la interfaz; abrir y cerrar fichas (más agudo y más grave); cambio de día/noche | **usado** |
 
+## Música — toda junta en `public/musica/`
+
+Cada pista está una sola vez y la usan desde ahí el mundo que toque y la gramola de la casa del árbol. La gramola pone todas las que haya en la carpeta (la de Navidad, solo dentro de las fechas): basta con dejar un MP3 nuevo y volver a arrancar Vite. Las convierten `tools/assets/twisted_sounds.py`, `cosmic_sounds.py` y `navidad_sonidos.py`; la del jardín japonés no sale de ningún script.
+
+| Archivo | Original | Dónde suena |
+|---|---|---|
+| `jardin-japones.mp3` | El `Japan.mp3` que estaba en la raíz del repositorio (era idéntico y se ha quitado de allí) | Jardín japonés de The Living World |
+| `navidad.mp3` | «Christmas» (AudioCopper) | The Living World, del 10 de diciembre al 6 de enero |
+| `vals-de-cuento.mp3` | «Mysterious Fairy Tale Waltz» (ereymusic) | The Twisted Moon, `?musica=1` (por defecto) |
+| `caja-misteriosa.mp3` | «Curious Mystery Box» (SCOREWIZARDS) | The Twisted Moon, `?musica=2` |
+| `caja-de-musica.mp3` | «Quirky Music Box» (AudioAgent) | The Twisted Moon, `?musica=3`, y el tocadiscos del taller |
+| `energia-solar.mp3` | «Solar Energy Pixels» (PremiumBeat) | The Cosmic Lab, `?musica=1` |
+| `espacio-tranquilo.mp3` | «Chill Ambient Space» (trickytwoaudio) | The Cosmic Lab, `?musica=2` |
+| `ambiente-espacial.mp3` | «Space Ambient» (alexshulgin) | The Cosmic Lab, `?musica=3` (por defecto) |
+
 ## Modelos
 
 | Recurso | Archivo origen (`assets-externos/modelos/`) | Triángulos | Optimizado en el repo | Dónde se usa | Estado |
@@ -87,9 +102,9 @@ Originales en `assets-externos/mundo2/` (fuera de git). Conversión de modelos: 
 | «Whimsical Toon Cottage with Stone Roof» (TurboSquid) | `whimsical-toon-cottage-…/[BLEND] cartoon_house_v2/cartoon_house_v2.blend` (el FBX viene en texto y Blender no lo lee) | 13.760 (54.320 con sus modificadores) | `public/models/twisted/casita.glb` (5.000, 103 kB) | Casita de abajo | **en uso** (C2): pintada a mano en la conversión (pizarra morada, piedra clara, carpintería oscura, ventanas encendidas), sin su textura |
 | «Greenhouse» (spacepixelcreative) | `greenhouse/Green House.glb` (+ blend, obj, png) | 102.396 en 44 piezas | — | — | **no se usa** (C2): probado a 5.000 triángulos, es una caja de cristal opaco sin plantas y en una sola malla de colores planos su cristal no puede ser translúcido. El invernadero del juego es el hecho a mano |
 | «Stylized Fern Plant» (TurboSquid) | `stylized-fern-plant/[BLEND] carton_fern/carton_fern.blend` | 6.336 | `public/models/twisted/helecho.glb` (1.400, 41 kB) | Helechos (90, con instancias, teñidos por copia) | **en uso** (C2): las hojitas son geometría, no tarjetas; sirve con colores planos |
-| «Mysterious Fairy Tale Waltz» (ereymusic) | `mysterious-fairy-tale-waltz/*.wav` (97 s) | — | `public/sounds/twisted/musica-1.mp3` (bucle de 95 s, estéreo, 1.143 kB) | Música del mundo 2, por defecto (`?musica=1`) | **en uso** (C3) |
-| «Curious Mystery Box» (SCOREWIZARDS) | `curious-mystery-box/*_loop.wav` (162 s; la versión en bucle, con melodía) | — | `musica-2.mp3` (bucle de 159 s, 1.913 kB) | `?musica=2` | **en uso** (C3) |
-| «Quirky Music Box» (AudioAgent) | `quirky-music-box/…/Quirky Music Box.wav` (210 s; no trae bucle con melodía: la entera) | — | `musica-3.mp3` (bucle de 208 s, 2.493 kB) | `?musica=3` | **en uso** (C3) | Además, el disco del tocadiscos del taller (C4).
+| «Mysterious Fairy Tale Waltz» (ereymusic) | `mysterious-fairy-tale-waltz/*.wav` (97 s) | — | `public/musica/vals-de-cuento.mp3` (bucle de 95 s, estéreo, 1.143 kB) | Música del mundo 2, por defecto (`?musica=1`) | **en uso** (C3) |
+| «Curious Mystery Box» (SCOREWIZARDS) | `curious-mystery-box/*_loop.wav` (162 s; la versión en bucle, con melodía) | — | `caja-misteriosa.mp3` (bucle de 159 s, 1.913 kB) | `?musica=2` | **en uso** (C3) |
+| «Quirky Music Box» (AudioAgent) | `quirky-music-box/…/Quirky Music Box.wav` (210 s; no trae bucle con melodía: la entera) | — | `caja-de-musica.mp3` (bucle de 208 s, 2.493 kB) | `?musica=3` | **en uso** (C3) | Además, el disco del tocadiscos del taller (C4).
 | «Crickets Night Ambience Loop» (OhmLab) | `crickets-night-ambience-loop/…/*.wav` (337 s) | — | `grillos-noche.mp3` (bucle de 22 s, mono, 182 kB) | Grillos de fondo del mundo 2 | **en uso** (C3) |
 | «Classic Clock Tower Chime» (HollywoodEdge) | `classic-clock-tower-chime/*.wav` (62 s) | — | `campanada.mp3` (la primera, con 4,2 s de resonancia; 43 kB) | Campanadas de la torre | **en uso** (C3) |
 | «Magic Sparkle Twinkle Shimmer» (AetherFX) | `magic-sparkle-twinkle-shimmer/…/*.wav` (cuatro) | — | `destello-1…4.mp3` (2 s, 21 kB cada uno) | Destello al usar algo y junto a setas y luciérnagas | **en uso** (C3) |
@@ -111,9 +126,9 @@ Originales en `assets-externos/mundo3/` (fuera de git; movidos de Descargas el 2
 | «Purple crystal cluster» (Creasheeps) | `Diamond.obj` | 4.300 | `cristal.glb` (900, 22 kB) | Cristales: 12 en el llano y 70 lejos, con instancias | **en uso** |
 | «Coral reef» (spacepixelcreative) | `Coral Reef.glb` | 23.792 (13.424 sin las piedras) | `coral.glb` (1.900, 51 kB) | Corales: 11 en el llano y 46 lejos, con instancias | **en uso** |
 | «25 Alien» (aportado por David, en la raíz del repositorio) | `25 Alien.glb` (14 piezas, 36.376 vértices, 1.413 kB; sin esqueleto ni animaciones) | — | `alien.glb` (13.322 triángulos, 104 kB; `tools/assets/alien.mjs`) | El alien del llano: saluda y levanta al astronauta con un rayo | **en uso** |
-| «Solar Energy Pixels» (PremiumBeat) | `pixels-of-solar-energy_main-full.wav` (148 s; trae además bucles, cortes y pistas sueltas) | — | `public/sounds/cosmic/musica-1.mp3` (bucle de 146 s, 1.749 kB) | Música, `?musica=1` | **en uso** |
-| «Chill Ambient Space» (trickytwoaudio) | `Maxvic - Atmospheric Calm Rhytm.wav` (135 s) | — | `musica-2.mp3` (1.588 kB) | `?musica=2` | **en uso** |
-| «Space Ambient» (alexshulgin) | `alexshulgin_space-ambient_main.wav` (114 s) | — | `musica-3.mp3` (1.335 kB) | Música, por defecto (`?musica=3`) | **en uso** |
+| «Solar Energy Pixels» (PremiumBeat) | `pixels-of-solar-energy_main-full.wav` (148 s; trae además bucles, cortes y pistas sueltas) | — | `public/musica/energia-solar.mp3` (bucle de 146 s, 1.749 kB) | Música, `?musica=1` | **en uso** |
+| «Chill Ambient Space» (trickytwoaudio) | `Maxvic - Atmospheric Calm Rhytm.wav` (135 s) | — | `espacio-tranquilo.mp3` (1.588 kB) | `?musica=2` | **en uso** |
+| «Space Ambient» (alexshulgin) | `alexshulgin_space-ambient_main.wav` (114 s; había una copia en la raíz del repositorio, quitada al juntar la música) | — | `ambiente-espacial.mp3` (1.335 kB) | Música, por defecto (`?musica=3`) | **en uso** |
 | «Cartoon Sci-Fi Power Up» | `Cartoon Sci-Fi Power Up.wav` (1,5 s) | — | `encendido.mp3` (15 kB) | Arranque de una máquina | **en uso** |
 | «Futuristic Sci-Fi Energy Beams» | `EnergyDistort GFX021601.wav` (8,7 s) | — | `rayo.mp3` (los primeros 2,6 s; 27 kB) | El rayo | **en uso** |
 | «Futuristic Sci-Fi Machine Hum» | `el_reactor_hum_09_hpx.wav` (20 s) | — | `zumbido.mp3` (bucle de 9 s, 79 kB) | Zumbido con alguna máquina encendida | **en uso** |
@@ -136,5 +151,6 @@ Originales en `assets-externos/navidad/` (fuera de git; descomprimidos desde Des
 | «Distant Sleigh Bells» | `Distant Sleigh Bells.wav` (31 s) | — | `campanas.mp3` (7 s, 71 kB) | Cascabeles de Papá Noel | **en uso** |
 | «Crunchy Snow Slide 1» | `Crunchy Snow Slide 1.wav` (0,8 s) | — | `deslizamiento.mp3` (7 kB) | El trineo sobre la nieve y los choques con los caballones | **en uso** |
 | «Snow Footsteps Loop» | `Snow Footsteps Loop.wav` (4,9 s) | — | `pasos-nieve.mp3` (seis pisadas sueltas, 24 kB) | Pasos sobre la nieve | **en uso** |
+| «Christmas» (AudioCopper) | `christmas-audiocopper/Full Track.wav` (67 s; el ZIP trae también un MP3 y un «Read Me.pdf» de agradecimiento, sin licencia escrita) | — | `public/musica/navidad.mp3` (bucle de 65 s, estéreo, 778 kB) | Música de fondo del pueblo en Navidad; se va junto al jardín japonés y calla con la gramola o una narración | **en uso** |
 
 Peso: modelos, 352 kB (tres GLB); sonido, 233 kB. Con el trozo de código, unos 610 kB en total.

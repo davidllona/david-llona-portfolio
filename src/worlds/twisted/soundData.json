@@ -1,6 +1,6 @@
 {
  "musica-1": {
-  "file": "sounds/twisted/musica-1.mp3",
+  "file": "musica/vals-de-cuento.mp3",
   "bytes": 1143266,
   "duration": 95.2,
   "loop": [
@@ -9,7 +9,7 @@
   ]
  },
  "musica-2": {
-  "file": "sounds/twisted/musica-2.mp3",
+  "file": "musica/caja-misteriosa.mp3",
   "bytes": 1913461,
   "duration": 159.384,
   "loop": [
@@ -18,7 +18,7 @@
   ]
  },
  "musica-3": {
-  "file": "sounds/twisted/musica-3.mp3",
+  "file": "musica/caja-de-musica.mp3",
   "bytes": 2493379,
   "duration": 207.7,
   "loop": [
