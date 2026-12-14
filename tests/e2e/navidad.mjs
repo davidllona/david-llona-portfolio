@@ -2,7 +2,7 @@ import { open, check, wait } from "./common.mjs";
 import { ACHIEVEMENTS } from "../../src/achievements/list.js";
 import { GARDEN, PAD } from "../../src/worlds/living/layout.js";
 import { TREE } from "../../src/worlds/living/christmas/places.js";
-import { HALF_WIDTH, LENGTH, trackAt } from "../../src/worlds/living/christmas/track.js";
+import { HALF_WIDTH, LENGTH, SLED_HALF, trackAt } from "../../src/worlds/living/christmas/track.js";
 
 const FESTIVE = /\/models\/living\/navidad\/|\/audio\/navidad\/|\/christmas\/|\/musica\/navidad\.mp3/;
 const watch = (list) => (page) => page.on("request", (request) => list.push(request.url()));
@@ -95,7 +95,7 @@ const ride = await rideDown(t, {
  shots: "trineo-bajada",
 });
 const riding = ride.filter((one) => one.phase === "riding");
-const room = HALF_WIDTH - 0.45;
+const room = HALF_WIDTH - SLED_HALF;
 check(riding.length > 10 && riding.every((one) => one.seated), `baja sentado todo el rato (${riding.length} muestras)`);
 check(riding[0].y - riding.at(-1).y > 1.4, `y baja la ladera: de ${riding[0].y.toFixed(2)} m a ${riding.at(-1).y.toFixed(2)} m`);
 check(riding.some((one) => one.offset > 0.3) && riding.every((one) => Math.abs(one.offset) <= room + 1e-3), `gira con D sin salirse de los caballones (máximo ${Math.max(...riding.map((one) => one.offset)).toFixed(2)} de ${room.toFixed(2)})`);

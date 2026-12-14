@@ -11,6 +11,8 @@ const ROUTE = [
  [-17.4, -17.2],
 ];
 export const HALF_WIDTH = 1.2;
+// Medio ancho del trineo de patín a patín: lo que le queda para girar es HALF_WIDTH menos esto
+export const SLED_HALF = 0.6;
 export const BANK = { width: 0.45, height: 0.3 };
 const STEP = 0.4;
 const LIFT = 0.04;

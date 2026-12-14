@@ -10,10 +10,10 @@ import { lambert } from "../../../experience/materials";
 import { emit, input, player, rig } from "../../../experience/state";
 import { living } from "../layout";
 import { SPAN, terrainTextures } from "../terrainData";
-import { HALF_WIDTH, LENGTH, START, BOUNDS, createTrackGeometry, onTrack, trackAt } from "./track";
+import { HALF_WIDTH, LENGTH, SLED_HALF, START, BOUNDS, createTrackGeometry, onTrack, trackAt } from "./track";
 
 const URL = "/models/living/navidad/trineo.glb";
-const SLED = { size: 1.75, turn: Math.PI / 2, seat: 0.08, half: 0.45, parked: 1.1 };
+const SLED = { size: 1.75, turn: Math.PI / 2, seat: 0.22, parked: 1.1 };
 const RIDE = { push: 1.8, gravity: 9.8, friction: 0.45, drag: 0.035, least: 1.3, most: 8.5, stop: 2.4, creep: 0.2, steer: 7, grip: 2.6, bounce: 0.45, knock: 0.8, hit: 1.2 };
 const CAMERA = { distance: 1.15, lift: 1.2, tilt: 0.25, ahead: 1.6, clear: 7 };
 const FADE = { wait: 1.4, out: 0.7, back: 0.8 };
@@ -145,7 +145,7 @@ export function SledRun() {
    const steer = THREE.MathUtils.clamp(Number(input.keys.right) - Number(input.keys.left) + input.stick.x, -1, 1);
    state.side = (state.side + steer * RIDE.steer * dt) * Math.exp(-RIDE.grip * dt);
    state.offset += state.side * dt;
-   const room = HALF_WIDTH - SLED.half;
+   const room = HALF_WIDTH - SLED_HALF;
    if (Math.abs(state.offset) > room) {
     state.offset = Math.sign(state.offset) * room;
     // Solo rebota si llega cruzando la pista; si se sigue girando contra el caballón, se desliza pegado a él sin frenazos
@@ -170,7 +170,8 @@ export function SledRun() {
   const nose = trackAt(state.along + 0.6, state.offset);
   const group = sled.current;
   group.position.set(at.x, at.y, at.z);
-  group.rotation.set(Math.atan2(at.y - nose.y, 0.6), headingYaw(at) + SLED.turn - state.side * 0.06, 0, "YXZ");
+  // El largo del trineo va en su eje x: la pendiente lo cabecea alrededor de z
+  group.rotation.set(0, headingYaw(at) + SLED.turn - state.side * 0.06, Math.atan2(at.y - nose.y, 0.6), "YXZ");
   materials.sled.opacity = state.phase === "arrived" ? 1 - THREE.MathUtils.clamp((state.t - FADE.wait) / FADE.out, 0, 1) : state.phase === "returning" ? Math.min(1, state.t / FADE.back) : 1;
   group.visible = materials.sled.opacity > 0.01;
 

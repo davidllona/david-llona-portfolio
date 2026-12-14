@@ -145,7 +145,7 @@ Originales en `assets-externos/navidad/` (fuera de git; descomprimidos desde Des
 | Original | Archivo de partida | Triángulos | Sale | Uso | Estado |
 |---|---|---|---|---|---|
 | «Cartoon Christmas Tree with Ornaments» (Krafted) | `1 Christmas Tree.blend` | 234.964 | `public/models/living/navidad/arbol.glb` (3.973, 92 kB; cuerpo y luces por separado, sin peana) | El árbol junto a la plataforma del cohete | **en uso** |
-| «Winter Sled with Snow» (slabdsgn) | `15. SLED.blend` | 228.828 | `trineo.glb` (1.008, 17 kB; sin las bolas de nieve sueltas) | El trineo de la colina del noroeste | **en uso** |
+| «Winter Sled with Snow» (slabdsgn) | `15. SLED.blend` | 228.828 | `trineo.glb` (1.012, 17 kB; sin las bolas de nieve sueltas; enderezado, porque en el .blend venía girado 40° y ladeado para la foto) | El trineo de la colina del noroeste | **en uso** |
 | «Friendly Santa in Sleigh» (RakataStudio) | `2 naik sledge sambil dadah.fbx` (con esqueleto) | 10,2 millones de polígonos, según la ficha | `papa-noel.glb` (14.600, 242 kB; el cuerpo y el antebrazo que saluda por separado, sin esqueleto) | Papá Noel al despegar | **en uso** |
 | «Cold Wind Winter Ambience Loop» | `Cold Wind Winter Ambience Loop.wav` (120 s) | — | `public/audio/navidad/viento.mp3` (bucle de 18 s, 132 kB) | Viento de fondo, bajo | **en uso** |
 | «Distant Sleigh Bells» | `Distant Sleigh Bells.wav` (31 s) | — | `campanas.mp3` (7 s, 71 kB) | Cascabeles de Papá Noel | **en uso** |

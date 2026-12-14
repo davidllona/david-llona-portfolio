@@ -175,12 +175,16 @@ def tree():
 
 # La nieve del modelo se quita: la pone el sombreado de la temporada, y el patín de la derecha sale del espejo de Cube.022
 SLED_SNOW = ("SnowBall.021", "SnowBall.029")
+# En el .blend el trineo está posado para la foto, girado 40° y ladeado; se deja recto, con los patines en el suelo
+SLED_UPRIGHT = (math.radians(90), 0, 0)
 
 
 def sled():
     bpy.ops.wm.open_mainfile(filepath=os.path.join(SOURCE, "winter-sled-with-snow", "15. SLED.blend"))
     for name in SLED_SNOW:
         bpy.data.objects.remove(bpy.data.objects[name])
+    bpy.data.objects["Circle.014"].rotation_euler = SLED_UPRIGHT
+    bpy.context.view_layer.update()
     for thing in meshes():
         apply_modifiers(thing)
     bpy.data.objects.remove(bpy.data.objects["Cube.022"])
