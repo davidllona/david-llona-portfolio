@@ -19,7 +19,8 @@ function cover(material) {
  return smoothstep(0.45, 0.75, facing.y.add(ragged)).mul(dry).mul(frost).mul(amount).mul(uSnow);
 }
 
-const snows = (material) => material.lights && !material.userData.flat && material.userData.snow !== 0;
+// Lo que lleva imagen (la cara de los carteles, los balones) no se nieva: se nieva la madera de alrededor y lo escrito sigue leyéndose
+const snows = (material) => material.lights && !material.map && !material.userData.flat && material.userData.snow !== 0;
 
 const setupDiffuseColor = NodeMaterial.prototype.setupDiffuseColor;
 NodeMaterial.prototype.setupDiffuseColor = function (builder) {

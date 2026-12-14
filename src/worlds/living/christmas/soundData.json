@@ -20,12 +20,12 @@
  },
  "pasos-nieve": {
   "file": "audio/navidad/pasos-nieve.mp3",
-  "bytes": 24493,
-  "duration": 3.0,
-  "slots": 6,
-  "slot": 0.5,
-  "lead": 0.05,
-  "length": 0.37
+  "bytes": 10074,
+  "duration": 1.2,
+  "slots": 4,
+  "slot": 0.3,
+  "lead": 0.005,
+  "length": 0.2
  },
  "musica": {
   "file": "musica/navidad.mp3",

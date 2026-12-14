@@ -9,6 +9,7 @@ import { Instances } from "../../experience/Instances";
 import { useInteractable } from "../../experience/interact";
 import { addWarmSource } from "../../experience/lightSources";
 import { lambert } from "../../experience/materials";
+import { SWEPT } from "../../experience/environment/snowCover";
 import { emit, events, game, input, player, ui, woody } from "../../experience/state";
 import { createBasketballTexture, createGlowTexture } from "../../experience/textures";
 import { registerGlow, uniforms } from "../../experience/theme";
@@ -745,11 +746,11 @@ function CourtFloor() {
   <group name="pista de baloncesto" userData={{ rests: 0 }}>
    <mesh position={[cx, 0.03, cz]} receiveShadow>
     <boxGeometry args={[width, 0.06, depth]} />
-    <meshLambertMaterial color="#4c9a8c" flatShading />
+    <meshLambertMaterial color="#4c9a8c" flatShading userData={SWEPT} />
    </mesh>
    <mesh position={[freeThrowX + keyLength / 2, 0.062, cz]} receiveShadow>
     <boxGeometry args={[keyLength, 0.005, 3.7]} />
-    <meshLambertMaterial color="#c8643c" flatShading />
+    <meshLambertMaterial color="#c8643c" flatShading userData={SWEPT} />
    </mesh>
    {[
     [cx, court.z0 - 0.16, width + 0.64, 0.32],

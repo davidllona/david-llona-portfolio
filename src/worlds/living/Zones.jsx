@@ -6,6 +6,7 @@ import { LAB_PROJECTS } from "../../content/lab";
 import { Label } from "../../experience/Label";
 import { useInteractable } from "../../experience/interact";
 import { emit } from "../../experience/state";
+import { SWEPT } from "../../experience/environment/snowCover";
 import { Observatory } from "./buildings/Observatory";
 import { Football } from "./football/Football";
 import { Treehouse } from "./zones/Treehouse";
@@ -21,7 +22,7 @@ const WOOD = "#c58a55";
 const WOOD_DARK = "#7d5233";
 const CREAM = "#f6ead6";
 
-const Flat = ({ color }) => <meshLambertMaterial color={color} flatShading />;
+const Flat = ({ color, userData }) => <meshLambertMaterial color={color} flatShading userData={userData} />;
 
 const TOTEM_TINTS = ["#19b6c9", "#ff7ae6", "#ffcf4a"];
 const TOTEM_SHAPES = [
@@ -180,7 +181,7 @@ function Pitch() {
   <group name="campo de fútbol" userData={{ rests: 0 }}>
    <mesh position={[cx, 0.03, cz]} receiveShadow>
     <boxGeometry args={[width, 0.06, depth]} />
-    <Flat color="#4f9f4c" />
+    <Flat color="#4f9f4c" userData={SWEPT} />
    </mesh>
    {[
     [cx, PITCH.z0 - 0.14, width + 0.56, 0.28],
@@ -196,7 +197,7 @@ function Pitch() {
    {Array.from({ length: 5 }, (_, i) => (
     <mesh key={i} position={[PITCH.x0 + (width / 9) * (i * 2 + 0.5), 0.062, cz]} receiveShadow>
      <boxGeometry args={[width / 9, 0.005, depth]} />
-     <Flat color="#5aad55" />
+     <Flat color="#5aad55" userData={SWEPT} />
     </mesh>
    ))}
    <group position-y={0.07}>

@@ -5,7 +5,7 @@ import { GARDEN } from "../layout";
 import soundData from "./soundData.json";
 
 const WIND_VOLUME = 0.11;
-const STEP_LEVEL = 0.4;
+const STEP_LEVEL = 0.36;
 const MUSIC = { volume: 0.18, fadeIn: 5, fade: 1.2 };
 // El jardín japonés tiene su propia música desde 7 m: la de Navidad ya se ha ido antes de que empiece
 const GARDEN_QUIET = { near: 9, far: 15 };

@@ -120,16 +120,46 @@ emit("campanas", fade(to_peak(data[max(0, loud[0] - int(0.05 * RATE)) :][: int(7
 data = mono(read(find("**/Crunchy Snow Slide 1.wav")))
 emit("deslizamiento", fade(to_peak(data, 0.8), 0.01, 0.12), 64)
 
-SLOT = 0.5
+def crunches(track, floor=0.1, rest=0.25):
+    win = int(0.02 * RATE)
+    frames = np.sqrt(np.convolve(track[:, 0] ** 2, np.ones(win) / win, mode="same"))[::win]
+    loud = frames > frames.max() * floor
+    found, start, quiet = [], None, 0
+    for i, on in enumerate(loud):
+        if on:
+            start = i if start is None else start
+            quiet = 0
+        elif start is not None:
+            quiet += 1
+            if quiet * 0.02 >= rest:
+                found.append((start, i - quiet))
+                start = None
+    return [(a * win, (b + 1) * win, (a + int(np.argmax(frames[a : b + 1]))) * win) for a, b in found]
+
+
+# Cada pisada de la grabación crece despacio y llega a lo más fuerte 0,2 s después de apoyar el pie: en el juego sonaba tarde y emborronada.
+# Se corta cada una desde justo antes de su golpe más fuerte y se deja corta, para que caiga con el pie y no se pise con la siguiente al correr
+SLOT, LENGTH, BEFORE = 0.3, 0.2, 0.03
+
+
+def single(step, after=0.06, share=0.3):
+    level = np.abs(step[:, 0])
+    return level[int(after * RATE) :].max() < level.max() * share
+
+
 data = mono(read(find("**/Snow Footsteps Loop.wav")))
-marks = onsets(data, gap=0.45, share=0.3)[:6]
-sheet = np.zeros((int(SLOT * RATE) * len(marks), 1), dtype=np.float32)
-for index, at in enumerate(marks):
-    step = data[max(0, at - int(0.01 * RATE)) : at + int(0.36 * RATE)]
-    step = fade(to_peak(step, 0.8), 0.003, 0.08)
-    a = index * int(SLOT * RATE) + int(0.05 * RATE)
+steps = []
+for _, _, loudest in crunches(data):
+    step = data[max(0, loudest - int(BEFORE * RATE)) : loudest + int((LENGTH - BEFORE) * RATE)].copy()
+    step *= np.linspace(1, 0, len(step), dtype=np.float32)[:, None] ** 1.6
+    # Dos de las pisadas de la grabación son dobles (el pie resbala): se quedan fuera
+    if single(step):
+        steps.append(fade(to_peak(step, 0.85), 0.006, 0.02))
+sheet = np.zeros((int(SLOT * RATE) * len(steps), 1), dtype=np.float32)
+for index, step in enumerate(steps):
+    a = index * int(SLOT * RATE) + int(0.005 * RATE)
     sheet[a : a + len(step)] = step
-emit("pasos-nieve", sheet, 64, slots=len(marks), slot=SLOT, lead=0.05, length=0.37)
+emit("pasos-nieve", sheet, 64, slots=len(steps), slot=SLOT, lead=0.005, length=LENGTH)
 
 # La pista acaba en un final que se apaga: se funde con la entrada, también tranquila, y el bucle no se nota
 data = read(find("christmas-audiocopper/Full Track.wav"))
