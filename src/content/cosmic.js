@@ -51,3 +51,9 @@ export const WOODY_LAB = {
  allOn: "¡Todo encendido! Mira la antena del fondo: desde ahí se le envía una señal a David.",
  antenna: "La antena. Desde aquí se le envía una señal: LinkedIn, GitHub o un correo, en esos tres terminales.",
 };
+
+export const VISITOR = {
+ hint: "Saludar al alien",
+ greetings: ["¡Hola, terrícola! Agárrate, que esto hace cosquillas.", "En mi planeta se saluda así. ¡Arriba!", "¿Otra vuelta? ¡Allá vamos!"],
+ landed: "¿A que en tu planeta no se vuela así?",
+};

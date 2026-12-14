@@ -46,6 +46,11 @@ Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-
     - El observatorio ya no abre constelaciones: enseña el planeta y luego su carta.
     - Colisiones: troncos más gruesos, la rama colgante del sauce acaba a la altura de la cabeza, choque en las setas altas, el escalón de la torre, la escalera de la casa del árbol, una raíz y el escalón del invernadero. Barrido: 0 puntos dentro de algo sólido para el astronauta y para Woody.
     - Arreglado de paso: la luna gigante se había quedado en 1 m de radio (la medianoche le reescribía la escala) y Woody no iba a su hueco de la casita cuando una farola lo tapaba desde la cámara.
+  - **Mundo 3, The Cosmic Lab** (`capturas/47-mundo3/`: ancho y móvil; prueba `tests/e2e/mundo3-c7.mjs`):
+    - Música de fondo: «Space Ambient» de alexshulgin, que ya estaba convertida como `musica-3.mp3`; ahora es la de por defecto (`?musica=1` y `?musica=2` siguen sirviendo para las otras).
+    - El alien (`25 Alien.glb`, reducido a 104 kB) flota en el llano, a la izquierda del camino al núcleo: se balancea, mira al astronauta cuando se acerca y sus adornos (estrellas, aros y cruces) giran a su alrededor. Con E o tocándolo saluda, levanta al astronauta 3 m con un rayo verde dando vueltas y lo deja bajar despacio con la gravedad del mundo. Al aterrizar salta el secreto «Encuentro cercano» y Woody tiene pista para él. Cada vez dice una frase distinta.
+    - Tres géiseres en el llano (junto a las losas del camino, al este y al oeste): echan vapor y, si los pisas, te lanzan a unos 7 m.
+    - Colisiones: el alien tiene choque; los géiseres se pisan. Barrido: 0 puntos dentro de algo sólido para el astronauta y para Woody.
 - **Cambios pedidos por David tras el C6** (4-12-2026; capturas en `capturas/46-cambios-mundos/`, ancho y móvil; parado hasta que David lo revise):
   - *Mundo 1*:
     - Woody ya no mueve la cabeza a tirones estando quieto. Había dos causas:

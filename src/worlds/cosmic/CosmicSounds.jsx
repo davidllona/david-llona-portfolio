@@ -6,7 +6,7 @@ import { CORE, MACHINES } from "./layout";
 import soundData from "./soundData.json";
 
 const asked = Number(new URLSearchParams(window.location.search).get("musica"));
-const TRACK = [1, 2, 3].includes(asked) ? asked : 1;
+const TRACK = [1, 2, 3].includes(asked) ? asked : 3;
 const MUSIC = `musica-${TRACK}`;
 const MUSIC_VOLUME = 0.26;
 const AMBIENCE_VOLUME = 0.07;

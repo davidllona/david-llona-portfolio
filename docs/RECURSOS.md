@@ -110,9 +110,10 @@ Originales en `assets-externos/mundo3/` (fuera de git; movidos de Descargas el 2
 | «Cartoon satellite dish with waves» (monstersvisual) | `[8] Satellite Dish Icon.obj` | 286.848 (sin las ondas, 284.928) | `antena.glb` (5.599, 95 kB) | La antena | **en uso** |
 | «Purple crystal cluster» (Creasheeps) | `Diamond.obj` | 4.300 | `cristal.glb` (900, 22 kB) | Cristales: 12 en el llano y 70 lejos, con instancias | **en uso** |
 | «Coral reef» (spacepixelcreative) | `Coral Reef.glb` | 23.792 (13.424 sin las piedras) | `coral.glb` (1.900, 51 kB) | Corales: 11 en el llano y 46 lejos, con instancias | **en uso** |
-| «Solar Energy Pixels» (PremiumBeat) | `pixels-of-solar-energy_main-full.wav` (148 s; trae además bucles, cortes y pistas sueltas) | — | `public/sounds/cosmic/musica-1.mp3` (bucle de 146 s, 1.749 kB) | Música, por defecto (`?musica=1`) | **en uso** |
+| «25 Alien» (aportado por David, en la raíz del repositorio) | `25 Alien.glb` (14 piezas, 36.376 vértices, 1.413 kB; sin esqueleto ni animaciones) | — | `alien.glb` (13.322 triángulos, 104 kB; `tools/assets/alien.mjs`) | El alien del llano: saluda y levanta al astronauta con un rayo | **en uso** |
+| «Solar Energy Pixels» (PremiumBeat) | `pixels-of-solar-energy_main-full.wav` (148 s; trae además bucles, cortes y pistas sueltas) | — | `public/sounds/cosmic/musica-1.mp3` (bucle de 146 s, 1.749 kB) | Música, `?musica=1` | **en uso** |
 | «Chill Ambient Space» (trickytwoaudio) | `Maxvic - Atmospheric Calm Rhytm.wav` (135 s) | — | `musica-2.mp3` (1.588 kB) | `?musica=2` | **en uso** |
-| «Space Ambient» (alexshulgin) | `alexshulgin_space-ambient_main.wav` (114 s) | — | `musica-3.mp3` (1.335 kB) | `?musica=3` | **en uso** |
+| «Space Ambient» (alexshulgin) | `alexshulgin_space-ambient_main.wav` (114 s) | — | `musica-3.mp3` (1.335 kB) | Música, por defecto (`?musica=3`) | **en uso** |
 | «Cartoon Sci-Fi Power Up» | `Cartoon Sci-Fi Power Up.wav` (1,5 s) | — | `encendido.mp3` (15 kB) | Arranque de una máquina | **en uso** |
 | «Futuristic Sci-Fi Energy Beams» | `EnergyDistort GFX021601.wav` (8,7 s) | — | `rayo.mp3` (los primeros 2,6 s; 27 kB) | El rayo | **en uso** |
 | «Futuristic Sci-Fi Machine Hum» | `el_reactor_hum_09_hpx.wav` (20 s) | — | `zumbido.mp3` (bucle de 9 s, 79 kB) | Zumbido con alguna máquina encendida | **en uso** |
@@ -120,4 +121,4 @@ Originales en `assets-externos/mundo3/` (fuera de git; movidos de Descargas el 2
 | «Cartoon Jump Boing» | `Jump Sound.wav` (0,7 s) | — | `salto.mp3` (6 kB) | El salto, muy bajo | **en uso** |
 | «Telemetry Radio Transmission Type Beeps» | `…OCP-1447-032.wav` (65 s) | — | `antena.mp3` (los primeros 3,2 s; 26 kB) | Al usar la antena | **en uso** |
 
-Peso: modelos, 446 kB (siete GLB); sonido, 4.865 kB con las tres músicas (de ellas solo se descarga la elegida: con la 1, unos 1,94 MB).
+Peso: modelos, 446 kB (siete GLB); sonido, 4.865 kB con las tres músicas (de ellas solo se descarga la elegida: con la 3, la de por defecto, unos 1,53 MB).

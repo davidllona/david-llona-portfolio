@@ -28,6 +28,7 @@ export const ACHIEVEMENTS = [
  { id: "melomano", name: "Melómano", description: "Pon un disco en el tocadiscos.", group: "Secretos", secret: true, hint: "En la luna alguien guarda un disco." },
  { id: "medianoche-magica", name: "Medianoche mágica", description: "Espera junto a la torre a que el reloj dé las doce.", group: "Secretos", secret: true, hint: "La torre guarda algo para quien sabe esperar." },
  { id: "mitologo", name: "Mitólogo", description: "Dibuja el Can Mayor en el cielo de la luna.", group: "Secretos", secret: true, hint: "Junto a la torre hay un catalejo. Cuando el reloj anda, apunta a unas estrellas." },
+ { id: "encuentro-cercano", name: "Encuentro cercano", description: "Saluda al alien de The Cosmic Lab y deja que te haga volar.", group: "Secretos", secret: true, hint: "En el laboratorio vive alguien que no es de este planeta." },
 ];
 
 export const BY_ID = Object.fromEntries(ACHIEVEMENTS.map((achievement) => [achievement.id, achievement]));

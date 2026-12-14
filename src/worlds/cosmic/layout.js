@@ -65,6 +65,12 @@ export const TUBES = Object.fromEntries(
   return [machine.id, [from, mid, to]];
  }),
 );
+export const VISITOR = { x: -6.8, z: -12.5, solid: 0.75 };
+export const GEYSERS = [
+ { x: 3, z: -6.5 },
+ { x: 23.5, z: -16.5 },
+ { x: -24.5, z: -3 },
+];
 export const SLABS = Array.from({ length: 6 }, (_, i) => ({ x: (i % 2 ? 0.35 : -0.35) * (i % 3 ? 1 : 0.4), z: -5.6 - i * 1.15, r: 0.62 + (i % 3) * 0.08 }));
 
 export const VIEWPOINTS = [
@@ -141,7 +147,8 @@ export const STONES = scatter(20261303, 16, { margin: 0.4, spacing: 3, others: [
 const SOLID = [...MUSHROOMS, ...CRYSTALS, ...CORALS, ...STONES];
 export const BULBS = scatter(20261304, 44, { spacing: 1.5, others: SOLID, pick: from(["#dcff72", "#6ff7ea", "#ff93dc"]) });
 export const TENTACLES = scatter(20261305, 30, { spacing: 2, others: SOLID, pick: from(LEAVES) });
-export const SPROUTS = scatter(20261306, 170, { margin: -0.5, pick: from(["#2ad0bd", "#8a5fe0", "#c9f25a", "#ff7ccf"]) });
+const awayFromVisitorAndVents = (one) => Math.hypot(one.x - VISITOR.x, one.z - VISITOR.z) > 1.3 && GEYSERS.every((vent) => Math.hypot(one.x - vent.x, one.z - vent.z) > 1.5);
+export const SPROUTS = scatter(20261306, 170, { margin: -0.5, pick: from(["#2ad0bd", "#8a5fe0", "#c9f25a", "#ff7ccf"]) }).filter(awayFromVisitorAndVents);
 export const FLOATERS = (() => {
  const random = createRandom(20261307), out = [];
  for (let tries = 0; out.length < 13 && tries < 900; tries++) {
@@ -185,6 +192,7 @@ export const colliders = [
  { x: CORE.x, z: CORE.z, r: CORE.solid },
  ...Object.values(MACHINES).map((machine) => ({ x: machine.x, z: machine.z, r: 2.4 })),
  { x: ANTENNA.x, z: ANTENNA.z, r: ANTENNA.solid },
+ { x: VISITOR.x, z: VISITOR.z, r: VISITOR.solid },
  ...TERMINALS.map((one) => ({ x: one.x, z: one.z, r: 0.55 })),
  ...MUSHROOMS.map((one) => ({ x: one.x, z: one.z, r: 0.58 * one.scale })),
  ...CRYSTALS.map((one) => ({ x: one.x, z: one.z, r: 0.72 * one.scale })),

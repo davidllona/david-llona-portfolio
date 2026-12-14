@@ -247,6 +247,15 @@ const SOUNDS = {
   tone(out, t, { from: f * 2.76, peak: 0.03, attack: 0.002, decay: 0.7 });
  }])),
  chime: (out, t) => [1318.5, 1568, 1760, 2093, 1568, 2349.3].forEach((f, i) => tone(out, t + i * 0.13 + Math.random() * 0.05, { from: f, peak: 0.1, attack: 0.003, decay: 1.4 })),
+ "alien-hello": (out, t) => [[520, 780], [780, 520], [640, 980]].forEach(([from, to], i) => tone(out, t + i * 0.15, { from, to, type: "sine", peak: 0.09, attack: 0.02, decay: 0.16 })),
+ "alien-beam": (out, t) => {
+  tone(out, t, { from: 180, to: 720, type: "triangle", peak: 0.07, attack: 0.5, decay: 2.4 });
+  hiss(out, t, { filter: "bandpass", from: 600, to: 2400, q: 1.5, peak: 0.05, attack: 0.7, decay: 2 });
+ },
+ geyser: (out, t, s) => {
+  hiss(out, t, { filter: "bandpass", from: 400, to: 1800, q: 0.7, peak: 0.26 * s, attack: 0.04, decay: 1.1 });
+  tone(out, t, { from: 90, to: 260, type: "sine", peak: 0.11 * s, attack: 0.02, decay: 0.5 });
+ },
  gust: (out, t, s) => hiss(out, t, { filter: "bandpass", from: 300, to: 1500, q: 0.6, peak: 0.3 * s, attack: 1.4, decay: 3.2 }),
  flutter: (out, t) => {
   for (let i = 0; i < 7; i++) hiss(out, t + i * 0.055, { filter: "bandpass", from: 1800, q: 1.2, peak: 0.07, attack: 0.01, decay: 0.03 });
@@ -311,7 +320,7 @@ const SOUNDS = {
 };
 
 const GROUP = { "ui-open": "ui", "ui-close": "ui", "ui-toggle": "ui", "ui-pop": "ui" };
-const COOLDOWN = { default: 0.05, ui: 0.09, splash: 0.4, "ball-grass": 0.12, "ball-woodwork": 0.15, "ball-crossbar": 0.15, "ball-wall": 0.15, "ball-save": 0.15, "ball-goalnet": 0.8, "football-goal": 1.5, "ball-floor": 0.07, "ball-rim": 0.06, "ball-fence": 0.1, "ball-block": 0.2, crate: 0.12, chirp: 0.5, flutter: 1.5, gust: 3 };
+const COOLDOWN = { default: 0.05, ui: 0.09, splash: 0.4, "ball-grass": 0.12, "ball-woodwork": 0.15, "ball-crossbar": 0.15, "ball-wall": 0.15, "ball-save": 0.15, "ball-goalnet": 0.8, "football-goal": 1.5, "ball-floor": 0.07, "ball-rim": 0.06, "ball-fence": 0.1, "ball-block": 0.2, crate: 0.12, chirp: 0.5, flutter: 1.5, gust: 3, geyser: 0.8 };
 
 export function play(id, { x, z, strength = 1 } = {}) {
  stats.played[id] = (stats.played[id] ?? 0) + 1;
