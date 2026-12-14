@@ -14,7 +14,7 @@ import { HALF_WIDTH, LENGTH, START, BOUNDS, createTrackGeometry, onTrack, trackA
 
 const URL = "/models/living/navidad/trineo.glb";
 const SLED = { size: 1.75, turn: Math.PI / 2, seat: 0.08, half: 0.45, parked: 1.1 };
-const RIDE = { push: 1.8, crawl: 1.2, gravity: 9.8, friction: 0.45, drag: 0.035, least: 1.3, most: 8.5, brake: 3.2, steer: 7, grip: 2.6, bounce: 0.45, knock: 0.8 };
+const RIDE = { push: 1.8, gravity: 9.8, friction: 0.45, drag: 0.035, least: 1.3, most: 8.5, stop: 2.4, creep: 0.2, steer: 7, grip: 2.6, bounce: 0.45, knock: 0.8, hit: 1.2 };
 const CAMERA = { distance: 1.15, lift: 1.2, tilt: 0.25, ahead: 1.6, clear: 7 };
 const FADE = { wait: 1.4, out: 0.7, back: 0.8 };
 const SLIDE = { gap: 0.62, quick: 0.045, gain: 0.22, loud: 0.05 };
@@ -40,6 +40,15 @@ function releaseCamera(state, focus) {
  if (state.camera && rig.focus === focus) Object.assign(rig, state.camera);
  state.camera = null;
  setSeeThroughNear(0);
+}
+
+function knockBank(state) {
+ state.side = -state.side * RIDE.bounce;
+ state.speed = Math.max(RIDE.least, state.speed * RIDE.knock);
+ const wall = trackAt(state.along, Math.sign(state.offset) * HALF_WIDTH);
+ dust(wall.x, wall.y + 0.2, wall.z, { count: 7, speed: 1.6, size: 0.3, duration: 0.7 });
+ rig.shake = Math.max(rig.shake, 0.18);
+ playSample("deslizamiento", { gain: 0.55, rate: 0.7 });
 }
 
 function sledGeometry(scene) {
@@ -97,8 +106,7 @@ export function SledRun() {
   emit("secret", { id: "cuesta-abajo" });
   const step = { x: at.x + at.dz * 1.1, z: at.z - at.dx * 1.1 };
   (player.act?.("Astro_StandFromSit", { fade: 0.15 }) ?? Promise.resolve()).then(() => {
-   player.position.set(step.x, living.height(step.x, step.z), step.z);
-   Object.assign(player, { frozen: false, seated: false });
+   Object.assign(player, { frozen: false, seated: false, auto: step });
   });
  };
 
@@ -122,6 +130,7 @@ export function SledRun() {
   action: () => {},
  });
 
+ // Va antes que el jugador y la cámara: si no, el astronauta se coloca con la posición del fotograma anterior y tiembla sobre el trineo
  useFrame((_, rawDelta) => {
   const dt = Math.min(rawDelta, 0.05);
   const state = ride.current;
@@ -129,21 +138,19 @@ export function SledRun() {
   if (state.phase === "riding") {
    input.jumpQueued = false;
    const here = trackAt(state.along), ahead = trackAt(state.along + 0.8);
-   const braking = state.along > LENGTH - RIDE.brake;
-   state.speed += (RIDE.gravity * ((here.y - ahead.y) / 0.8) - RIDE.friction - RIDE.drag * state.speed * state.speed - (braking ? RIDE.knock * 3 : 0)) * dt;
-   state.speed = THREE.MathUtils.clamp(state.speed, braking ? RIDE.crawl : RIDE.least, RIDE.most);
+   state.speed += (RIDE.gravity * ((here.y - ahead.y) / 0.8) - RIDE.friction - RIDE.drag * state.speed * state.speed) * dt;
+   // Al final frena con deceleración constante hasta casi pararse, en vez de clavarse de golpe en la meta
+   const left = Math.max(0, LENGTH - 0.25 - state.along);
+   state.speed = Math.min(THREE.MathUtils.clamp(state.speed, RIDE.least, RIDE.most), RIDE.creep + Math.sqrt(2 * RIDE.stop * left));
    const steer = THREE.MathUtils.clamp(Number(input.keys.right) - Number(input.keys.left) + input.stick.x, -1, 1);
    state.side = (state.side + steer * RIDE.steer * dt) * Math.exp(-RIDE.grip * dt);
    state.offset += state.side * dt;
    const room = HALF_WIDTH - SLED.half;
    if (Math.abs(state.offset) > room) {
     state.offset = Math.sign(state.offset) * room;
-    state.side = -state.side * RIDE.bounce;
-    state.speed = Math.max(RIDE.least, state.speed * RIDE.knock);
-    const wall = trackAt(state.along, Math.sign(state.offset) * HALF_WIDTH);
-    dust(wall.x, wall.y + 0.2, wall.z, { count: 7, speed: 1.6, size: 0.3, duration: 0.7 });
-    rig.shake = Math.max(rig.shake, 0.18);
-    playSample("deslizamiento", { gain: 0.55, rate: 0.7 });
+    // Solo rebota si llega cruzando la pista; si se sigue girando contra el caballón, se desliza pegado a él sin frenazos
+    if (Math.abs(state.side) < RIDE.hit) state.side = 0;
+    else knockBank(state);
    }
    state.along += state.speed * dt;
    state.slide -= dt;
@@ -174,7 +181,7 @@ export function SledRun() {
   rig.yaw = behindYaw(at);
   if (Math.random() < dt * state.speed * 3) dust(at.x - at.dx * 0.8, at.y + 0.05, at.z - at.dz * 0.8, { count: 1, speed: 0.8, size: 0.22, duration: 0.6 });
   if (import.meta.env.DEV) Object.assign(window.__world.sled, { at });
- });
+ }, -1);
 
  return (
   <group name="pista de trineo">
