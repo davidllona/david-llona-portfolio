@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { emit } from "../../experience/state";
 import { ClockScene, FlowSketch, PhoneSketch, Process3D, Silhouette } from "./Markers";
 import { Arrow, ChipLink, CloseButton, MainAction, Picture, SideAction } from "./Parts";
 import { FitTitle } from "./FitTitle";
@@ -214,6 +215,9 @@ const Polaroid = ({ className, pins, photo, drawing, caption, label }) => (
 export function HangingSign({ content, close, act, mobile }) {
  const photos = Boolean(content.images);
  const [milestone, setMilestone] = useState(0);
+ useEffect(() => {
+  if (content.timeline) emit("milestone", { index: milestone });
+ }, [content.timeline, milestone]);
  return (
   <div className={`colgante${photos || content.steps || content.scene ? "" : " colgante--solo"}${content.portrait ? " colgante--retratos" : ""}${content.images?.length === 3 ? " colgante--trio" : ""}`}>
    {mobile ? (

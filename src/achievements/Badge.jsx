@@ -240,6 +240,26 @@ const GLYPHS = {
    <circle cx="21" cy="9" r="0.8" />
   </>
  ),
+ cruzapuentes: (
+  <>
+   <path d="M2 15c4-6 16-6 20 0M2 15h20" fill="none" />
+   <path d="M7 11.3V15M12 10v5M17 11.3V15" fill="none" strokeWidth="1.2" />
+   <path d="M3 19.5c2-1.2 4 1.2 6 0s4 1.2 6 0 4 1.2 6 0" fill="none" strokeWidth="1.2" />
+  </>
+ ),
+ "viaje-en-el-tiempo": (
+  <>
+   <path d="M6 3h12M6 21h12M7.5 3c0 5 9 7 9 9s-9 4-9 9M16.5 3c0 5-9 7-9 9s9 4 9 9" fill="none" />
+   <path d="M9.5 19.5h5L12 17z" />
+  </>
+ ),
+ "ducha-de-luna": (
+  <>
+   <path d="M8 3.5a4 4 0 1 0 4.5 5A3.2 3.2 0 0 1 8 3.5z" />
+   <path d="M14.5 4v11M18 6v9M11 12.5V15" fill="none" strokeWidth="1.3" />
+   <path d="M4 19.5c2.5-1.5 5 1.5 8 0s5.5 1.5 8 0" fill="none" />
+  </>
+ ),
  mitologo: (
   <>
    <path d="M3.5 17l5-9 5.5 4 6.5-8M14 12l2.5 8.5" fill="none" strokeWidth="1" />

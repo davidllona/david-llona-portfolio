@@ -1,3 +1,5 @@
+import { TIMELINE } from "../content/twisted.js";
+
 export const ACHIEVEMENTS = [
  { id: "primeros-pasos", name: "Primeros pasos", description: "Da tus primeros pasos por el planeta.", group: "Exploración" },
  { id: "explorador", name: "Explorador", description: "Descubre las seis zonas de The Living World.", group: "Exploración", goal: 6 },
@@ -16,6 +18,8 @@ export const ACHIEVEMENTS = [
  { id: "explorador-galactico", name: "Explorador galáctico", description: "Pisa los tres mundos.", group: "Espacio", goal: 3 },
  { id: "astronomo", name: "Astrónomo", description: "Encuentra por el telescopio la luna, los otros dos mundos y la Osa Mayor.", group: "Exploración", goal: 4 },
  { id: "cuatro-engranajes", name: "Cuatro engranajes", description: "Reúne los cuatro engranajes de The Twisted Moon.", group: "Exploración", goal: 4 },
+ { id: "cruzapuentes", name: "Cruzapuentes", description: "Cruza los cinco puentes de The Twisted Moon.", group: "Exploración", goal: 5 },
+ { id: "viaje-en-el-tiempo", name: "Viaje en el tiempo", description: "Recorre en la torre del reloj todas las paradas de «Mi recorrido».", group: "Exploración", goal: TIMELINE.milestones.length },
  { id: "relojero", name: "Relojero", description: "Arranca el reloj de la torre.", group: "Eventos" },
  { id: "mente-inquieta", name: "Mente inquieta", description: "Activa un experimento en The Cosmic Lab.", group: "Eventos" },
  { id: "energia-cosmica", name: "Energía cósmica", description: "Enciende las cuatro máquinas de The Cosmic Lab.", group: "Eventos" },
@@ -27,6 +31,7 @@ export const ACHIEVEMENTS = [
  { id: "truco-o-trato", name: "Truco o trato", description: "Da la vuelta a la calabaza que está al revés.", group: "Secretos", secret: true, hint: "Una calabaza de la luna no mira como las demás." },
  { id: "melomano", name: "Melómano", description: "Pon un disco en el tocadiscos.", group: "Secretos", secret: true, hint: "En la luna alguien guarda un disco." },
  { id: "medianoche-magica", name: "Medianoche mágica", description: "Espera junto a la torre a que el reloj dé las doce.", group: "Secretos", secret: true, hint: "La torre guarda algo para quien sabe esperar." },
+ { id: "ducha-de-luna", name: "Ducha de luna", description: "Métete debajo de una cascada de The Twisted Moon.", group: "Secretos", secret: true, hint: "En la luna, el agua cae desde muy alto." },
  { id: "mitologo", name: "Mitólogo", description: "Dibuja el Can Mayor en el cielo de la luna.", group: "Secretos", secret: true, hint: "Junto a la torre hay un catalejo. Cuando el reloj anda, apunta a unas estrellas." },
  { id: "encuentro-cercano", name: "Encuentro cercano", description: "Saluda al alien de The Cosmic Lab y deja que te haga volar.", group: "Secretos", secret: true, hint: "En el laboratorio vive alguien que no es de este planeta." },
 ];

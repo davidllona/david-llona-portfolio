@@ -61,6 +61,8 @@ export function zoomBy(factor) {
 }
 
 export const WELCOME = { origin: [0, 150, 78], centre: 1.3, span: [7.9, 7.3], fov: 40 };
+// La portada avisa a la escena de que el ratón está sobre «Aterrizar» o el bocadillo, para que el astronauta salude
+export const invite = { hover: false };
 const pose = { camera: [0, 0, 0], look: [0, 0, 0] };
 export function welcomePose(aspect) {
  const [tall, wide] = WELCOME.span;

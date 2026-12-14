@@ -37,6 +37,7 @@ export function Tracker({ active }) {
    voyage: (event) => event.detail?.phase === "landed" && collect("explorador-galactico", event.detail.to),
    secret: (event) => unlock(event.detail.id),
    sky: (event) => collect("astronomo", event.detail.id),
+   milestone: (event) => collect("viaje-en-el-tiempo", event.detail.index),
    triples: (event) => event.detail?.type === "end" && event.detail.score >= TRIPLES.goal && unlock("francotirador"),
    pet: () => {
     count("mejor-amigo");
@@ -74,6 +75,9 @@ export function Tracker({ active }) {
    if (player.hidden) return;
    const { x, z } = player.position;
    if (!isUnlocked("primeros-pasos") && Math.hypot(x - start.x, z - start.z) > 1.5) unlock("primeros-pasos");
+   const crossed = world.crossing?.(x, z);
+   if (crossed) collect("cruzapuentes", crossed);
+   if (world.underFall?.(x, player.position.y, z)) unlock("ducha-de-luna");
    if (world.id === "living" && !isUnlocked("explorador")) {
     for (const area of world.areas) {
      if (Math.hypot(x - area.x, z - area.z) < area.r) collect("explorador", area.id);

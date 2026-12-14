@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { invite } from "../experience/state";
 
 const Key = ({ children, wide }) => <kbd className={`key${wide ? " key--wide" : ""}`}>{children}</kbd>;
 
@@ -70,6 +71,9 @@ const TOUCH_CONTROLS = [
  { action: "Zoom", detail: "pellizca", art: <PinchIcon /> },
 ];
 
+const hover = (on) => () => (invite.hover = on);
+const waves = { onPointerEnter: hover(true), onPointerLeave: hover(false), onFocus: hover(true), onBlur: hover(false) };
+
 const Controls = ({ touch }) => (
  <ul className="controls" aria-label="Controles">
   {(touch ? TOUCH_CONTROLS : KEY_CONTROLS).map((control) => (
@@ -105,7 +109,7 @@ export function StartOverlay({ visible, intro, ready, touch, onPointerDown, onEn
      </h1>
      <p className="overlay__lead">Un planeta pequeño para recorrer con Woody, mi perro. Cada rincón guarda una parte de mi trabajo.</p>
      <div className="intro__hint">
-      <button type="button" className={`overlay__enter landing${ready ? "" : " landing--waiting"}`} tabIndex={visible ? 0 : -1} disabled={!ready} onClick={onEnter}>
+      <button type="button" className={`overlay__enter landing${ready ? "" : " landing--waiting"}`} tabIndex={visible ? 0 : -1} disabled={!ready} onClick={onEnter} {...waves}>
        <span className="landing__text">{ready ? "Aterrizar" : "Preparando el planeta…"}</span>
        {ready && (
         <svg className="landing__icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -120,6 +124,12 @@ export function StartOverlay({ visible, intro, ready, touch, onPointerDown, onEn
       )}
      </div>
     </header>
+
+    {ready && visible && (
+     <button type="button" className="intro__bubble" tabIndex={-1} aria-hidden="true" onClick={onEnter} {...waves}>
+      ¡Hola! ¿Bajas a explorar conmigo?
+     </button>
+    )}
 
     <footer className="intro__foot">
      <p className="intro__foot-title">Cómo moverte</p>

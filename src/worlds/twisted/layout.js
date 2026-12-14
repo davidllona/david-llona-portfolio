@@ -618,6 +618,14 @@ const twisted = {
   for (const spot of VIEWPOINTS) most = Math.max(most, 1 - smooth(spot.r, spot.r * 2, Math.hypot(x - spot.x, z - spot.z)));
   return most;
  },
+ // Cuenta como cruzado al pisar el tercio del medio: así no vale asomarse desde la orilla
+ crossing: (x, z) => {
+  const deck = bridgeAt(x, z);
+  if (!deck) return null;
+  const { bridge } = deck, along = ((x - bridge.from[0]) * bridge.ux + (z - bridge.from[1]) * bridge.uz) / bridge.length;
+  return along > 1 / 3 && along < 2 / 3 ? bridge.id : null;
+ },
+ underFall: (x, y, z) => WATERFALLS.some((fall) => Math.hypot(x - fall.x, z - fall.z) < fall.width / 2 && y < fall.bottom + 1),
  zones: [
   { id: "luna-nave", x: PAD.x, z: PAD.z, r: PAD.padRadius + 1.4 },
   { id: "casa-tronco", x: STORY_DOOR.x, z: STORY_DOOR.z, r: 3.4 },

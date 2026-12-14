@@ -2619,7 +2619,9 @@
  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.5));
 }
 
+/* La aguja de las horas del reloj grande sale del centro hacia arriba: gira sobre su base, no sobre la punta */
 .reloj__hour {
+ transform-origin: 50% 100%;
  animation-delay: -22s;
 }
 

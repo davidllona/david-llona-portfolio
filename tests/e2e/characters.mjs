@@ -56,7 +56,7 @@ await wait(3500);
 w = await t.woody(); p = await t.pos();
 check(w.mode === "guide" && Math.hypot(w.x - p.x, w.z - p.z) > 3, `Woody va delante hacia Proyectos (a ${Math.hypot(w.x - p.x, w.z - p.z).toFixed(1)} m de ti)`);
 await wait(3000);
-w = await t.woody(); check(w.waiting && /GuideWait/.test(await dog()), `si no le sigues, te espera (${await dog()})`);
+w = await t.woody(); check(w.waiting && /TailWag_Happy/.test(await dog()), `si no le sigues, te espera (${await dog()})`);
 await t.shot("woody-espera");
 const destination = await t.evaluate(() => window.__world.world().guide.nodes.proyectos);
 let arrived = false;

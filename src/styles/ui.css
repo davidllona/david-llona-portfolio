@@ -1305,6 +1305,86 @@
  font-size: 14px;
 }
 
+.overlay__enter.landing:not(:disabled) {
+ position: relative;
+}
+
+.overlay__enter.landing:not(:disabled)::after {
+ content: "";
+ position: absolute;
+ inset: 0;
+ border: 2px solid var(--color-primary);
+ border-radius: inherit;
+ pointer-events: none;
+ animation: landing-ring 2.4s ease-out infinite;
+}
+
+@keyframes landing-ring {
+ 0% {
+  opacity: 0.85;
+  transform: scale(1);
+ }
+ 70%,
+ 100% {
+  opacity: 0;
+  transform: scale(1.18, 1.5);
+ }
+}
+
+.intro__bubble {
+ position: fixed;
+ left: var(--avatar-x, 72%);
+ top: var(--avatar-y, 48%);
+ translate: -86% calc(-100% - 30px);
+ padding: 10px 16px;
+ border: 0;
+ border-radius: 16px;
+ background: #fff4e0;
+ color: #1d1330;
+ font: inherit;
+ font-size: 15px;
+ font-weight: 700;
+ white-space: nowrap;
+ cursor: pointer;
+ box-shadow: 0 10px 28px rgba(4, 4, 20, 0.5);
+ transform-origin: 86% 100%;
+ animation:
+  bubble-in 0.55s 1.2s cubic-bezier(0.3, 1.6, 0.5, 1) both,
+  bubble-float 3.2s 1.8s ease-in-out infinite;
+}
+
+.intro__bubble::after {
+ content: "";
+ position: absolute;
+ top: 100%;
+ left: 86%;
+ border: 9px solid transparent;
+ border-top-color: #fff4e0;
+ border-bottom: 0;
+ translate: -50% 0;
+}
+
+.intro__bubble:hover {
+ background: #ffffff;
+}
+
+.intro__bubble:hover::after {
+ border-top-color: #ffffff;
+}
+
+@keyframes bubble-in {
+ from {
+  opacity: 0;
+  transform: scale(0.4);
+ }
+}
+
+@keyframes bubble-float {
+ 50% {
+  transform: translateY(-5px);
+ }
+}
+
 @keyframes landing-glow {
  50% {
   box-shadow: 0 10px 56px rgba(255, 107, 44, 0.6);
@@ -1357,6 +1437,11 @@
 }
 
 @media (max-height: 520px) {
+ .intro__bubble {
+  padding: 7px 12px;
+  font-size: 13px;
+ }
+
  .overlay--intro {
   gap: 10px;
   padding: 14px 22px 12px;
@@ -1432,7 +1517,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
- .overlay__enter.landing {
+ .overlay__enter.landing,
+ .overlay__enter.landing::after,
+ .intro__bubble {
   animation: none;
  }
 }

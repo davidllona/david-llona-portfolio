@@ -8,7 +8,8 @@ export function aim(bone, child, dir, weight = 1) {
  child.getWorldPosition(b);
  b.sub(a).normalize();
  delta.setFromUnitVectors(b, d.copy(dir).normalize());
- if (weight < 1) delta.slerpQuaternions(none, delta, weight);
+ // Hacia la identidad lo que falte de peso: slerpQuaternions(none, delta) pisaría delta antes de leerlo
+ if (weight < 1) delta.slerp(none, 1 - weight);
  bone.getWorldQuaternion(world);
  bone.parent.getWorldQuaternion(parent);
  bone.quaternion.copy(parent.invert().multiply(delta.multiply(world)));

@@ -76,6 +76,7 @@ export const SECRET_HINTS = {
  "truco-o-trato": { world: "twisted", line: "Hay una calabaza que no mira hacia el mismo lado que las demás. Dale la vuelta." },
  melomano: { world: "twisted", line: "Hay un tocadiscos esperando a que alguien le ponga un disco." },
  "medianoche-magica": { world: "twisted", line: "Con el reloj de la torre en marcha, quédate a su lado hasta que den las doce." },
+ "ducha-de-luna": { world: "twisted", line: "Las cascadas de la luna caen a una poza. Ponte debajo, que no muerde." },
  mitologo: { world: "twisted", line: "Al lado de la torre hay un catalejo. Con el reloj en marcha, una estrella parpadea encima: únelas en orden." },
  "encuentro-cercano": { world: "cosmic", line: "En el llano, a la izquierda del camino al núcleo, hay un visitante verde con capa. Salúdalo, verás qué pasa." },
 };

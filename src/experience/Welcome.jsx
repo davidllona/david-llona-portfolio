@@ -20,7 +20,7 @@ import { ISLET, TREE_LANTERNS, createFloater, createIslet, createLanternFrame, c
 import { celestial, createClouds, createStreak, createWelcomeGlobe, createWelcomeMoon } from "./intro/skyModels";
 import { sceneLights } from "./lightSources";
 import { lambert } from "./materials";
-import { WELCOME, emit, rig, welcomePose } from "./state";
+import { WELCOME, emit, invite, rig, welcomePose } from "./state";
 import { createGlowTexture } from "./textures";
 
 const DESCENT = 2.8;
@@ -137,7 +137,9 @@ function Poser({ url, palette, clips, position, rotation, scale, lightsNode, onP
 const ASTRONAUT_CLIPS = [{ name: "Astro_Idle_Breathe" }];
 const WOODY_CLIPS = [{ name: "Woody_Sleep" }];
 
-const hammock = { start: -1, hop: 0, swing: 0, lying: true, sleeping: true };
+const hammock = { start: -1, hop: 0, swing: 0, lying: true, sleeping: true, wave: 0, waveTime: 0, head: null };
+// Saluda desde la hamaca cada pocos segundos, y sin parar mientras el ratón está sobre «Aterrizar»: es lo que invita a entrar
+const WAVE = { first: 1.6, every: 7, lasts: 2.4, speed: 9, swing: 0.6 };
 const HOP_ARC = 0.32;
 function swingAt(time) {
  let swing = HAMMOCK.swing * Math.sin((time * Math.PI * 2) / HAMMOCK.period);
@@ -191,6 +193,12 @@ function poseAstronaut({ copy, bones }) {
  bones.Backpack.scale.setScalar(Math.max(0.001, 1 - weight));
  if (weight <= 0) return;
  for (const [name, dir] of Object.entries(LEGS)) aim(bones[name], bones[LEG_CHILD[name]], scratch.dir.copy(dir).applyQuaternion(frame.q), weight);
+ hammock.head = bones.Head;
+ if (hammock.wave > 0.01) {
+  const swing = Math.sin(hammock.waveTime * WAVE.speed) * WAVE.swing;
+  aim(bones.UpperArm_R, bones.Forearm_R, scratch.dir.set(0.3, 1, 0.5), hammock.wave * weight);
+  aim(bones.Forearm_R, bones.Hand_R, scratch.dir.set(0.3 + swing, 1, 0.25), hammock.wave * weight);
+ }
  if (import.meta.env.DEV) {
   const back = scratch.q.copy(frame.q).invert();
   hammock.clear = Math.min(
@@ -200,6 +208,16 @@ function poseAstronaut({ copy, bones }) {
    }),
   );
  }
+}
+// El bocadillo de la portada es HTML: se coloca sobre la cabeza del astronauta con dos variables CSS
+const bubble = { point: new THREE.Vector3(), x: -1, y: -1 };
+function placeBubble(head, camera, size) {
+ head.getWorldPosition(bubble.point).project(camera);
+ const x = Math.round((bubble.point.x * 0.5 + 0.5) * size.width), y = Math.round((0.5 - bubble.point.y * 0.5) * size.height);
+ if (x === bubble.x && y === bubble.y) return;
+ Object.assign(bubble, { x, y });
+ document.documentElement.style.setProperty("--avatar-x", `${x}px`);
+ document.documentElement.style.setProperty("--avatar-y", `${y}px`);
 }
 const WOODY_TAIL = ["tail1", "tail2", "tail3", "tail4", "tail5"];
 function poseWoody({ bones }) {
@@ -213,7 +231,11 @@ function Hammock({ material }) {
  useEffect(() => {
   if (import.meta.env.DEV) window.__world.hammock = hammock;
  }, []);
- useFrame(({ clock }) => {
+ useFrame(({ clock }, delta) => {
+  const time = clock.elapsedTime;
+  const due = invite.hover || (time > WAVE.first && (time - WAVE.first) % WAVE.every < WAVE.lasts);
+  hammock.wave += (Number(due) - hammock.wave) * Math.min(1, delta * 5);
+  hammock.waveTime = time;
   if (hammock.start >= 0) hammock.hop = Math.min(1, (performance.now() - hammock.start) / (HAMMOCK.hop * 1000));
   hammock.lying = hammock.start < 0;
   hammock.swing = swingAt(clock.elapsedTime);
@@ -553,8 +575,9 @@ function Islet({ onMounted }) {
   };
  }, []);
 
- useFrame(({ size, clock }) => {
+ useFrame(({ size, clock, camera: view }) => {
   const shown = Math.min(1, rig.intro * 1.6);
+  if (rig.intro === 1 && hammock.head) placeBubble(hammock.head, view, size);
   material.moon.opacity = shown;
   halo.current.material.opacity = shown * 0.15;
   corona.current.material.opacity = shown * 0.28;

@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { ACHIEVEMENTS } from "../../../achievements/list";
 import { isUnlocked, progressOf, unlockedCount } from "../../../achievements/store";
 import { useInteractable } from "../../../experience/interact";
+import { SWEPT } from "../../../experience/environment/snowCover";
 import { lambert } from "../../../experience/materials";
 import { emit, events } from "../../../experience/state";
 import { fontReady } from "../../../ui/fonts";
@@ -12,23 +13,34 @@ import { STONE, WOOD } from "../kit/palette";
 import { TROPHIES, height } from "../layout";
 
 const BOARD = { width: 6.0, height: 2.95, y: 0.7, z: -1.0 };
-const COLS = 7;
+// Cuatro filas fijas y tantas columnas como hagan falta: al añadir logros el tablón se reparte y ninguna medalla se sale por abajo
+const ROWS = 4;
+const COLS = Math.ceil(ACHIEVEMENTS.length / ROWS);
+const SPACING = BOARD.width / (COLS + 0.25);
 const CANVAS = { width: 2048, height: 1007 };
 const cell = (i) => {
  const col = i % COLS, row = Math.floor(i / COLS);
- return [(-(COLS - 1) / 2 + col) * (BOARD.width / (COLS + 0.25)), BOARD.y + BOARD.height - 0.82 - row * 0.6];
+ const inRow = Math.min(COLS, ACHIEVEMENTS.length - row * COLS);
+ return [(-(inRow - 1) / 2 + col) * SPACING, BOARD.y + BOARD.height - 0.82 - row * 0.6];
 };
 const GOLD = new THREE.Color("#f2b632"), IRON = new THREE.Color("#4b4f58"), SOON = new THREE.Color("#33363c");
 const FONT = '"Bricolage Grotesque"';
 
-function createStage() {
- const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
- const w = BOARD.width, top = BOARD.y + BOARD.height;
- const parts = [
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+
+function createFloor() {
+ const w = BOARD.width;
+ return merge([
   piece(box(w + 1.5, 0.08, 3.9), { bottom: STONE.dark, top: STONE.mid, jitter: 0.02, vary: 0.08, position: [0, 0.04, 0.35] }),
   piece(box(w + 0.7, 0.07, 3.1), { bottom: STONE.mid, top: STONE.light, jitter: 0.015, vary: 0.08, position: [0, 0.115, 0.15] }),
   piece(box(1.5, 0.012, 2.3), { color: "#a3413a", vary: 0.05, position: [0, 0.157, 0.75] }),
   piece(box(1.3, 0.004, 2.1), { color: "#c35547", vary: 0.05, position: [0, 0.164, 0.75] }),
+ ]);
+}
+
+function createStage() {
+ const w = BOARD.width, top = BOARD.y + BOARD.height;
+ const parts = [
   piece(box(w + 0.24, BOARD.height + 0.24, 0.12), { bottom: WOOD.dark, top: WOOD.mid, vary: 0.08, position: [0, BOARD.y + BOARD.height / 2, BOARD.z - 0.07] }),
   piece(box(w + 1.1, 0.1, 1.2), { bottom: "#7a3b2e", top: "#b5553f", vary: 0.1, position: [0, top + 0.42, BOARD.z + 0.2], rotation: [0.3, 0, 0] }),
   piece(box(w + 1.2, 0.12, 0.16), { color: WOOD.dark, position: [0, top + 0.6, BOARD.z - 0.36] }),
@@ -101,7 +113,7 @@ function drawBoard(ctx) {
   ctx.font = `${done ? 700 : 600} 25px ${FONT}`;
   const goal = achievement.goal ?? 1, progress = progressOf(achievement.id);
   const label = hidden ? "???" : !done && goal > 1 ? `${achievement.name} · ${progress}/${goal}` : achievement.name;
-  ctx.fillText(label, px, py + 80, 262);
+  ctx.fillText(label, px, py + 80, SPACING * sx * 0.94);
  });
 }
 
@@ -109,7 +121,10 @@ export function Trophies() {
  const { x, z, turn } = TROPHIES;
  const y = height(x, z);
  const stage = useMemo(createStage, []);
+ const floor = useMemo(createFloor, []);
  const material = useMemo(() => lambert(), []);
+ // La tarima se deja barrida: nevada, la alfombra y los escalones desaparecen y solo quedan sus cantos como rayas sueltas
+ const swept = useMemo(() => lambert({ userData: SWEPT }), []);
  const medals = useRef(null);
  const face = useMemo(() => {
   const canvas = document.createElement("canvas");
@@ -160,19 +175,22 @@ export function Trophies() {
  useEffect(
   () => () => {
    stage.dispose();
+   floor.dispose();
    medal.dispose();
    material.dispose();
+   swept.dispose();
    medalMaterial.dispose();
    face.texture.dispose();
    face.material.dispose();
   },
-  [stage, medal, material, medalMaterial, face],
+  [stage, floor, medal, material, swept, medalMaterial, face],
  );
  const front = { x: x + Math.sin(turn) * 1.9, z: z + Math.cos(turn) * 1.9 };
  const click = useInteractable({ position: front, radius: 3.2, height: 3.1, hint: "Ver los logros", action: () => emit("achievements", {}) });
  return (
   <group position={[x, y, z]} rotation-y={turn} {...click}>
    <mesh name="escenario de los logros" userData={{ rests: 0 }} geometry={stage} material={material} castShadow receiveShadow />
+   <mesh name="tarima de los logros" userData={{ rests: 0 }} geometry={floor} material={swept} receiveShadow />
    <mesh name="tablón de los logros" material={face.material} position={[0, BOARD.y + BOARD.height / 2, BOARD.z]}>
     <planeGeometry args={[BOARD.width, BOARD.height]} />
    </mesh>
