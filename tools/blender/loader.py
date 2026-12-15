@@ -194,7 +194,7 @@ def save_webp(name, pixels, quality):
 def walker(name, glb, clip, frames, quality, fill=1.0, rim=1.0):
     scene = new_scene("#5a4a8c", 0.55)
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, "public/models/characters", glb))
+    bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, "tools/assets/fuentes", glb))
     objects = [o for o in bpy.data.objects if o not in before]
     armature = next(o for o in objects if o.type == "ARMATURE")
     action = bpy.data.actions.get(clip)
