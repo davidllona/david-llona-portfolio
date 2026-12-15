@@ -39,6 +39,7 @@ export function Tracker({ active }) {
    sky: (event) => collect("astronomo", event.detail.id),
    milestone: (event) => collect("viaje-en-el-tiempo", event.detail.index),
    triples: (event) => event.detail?.type === "end" && event.detail.score >= TRIPLES.goal && unlock("francotirador"),
+   huesos: (event) => event.detail?.type === "saved" && event.detail.place >= 0 && unlock("record-en-orbita"),
    pet: () => {
     count("mejor-amigo");
     collect("companeros-de-aventura", world.id);

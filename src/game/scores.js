@@ -11,7 +11,6 @@ const APP_CHECK_KEY = env.VITE_FIREBASE_APPCHECK_KEY;
 const forcedLocal = import.meta.env.DEV && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("marcador") === "local";
 export const isRemote = () => Boolean(CONFIG.apiKey && CONFIG.projectId && CONFIG.appId) && !forcedLocal;
 
-export const MAX_SCORE = 30;
 export const TOP = 10;
 export const SEND_EVERY = 30;
 export const NAME_PATTERN = /^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ ]{3,12}$/;
@@ -33,9 +32,6 @@ export function checkName(raw) {
  if (!isClean(name)) return { ok: false, name, message: "Ese nombre no vale. Prueba con otro." };
  return { ok: true, name, message: "" };
 }
-export const cleanScore = (score) => Math.min(MAX_SCORE, Math.max(0, Math.round(Number(score) || 0)));
-
-const KEYS = { local: "triples-local", best: "triples-mejor", sent: "triples-ultimo-envio", name: "triples-nombre" };
 const read = (key, fallback) => {
  try {
   return JSON.parse(window.localStorage.getItem(key)) ?? fallback;
@@ -49,83 +45,96 @@ const write = (key, value) => {
  } catch {
  }
 };
-const memory = { local: null };
-const tidy = (rows) =>
- (Array.isArray(rows) ? rows : [])
-  .filter((row) => row && typeof row.name === "string" && NAME_PATTERN.test(row.name) && Number.isInteger(row.score) && row.score >= 0 && row.score <= MAX_SCORE)
-  .map((row) => ({ name: isClean(row.name) ? row.name : "***", score: row.score }))
-  .sort((a, b) => b.score - a.score)
-  .slice(0, TOP);
-const localRows = () => (memory.local ??= tidy(read(KEYS.local, [])));
-function saveLocal(name, score) {
- memory.local = tidy([...localRows(), { name, score }]);
- write(KEYS.local, memory.local);
-}
-
-export const myBest = () => {
- const best = read(KEYS.best, null);
- return best && Number.isInteger(best.score) ? best : null;
-};
-export const lastName = () => {
- const name = read(KEYS.name, "");
- return typeof name === "string" && NAME_PATTERN.test(name) ? name : "";
-};
-export function noteResult(score, name = null) {
- const best = myBest();
- const points = cleanScore(score);
- if (!best || points > best.score || (name && points === best.score)) write(KEYS.best, { score: points, name: name ?? best?.name ?? null });
-}
-
 const PATIENCE = { read: 7000, write: 10000 };
 const patient = (promise, ms) => Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error(`sin respuesta en ${ms / 1000} s`)), ms))]);
 
 let remote = null;
 const loadRemote = () => (remote ??= import("./scoresRemote.js").then((module) => module.connect(CONFIG, APP_CHECK_KEY)));
+const forget = () => (remote = null);
 
-export const known = { top: null };
-const settle = (rows, mode, extra = {}) => {
- known.top = { rows, mode };
- return { rows, mode, ...extra };
-};
-
-export const peekTop = () => known.top ?? (isRemote() ? null : settle(localRows(), "local"));
-
-export async function loadTop() {
- if (!isRemote()) return settle(localRows(), "local");
- try {
-  const api = await loadRemote();
-  return settle(tidy(await patient(api.top(TOP), PATIENCE.read)), "remote");
- } catch (error) {
-  remote = null;
-  if (env.DEV) console.info("[puntuaciones] sin Firestore, se usa el navegador:", error?.message ?? error);
-  return settle(localRows(), "local", { failed: true });
+// Cada juego guarda en su colección y en sus claves del navegador; nombre, límites y reglas son los mismos
+export function createBoard({ id, max, prefix }) {
+ const cleanScore = (score) => Math.min(max, Math.max(0, Math.round(Number(score) || 0)));
+ const KEYS = { local: `${prefix}-local`, best: `${prefix}-mejor`, sent: `${prefix}-ultimo-envio`, name: "triples-nombre" };
+ const memory = { local: null };
+ const tidy = (rows) =>
+  (Array.isArray(rows) ? rows : [])
+   .filter((row) => row && typeof row.name === "string" && NAME_PATTERN.test(row.name) && Number.isInteger(row.score) && row.score >= 0 && row.score <= max)
+   .map((row) => ({ name: isClean(row.name) ? row.name : "***", score: row.score }))
+   .sort((a, b) => b.score - a.score)
+   .slice(0, TOP);
+ const localRows = () => (memory.local ??= tidy(read(KEYS.local, [])));
+ function saveLocal(name, score) {
+  memory.local = tidy([...localRows(), { name, score }]);
+  write(KEYS.local, memory.local);
  }
-}
 
-export const waitToSend = () => Math.max(0, Math.ceil(SEND_EVERY - (Date.now() - read(KEYS.sent, 0)) / 1000));
+ const myBest = () => {
+  const best = read(KEYS.best, null);
+  return best && Number.isInteger(best.score) ? best : null;
+ };
+ const lastName = () => {
+  const name = read(KEYS.name, "");
+  return typeof name === "string" && NAME_PATTERN.test(name) ? name : "";
+ };
+ function noteResult(score, name = null) {
+  const best = myBest();
+  const points = cleanScore(score);
+  if (!best || points > best.score || (name && points === best.score)) write(KEYS.best, { score: points, name: name ?? best?.name ?? null });
+ }
 
-export async function saveScore(rawName, rawScore) {
- const checked = checkName(rawName);
- if (!checked.ok) return { ok: false, message: checked.message };
- const wait = waitToSend();
- if (wait > 0) return { ok: false, wait, message: `Espera ${wait} s para guardar otra puntuación.` };
- const name = checked.name, score = cleanScore(rawScore);
- write(KEYS.sent, Date.now());
- write(KEYS.name, name);
- noteResult(score, name);
- if (isRemote()) {
+
+ const known = { top: null };
+ const settle = (rows, mode, extra = {}) => {
+  known.top = { rows, mode };
+  return { rows, mode, ...extra };
+ };
+
+ const peekTop = () => known.top ?? (isRemote() ? null : settle(localRows(), "local"));
+
+ async function loadTop() {
+  if (!isRemote()) return settle(localRows(), "local");
   try {
-   const api = await loadRemote();
-   await patient(api.add(name, score), PATIENCE.write);
-   const rows = await patient(api.top(TOP), PATIENCE.read).then(tidy, () => tidy([...(known.top?.rows ?? []), { name, score }]));
-   return { ok: true, ...settle(rows, "remote"), name, score };
+   const api = (await loadRemote())(id);
+   return settle(tidy(await patient(api.top(TOP), PATIENCE.read)), "remote");
   } catch (error) {
-   remote = null;
-   if (env.DEV) console.info("[puntuaciones] no se pudo guardar en Firestore, va al navegador:", error?.message ?? error);
-   saveLocal(name, score);
-   return { ok: true, ...settle(localRows(), "local", { failed: true }), name, score };
+   forget();
+   if (env.DEV) console.info("[puntuaciones] sin Firestore, se usa el navegador:", error?.message ?? error);
+   return settle(localRows(), "local", { failed: true });
   }
  }
- saveLocal(name, score);
- return { ok: true, ...settle(localRows(), "local"), name, score };
+
+ const waitToSend = () => Math.max(0, Math.ceil(SEND_EVERY - (Date.now() - read(KEYS.sent, 0)) / 1000));
+
+ async function saveScore(rawName, rawScore) {
+  const checked = checkName(rawName);
+  if (!checked.ok) return { ok: false, message: checked.message };
+  const wait = waitToSend();
+  if (wait > 0) return { ok: false, wait, message: `Espera ${wait} s para guardar otra puntuación.` };
+  const name = checked.name, score = cleanScore(rawScore);
+  write(KEYS.sent, Date.now());
+  write(KEYS.name, name);
+  noteResult(score, name);
+  if (isRemote()) {
+   try {
+    const api = (await loadRemote())(id);
+    await patient(api.add(name, score), PATIENCE.write);
+    const rows = await patient(api.top(TOP), PATIENCE.read).then(tidy, () => tidy([...(known.top?.rows ?? []), { name, score }]));
+    return { ok: true, ...settle(rows, "remote"), name, score };
+   } catch (error) {
+    forget();
+    if (env.DEV) console.info("[puntuaciones] no se pudo guardar en Firestore, va al navegador:", error?.message ?? error);
+    saveLocal(name, score);
+    return { ok: true, ...settle(localRows(), "local", { failed: true }), name, score };
+   }
+  }
+  saveLocal(name, score);
+  return { ok: true, ...settle(localRows(), "local"), name, score };
+ }
+ return { id, max, cleanScore, known, myBest, lastName, noteResult, peekTop, loadTop, waitToSend, saveScore };
 }
+
+export const MAX_SCORE = 30;
+export const triplesBoard = createBoard({ id: "triples", max: MAX_SCORE, prefix: "triples" });
+export const huesosBoard = createBoard({ id: "huesos", max: 99, prefix: "huesos" });
+export const { cleanScore, known, myBest, lastName, noteResult, peekTop, loadTop, waitToSend, saveScore } = triplesBoard;

@@ -24,6 +24,7 @@ export const ACHIEVEMENTS = [
  { id: "relojero", name: "Relojero", description: "Arranca el reloj de la torre.", group: "Eventos" },
  { id: "mente-inquieta", name: "Mente inquieta", description: "Activa un experimento en The Cosmic Lab.", group: "Eventos" },
  { id: "energia-cosmica", name: "Energía cósmica", description: "Enciende las cuatro máquinas de The Cosmic Lab.", group: "Eventos" },
+ { id: "record-en-orbita", name: "Récord en órbita", description: "Entra en el top 10 de «Huesos en órbita» en los recreativos de The Cosmic Lab.", group: "Eventos" },
  // Sin preguntas escritas no se puede conseguir, así que no aparece
  ...(QUESTIONS.length >= 5 ? [{ id: "cinefilo", name: "Cinéfilo", description: "Acierta las cinco rondas de «Adivina la peli» en el autocine.", group: "Eventos" }] : []),
  { id: "noche-de-tanabata", name: "Noche de Tanabata", description: "Enciende de noche los faroles del jardín japonés y deja que las dos estrellas se encuentren.", group: "Secretos", secret: true, hint: "Dicen que una noche al año se cruza un puente en el cielo." },

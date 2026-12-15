@@ -184,6 +184,14 @@ const STEP = {
   hiss(out, t, { filter: "bandpass", from: vary(900, 0.3), to: 2400, q: 1.2, peak: 0.16, attack: 0.02, decay: 0.2 });
   tone(out, t + 0.03, { from: vary(420, 0.3), to: 880, peak: 0.05, decay: 0.09 });
  },
+ moss: (out, t) => {
+  hiss(out, t, { filter: "lowpass", from: vary(620, 0.2), peak: 0.1, attack: 0.01, decay: 0.12 });
+  tone(out, t, { from: vary(95), to: 55, peak: 0.05, decay: 0.08 });
+ },
+ metal: (out, t) => {
+  tone(out, t, { from: vary(460, 0.06), to: 410, type: "triangle", peak: 0.06, decay: 0.13 });
+  hiss(out, t, { filter: "bandpass", from: vary(3200, 0.1), q: 2, peak: 0.05, decay: 0.04 });
+ },
 };
 
 const SOUNDS = {

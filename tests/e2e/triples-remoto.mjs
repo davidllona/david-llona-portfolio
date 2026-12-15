@@ -6,7 +6,7 @@ const db = (window.__fakeFirestore ??= { docs: [], fail: false, slow: 0, calls: 
 const pause = () => new Promise((resolve) => setTimeout(resolve, db.slow));
 export function connect(config) {
  db.calls.push({ type: "connect", projectId: config.projectId, apiKey: Boolean(config.apiKey), appId: Boolean(config.appId) });
- return {
+ return (collection) => ({
   top: async (count) => {
    db.calls.push({ type: "top", count });
    await pause();
@@ -14,12 +14,12 @@ export function connect(config) {
    return [...db.docs].sort((a, b) => b.score - a.score).slice(0, count).map(({ name, score }) => ({ name, score }));
   },
   add: async (name, score) => {
-   db.calls.push({ type: "add", fields: { name, score } });
+   db.calls.push({ type: "add", collection, fields: { name, score } });
    await pause();
    if (db.fail) throw new Error("sin red (simulado)");
    db.docs.push({ name, score, createdAt: "serverTimestamp" });
   },
- };
+ });
 }`;
 const SEED = [25, 22, 20, 18, 15, 12, 10, 9, 8, 5, 4, 2].map((score, i) => ({ name: `Jugador ${i + 1}`, score }));
 

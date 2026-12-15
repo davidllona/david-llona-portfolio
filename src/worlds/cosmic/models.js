@@ -323,3 +323,45 @@ export function createBooth({ width, depth }) {
  const lit = [piece(box(width + 0.52, 0.06, 0.06), { color: "#ff4fb0", position: [0, H + 0.06, (depth + 0.5) / 2] }), piece(box(width - 0.7, 0.04, 0.04), { color: "#ffd27a", position: [0, 2.06, depth / 2 + 0.09] })];
  return withLit(walls, lit);
 }
+
+export const DOOR_HEIGHT = 2.6;
+// La cúpula de los recreativos: cristal casi invisible con nervios, un anillo de neón en la base y la puerta encendida
+export function createArcadeDome({ r, door, back }) {
+ const top = Math.acos(DOOR_HEIGHT / r), quarter = Math.PI / 2;
+ const doorGap = (2 * door) / r, backGap = (2 * back) / r;
+ const glass = merge([
+  piece(new THREE.SphereGeometry(r, 40, 8, 0, Math.PI * 2, 0, top), { color: "#ffffff" }),
+  piece(new THREE.SphereGeometry(r, 16, 4, quarter + doorGap / 2, Math.PI - (doorGap + backGap) / 2, top, quarter - top), { color: "#ffffff" }),
+  piece(new THREE.SphereGeometry(r, 16, 4, quarter + Math.PI + backGap / 2, Math.PI - (doorGap + backGap) / 2, top, quarter - top), { color: "#ffffff" }),
+ ]);
+ const ribs = Array.from({ length: 8 }, (_, i) => {
+  const a = Math.PI / 8 + (i * Math.PI) / 4;
+  const arc = Array.from({ length: 7 }, (_, k) => {
+   const t = (k / 6) * quarter;
+   return [Math.sin(a) * Math.cos(t) * r, Math.sin(t) * r, Math.cos(a) * Math.cos(t) * r];
+  });
+  return piece(tube(arc, () => 0.07, { sides: 5, segments: 12 }), { bottom: "#2a1a48", top: "#4a2f7a" });
+ });
+ const arch = [-1, 1].map((side) => piece(box(0.22, DOOR_HEIGHT, 0.3), { color: "#2a1a48", position: [side * (door + 0.1), 0, r] }));
+ const lit = [
+  piece(new THREE.TorusGeometry(r + 0.05, 0.09, 6, 64, Math.PI * 2 - doorGap * 1.1).rotateX(Math.PI / 2).rotateY(-(quarter + doorGap * 0.55)), { color: "#ff4fc8", position: [0, 0.25, 0] }),
+  piece(new THREE.TorusGeometry(Math.sqrt(r * r - 3.4 * 3.4), 0.06, 6, 64).rotateX(Math.PI / 2), { color: "#ff4fc8", position: [0, 3.4, 0] }),
+  piece(box(door * 2 + 0.44, 0.16, 0.34), { color: "#ffe27a", position: [0, DOOR_HEIGHT, r] }),
+  ...[-1, 1].map((side) => piece(box(0.06, DOOR_HEIGHT, 0.06), { color: "#3ff2dc", position: [side * (door - 0.02), 0, r + 0.16] })),
+ ];
+ return { glass, frame: withLit([...ribs, ...arch], lit) };
+}
+
+// Las marquesinas y pantallas de las cuatro máquinas van en una sola geometría que lee celdas de un mismo lienzo
+export function createArcadeSigns(cabinets, cells) {
+ const planes = cabinets.flatMap((cabinet, i) =>
+  cells.map((cell) => {
+   const plane = new THREE.PlaneGeometry(cell.width * cabinet.size, cell.height * cabinet.size);
+   const uv = plane.attributes.uv;
+   for (let k = 0; k < uv.count; k++) uv.setXY(k, (cell.column + uv.getX(k)) / 2, 1 - (i + 1 - uv.getY(k)) / cabinets.length);
+   plane.rotateX(cell.tilt ?? 0).translate(0, cell.y * cabinet.size, cell.z * cabinet.size).rotateY(cabinet.turn).translate(cabinet.x, cabinet.base, cabinet.z);
+   return plane;
+  }),
+ );
+ return mergeGeometries(planes);
+}

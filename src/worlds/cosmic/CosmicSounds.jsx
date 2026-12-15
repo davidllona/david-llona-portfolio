@@ -1,37 +1,48 @@
 import { useEffect } from "react";
-import { isReady, loadExtra, playSample, startExtraLoop, stopExtraLoop } from "../../audio/engine";
+import { isReady, loadExtra, playSample, setExtraVolume, startExtraLoop, stopExtraLoop } from "../../audio/engine";
 import { events, player } from "../../experience/state";
 import { lab } from "../../game/labQuest";
-import { CORE, MACHINES } from "./layout";
+import { BOOTH, CORE, DOME, MACHINES } from "./layout";
 import soundData from "./soundData.json";
 
 const asked = import.meta.env.DEV ? Number(new URLSearchParams(window.location.search).get("musica")) : 0;
 const TRACK = [1, 2].includes(asked) ? asked : 1;
 const MUSIC = `musica-${TRACK}`;
-const MUSIC_VOLUME = 0.26;
+const MUSIC_VOLUME = 0.14;
 const AMBIENCE_VOLUME = 0.07;
 const HUM_VOLUME = 0.1;
 const BEAM_AT = 900;
+// El proyector se oye alrededor del autocine y se apaga con la distancia; los recreativos, solo dentro de la cúpula
+const PROJECTOR = { volume: 0.2, reach: 16 };
+const ARCADE = { volume: 0.2, edge: 1.2 };
+const LOOPS = [MUSIC, "ambiente", "zumbido", "proyector", "recreativos"];
+const fade = (distance, reach) => Math.max(0, 1 - distance / reach) ** 2;
 
 export function CosmicSounds() {
  useEffect(() => {
-  let live = true, started = false, humming = false;
+  let live = true, started = false, humming = false, loaded = false;
   const pending = [];
   const later = (ms, work) => pending.push(window.setTimeout(work, ms));
-  const files = Object.fromEntries([MUSIC, "ambiente", "zumbido", "encendido", "rayo", "salto", "antena"].map((name) => [name, soundData[name]]));
+  const files = Object.fromEntries([...LOOPS, "encendido", "rayo", "salto", "antena", "ganar", "perder", "aplausos"].map((name) => [name, soundData[name]]));
   const begin = () => {
    started = true;
    loadExtra(files).then(() => {
     if (!live) return;
     startExtraLoop(MUSIC, MUSIC_VOLUME, 4.5);
     startExtraLoop("ambiente", AMBIENCE_VOLUME, 3);
+    startExtraLoop("proyector", 0, 1);
+    startExtraLoop("recreativos", 0, 1);
+    loaded = true;
    });
   };
   const onVoyage = (event) => {
    if (event.detail?.phase !== "leaving") return;
-   for (const name of [MUSIC, "ambiente", "zumbido"]) stopExtraLoop(name, 2);
+   for (const name of LOOPS) stopExtraLoop(name, 2);
    humming = false;
+   loaded = false;
   };
+  const onBones = (event) => event.detail?.type === "end" && playSample(event.detail.record ? "ganar" : "perder", { gain: 0.5 });
+  const onApplause = () => playSample("aplausos", { gain: 0.45 });
   const onLab = (event) => {
    const { type, id } = event.detail ?? {};
    if (type === "starting") {
@@ -46,6 +57,8 @@ export function CosmicSounds() {
   events.addEventListener("voyage", onVoyage);
   events.addEventListener("lab", onLab);
   events.addEventListener("sound", onSound);
+  events.addEventListener("huesos", onBones);
+  events.addEventListener("aplausos", onApplause);
   const timer = window.setInterval(() => {
    if (!isReady()) return;
    if (!started) begin();
@@ -55,6 +68,10 @@ export function CosmicSounds() {
     stopExtraLoop("zumbido", 1.5);
     humming = false;
    }
+   if (!loaded) return;
+   const { x, z } = player.position, away = player.hidden ? 1 : 0;
+   setExtraVolume("proyector", PROJECTOR.volume * fade(Math.hypot(x - BOOTH.x, z - BOOTH.z), PROJECTOR.reach) * (1 - away), 0.4);
+   setExtraVolume("recreativos", Math.hypot(x - DOME.x, z - DOME.z) < DOME.r - ARCADE.edge && !away ? ARCADE.volume : 0, 0.6);
   }, 300);
   if (import.meta.env.DEV) window.__world.cosmicSounds = { track: TRACK };
   return () => {
@@ -64,7 +81,9 @@ export function CosmicSounds() {
    events.removeEventListener("voyage", onVoyage);
    events.removeEventListener("lab", onLab);
    events.removeEventListener("sound", onSound);
-   for (const name of [MUSIC, "ambiente", "zumbido"]) stopExtraLoop(name, 1);
+   events.removeEventListener("huesos", onBones);
+   events.removeEventListener("aplausos", onApplause);
+   for (const name of LOOPS) stopExtraLoop(name, 1);
   };
  }, []);
  return null;

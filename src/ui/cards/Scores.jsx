@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { emit } from "../../experience/state";
-import { checkName, lastName, loadTop, myBest, saveScore } from "../../game/scores";
+import { checkName, triplesBoard } from "../../game/scores";
 
 const points = (score) => (score === 1 ? "1 punto" : `${score} puntos`);
 const sent = new Map();
 
-export function ScoreForm({ score, game }) {
+export function ScoreForm({ score, game, board = triplesBoard }) {
+ const { lastName, myBest, saveScore } = board;
  const [name, setName] = useState(lastName);
- const [state, setState] = useState(() => sent.get(game) ?? { phase: "idle", message: "", error: false });
+ const [state, setState] = useState(() => sent.get(`${board.id}:${game}`) ?? { phase: "idle", message: "", error: false });
  const best = myBest();
 
  const submit = async (event) => {
@@ -34,9 +35,9 @@ export function ScoreForm({ score, game }) {
       ? "No se ha podido conectar con el tablón compartido: se ha guardado solo en este dispositivo."
       : "Guardada. Solo en este dispositivo.";
   const done = { phase: "saved", message, error: false, mode: result.mode };
-  sent.set(game, done);
+  sent.set(`${board.id}:${game}`, done);
   setState(done);
-  emit("triples", { type: "saved", mode: result.mode });
+  emit(board.id, { type: "saved", mode: result.mode, place });
  };
 
  return (
@@ -75,18 +76,19 @@ export function ScoreForm({ score, game }) {
  );
 }
 
-export function TopTen() {
+export function TopTen({ board = triplesBoard, idle = "Aún no has jugado: el cartel de al lado empieza el concurso." }) {
+ const { loadTop, myBest } = board;
  const [top, setTop] = useState(null);
  useEffect(() => {
   let live = true;
   loadTop().then((result) => {
    if (live) setTop(result);
-   emit("triples", { type: "top", mode: result.mode });
+   emit(board.id, { type: "top", mode: result.mode });
   });
   return () => {
    live = false;
   };
- }, []);
+ }, [loadTop, board.id]);
  const best = myBest();
  if (!top) return <p className="modal__text score-top__wait" role="status">Cargando el tablón…</p>;
  return (
@@ -115,7 +117,7 @@ export function TopTen() {
       <b>Tu mejor resultado:</b> {points(best.score)}
      </>
     ) : (
-     "Aún no has jugado: el cartel de al lado empieza el concurso."
+     idle
     )}
    </p>
   </div>
