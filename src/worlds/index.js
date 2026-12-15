@@ -16,7 +16,7 @@ export const SCENES = {
 export const WORLD_NAMES = {
  living: { name: "The Living World", motto: "Lo que hago" },
  twisted: { name: "The Twisted Moon", motto: "Quién soy" },
- cosmic: { name: "The Cosmic Lab", motto: "Lo que experimento" },
+ cosmic: { name: "The Cosmic Lab", motto: "Lo que me apasiona" },
 };
 
 const requested = import.meta.env.DEV ? new URLSearchParams(window.location.search).get("world") : null;

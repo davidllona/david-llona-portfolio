@@ -113,9 +113,13 @@ export function createConsole() {
   piece(new THREE.SphereGeometry(0.022, 5, 4), { color: "#e0568f", position: [0.48, 0.065, 0.7] }),
   piece(new THREE.SphereGeometry(0.022, 5, 4), { color: "#3fe0ff", position: [0.36, 0.065, 0.74] }),
   piece(tube([[0.7, 0.04, 0.34], [0.6, 0.02, 0.5], [0.5, 0.03, 0.66]], () => 0.012, { sides: 4, segments: 6 }), { color: INK }),
+  piece(tube([[-0.4, 0.5, -0.3], [-0.62, 0.04, -0.2], [-0.9, 0.02, 0.15], [-1.05, 0.03, 0.5]], () => 0.018, { sides: 4, segments: 8 }), { color: INK }),
+  piece(box(0.12, 0.07, 0.09), { color: "#d9d4c4", position: [-1.08, 0.04, 0.56], rotation: [0, 0.4, 0] }),
+  piece(box(0.012, 0.012, 0.06), { color: IRON, position: [-1.1, 0.05, 0.63], rotation: [0, 0.4, 0] }),
+  piece(box(0.012, 0.012, 0.06), { color: IRON, position: [-1.06, 0.05, 0.64], rotation: [0, 0.4, 0] }),
+  piece(new THREE.PlaneGeometry(0.62, 0.44), { color: "#14141f", position: [-0.04, 0.84, 0.245], rotation: [0, 0.06, 0] }),
  ]);
- const screen = piece(new THREE.PlaneGeometry(0.62, 0.44), { position: [-0.04, 0.84, 0.245], rotation: [0, 0.06, 0] });
- return { solid, screen, glow: [-0.04, 0.84, 0.5] };
+ return { solid };
 }
 
 export function createDogBed() {

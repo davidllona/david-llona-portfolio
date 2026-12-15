@@ -57,7 +57,7 @@ export const GUIDE = {
   "casa-tronco": "La casa del tronco. Aquí empieza su historia.",
   torre: "La torre del reloj. Mira qué luna.",
   "luna-alquimista": "La casa del alquimista. Acércate a la puerta.",
-  "luna-casa-arbol": "La casa del árbol. Aquí juega.",
+  "luna-casa-arbol": "La casa del árbol. Su consola se ha quedado sin juegos.",
   "luna-casita": "La casita de cuento. Esta es la mía.",
   "luna-invernadero": "El invernadero. Mira lo que hay entre las plantas.",
   "luna-observatorio": "El observatorio. Asómate al telescopio.",

@@ -31,7 +31,7 @@ const modal = () =>
    eyebrow: card.querySelector(".modal__eyebrow")?.textContent ?? null,
    subtitle: card.querySelector(".colgante__subtitle")?.textContent ?? null,
    gear: card.querySelector(".colgante__gear text")?.textContent ?? null,
-   next: card.querySelector(".modal__guide")?.textContent.trim() ?? null,
+   next: card.querySelector(".modal__guide, .modal__voyage")?.textContent.trim() ?? null,
    object: [...card.classList].find((name) => name.startsWith("card--"))?.slice(6),
    photos: card.querySelectorAll(".colgante__polaroid").length,
    steps: card.querySelectorAll(".proceso__step").length,
@@ -61,7 +61,7 @@ const props = await t.evaluate(() => {
  window.__world.scene.traverse((node) => node.name && (names[node.name] = (names[node.name] ?? 0) + 1));
  return { names, stops: window.__world.stops };
 });
-const expected = ["tablón de notas", "notas del tablón", "mesa de bocetos", "estantería", "consola", "pantalla encendida", "cama de Woody", "hueco de Woody", "retrato de Woody", "mapa con chinchetas", "maleta", "farolillo de papel"];
+const expected = ["tablón de notas", "notas del tablón", "mesa de bocetos", "estantería", "consola desenchufada", "cama de Woody", "hueco de Woody", "retrato de Woody", "mapa con chinchetas", "maleta", "farolillo de papel"];
 check(expected.every((name) => props.names[name] === 1), `cada parada tiene su detalle: ${expected.filter((name) => props.names[name] === 1).join(", ")}`);
 check(props.stops.notes === 0 && props.stops.lantern < 0.01 && props.stops.scope < 0.01, "al llegar las notas están revueltas, el farolillo de papel apagado y el telescopio sin usar");
 check(props.names["foto de Woody"] === 1, "el marco de la casita lleva la foto de Woody");
@@ -82,7 +82,7 @@ for (const id of STOP_ORDER) {
  const card = await modal();
  const sameText = card && card.text.length === text.paragraphs.length && card.text.every((line, i) => line === text.paragraphs[i]);
  check(hint === text.hint && card?.title === text.title && sameText, `${text.place}: la E («${hint}») abre «${card?.title}» con su texto tal cual (${card?.text.length} párrafos)`);
- check(card?.object === "colgante" && card.photos === (text.steps ? 0 : TALE_CARDS[id].photos.length) && card.steps === (text.steps?.length ?? 0) && card.gear === `${STOP_ORDER.indexOf(id) + 1}/4` && card.next === CLOCK.next && card.subtitle === (TALE_CARDS[id].subtitle ?? text.place), `   es un cartel colgante con ${text.steps ? `su esquema en 3D (${card?.steps} pasos)` : `sus ${card?.photos} polaroids`}, su engranaje («${card?.gear}») y el botón «${card?.next}»`);
+ check(card?.object === "colgante" && card.photos === (text.steps ? 0 : TALE_CARDS[id].photos.length) && card.steps === (text.steps?.length ?? 0) && card.gear === `${STOP_ORDER.indexOf(id) + 1}/4` && card.next === (text.go ?? CLOCK.next) && card.subtitle === (TALE_CARDS[id].subtitle ?? text.place), `   es un cartel colgante con ${text.steps ? `su esquema en 3D (${card?.steps} pasos)` : `sus ${card?.photos} polaroids`}, su engranaje («${card?.gear}») y el botón «${card?.next}»`);
  const before = await t.evaluate(() => window.__world.quest.count());
  await close();
  have += 1;

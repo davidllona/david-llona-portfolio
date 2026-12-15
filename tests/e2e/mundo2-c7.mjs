@@ -1,5 +1,5 @@
 import { open, check, wait } from "./common.mjs";
-import { STOP_PROPS, TELESCOPE } from "../../src/worlds/twisted/layout.js";
+import { QUEST_STOPS, STOP_PROPS, TELESCOPE } from "../../src/worlds/twisted/layout.js";
 import { STOPS, TIMELINE } from "../../src/content/twisted.js";
 
 const VIEWS = {
@@ -67,12 +67,12 @@ check((await spills()).length === 0, `la carta de la torre no se desborda (${(aw
 await shot("torre");
 await closeCard();
 
-await openCard("casa-arbol");
-await t.page.waitForSelector(".colgante--trio", { timeout: 6000 }).catch(() => {});
-await wait(2200);
-const games = await t.evaluate(() => [...document.querySelectorAll(".colgante--trio .colgante__polaroid img")].map((img) => ({ src: img.getAttribute("src"), ok: img.complete && img.naturalWidth > 0 })));
-check(games.length === 3 && games.every((one) => one.ok && one.src.startsWith("/images/juegos/")), `la casa del árbol cuelga tres polaroids de juegos: ${games.map((one) => one.src.split("/").pop()).join(", ")}`);
-check((await spills()).length === 0, `y no se salen del cartel (${(await spills()).join(", ") || "nada se sale"})`);
+await t.put(QUEST_STOPS["casa-arbol"].x, QUEST_STOPS["casa-arbol"].z, { settle: 1200 });
+await use();
+await wait(1800);
+const unplugged = await t.evaluate(() => ({ title: document.querySelector(".modal h2, .modal__title")?.textContent ?? "", photos: document.querySelectorAll(".colgante__polaroid img").length, voyage: document.querySelector(".modal__voyage")?.textContent ?? "" }));
+check(/desenchufada/i.test(unplugged.title) && unplugged.photos === 0 && /Cosmic Lab/.test(unplugged.voyage), `en la casa del árbol queda la consola desenchufada, sin fotos de juegos y con viaje a The Cosmic Lab: «${unplugged.title}» · «${unplugged.voyage.trim()}»`);
+check(/otro planeta/.test((await t.speech()) ?? ""), `Woody dice que los juegos se han ido a otro planeta: «${await t.speech()}»`);
 await shot("casa-arbol");
 await closeCard();
 

@@ -10,7 +10,7 @@ import { createAlienWorld } from "../orbit/worldModels";
 import { Glows } from "./Details";
 import { GLASSHOUSE } from "./glasshouse";
 import { GREENHOUSE, LEVELS, PORCH, PORCH_DECK, QUEST_STOPS, STOP_PROPS, height } from "./layout";
-import { glass, pool, solid } from "./materials";
+import { pool, solid } from "./materials";
 import { PAPER_LANTERN, PHOTO, createBoard, createConsole, createDogBed, createHollow, createExplorerPorch, createMapTable, createNote, createPaperLantern, createPortraitStand, createShelf, createSketchTable, createSuitcase, noteLayout, scopeStars } from "./stops";
 
 const PHOTO_URL = "/images/woody/woody-ahora.webp";
@@ -38,7 +38,7 @@ export function Stops() {
   const rim = normalView.z.abs().oneMinus().pow(3);
   planet.colorNode = attribute("color", "vec3").mul(normalView.dot(vec3(-0.5, 0.55, 0.67).normalize()).max(0).mul(0.85).add(0.32)).add(vec3(0.45, 0.6, 1.1).mul(rim).mul(0.7));
   for (const one of [backdrop, star, planet]) one.userData.flat = true;
-  return { solid: solid(), flat: lambert({ side: THREE.DoubleSide }), notes: new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), screen: glass("#58d8ff"), spill: pool("#48c8ff", 0.4), warm: pool("#ff9a3c", 0.5), paper, backdrop, star, planet };
+  return { solid: solid(), flat: lambert({ side: THREE.DoubleSide }), notes: new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), warm: pool("#ff9a3c", 0.5), paper, backdrop, star, planet };
  }, [live]);
  const photo = useMemo(() => {
   const texture = new THREE.TextureLoader().load(PHOTO_URL);
@@ -65,12 +65,10 @@ export function Stops() {
 
  const lanternHead = useMemo(() => inWorld(STOP_PROPS.paperLantern, PAPER_LANTERN), []);
  const lanternLight = useRef(null);
- const screenAt = useMemo(() => inWorld(STOP_PROPS.console, models.console.glow), [models]);
  useEffect(() => {
   document.body.appendChild(overlay);
   const lantern = addWarmSource({ x: lanternHead[0], y: lanternHead[1], z: lanternHead[2], power: 0, reach: 6.5, flicker: 0.05, color: "#ffa552" });
   lanternLight.current = lantern.source;
-  const screen = addWarmSource({ x: screenAt[0], y: screenAt[1], z: screenAt[2], power: 0.55, reach: 4.5, flicker: 0.1, color: "#58c8ff" });
   const onUse = (event) => {
    const id = event.detail?.id;
    if (id === "alquimista") notes.target = 1;
@@ -98,14 +96,13 @@ export function Stops() {
    events.removeEventListener("stop-use", onUse);
    events.removeEventListener("quest", onQuest);
    lantern();
-   screen();
    overlay.remove();
   };
- }, [overlay, notes, lanternHead, screenAt]);
+ }, [overlay, notes, lanternHead]);
  useEffect(
   () => () => {
    const { lantern, console: consoleModel, ...rest } = models;
-   [...Object.values(rest), lantern.post, lantern.shade, consoleModel.solid, consoleModel.screen].forEach((one) => one.dispose());
+   [...Object.values(rest), lantern.post, lantern.shade, consoleModel.solid].forEach((one) => one.dispose());
    Object.values(material).forEach((one) => one.dispose());
    photo.texture.dispose();
    photo.material.dispose();
@@ -162,11 +159,7 @@ export function Stops() {
    </group>
    <mesh name="mesa de bocetos" userData={{ rests: 0 }} geometry={models.table} material={material.solid} {...placed(P.table)} castShadow receiveShadow />
    <mesh name="estantería" userData={{ rests: 0 }} geometry={models.shelf} material={material.flat} {...placed(P.shelf)} castShadow receiveShadow />
-   <group name="consola" userData={{ rests: 0 }} {...placed(P.console)}>
-    <mesh geometry={models.console.solid} material={material.solid} castShadow receiveShadow />
-    <mesh name="pantalla encendida" geometry={models.console.screen} material={material.screen.material} />
-   </group>
-   <mesh geometry={models.floor} material={material.spill.material} position={[screenAt[0], height(screenAt[0], screenAt[2]) + 0.07, screenAt[2] + 0.5]} scale={3} renderOrder={2} />
+   <mesh name="consola desenchufada" userData={{ rests: 0 }} geometry={models.console.solid} material={material.solid} {...placed(P.console)} castShadow receiveShadow />
    <mesh name="cama de Woody" userData={{ rests: 0 }} geometry={models.bed} material={material.solid} {...placed(P.bed)} castShadow receiveShadow />
    <mesh name="hueco de Woody" geometry={models.hollow} material={material.flat} position={seat(P.hollow, 0.01)} receiveShadow />
    <group name="retrato de Woody" userData={{ rests: 0 }} {...placed(P.portrait)}>

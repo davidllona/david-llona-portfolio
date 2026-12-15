@@ -125,7 +125,11 @@ export function Quest() {
   },
   [],
  );
- const open = (id) => present(id, QUEST_STOPS[id], cardOf(id, STOPS[id], QUEST_STOPS[id], { gear: `${GEARS.indexOf(id) + 1}/${quest.total}`, guide: nextFrom(id), guideLabel: CLOCK.next }));
+ const open = (id) => {
+  const text = STOPS[id];
+  if (text.woody) say(text.woody);
+  return present(id, QUEST_STOPS[id], cardOf(id, text, QUEST_STOPS[id], { gear: `${GEARS.indexOf(id) + 1}/${quest.total}`, guide: nextFrom(id), guideLabel: CLOCK.next, ...(text.goTo && { voyage: text.goTo, action: text.go }) }));
+ };
 
  const timeline = () => {
   pending.current = "torre";

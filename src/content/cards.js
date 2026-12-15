@@ -24,12 +24,8 @@ export const TALE_CARDS = {
  "casa-arbol": {
   drawing: "pad",
   subtitle: null,
-  photos: [
-   { src: "/images/juegos/assassins-creed.webp", alt: "Ezio, de Assassin's Creed, en lo alto de un campanario sobre Florencia al amanecer" },
-   { src: "/images/juegos/red-dead.webp", alt: "Un jinete a caballo ante un valle dorado al atardecer, como en Red Dead Redemption" },
-   { src: "/images/juegos/resident-evil.webp", alt: "Leon, Jill y Chris, de Resident Evil, en una instalación de Umbrella" },
-  ],
-  captions: ["Assassin's Creed", "Red Dead Redemption", "Resident Evil"],
+  photos: [null, null],
+  captions: [null, null],
  },
  casita: {
   drawing: "dog",

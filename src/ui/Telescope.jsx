@@ -19,7 +19,7 @@ const BIG_DIPPER = [
 const TARGETS = [
  { id: "luna", x: 52, y: 42, r: 15, label: "La luna", text: "La luna, con sus cráteres. En The Twisted Moon se ve mucho más cerca." },
  { id: "twisted", x: 132, y: 30, r: 11, label: "The Twisted Moon", text: "The Twisted Moon: una luna torcida donde siempre es de noche. El cohete te lleva." },
- { id: "cosmic", x: 272, y: 40, r: 12, label: "The Cosmic Lab", text: "The Cosmic Lab: el laboratorio flotante de los experimentos. También se llega en cohete." },
+ { id: "cosmic", x: 272, y: 40, r: 12, label: "The Cosmic Lab", text: "The Cosmic Lab: lo que le apasiona a David, del cine a sus apps. También se llega en cohete." },
 ];
 const GOAL = [...TARGETS.map((one) => one.id), "osa"];
 const STARS = Array.from({ length: 150 }, (_, i) => ({ x: (i * 53.3) % SKY_WIDTH, y: (i * 61.7) % VIEW, size: 0.25 + ((i * 7) % 5) * 0.14 }));
