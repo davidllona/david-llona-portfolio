@@ -8,6 +8,8 @@ import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SOURCE = os.path.join(ROOT, "assets-externos", "mundo3")
+SOUNDS = os.path.join(ROOT, "assets-externos", "sonidos")
+TRACKS = os.path.join(ROOT, "assets-externos", "musica")
 OUT = os.path.join(ROOT, "public", "sounds", "cosmic")
 DATA = os.path.join(ROOT, "src", "worlds", "cosmic", "soundData.json")
 RATE = 44100
@@ -15,8 +17,8 @@ LEAD = 0.25
 args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 
 
-def find(pattern):
-    found = sorted(glob.glob(os.path.join(SOURCE, pattern), recursive=True))
+def find(pattern, root=SOURCE):
+    found = sorted(glob.glob(os.path.join(root, pattern), recursive=True))
     if not found:
         raise SystemExit(f"Falta el original: {pattern}")
     return found[0]
@@ -115,8 +117,8 @@ def emit(name, data, bitrate, file=None, **info):
     print(f"{name:16s} {size / 1000:7.1f} kB  {len(data) / RATE:6.2f} s")
 
 
-def music(name, title, pattern, rms=0.085, bitrate=96, blend=3.0, most=None):
-    data = read(find(pattern))
+def music(name, title, pattern, rms=0.085, bitrate=96, blend=3.0, most=None, root=SOURCE):
+    data = read(find(pattern, root))
     if data.shape[1] == 1:
         data = np.concatenate([data, data], axis=1)
     if most:
@@ -126,9 +128,13 @@ def music(name, title, pattern, rms=0.085, bitrate=96, blend=3.0, most=None):
     emit(name, to_rms(data, rms), bitrate, file=f"musica/{title}.mp3", loop=[LEAD, round(LEAD + period, 4)])
 
 
-music("musica-1", "energia-solar", "pixels-of-solar-energy/*main-full.wav")
-music("musica-2", "espacio-tranquilo", "chill-ambient-space/*.wav")
-music("musica-3", "ambiente-espacial", "space-ambient/*.wav")
+# Las tres primeras ya no suenan en el mundo 3, pero siguen en la gramola de la casa del árbol
+music("energia-solar", "energia-solar", "pixels-of-solar-energy/*main-full.wav")
+music("espacio-tranquilo", "espacio-tranquilo", "chill-ambient-space/*.wav")
+music("ambiente-espacial", "ambiente-espacial", "space-ambient/*.wav")
+# Recortadas a 140 s para quedarse en el peso de las demás pistas
+music("musica-1", "conduccion-nocturna", "night-drive-synthwave/*main-full.wav", most=140, root=TRACKS)
+music("musica-2", "noche-galactica", "galactic-night-drive/*.wav", most=140, root=TRACKS)
 
 
 def trimmed(pattern, most, lead=0.006, floor=0.03):
@@ -147,6 +153,14 @@ span = min(20.0, len(data) / RATE - 2.6)
 emit("ambiente", to_rms(seamless(data, span, 2), 0.07), 64, loop=[LEAD, LEAD + round(span, 4)])
 emit("salto", fade(to_peak(trimmed("cartoon-jump-boing/**/*.wav", 0.9), 0.75), 0.003, 0.2), 64)
 emit("antena", fade(to_peak(trimmed("telemetry-radio-transmission-type-beeps/*.wav", 3.2), 0.7), 0.004, 0.6), 64)
+data = mono(read(find("film-projector-running/**/*Projector 2.wav", SOUNDS)))
+emit("proyector", to_rms(seamless(data[int(2 * RATE) :], 10.0, 1.5), 0.09), 64, loop=[LEAD, LEAD + 10.0])
+data = mono(read(find("arcade-ambience/**/*Ambience.wav", SOUNDS)))
+emit("recreativos", to_rms(seamless(data[int(3 * RATE) :], 18.0, 2), 0.08), 64, loop=[LEAD, LEAD + 18.0])
+emit("ganar", fade(to_peak(read(find("arcade-win/*.wav", SOUNDS)), 0.8), 0.004, 0.2), 96)
+emit("perder", fade(to_peak(read(find("arcade-lose/*.wav", SOUNDS)), 0.8), 0.004, 0.3), 96)
+data = read(find("crowd-cheering-and-applauding/*.wav", SOUNDS))
+emit("aplausos", fade(to_peak(data[int(1 * RATE) : int(8 * RATE)], 0.75), 0.3, 2.0), 80)
 
 with open(DATA, "w") as file:
     json.dump(manifest, file, indent=1)

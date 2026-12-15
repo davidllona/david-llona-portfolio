@@ -14,6 +14,12 @@ MODELS = {
     "antena": ("cartoon-satellite-dish-with-waves/[8] Satellite Dish Icon.obj", 5600),
     "cristal": ("purple-crystal-cluster-resource/Diamond.obj", 900),
     "coral": ("coral-reef/Coral Reef.glb", 1900),
+    "recreativa": ("../modelos/colorful-retro-arcade-cabinet/17 Arcade.gltf", 2400),
+    "palomitas": ("../modelos/cartoon-popcorn-bucket/18. Popcorn .gltf", 1600),
+    "proyector": ("../modelos/vintage-film-projector-camera/15. Movie Camera.glb", 1800),
+    "caseta": ("../modelos/doghouse-with-bone-sign/17.Kennel.glb", 2200),
+    "yunque": ("../modelos/blacksmith-anvil-with-forging-hammer/Anvil.glb", 1600),
+    "foco": ("../modelos/stage-spotlight-with-barn-doors/14.Spotlights.glb", 1600),
 }
 TEXTURES = {}
 DROP = {"capsula": ("alien", "glass"), "antena": ("sphere_sphere.004",), "coral": ("cylinder",)}

@@ -156,6 +156,25 @@ Descargados de Envato con la cuenta de David (20-11-2026); ningún ZIP trae arch
 
 Letras de las cartas (Google Fonts, licencia SIL Open Font): Titan One, Nunito, Mystery Quest, Caveat, Fredoka y JetBrains Mono. Se piden a fonts.googleapis.com al entrar en el juego (no con la portada).
 
+### Mundo 3 · «Lo que me apasiona» (bloque G)
+
+Descargados de Envato con la cuenta de David; ningún ZIP trae archivo de licencia. Originales en `assets-externos/modelos/`, `sonidos/` y `musica/` (fuera de git). De los modelos solo se usa la forma, reducida y con colores por vértice. El estado de cada uno, en `docs/RECURSOS.md`.
+
+| Original | Autor | Para qué |
+|---|---|---|
+| «Colorful retro arcade cabinet» | slabdsgn | Las máquinas de los recreativos |
+| «Cartoon popcorn bucket» | slabdsgn | El cubo de palomitas del autocine |
+| «Vintage film projector camera» | slabdsgn | El proyector del autocine |
+| «Doghouse with bone sign» | Krafted | La máquina de Chuchómetro |
+| «Blacksmith Anvil with Forging Hammer» | spacepixelcreative | La máquina de Epidos |
+| «Stage spotlight with barn doors» | Krafted | Los focos de la noche de estreno |
+| «Film Projector Running» | autor: no figura en el ZIP | El proyector en marcha |
+| «Arcade Ambience» | autor: no figura en el ZIP | Ambiente de los recreativos |
+| «Arcade Win» y «Arcade Lose» | autor: no figura en el ZIP | Ganar y perder en los minijuegos |
+| «Crowd Cheering and Applauding» | autor: no figura en el ZIP | Aplausos de la alfombra roja |
+| «Night Drive Synthwave» | autor: no figura en el ZIP | Música del mundo 3 (opción 1, por defecto) |
+| «Galactic Night Drive» (el archivo: «Space People») | autor: no figura en el ZIP | Música del mundo 3 (opción 2) |
+
 ### Navidad · The Living World (bloque N)
 
 Descargados de Envato con la cuenta de David; ningún ZIP trae archivo de licencia. Originales en `assets-externos/navidad/` (fuera de git). Solo se usa la forma de los modelos, reducida y pintada con colores por vértice. El estado de cada uno, en `docs/RECURSOS.md`.

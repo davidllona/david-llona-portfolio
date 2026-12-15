@@ -38,9 +38,11 @@ Cada pista está una sola vez y la usan desde ahí el mundo que toque y la gramo
 | `vals-de-cuento.mp3` | «Mysterious Fairy Tale Waltz» (ereymusic) | The Twisted Moon, `?musica=1` (por defecto) |
 | `caja-misteriosa.mp3` | «Curious Mystery Box» (SCOREWIZARDS) | The Twisted Moon, `?musica=2` |
 | `caja-de-musica.mp3` | «Quirky Music Box» (AudioAgent) | The Twisted Moon, `?musica=3`, y el tocadiscos del taller |
-| `energia-solar.mp3` | «Solar Energy Pixels» (PremiumBeat) | The Cosmic Lab, `?musica=1` |
-| `espacio-tranquilo.mp3` | «Chill Ambient Space» (trickytwoaudio) | The Cosmic Lab, `?musica=2` |
-| `ambiente-espacial.mp3` | «Space Ambient» (alexshulgin) | The Cosmic Lab, `?musica=3` (por defecto) |
+| `energia-solar.mp3` | «Solar Energy Pixels» (PremiumBeat) | Gramola de la casa del árbol (fue la `?musica=1` del mundo 3 hasta el bloque G) |
+| `espacio-tranquilo.mp3` | «Chill Ambient Space» (trickytwoaudio) | Gramola (fue la `?musica=2` del mundo 3) |
+| `ambiente-espacial.mp3` | «Space Ambient» (alexshulgin) | Gramola (fue la del mundo 3 por defecto) |
+| `conduccion-nocturna.mp3` | «Night Drive Synthwave» | The Cosmic Lab, `?musica=1` (por defecto) |
+| `noche-galactica.mp3` | «Galactic Night Drive» | The Cosmic Lab, `?musica=2` |
 
 ## Modelos
 
@@ -137,6 +139,28 @@ Originales en `assets-externos/mundo3/` (fuera de git; movidos de Descargas el 2
 | «Telemetry Radio Transmission Type Beeps» | `…OCP-1447-032.wav` (65 s) | — | `antena.mp3` (los primeros 3,2 s; 26 kB) | Al usar la antena | **en uso** |
 
 Peso: modelos, 446 kB (siete GLB); sonido, 4.865 kB con las tres músicas (de ellas solo se descarga la elegida: con la 3, la de por defecto, unos 1,53 MB).
+
+## Mundo 3 · «Lo que me apasiona» (bloque G)
+
+Originales en `assets-externos/modelos/`, `assets-externos/sonidos/` y `assets-externos/musica/` (fuera de git; copiados de Descargas el 15-12-2026, cada ZIP con su carpeta). Mismo canal que el resto del mundo 3: modelos con `tools/assets/cosmic.py` (una sola malla con colores por vértice, sin texturas) y sonido con `tools/assets/cosmic_sounds.py`.
+
+| Original | Archivo de partida | Triángulos | Sale | Uso | Estado |
+|---|---|---|---|---|---|
+| «Colorful retro arcade cabinet» (slabdsgn) | `17 Arcade.gltf` | 42.076 | `public/models/cosmic/recreativa.glb` (2.400, 40 kB) | Las cuatro máquinas de los recreativos, con instancias | **en uso** |
+| «Cartoon popcorn bucket» (slabdsgn) | `18. Popcorn .gltf` (70 piezas, 20 MB) | 849.216 | `palomitas.glb` (1.600, 28 kB) | El cubo de palomitas del autocine | **en uso** |
+| «Vintage film projector camera» (slabdsgn) | `15. Movie Camera.glb` | 2.040 | `proyector.glb` (1.800, 31 kB) | El proyector de la caseta del autocine | **en uso** |
+| «Doghouse with bone sign» (Krafted) | `17.Kennel.glb` | 9.672 | `caseta.glb` (2.200, 36 kB) | La máquina de Chuchómetro | **en uso** |
+| «Blacksmith Anvil with Forging Hammer» (spacepixelcreative) | `Anvil.glb` (trae también FBX, OBJ y una textura de 9 MB que no se usa) | 44.064 | `yunque.glb` (1.600, 26 kB) | La máquina de Epidos | **en uso** |
+| «Stage spotlight with barn doors» (Krafted) | `14.Spotlights.glb` | 53.934 | `foco.glb` (1.600, 26 kB) | Los dos focos de la noche de estreno | **en uso** (solo en la temporada) |
+| «Film Projector Running» | `Old Retro Movie Projector 2.wav` (56 s) | — | `public/sounds/cosmic/proyector.mp3` (bucle de 10 s, mono, 87 kB) | Junto a la caseta del autocine, con atenuación por distancia | **en uso** |
+| «Arcade Ambience» | `Arcade Game Room Ambience.wav` (70 s) | — | `recreativos.mp3` (bucle de 18 s, mono, 151 kB) | Dentro de la cúpula de los recreativos | **en uso** |
+| «Arcade Win» | `Arcade Win.wav` (2 s) | — | `ganar.mp3` (25 kB) | Final de «Huesos en órbita» con puntos y acierto en «Adivina la peli» | **en uso** |
+| «Arcade Lose» | `Arcade Lose.wav` (2,8 s) | — | `perder.mp3` (35 kB) | Choque con un meteorito y fallo en «Adivina la peli» | **en uso** |
+| «Crowd Cheering and Applauding» | `Crowd Cheering and Applauding.wav` (43 s) | — | `aplausos.mp3` (7 s, 71 kB) | Final de la alfombra roja (noche de estreno) | **en uso** (solo en la temporada) |
+| «Night Drive Synthwave» | `night-drive-synthwave_main-full.wav` (168 s; trae además bucles, cortes y pistas sueltas) | — | `public/musica/conduccion-nocturna.mp3` (bucle de 138 s, 1.653 kB) | Música del mundo 3, `?musica=1` (por defecto) | **en uso** |
+| «Galactic Night Drive» | `Space People.wav` (235 s) | — | `public/musica/noche-galactica.mp3` (los primeros 140 s, en bucle; 1.653 kB) | Música del mundo 3, `?musica=2` | **en uso** |
+
+Peso: modelos, 187 kB (seis GLB); sonido, 393 kB; música, 3.306 kB (solo se descarga la elegida, 1,65 MB). Las tres músicas de antes del mundo 3 se quedan en `public/musica/` para la gramola de la casa del árbol.
 
 ## Navidad · The Living World (bloque N)
 

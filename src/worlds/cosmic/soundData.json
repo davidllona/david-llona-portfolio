@@ -1,5 +1,5 @@
 {
- "musica-1": {
+ "energia-solar": {
   "file": "musica/energia-solar.mp3",
   "bytes": 1749203,
   "duration": 145.7,
@@ -8,7 +8,7 @@
    145.2
   ]
  },
- "musica-2": {
+ "espacio-tranquilo": {
   "file": "musica/espacio-tranquilo.mp3",
   "bytes": 1587766,
   "duration": 132.245,
@@ -17,13 +17,31 @@
    131.7455
   ]
  },
- "musica-3": {
+ "ambiente-espacial": {
   "file": "musica/ambiente-espacial.mp3",
   "bytes": 1334796,
   "duration": 111.16,
   "loop": [
    0.25,
    110.6602
+  ]
+ },
+ "musica-1": {
+  "file": "musica/conduccion-nocturna.mp3",
+  "bytes": 1653281,
+  "duration": 137.7,
+  "loop": [
+   0.25,
+   137.2
+  ]
+ },
+ "musica-2": {
+  "file": "musica/noche-galactica.mp3",
+  "bytes": 1653281,
+  "duration": 137.7,
+  "loop": [
+   0.25,
+   137.2
   ]
  },
  "encendido": {
@@ -63,5 +81,38 @@
   "file": "sounds/cosmic/antena.mp3",
   "bytes": 26165,
   "duration": 3.2
+ },
+ "proyector": {
+  "file": "sounds/cosmic/proyector.mp3",
+  "bytes": 86560,
+  "duration": 10.75,
+  "loop": [
+   0.25,
+   10.25
+  ]
+ },
+ "recreativos": {
+  "file": "sounds/cosmic/recreativos.mp3",
+  "bytes": 150508,
+  "duration": 18.75,
+  "loop": [
+   0.25,
+   18.25
+  ]
+ },
+ "ganar": {
+  "file": "sounds/cosmic/ganar.mp3",
+  "bytes": 24808,
+  "duration": 2.008
+ },
+ "perder": {
+  "file": "sounds/cosmic/perder.mp3",
+  "bytes": 34839,
+  "duration": 2.831
+ },
+ "aplausos": {
+  "file": "sounds/cosmic/aplausos.mp3",
+  "bytes": 70575,
+  "duration": 7.0
  }
 }
