@@ -46,23 +46,22 @@ export function Signal({ level, top }) {
  const glow = useMemo(
   () => ({
    rings: [0, 1, 2].map(() => new THREE.MeshBasicMaterial({ color: ENERGY, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })),
-   beam: new THREE.MeshBasicMaterial({ color: ENERGY, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide }),
    wave: new THREE.MeshBasicMaterial({ color: "#9ffbe9", transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide }),
   }),
   [],
  );
- const shapes = useMemo(() => ({ ring: new THREE.TorusGeometry(1, 0.05, 6, 32).rotateX(Math.PI / 2), beam: new THREE.CylinderGeometry(0.16, 0.42, 60, 10, 1, true).translate(0, 30, 0), wave: new THREE.RingGeometry(0.93, 1, 72).rotateX(-Math.PI / 2) }), []);
+ // Sin haz al cielo: la antena queda justo detrás del cohete visto desde la llegada y el haz parecía salir de su punta
+ const shapes = useMemo(() => ({ ring: new THREE.TorusGeometry(1, 0.05, 6, 32).rotateX(Math.PI / 2), wave: new THREE.RingGeometry(0.93, 1, 72).rotateX(-Math.PI / 2) }), []);
  useEffect(
   () => () => {
    Object.values(models).forEach((one) => one.dispose());
    material.dispose();
-   [...glow.rings, glow.beam, glow.wave].forEach((one) => one.dispose());
+   [...glow.rings, glow.wave].forEach((one) => one.dispose());
    Object.values(shapes).forEach((one) => one.dispose());
   },
   [models, material, glow, shapes],
  );
  const rings = useRef([]);
- const beam = useRef(null);
  const wave = useRef(null);
  const memo = useRef({ was: 0, wave: -1 });
  useFrame(({ clock }, rawDelta) => {
@@ -87,9 +86,7 @@ export function Signal({ level, top }) {
    mesh.scale.setScalar(0.6 + phase * 2.6);
    mesh.material.opacity = on * 0.85 * (1 - phase);
   });
-  beam.current.visible = on > 0.01;
-  glow.beam.opacity = on * (0.32 + 0.08 * Math.sin(clock.elapsedTime * 3));
-  if (import.meta.env.DEV) window.__world.signal = { level: on, rings: rings.current.filter((one) => one?.visible).length, beam: beam.current.visible, wave: state.wave };
+  if (import.meta.env.DEV) window.__world.signal = { level: on, rings: rings.current.filter((one) => one?.visible).length, wave: state.wave };
  });
  return (
   <>
@@ -99,7 +96,6 @@ export function Signal({ level, top }) {
    {[0, 1, 2].map((i) => (
     <mesh key={i} ref={(node) => (rings.current[i] = node)} name="anillo de señal" geometry={shapes.ring} material={glow.rings[i]} position={[top[0], top[1], top[2]]} visible={false} renderOrder={6} frustumCulled={false} />
    ))}
-   <mesh ref={beam} name="haz de la antena" geometry={shapes.beam} material={glow.beam} position={top} visible={false} renderOrder={6} frustumCulled={false} />
    <mesh ref={wave} name="onda de luz" geometry={shapes.wave} material={glow.wave} position={[ANTENNA.x, 0.3, ANTENNA.z]} visible={false} renderOrder={6} frustumCulled={false} />
   </>
  );
