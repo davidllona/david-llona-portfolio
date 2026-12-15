@@ -55,7 +55,7 @@ export async function open({ mobile = false, viewport, query = "", uncapped = fa
  }, tips);
  await prepare?.(page);
  // La hora, la Navidad y la Nochevieja se fijan salvo que la prueba las pida: así el resultado no depende del día en que se pase
- const pinned = [["hora", "12:00"], ["navidad", "0"], ["nochevieja", "0"]].reduce((url, [key, value]) => (new RegExp(`[?&]${key}=`).test(url) ? url : `${url}${url.includes("?") ? "&" : "?"}${key}=${value}`), query);
+ const pinned = [["hora", "12:00"], ["temporada", "ninguna"], ["nochevieja", "0"]].reduce((url, [key, value]) => (new RegExp(`[?&]${key}=`).test(url) ? url : `${url}${url.includes("?") ? "&" : "?"}${key}=${value}`), query);
  await page.goto(BASE + pinned, { waitUntil: "load", timeout: 60000 });
  const startedAt = Date.now();
  await page.waitForFunction(() => !document.querySelector("#loader"), { timeout: 90000 });

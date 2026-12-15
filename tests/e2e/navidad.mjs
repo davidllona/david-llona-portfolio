@@ -37,7 +37,7 @@ async function rideDown(t, { steer, shots = "" }) {
 }
 
 const requests = [];
-let t = await open({ query: "?navidad=1", prepare: watch(requests) });
+let t = await open({ query: "?temporada=navidad", prepare: watch(requests) });
 await t.enter();
 
 const world = await t.evaluate(async () => {
@@ -155,7 +155,7 @@ for (const name of ["viento", "campanas", "deslizamiento", "pasos-nieve"]) check
 await t.done();
 
 const plain = [];
-t = await open({ query: "?navidad=0", prepare: watch(plain) });
+t = await open({ query: "?temporada=ninguna", prepare: watch(plain) });
 await t.enter();
 await t.put(parked.x + 1.3, parked.z, { settle: 1500 });
 const off = await t.evaluate(async () => {
@@ -163,7 +163,7 @@ const off = await t.evaluate(async () => {
  const w = window.__world;
  return { snow: !!w.scene.getObjectByName("nieve que cae"), tree: !!w.scene.getObjectByName("árbol de Navidad"), sled: !!w.sled, cover: uSnow.value, ground: w.world().surface(0, 10) };
 });
-check(!off.snow && !off.tree && !off.sled && off.cover === 0 && off.ground !== "snow", "con ?navidad=0 el mundo queda como siempre: sin nieve, árbol ni trineo");
+check(!off.snow && !off.tree && !off.sled && off.cover === 0 && off.ground !== "snow", "con ?temporada=ninguna el mundo queda como siempre: sin nieve, árbol ni trineo");
 check(!plain.some((url) => FESTIVE.test(url)), `y no se descarga nada de Navidad (${plain.filter((url) => FESTIVE.test(url)).length} peticiones)`);
 await t.page.click(".quick__trophy");
 await wait(600);
@@ -172,7 +172,7 @@ await t.page.keyboard.press("Escape");
 await t.shot("sin-navidad");
 await t.done();
 
-t = await open({ query: "?navidad=1", mobile: true });
+t = await open({ query: "?temporada=navidad", mobile: true });
 await enterTouch(t);
 await t.put(parked.x + 1.3, parked.z, { settle: 1500 });
 const label = () => t.evaluate(() => document.querySelector(".touch__action")?.textContent.trim() ?? null);

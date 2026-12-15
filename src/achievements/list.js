@@ -38,8 +38,8 @@ export const ACHIEVEMENTS = [
 
 // Los de temporada no cuentan en el total: salen en su sección solo en sus fechas y se guardan como los demás
 export const SEASONAL = [
- { id: "cuesta-abajo", name: "Cuesta abajo", description: "Baja entera la pista de trineo de The Living World.", group: "Navidad" },
- { id: "doce-uvas", name: "Las doce uvas", description: "Tómate las uvas con las campanadas de la torre de Twisted Moon. Solo el 31 de diciembre.", group: "Navidad" },
+ { id: "cuesta-abajo", name: "Cuesta abajo", description: "Baja entera la pista de trineo de The Living World.", group: "Navidad", season: "navidad" },
+ { id: "doce-uvas", name: "Las doce uvas", description: "Tómate las uvas con las campanadas de la torre de Twisted Moon. Solo el 31 de diciembre.", group: "Navidad", season: "navidad" },
 ];
 
 export const BY_ID = Object.fromEntries([...ACHIEVEMENTS, ...SEASONAL].map((achievement) => [achievement.id, achievement]));

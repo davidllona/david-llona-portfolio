@@ -29,7 +29,7 @@ const until = async (t, phase, timeout) => {
 const year = new Date().getFullYear() + 1;
 
 const requests = [];
-let t = await open({ query: "?world=twisted&nochevieja=1&navidad=1&hora=20:30", prepare: watch(requests) });
+let t = await open({ query: "?world=twisted&nochevieja=1&temporada=navidad&hora=20:30", prepare: watch(requests) });
 await t.enter();
 check(await t.evaluate(() => Boolean(window.__world.scene.getObjectByName("mesa de las uvas"))), "el 31 hay una mesa con las uvas junto a la torre");
 await t.put(TABLE.x + 1.2, TABLE.z + 0.5, { settle: 1500 });
@@ -97,7 +97,7 @@ check(!(await t.evaluate(() => Boolean(window.__world.scene.getObjectByName("mes
 check(!plain.some((url) => /\/newYear\//.test(url)), "ni se descarga nada de Nochevieja");
 await t.done();
 
-t = await open({ query: "?world=twisted&nochevieja=1&navidad=1&hora=20:30", mobile: true });
+t = await open({ query: "?world=twisted&nochevieja=1&temporada=navidad&hora=20:30", mobile: true });
 await t.page.tap(".overlay__enter");
 await t.page.waitForFunction(() => window.__world.rig.intro === 0, { timeout: 15000 });
 await wait(900);

@@ -3,8 +3,10 @@ import { Badge } from "../achievements/Badge";
 import { ACHIEVEMENTS, SEASONAL } from "../achievements/list";
 import { isUnlocked, progressOf, startOver, unlockedCount } from "../achievements/store";
 import { events } from "../experience/state";
-import { christmas } from "../game/season";
+import { season } from "../game/season";
 import { useDialog } from "./useDialog";
+
+const seasonal = SEASONAL.filter((achievement) => achievement.season === season?.id);
 
 function useProgress() {
  const [, refresh] = useState(0);
@@ -83,11 +85,11 @@ export function AchievementsPanel({ onClose }) {
        <Entry key={achievement.id} achievement={achievement} />
       ))}
      </ul>
-     {christmas && (
-      <section aria-label="Navidad">
-       <h2 className="achievements__season">Navidad</h2>
+     {seasonal.length > 0 && (
+      <section aria-label={season.name}>
+       <h2 className="achievements__season">{season.name}</h2>
        <ul className="achievements achievements--season">
-        {SEASONAL.map((achievement) => (
+        {seasonal.map((achievement) => (
          <Entry key={achievement.id} achievement={achievement} />
         ))}
        </ul>

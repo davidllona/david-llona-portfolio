@@ -1,0 +1,57 @@
+import { SEASONS, isNewYearsEve, seasonOn } from "../src/game/season.js";
+
+const CASES = [
+ [2026, 12, 9, null],
+ [2026, 12, 10, "navidad"],
+ [2026, 12, 24, "navidad"],
+ [2026, 12, 31, "navidad"],
+ [2027, 1, 1, "navidad"],
+ [2027, 1, 6, "navidad"],
+ [2027, 1, 7, null],
+ [2027, 7, 15, null],
+ [2028, 2, 29, null],
+ [2032, 2, 29, null],
+ [2024, 2, 29, null],
+ [2031, 12, 10, "navidad"],
+ [2099, 1, 6, "navidad"],
+ [2024, 12, 9, null],
+ [2026, 10, 24, null],
+ [2026, 10, 25, "halloween"],
+ [2026, 10, 31, "halloween"],
+ [2026, 11, 1, "halloween"],
+ [2026, 11, 2, "halloween"],
+ [2026, 11, 3, null],
+ [2028, 10, 25, "halloween"],
+ [2026, 11, 30, null],
+];
+
+const EVES = [
+ [2026, 12, 30, false],
+ [2026, 12, 31, true],
+ [2027, 1, 1, false],
+ [2028, 12, 31, true],
+ [2027, 11, 30, false],
+ [2027, 10, 31, false],
+];
+
+let failures = 0;
+for (const [year, month, day, expected] of CASES) {
+ for (const hour of [0, 23]) {
+  const got = seasonOn(new Date(year, month - 1, day, hour, hour ? 59 : 0))?.id ?? null;
+  if (got !== expected) failures += 1;
+  console.log(`${got === expected ? "OK   " : "FALLO"} ${String(day).padStart(2, "0")}/${String(month).padStart(2, "0")}/${year} a las ${hour ? "23:59" : "00:00"}: ${got ?? "fuera de temporada"}`);
+ }
+}
+for (const [year, month, day, expected] of EVES) {
+ for (const hour of [0, 23]) {
+  const got = isNewYearsEve(new Date(year, month - 1, day, hour, hour ? 59 : 0));
+  if (got !== expected) failures += 1;
+  console.log(`${got === expected ? "OK   " : "FALLO"} ${String(day).padStart(2, "0")}/${String(month).padStart(2, "0")}/${year} a las ${hour ? "23:59" : "00:00"}: ${got ? "Nochevieja" : "no es Nochevieja"}`);
+ }
+}
+const halloween = SEASONS.find((one) => one.id === "halloween");
+const empty = halloween && Object.keys(halloween.decor).length === 0 && halloween.music.length === 0;
+if (!empty) failures += 1;
+console.log(`${empty ? "OK   " : "FALLO"} Halloween está en la lista, sin decorados ni música todavía`);
+console.log(failures ? `${failures} FALLOS` : "Todo bien");
+process.exit(failures ? 1 : 0);
