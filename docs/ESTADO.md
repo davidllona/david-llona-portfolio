@@ -23,7 +23,24 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 ## Encargo por bloques A–G (2-12-2026)
 
-Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** D–G sin empezar.
+Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G y H hechos (abajo), parados hasta que David los revise.
+
+- **Bloque G — The Cosmic Lab pasa a ser «Lo que me apasiona»** (15-12-2026; un commit por bloque, de `99fc061` a `0d012d3`; parado hasta que David lo revise):
+  - *G0–G1*: seis modelos, cinco sonidos y dos pistas synthwave nuevas (`docs/RECURSOS.md`). En la casa del árbol queda una consola desenchufada; el engranaje de G1 sigue en la consola.
+  - *G2–G3*: el mundo 3 es de noche, con plano nuevo, y tiene autocine: pantalla con carteles dibujados por código, coches burbuja con su asiento y su cámara, altavoces, caseta del proyector, palomitas y un concurso de preguntas (`CinemaHud`, que solo se descarga al llegar al mundo 3).
+  - *G4, G8*: cúpula de recreativos con «Huesos en órbita» (récords en Firestore, colección `huesos`, o en local si no hay reglas). Música más baja; proyector y recreativos con sonido que se apaga con la distancia; pasos de musgo.
+  - *G5–G6*: las cuatro máquinas son el objeto de su app con su cartel; la E llena su tubo hasta el núcleo y abre la carta, con luz lima si la app está publicada y ámbar si está en construcción. Con las cuatro encendidas amanece en unos segundos. La antena es más alta, en la colina, con tres consolas (LinkedIn, GitHub y correo) que funcionan siempre; con todo encendido, haz y anillos de señal.
+  - *G7*: temporada «Noche de estreno», solo en el mundo 3: alfombra roja, dos focos, marquesina, el alien presentador, Woody con pajarita, estatuilla y logro «Alfombra roja». **Fechas elegidas por mí, pendientes de confirmar: 25 de febrero – 15 de marzo** (alrededor de la gala).
+  - *G9*: pruebas al día (`cosmic.mjs`, `contacto.mjs`, `caricia.mjs`, `arreglos-c1.mjs`), build sin avisos nuevos y medidas en `docs/RENDIMIENTO.md`.
+  - *G10 y H, guiños* (`src/worlds/cosmic/winks/`): ver «Guiños del mundo 3» abajo.
+- **Guiños del mundo 3** (G10 y bloque H; fuera del camino y de la guía; cada uno es un logro secreto de la sección «Guiños» del panel, que enseña cuántos llevas sin decir cuáles faltan; `tests/e2e/guinos.mjs [ancho|movil] [solo]`, entera en los dos):
+  - *Más allá del tiempo*: de noche, un agujero negro sobre la colina de la antena. Al saltar dentro se llega a un teseracto de estanterías (cargado al entrar) con gravedad y paso lentos, niebla y una ventana al pasado (la isla de la portada dibujada en una textura). Cinco empujones con la E escriben DAVID en binario en el polvo. Al volver, Woody espera con un bocadillo: «¿Dónde estabas? Para mí han sido años.»
+  - *Libre*: en la caseta del proyector, un póster y un martillo de geólogo. La E quita el póster; otra vez, a gatas por un túnel con truenos y al salir, junto a la piscina, lluvia solo sobre el astronauta, que mira arriba.
+  - *Un trato justo*: un despacho oscuro detrás de la cúpula, con lámpara, mesa, gato dormido y frutero. El alien, serio, ofrece un hueso para Woody a cambio de una partida de «Huesos en órbita»; al acabarla, Woody lo lleva en la escafandra. Las naranjas ruedan con física.
+  - *Campo de trigo*: andando (sin correr) entre las espigas se apartan, todo se vuelve dorado, baja la música y la cámara se acerca. En el centro de la arena en ruinas suena un rugido de público.
+  - *Algo se acerca*: un vaso de agua en el salpicadero de cada coche burbuja tiembla cuando revienta un géiser; desde dentro del coche la cámara baja un momento al vaso. Los géiseres revientan solos cada 12–22 s.
+  - *Gag de sofá*: un sofá de tres plazas con el cojín del medio hundido, una tele de tubo y una alfombra, al aire libre. Sentarse da un plano fijo de salón y un gag distinto cada vez (en orden y luego al azar): Woody ocupa el sofá entero, el sofá da una vuelta volando, fundido al teseracto, el alien sale de un cojín y saluda, el sofá se traga al astronauta y reaparece detrás y, desde la décima vez, la cámara se aleja hasta el planeta, el sistema y la galaxia y vuelve de golpe. La tele se enciende con su zumbido: cielo azul de dibujos y, al abrirse las nubes, «David Llona» con la letra del porfolio, con luz azulada sobre el sofá.
+  - *Mmm, donut*: una luna nueva, un donut con glaseado rosa y virutas, junto al planeta de los anillos (se añade, no sustituye a ninguno). Mirarla un rato hace que Woody diga «Mmm…».
 
 - **Bloque F — Cierre** (15-12-2026; capturas en `capturas/54-cierre/`; un commit por punto; parado hasta que David lo revise):
   - *F1, textos*: Temyplast es un «Configurador visual» con las etiquetas «Canvas 2D», «Configurador» y «E-commerce». Los años de Nenelandia y de banca y el papel en Temyplast y Diplomas siguen vacíos (no hay dato) y la carta no enseña el hueco. La web de Diplomas sigue respondiendo 503, así que sigue con su esquema.

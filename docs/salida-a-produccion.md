@@ -77,12 +77,13 @@ Proyecto → Settings → Environment Variables, en Production y en Preview:
 
 ### En Firebase
 
-- Firestore creado, con la colección `triples` (se crea sola con la primera puntuación).
-- Publicar las reglas de `firestore.rules`:
+- Firestore creado, con las colecciones `triples` (concurso de triples) y `huesos` («Huesos en órbita», en los recreativos del mundo 3). Las dos se crean solas con la primera puntuación.
+- Publicar las reglas de `firestore.rules`, que ya incluyen `huesos`:
   - Comando: `firebase deploy --only firestore:rules`.
-  - Qué permiten: leer, y crear puntuaciones con nombre de 3 a 12 caracteres, de 0 a 30 puntos y con la hora del servidor.
+  - Qué permiten: leer, y crear puntuaciones con nombre de 3 a 12 caracteres y con la hora del servidor; de 0 a 30 puntos en `triples` y de 0 a 99 en `huesos`.
   - Qué prohíben: editar y borrar.
-- El ranking ordena por `score` y no necesita índices compuestos.
+  - Mientras no se publiquen, «Huesos en órbita» guarda los récords en local, igual que el concurso.
+- Los rankings ordenan por `score` y no necesitan índices compuestos.
 - App Check (si usas la clave):
   1. Crea una clave de reCAPTCHA Enterprise para web con los dominios `davidllona.com`, `www.davidllona.com` y, si quieres que las vistas previas también guarden, `vercel.app`.
   2. Regístrala en Firebase → App Check para la app web.

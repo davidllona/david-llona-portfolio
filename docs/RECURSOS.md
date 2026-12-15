@@ -162,6 +162,8 @@ Originales en `assets-externos/modelos/`, `assets-externos/sonidos/` y `assets-e
 
 Peso: modelos, 187 kB (seis GLB); sonido, 393 kB; música, 3.306 kB (solo se descarga la elegida, 1,65 MB). Las tres músicas de antes del mundo 3 se quedan en `public/musica/` para la gramola de la casa del árbol.
 
+Los guiños (G10 y bloque H) no añaden archivos: el despacho, el sofá, la tele, el trigo, la arena, el teseracto, el póster, el vaso y la luna donut se hacen con código; el alien del despacho y del sofá es el del mundo 3, y Woody y el astronauta usan clips que ya estaban en sus GLB. Sus siete sonidos (público, trueno, lluvia, tele, propulsor, libro y naranja) se sintetizan en `src/audio/engine.js`. Lo único que se descarga aparte es el teseracto, 7,1 kB de JavaScript (3,3 kB comprimido), y solo al entrar en él.
+
 ## Navidad · The Living World (bloque N)
 
 Originales en `assets-externos/navidad/` (fuera de git; descomprimidos desde Descargas el 14-12-2026, cada ZIP en su carpeta). Conversión de modelos: `tools/assets/navidad.py`; de sonido: `tools/assets/navidad_sonidos.py` (las dos con Blender 5.0; el importador de FBX de Blender 5 falla con las luces del archivo y el script lo sortea). Solo se descargan del 10 de diciembre al 6 de enero.

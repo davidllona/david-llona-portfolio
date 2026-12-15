@@ -78,3 +78,22 @@ Fotogramas por segundo tras el cambio: sin diferencia medible; el ruido entre pa
 ## Fotogramas por segundo
 
 `node tests/e2e/living.mjs fps`, a 2880 × 1620, sin límite de vsync: 213–251 fps según la zona.
+
+## The Cosmic Lab tras el bloque G (15 de diciembre de 2026)
+
+`tests/perf/mundo3.mjs`: fotogramas sin límite de vsync, llamadas de dibujo y triángulos en seis puntos. «Antes» es el mundo 3 de antes del bloque G, con su plano viejo: los mismos números de coordenadas caen ahora en sitios distintos, así que la comparación es de conjunto, no punto a punto. «Después» se midió con un navegador nuevo por punto. Mientras se medía, el indexador de macOS (`mediaanalysisd` y `corespotlightd`, más del 400 % de CPU entre los dos) congelaba la máquina a ratos; con sesiones largas sin límite de fps la página llegaba a pararse, también sin los guiños montados. Los fps tienen ruido; las llamadas y los triángulos no.
+
+| Punto | Escritorio antes | Escritorio después | Móvil antes | Móvil después |
+| --- | --- | --- | --- | --- |
+| llegada (0, 6,5) | 385 fps · 230 llamadas · 355 k | 226* fps · 193 · 411 k | 522 · 227 · 351 k | 419 · 202 · 409 k |
+| plaza (0, −9) | 388 · 192 · 346 k | 389 · 209 · 409 k | 532 · 189 · 343 k | 410 · 213 · 417 k |
+| izquierda (−13, −10) | 419 · 173 · 336 k | 380 · 193 · 400 k | 553 · 176 · 337 k | 415 · 190 · 397 k |
+| derecha (13, −10) | 427 · 160 · 320 k | 365 · 188 · 407 k | 567 · 164 · 320 k | 415 · 189 · 407 k |
+| fondo (0, −24) | 357 · 164 · 326 k | 365 · 197 · 402 k | 557 · 161 · 323 k | 438 · 192 · 399 k |
+| antena (0, −33) | 446 · 155 · 319 k | 383 · 174 · 398 k | 604 · 150 · 315 k | 447 · 170 · 395 k |
+
+\* Primer punto de la tanda, con el navegador recién abierto; en otra pasada dio 397–408 fps.
+
+- Lo que cuestan los guiños, medido en la misma sesión con y sin `<Winks />`: unas 30 llamadas más en cualquier punto (llegada 163 → 193, plaza 174 → 205, izquierda 160 → 190, derecha 154 → 185) y unos 20 k triángulos. Todo lo repetido va instanciado (espigas, piedras de la arena, libros y estanterías, líneas doradas, naranjas, vasos, gotas); lo que queda son piezas sueltas de cada guiño a la vista.
+- Junto a cada guiño, en escritorio: sofá 452 fps · 143 llamadas; trigo 415 · 165; arena 422 · 158; despacho 402 · 182; agujero negro 434 · 151; coches con vaso 396 · 182. En móvil: trigo 451 · 162; despacho, 188 llamadas (sus fps salieron con otra medida a la vez y no valen).
+- En todos los puntos se está muy por encima de 60 fps en este Mac. «Móvil» es Chrome sin ventana con pantalla de móvil y la GPU del Mac: dice cuántas llamadas hay, no cuántos fps dará un teléfono de verdad.
