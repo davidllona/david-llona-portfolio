@@ -1,3 +1,4 @@
+import { season } from "../../game/season.js";
 import { TAU, createRandom, noiseAt, onSphere, smooth } from "./globe.js";
 
 export const LIQUID_LEVEL = -0.3;
@@ -75,6 +76,17 @@ export const BOOTH = (() => {
  return { ...at, turn: SCREEN.turn + Math.PI, width: 3.2, depth: 2.6 };
 })();
 export const POPCORN = ahead(BOOTH, BOOTH.turn, 0.9, 2.4);
+// Noche de estreno: la alfombra va del cohete a la puerta de atrás de la caseta del autocine
+const CARPET_END = ahead(BOOTH, BOOTH.turn, -2.6);
+export const CARPET = [[SPAWN.x - 0.3, SPAWN.z - 1.3], [1.4, 2.2], [-3.6, -1.0], [CARPET_END.x, CARPET_END.z]];
+export const PREMIERE = {
+ width: 1.4,
+ arch: { x: 1.4, z: 2.2, turn: Math.atan2(1.4 - (SPAWN.x - 0.3), 2.2 - (SPAWN.z - 1.3)), span: 3.4 },
+ statue: { x: -8.2, z: 0.1 },
+ spots: [{ x: -5.8, z: 2.2 }, { x: -1.4, z: 5.4 }],
+ mic: { x: VISITOR.x, z: VISITOR.z + 1.2 },
+ end: CARPET_END,
+};
 const GUIDE_SPOTS = { autocine: ahead(BOOTH, BOOTH.turn, 1.6, -3.1), paso: ahead(BOOTH, BOOTH.turn, -0.4, -3.1) };
 
 export const DOME = { x: 16, z: -9, r: 5.6, door: 1.5 };
@@ -188,11 +200,13 @@ const CLEAR = [
  ...Object.values(MACHINES).flatMap((machine) => [{ x: machine.x, z: machine.z, r: 3.2 }, { ...machine.use, r: 2.2 }]),
  ...POOLS.map((pool) => ({ ...pool, r: pool.r + 0.3 })),
  ...GEYSERS.map((one) => ({ ...one, r: 1.6 })),
+ { ...PREMIERE.statue, r: 2 },
+ ...PREMIERE.spots.map((one) => ({ ...one, r: 1.8 })),
 ];
 function open(x, z, margin = 0) {
  if (edge(x, z) < 2.4 + margin) return false;
  if (CLEAR.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + margin)) return false;
- return pathDistance(x, z) > 1.7 + margin;
+ return pathDistance(x, z) > 1.7 + margin && toPath(x, z, CARPET) > 2.4 + margin;
 }
 function scatter(seed, count, { margin = 0, spacing = 0, others = [], pick } = {}) {
  const random = createRandom(seed), out = [];
@@ -268,6 +282,23 @@ const box = ({ x, z, turn, width, depth }, gap) => {
  const front = gap ? [wall(a, ahead(a, turn - Math.PI / 2, (width - gap) / 2)), wall(b, ahead(b, turn + Math.PI / 2, (width - gap) / 2))] : [wall(a, b)];
  return [...front, wall(b, c), wall(c, d), wall(d, a)];
 };
+// Postes dorados a los dos lados de la alfombra, cada poco más de dos metros
+export function carpetPosts(every = 2.3) {
+ const posts = [];
+ CARPET.slice(1).forEach(([x, z], i) => {
+  const [px, pz] = CARPET[i], length = Math.hypot(x - px, z - pz), steps = Math.max(1, Math.round(length / every));
+  const nx = -(z - pz) / length, nz = (x - px) / length;
+  for (let k = i ? 1 : 0; k <= steps; k++) for (const side of [-1, 1]) posts.push({ x: px + ((x - px) * k) / steps + nx * side * (PREMIERE.width / 2 + 0.25), z: pz + ((z - pz) * k) / steps + nz * side * (PREMIERE.width / 2 + 0.25), side, segment: i, k });
+ });
+ return posts;
+}
+const premiereColliders = () => [
+ ...carpetPosts().map((one) => ({ ...one, r: 0.14 })),
+ ...[-1, 1].map((side) => ({ ...ahead(PREMIERE.arch, PREMIERE.arch.turn, 0, (side * PREMIERE.arch.span) / 2), r: 0.25 })),
+ { ...PREMIERE.statue, r: 0.8 },
+ ...PREMIERE.spots.map((one) => ({ ...one, r: 0.6 })),
+ { ...PREMIERE.mic, r: 0.2 },
+];
 export const shipCollider = { x: PAD.x, z: PAD.z, r: 2.3, active: true };
 export const colliders = [
  { x: CORE.x, z: CORE.z, r: CORE.solid },
@@ -286,6 +317,7 @@ export const colliders = [
  ...PALMS.map((one) => ({ x: one.x, z: one.z, r: 0.4 * one.scale })),
  ...PLANTS.map((one) => ({ x: one.x, z: one.z, r: 0.42 * one.scale })),
  shipCollider,
+ ...(season?.id === "estreno" ? premiereColliders() : []),
 ];
 
 const ALIEN = {

@@ -10,6 +10,8 @@ export const SEASONS = [
   music: ["navidad.mp3"],
  },
  { id: "halloween", name: "Halloween", from: [10, 25], to: [11, 2], worlds: [], decor: {}, music: [] },
+ // Alrededor de la gala de los premios de cine, que suele caer a primeros de marzo
+ { id: "estreno", name: "Noche de estreno", from: [2, 25], to: [3, 15], worlds: ["cosmic"], decor: { cosmic: () => import("../worlds/cosmic/premiere/Premiere") }, music: [] },
 ];
 
 const dayOf = (month, day) => month * 100 + day;

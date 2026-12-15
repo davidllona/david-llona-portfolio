@@ -9,9 +9,14 @@ const CASES = [
  [2027, 1, 6, "navidad"],
  [2027, 1, 7, null],
  [2027, 7, 15, null],
- [2028, 2, 29, null],
- [2032, 2, 29, null],
- [2024, 2, 29, null],
+ [2028, 2, 29, "estreno"],
+ [2032, 2, 29, "estreno"],
+ [2024, 2, 29, "estreno"],
+ [2027, 2, 24, null],
+ [2027, 2, 25, "estreno"],
+ [2027, 3, 7, "estreno"],
+ [2027, 3, 15, "estreno"],
+ [2027, 3, 16, null],
  [2031, 12, 10, "navidad"],
  [2099, 1, 6, "navidad"],
  [2024, 12, 9, null],
@@ -53,5 +58,15 @@ const halloween = SEASONS.find((one) => one.id === "halloween");
 const empty = halloween && Object.keys(halloween.decor).length === 0 && halloween.music.length === 0;
 if (!empty) failures += 1;
 console.log(`${empty ? "OK   " : "FALLO"} Halloween está en la lista, sin decorados ni música todavía`);
+const premiere = SEASONS.find((one) => one.id === "estreno");
+const onlyCosmic = premiere?.worlds.length === 1 && premiere.worlds[0] === "cosmic" && typeof premiere.decor.cosmic === "function";
+if (!onlyCosmic) failures += 1;
+console.log(`${onlyCosmic ? "OK   " : "FALLO"} La noche de estreno solo decora The Cosmic Lab`);
+// Fuera de desarrollo la URL no fuerza la temporada: manda la fecha
+globalThis.window = { location: { search: "?temporada=estreno" } };
+const built = await import("../src/game/season.js?produccion");
+const ignored = (built.season?.id ?? null) === (seasonOn(new Date())?.id ?? null);
+if (!ignored) failures += 1;
+console.log(`${ignored ? "OK   " : "FALLO"} En producción ?temporada=estreno no cambia la temporada`);
 console.log(failures ? `${failures} FALLOS` : "Todo bien");
 process.exit(failures ? 1 : 0);

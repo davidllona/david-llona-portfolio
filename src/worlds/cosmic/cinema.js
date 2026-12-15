@@ -141,10 +141,15 @@ export function drawScreen(ctx) {
  const quiz = cinema.quiz;
  if (quiz) return drawQuiz(ctx, quiz);
  if (!FILMS.length) {
+  ctx.textAlign = "center";
+  if (premiere()) {
+   ctx.fillStyle = "#ff8fd0";
+   ctx.font = `600 52px ${FONT}`;
+   ctx.fillText(CINE.nominees, width / 2, 110);
+  }
   ctx.fillStyle = "#ffe9a8";
   ctx.font = `700 112px ${FONT}`;
-  ctx.textAlign = "center";
-  ctx.fillText(CINE.soon, width / 2, height / 2 - 70);
+  ctx.fillText(CINE.soon, width / 2, height / 2 - 40);
   ctx.textAlign = "left";
   return;
  }

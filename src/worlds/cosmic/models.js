@@ -9,7 +9,7 @@ export const ENERGY = "#d8ff5c";
 export const LIQUID = "#62f6e6";
 const PALE = { low: "#9c96ac", high: "#f1eef6" };
 
-function withLit(solid, lit, amount = 1) {
+export function withLit(solid, lit, amount = 1) {
  const a = merge(solid), b = merge(lit);
  a.setAttribute("lit", new THREE.BufferAttribute(new Float32Array(a.attributes.position.count), 1));
  b.setAttribute("lit", new THREE.BufferAttribute(new Float32Array(b.attributes.position.count).fill(amount), 1));
@@ -365,3 +365,11 @@ export function createArcadeSigns(cabinets, cells) {
  );
  return mergeGeometries(planes);
 }
+
+// La pajarita de la noche de estreno: dos lazos y un nudo, negra con un brillo
+export const createBowTie = () =>
+ withLit(
+  [...[-1, 1].map((side) => piece(new THREE.ConeGeometry(0.07, 0.13, 4).rotateZ((side * Math.PI) / 2), { color: "#15121c", position: [side * 0.065, 0, 0] }))],
+  [piece(new THREE.IcosahedronGeometry(0.03, 0), { color: "#ff4fb0" })],
+  0.4,
+ );

@@ -43,6 +43,7 @@ export const ACHIEVEMENTS = [
 // Los de temporada no cuentan en el total: salen en su sección solo en sus fechas y se guardan como los demás
 export const SEASONAL = [
  { id: "cuesta-abajo", name: "Cuesta abajo", description: "Baja entera la pista de trineo de The Living World.", group: "Navidad", season: "navidad" },
+ { id: "alfombra-roja", name: "Alfombra roja", description: "Recorre la alfombra roja de The Cosmic Lab hasta el autocine en la noche de estreno.", group: "Noche de estreno", season: "estreno" },
  { id: "doce-uvas", name: "Las doce uvas", description: "Tómate las uvas con las campanadas de la torre de Twisted Moon. Solo el 31 de diciembre.", group: "Navidad", season: "navidad" },
 ];
 

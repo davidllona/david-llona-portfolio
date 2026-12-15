@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { season } from "../../game/season";
 import { Staged } from "../Staged";
 import { AlienSky } from "./AlienSky";
 import { Arcade } from "./Arcade";
@@ -16,7 +18,13 @@ import { Visitor } from "./Visitor";
 cosmic.woodyWears = Helmet;
 cosmic.woodyPetBack = true;
 
+const festive = season?.worlds.includes("cosmic") ? season.decor.cosmic?.() : null;
+
 export default function CosmicScene({ onBuilt }) {
+ const [Decor, setDecor] = useState(null);
+ useEffect(() => {
+  festive?.then((decor) => setDecor(() => decor.default));
+ }, []);
  return (
   <Staged onDone={onBuilt}>
    <AlienSky />
@@ -30,6 +38,7 @@ export default function CosmicScene({ onBuilt }) {
    <CosmicSounds />
    <Arrival />
    <Orbit />
+   {Decor && <Decor />}
   </Staged>
  );
 }
