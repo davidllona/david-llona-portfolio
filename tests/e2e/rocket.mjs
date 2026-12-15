@@ -103,7 +103,7 @@ const sky = await t.evaluate(() => {
  const w = window.__world, out = {};
  const camera = w.camera, v = new camera.position.constructor();
  w.space.sky.traverse((o) => {
-  if (!o.isMesh) return;
+  if (!o.isMesh || !o.visible) return;
   o.getWorldPosition(v).project(camera);
   (out[o.name || "astro"] ??= []).push({ x: +((v.x * 0.5 + 0.5) * innerWidth).toFixed(0), y: +((0.5 - v.y * 0.5) * innerHeight).toFixed(0), front: v.z < 1, opacity: o.material.opacity });
  });

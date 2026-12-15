@@ -31,7 +31,7 @@ const labelsOnScreen = (t) =>
   const found = [];
   w.space.sky.traverse((o) => {
    const size = o.geometry?.parameters;
-   if (!o.isMesh || !size?.width || o.material.opacity < 0.5) return;
+   if (!o.isMesh || !size?.width || o.material.opacity < 0.5 || o.name.startsWith("foto de")) return;
    const corners = [[-0.5, -0.5], [0.5, 0.5]].map(([x, y]) => o.localToWorld(camera.position.clone().set(x * size.width, y * size.height, 0)).project(camera));
    found.push(corners.every((c) => Math.abs(c.x) <= 1 && Math.abs(c.y) <= 1));
   });
@@ -56,7 +56,7 @@ async function orbit(name) {
  const bodies = await t.evaluate(() => {
   const camera = window.__world.camera;
   const out = [];
-  window.__world.space.sky.traverse((o) => o.isMesh && o.geometry.type !== "PlaneGeometry" && o.name !== "luna de la órbita" && out.push(o.getWorldPosition(camera.position.clone()).project(camera)));
+  window.__world.space.sky.traverse((o) => o.name.startsWith("foto de") && out.push(o.getWorldPosition(camera.position.clone()).project(camera)));
   return out.map((p) => Math.abs(p.x) < 1 && Math.abs(p.y) < 1);
  });
  check(bodies.length === 2 && bodies.every(Boolean), `${name}: los dos planetas de destino están en pantalla`);

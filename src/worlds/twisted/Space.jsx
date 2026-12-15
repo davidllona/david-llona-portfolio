@@ -17,8 +17,8 @@ const smooth = (a, b, x) => {
  return t * t * (3 - 2 * t);
 };
 const DESTINATIONS = [
- { id: "living", spot: SPOTS.upperRight, open: true, spin: 0.04 },
- { id: "cosmic", spot: SPOTS.lowerLeft, open: true, spin: -0.04, hotkey: "B" },
+ { id: "living", spot: SPOTS.upperRight, open: true },
+ { id: "cosmic", spot: SPOTS.lowerLeft, open: true, hotkey: "B" },
 ];
 
 export function Space() {

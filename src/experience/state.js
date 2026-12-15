@@ -83,7 +83,7 @@ export function welcomePose(aspect) {
  return pose;
 }
 
-export const voyage = { phase: "idle", to: null, towards: null, canLeave: false, spot: null };
+export const voyage = { phase: "idle", to: null, towards: null, canLeave: false, spot: null, keys: null };
 
 export const events = new EventTarget();
 export const emit = (type, detail) => events.dispatchEvent(new CustomEvent(type, { detail }));

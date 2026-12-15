@@ -298,7 +298,6 @@ export function Ship() {
    if (state.time >= ASCENT) {
     state.phase = "orbit";
     state.time = 0;
-    if (!state.then) emit("toast", { text: "En órbita", at: cards.above });
    }
   } else if (state.phase === "descending") {
    state.time += dt;

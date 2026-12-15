@@ -12,34 +12,6 @@ const smooth = (a, b, x) => {
  return t * t * (3 - 2 * t);
 };
 
-export function createTwistedWorld() {
- const geometry = new THREE.IcosahedronGeometry(1, 16);
- const points = geometry.attributes.position;
- const point = new THREE.Vector3();
- const ridge = (p) => Math.sin(Math.atan2(p.z, p.x) * 3 + Math.asin(Math.min(1, Math.max(-1, p.y))) * 8);
- for (let i = 0; i < points.count; i++) {
-  point.fromBufferAttribute(points, i).normalize();
-  point.multiplyScalar(1 + ridge(point) * 0.045 + wobble(point, 3.2, 2) * 0.03);
-  points.setXYZ(i, point.x, point.y, point.z);
- }
- const deep = new THREE.Color("#2a1f40"), violet = new THREE.Color("#6a4c9c"), ash = new THREE.Color("#9c97ab"), bone = new THREE.Color("#d9d3e6");
- const unit = new THREE.Vector3();
- const body = soften(geometry, (centre, colour) => {
-  unit.copy(centre).normalize();
-  const r = ridge(unit);
-  colour.copy(deep).lerp(violet, smooth(-0.6, 0.5, r)).lerp(ash, smooth(0.55, 0.95, r));
-  colour.lerp(bone, 0.7 * smooth(0.5, 0.68, wobble(unit, 7, 4)));
- });
- const hook = (turn, tilt, size) => {
-  const curl = tube([[0, 0.9, 0], [0.04, 1.2, 0], [0.16, 1.44, 0], [0.36, 1.56, 0], [0.54, 1.47, 0], [0.56, 1.3, 0], [0.45, 1.24, 0], [0.4, 1.32, 0]], (t) => 0.2 * (1 - t) ** 1.2 + 0.018, { sides: 6, segments: 16 });
-  curl.scale(size, size, size).rotateZ(tilt).rotateY(turn);
-  return soften(curl, (centre, colour) => colour.copy(deep).lerp(violet, smooth(0.9, 1.5, centre.length())));
- };
- const whole = mergeGeometries([body, hook(0.4, 0.25, 1), hook(2.7, -1.1, 0.72), hook(4.6, 1.9, 0.55)]);
- whole.computeBoundingSphere();
- return whole;
-}
-
 export function createAlienWorld() {
  const random = randomFrom(0.83);
  const geometry = new THREE.IcosahedronGeometry(1, 16);

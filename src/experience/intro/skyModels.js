@@ -90,33 +90,6 @@ export function createMoon() {
  });
 }
 
-export function createGlobe() {
- const geometry = new THREE.IcosahedronGeometry(1, 20);
- const points = geometry.attributes.position;
- const heightAt = (p) => wobble(p, 1.35, 5) + wobble(p, 2.9, 1) * 0.45 + wobble(p, 6.2, 8) * 0.16 - 0.06;
- const point = new THREE.Vector3();
- for (let i = 0; i < points.count; i++) {
-  point.fromBufferAttribute(points, i).normalize();
-  point.multiplyScalar(1 + Math.max(0, heightAt(point)) * 0.045);
-  points.setXYZ(i, point.x, point.y, point.z);
- }
- const deep = new THREE.Color("#1f5aa6"), shallow = new THREE.Color("#3fa0cf"), sand = new THREE.Color("#ecd9a0");
- const meadow = new THREE.Color("#63b858"), forest = new THREE.Color("#3a8d4b"), hill = new THREE.Color("#9db564");
- const unit = new THREE.Vector3();
- const snow = new THREE.Color("#f2f6fb");
- return soften(geometry, (centre, colour) => {
-  unit.copy(centre).normalize();
-  const h = heightAt(unit);
-  if (h < 0) colour.copy(deep).lerp(shallow, smooth(-0.2, 0, h));
-  else {
-   colour.copy(meadow).lerp(forest, smooth(0, 0.5, wobble(unit, 4.3, 12) + 0.15));
-   colour.lerp(hill, smooth(0.3, 0.55, h));
-   colour.lerp(sand, 1 - smooth(0.0, 0.05, h));
-  }
-  colour.lerp(snow, smooth(0.8, 0.9, Math.abs(unit.y) + wobble(unit, 5, 3) * 0.06));
- });
-}
-
 function paintedSphere(detail, paint, { surfaceOpacity = false } = {}) {
  const source = new THREE.IcosahedronGeometry(1, detail);
  source.deleteAttribute("uv");

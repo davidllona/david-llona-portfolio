@@ -38,8 +38,8 @@ function createShadeMaterial(shown, from) {
 }
 
 const DESTINATIONS = [
- { id: "twisted", spot: SPOTS.upperRight, open: true, spin: 0.05 },
- { id: "cosmic", spot: SPOTS.lowerLeft, open: true, spin: -0.04, hotkey: "B" },
+ { id: "twisted", spot: SPOTS.upperRight, open: true },
+ { id: "cosmic", spot: SPOTS.lowerLeft, open: true, hotkey: "B" },
 ];
 
 export function Space() {
