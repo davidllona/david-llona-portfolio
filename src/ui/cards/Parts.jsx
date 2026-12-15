@@ -31,6 +31,13 @@ export function MainAction({ content, act, className = "" }) {
    </button>
   );
  }
+ if (content.deal) {
+  return (
+   <button type="button" className={`modal__link ${className}`} onClick={act.deal}>
+    {content.deal.label} <Arrow />
+   </button>
+  );
+ }
  if (content.guide) {
   return (
    <button type="button" className={`modal__link modal__guide ${className}`} onClick={() => act.guide(content.guide)}>

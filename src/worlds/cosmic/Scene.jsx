@@ -14,6 +14,7 @@ import cosmic from "./layout";
 import { Orbit } from "./Orbit";
 import { Terrain } from "./Terrain";
 import { Visitor } from "./Visitor";
+import { Winks } from "./winks/Winks";
 
 cosmic.woodyWears = Helmet;
 cosmic.woodyPetBack = true;
@@ -38,6 +39,7 @@ export default function CosmicScene({ onBuilt }) {
    <CosmicSounds />
    <Arrival />
    <Orbit />
+   <Winks />
    {Decor && <Decor />}
   </Staged>
  );

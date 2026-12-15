@@ -7,6 +7,8 @@ const GROUP_COLORS = {
  Secretos: "#e0a526",
  Eventos: "#e0568f",
  Navidad: "#c8323c",
+ "Noche de estreno": "#c8323c",
+ Guiños: "#7a5cff",
 };
 
 const GLYPHS = {
@@ -268,6 +270,56 @@ const GLYPHS = {
    <circle cx="14" cy="12" r="1.8" />
    <circle cx="20.5" cy="4" r="2" />
    <circle cx="16.5" cy="20.5" r="1.6" />
+  </>
+ ),
+ "mas-alla-del-tiempo": (
+  <>
+   <path d="M4 4h16v16H4z" fill="none" />
+   <path d="M8 8h8v8H8zM4 4l4 4M20 4l-4 4M4 20l4-4M20 20l-4-4" fill="none" strokeWidth="1.1" />
+  </>
+ ),
+ libre: (
+  <>
+   <path d="M12 9v7M12 11l-5-4M12 11l5-4M12 16l-3 5M12 16l3 5" fill="none" />
+   <circle cx="12" cy="6" r="1.8" />
+   <path d="M4 2l-1 3M9 1l-1 3M16 1l-1 3M21 2l-1 3" fill="none" strokeWidth="1" />
+  </>
+ ),
+ "un-trato-justo": (
+  <>
+   <circle cx="9" cy="14" r="4" />
+   <circle cx="15.5" cy="15.5" r="3.4" />
+   <path d="M9 10V8M15.5 12v-2" fill="none" />
+   <path d="M4 21h16" fill="none" />
+  </>
+ ),
+ "campo-de-trigo": (
+  <>
+   <path d="M6 22V9M12 22V6M18 22V9" fill="none" strokeWidth="1.2" />
+   <ellipse cx="6" cy="7" rx="1.4" ry="3" />
+   <ellipse cx="12" cy="4" rx="1.4" ry="3" />
+   <ellipse cx="18" cy="7" rx="1.4" ry="3" />
+  </>
+ ),
+ "algo-se-acerca": (
+  <>
+   <path d="M7 4h10l-1.5 16h-7z" fill="none" />
+   <path d="M7.6 10h8.8" fill="none" />
+   <ellipse cx="12" cy="10" rx="2" ry="0.6" fill="none" strokeWidth="0.9" />
+   <ellipse cx="12" cy="10" rx="3.6" ry="1" fill="none" strokeWidth="0.7" />
+  </>
+ ),
+ "gag-de-sofa": (
+  <>
+   <path d="M3 11h18v6H3z" />
+   <path d="M5 11V7h14v4M4 17v3M20 17v3" fill="none" />
+  </>
+ ),
+ "mmm-donut": (
+  <>
+   <circle cx="12" cy="12" r="8.5" />
+   <circle cx="12" cy="12" r="3" fill="var(--badge)" stroke="none" />
+   <path d="M7 8l1 1M15 6.5l1.2.4M17 13l.6 1.2M9 16.5l-1 .8" fill="none" stroke="var(--badge)" strokeWidth="1.2" />
   </>
  ),
 };

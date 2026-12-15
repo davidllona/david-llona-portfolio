@@ -16,6 +16,7 @@ export const player = {
  frozen: false,
  shot: null,
  seated: false,
+ pose: null,
  asleep: false,
  dribble: null,
  pinned: false,

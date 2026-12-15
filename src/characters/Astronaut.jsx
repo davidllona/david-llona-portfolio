@@ -85,6 +85,12 @@ export function Astronaut() {
    controller.update(delta);
    return;
   }
+  // Una pose sostenida que pide la escena: en bucle o quieta en su último fotograma
+  if (player.pose && !player.gesture) {
+   if (controller.name !== player.pose.name) controller.play(player.pose.name, { fade: player.pose.fade ?? 0.2, loop: player.pose.loop ?? true });
+   controller.update(delta);
+   return;
+  }
   if (player.seated && !player.gesture) {
    controller.play("Astro_SitIdle", { fade: 0.2 });
    wasGrounded.current = true;

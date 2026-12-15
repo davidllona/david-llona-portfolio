@@ -43,6 +43,8 @@ export function CosmicSounds() {
   };
   const onBones = (event) => event.detail?.type === "end" && playSample(event.detail.record ? "ganar" : "perder", { gain: 0.5 });
   const onApplause = () => playSample("aplausos", { gain: 0.45 });
+  // Algunos guiños bajan la música un rato
+  const onMusic = (event) => loaded && setExtraVolume(MUSIC, MUSIC_VOLUME * event.detail.level, 1.5);
   const onLab = (event) => {
    const { type, id } = event.detail ?? {};
    if (type === "starting") {
@@ -59,6 +61,7 @@ export function CosmicSounds() {
   events.addEventListener("sound", onSound);
   events.addEventListener("huesos", onBones);
   events.addEventListener("aplausos", onApplause);
+  events.addEventListener("musica", onMusic);
   const timer = window.setInterval(() => {
    if (!isReady()) return;
    if (!started) begin();
@@ -83,6 +86,7 @@ export function CosmicSounds() {
    events.removeEventListener("sound", onSound);
    events.removeEventListener("huesos", onBones);
    events.removeEventListener("aplausos", onApplause);
+   events.removeEventListener("musica", onMusic);
    for (const name of LOOPS) stopExtraLoop(name, 1);
   };
  }, []);

@@ -16,6 +16,7 @@ import { TriplesHud } from "./ui/TriplesHud";
 import { GrapesHud } from "./ui/GrapesHud";
 import { CinemaHud } from "./ui/CinemaHud";
 import { BonesGame } from "./ui/BonesGame";
+import { WinkHud } from "./ui/WinkHud";
 import { newYearsEve } from "./game/season";
 import { QuickMenu } from "./ui/QuickMenu";
 import { SoundToggle } from "./ui/SoundToggle";
@@ -116,6 +117,7 @@ function App() {
     {playing && <TriplesHud />}
     {playing && <CinemaHud touch={touch} />}
     {playing && <BonesGame touch={touch} />}
+    {playing && <WinkHud />}
     {playing && newYearsEve && <GrapesHud />}
     <Sounds active={active} />
     {playing && <ThemeToggle />}

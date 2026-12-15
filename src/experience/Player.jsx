@@ -76,7 +76,7 @@ export function Player({ active }) {
   }
   const length = Math.hypot(side, ahead);
   const inWater = position.y < waterLevel - 0.08;
-  const speed = Math.min(length, 1) * (running ? RUN_SPEED : WALK_SPEED) * (inWater ? WATER_DRAG : 1);
+  const speed = Math.min(length, 1) * (running ? RUN_SPEED : WALK_SPEED) * (inWater ? WATER_DRAG : 1) * (world.pace ?? 1);
   const wishX = length > 0 ? (side / length) * speed : 0;
   const wishZ = length > 0 ? (-ahead / length) * speed : 0;
 

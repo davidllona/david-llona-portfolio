@@ -1182,6 +1182,15 @@
  color: #ff8d8d;
 }
 
+.achievements__season--winks {
+ color: #b4a6ff;
+}
+
+.achievements__season--winks span {
+ color: var(--color-text-muted);
+ letter-spacing: 0.04em;
+}
+
 .achievements--season {
  padding-top: 12px;
 }
@@ -2220,6 +2229,16 @@
  .grapes__cheers {
   animation: none;
  }
+}
+
+.veil {
+ position: fixed;
+ inset: 0;
+ z-index: 5;
+ background: #000;
+ pointer-events: none;
+ transition-property: opacity;
+ transition-timing-function: ease;
 }
 
 .cinema {

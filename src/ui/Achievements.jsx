@@ -2,11 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { Badge } from "../achievements/Badge";
 import { ACHIEVEMENTS, SEASONAL } from "../achievements/list";
 import { isUnlocked, progressOf, startOver, unlockedCount } from "../achievements/store";
+import { WINKS } from "../content/guinos";
 import { events } from "../experience/state";
 import { season } from "../game/season";
 import { useDialog } from "./useDialog";
 
 const seasonal = SEASONAL.filter((achievement) => achievement.season === season?.id);
+const listed = ACHIEVEMENTS.filter((achievement) => !achievement.wink);
+const winks = ACHIEVEMENTS.filter((achievement) => achievement.wink);
 
 function useProgress() {
  const [, refresh] = useState(0);
@@ -47,6 +50,28 @@ function Entry({ achievement }) {
  );
 }
 
+function Winks() {
+ const found = winks.filter((achievement) => isUnlocked(achievement.id));
+ return (
+  <section aria-label={WINKS.title}>
+   <h2 className="achievements__season achievements__season--winks">
+    {WINKS.title}{" "}
+    <span>
+     {found.length}/{winks.length}
+    </span>
+   </h2>
+   <p className="achievements__note">{WINKS.found(found.length, winks.length)}</p>
+   {found.length > 0 && (
+    <ul className="achievements achievements--season">
+     {found.map((achievement) => (
+      <Entry key={achievement.id} achievement={achievement} />
+     ))}
+    </ul>
+   )}
+  </section>
+ );
+}
+
 export function AchievementsButton({ onOpen }) {
  useProgress();
  return (
@@ -81,10 +106,11 @@ export function AchievementsPanel({ onClose }) {
     </header>
     <div className="sheet__scroll">
      <ul className="achievements">
-      {ACHIEVEMENTS.map((achievement) => (
+      {listed.map((achievement) => (
        <Entry key={achievement.id} achievement={achievement} />
       ))}
      </ul>
+     <Winks />
      {seasonal.length > 0 && (
       <section aria-label={season.name}>
        <h2 className="achievements__season">{season.name}</h2>

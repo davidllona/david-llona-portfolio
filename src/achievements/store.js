@@ -61,7 +61,7 @@ export function collect(id, item) {
 }
 
 // Todo lo que guarda la partida; el sonido, el tema y los consejos de Woody son ajustes y se quedan
-const PROGRESS_KEYS = [STORAGE_KEY, "luna-reloj", "lab-energia", "woody-dicho", "woody-sale-primero", "brillo-planetas", "triples-local", "triples-mejor"];
+const PROGRESS_KEYS = [STORAGE_KEY, "luna-reloj", "lab-energia", "woody-dicho", "woody-sale-primero", "brillo-planetas", "triples-local", "triples-mejor", "sofa-veces"];
 
 export function startOver() {
  try {

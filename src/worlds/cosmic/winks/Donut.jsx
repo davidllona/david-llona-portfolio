@@ -1,0 +1,48 @@
+import { useEffect, useMemo, useRef } from "react";
+import * as THREE from "three";
+import { useFrame } from "@react-three/fiber";
+import { DONUT_TEXT } from "../../../content/guinos";
+import { isUnlocked } from "../../../achievements/store";
+import { celestial } from "../../../experience/intro/skyModels";
+import { say } from "../../../experience/speech";
+import { emit, player, rig } from "../../../experience/state";
+import { createDonut } from "./models";
+
+// Un poco a la derecha del planeta de los anillos y algo más bajo: se ve desde el sofá y desde la antena
+const TOWARDS = new THREE.Vector3(0.05, 0.21, -0.976).normalize();
+const FAR = 2400;
+const SIZE = 130;
+// Cuánto tiene que quedarse en pantalla, y cerca del centro, para que cuente como mirarlo
+const STARE = { seconds: 3, x: 0.7, y: 0.8 };
+const seen = new THREE.Vector3();
+
+export function Donut() {
+ const geometry = useMemo(createDonut, []);
+ const material = useMemo(() => {
+  const made = celestial([0.5, 0.6, 0.45], { ambient: 0.62, strength: 0.6 });
+  made.userData.flat = true;
+  made.depthWrite = false;
+  return made;
+ }, []);
+ const mesh = useRef(null);
+ const stare = useRef({ time: 0, done: isUnlocked("mmm-donut") });
+ useEffect(() => () => [geometry, material].forEach((one) => one.dispose()), [geometry, material]);
+ useFrame(({ camera, clock }, rawDelta) => {
+  const visible = Math.min(1, Math.max(0, (0.85 - rig.space) / 0.3));
+  mesh.current.visible = visible > 0.01;
+  material.opacity = visible;
+  mesh.current.position.copy(camera.position).addScaledVector(TOWARDS, FAR);
+  mesh.current.rotation.set(0.95, clock.elapsedTime * 0.05, 0.2);
+  const s = stare.current;
+  if (s.done || player.hidden || !mesh.current.visible) return;
+  seen.copy(mesh.current.position).project(camera);
+  const inView = seen.z < 1 && Math.abs(seen.x) < STARE.x && Math.abs(seen.y) < STARE.y;
+  s.time = inView ? s.time + Math.min(rawDelta, 0.05) : Math.max(0, s.time - rawDelta);
+  if (s.time < STARE.seconds) return;
+  s.done = true;
+  emit("woody-react", { clip: "Woody_HeadTiltLeft" });
+  say(DONUT_TEXT.yum, { now: true });
+  emit("secret", { id: "mmm-donut" });
+ });
+ return <mesh ref={mesh} name="luna donut" geometry={geometry} material={material} scale={SIZE} renderOrder={-8} frustumCulled={false} />;
+}

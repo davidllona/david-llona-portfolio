@@ -12,12 +12,21 @@ const MOUTH = 0.75;
 const LAUNCH = 9.5;
 const REST = 1.4;
 const PUFF = 0.45;
+// Cada cierto tiempo revientan solos, aunque nadie los pise
+const IDLE = { every: [12, 22], near: 30 };
 
 function createVent() {
  return merge([
   piece(new THREE.CylinderGeometry(0.95, 1.25, 0.24, 12, 1, true), { color: "#4b3a78" }),
   piece(new THREE.TorusGeometry(0.95, 0.1, 6, 14).rotateX(Math.PI / 2), { color: "#6b56a8", position: [0, 0.12, 0] }),
  ]);
+}
+
+function erupt(spot, s) {
+ Object.assign(s, { rest: REST, blast: 1, idle: IDLE.every[0] + Math.random() * (IDLE.every[1] - IDLE.every[0]) });
+ emit("sound", { id: "geyser", x: spot.x, z: spot.z });
+ emit("geiser", { x: spot.x, z: spot.z });
+ dust(spot.x, spot.y + 0.3, spot.z, { count: 14, speed: 3.2, size: 0.42, duration: 1.1 });
 }
 
 export function Geysers() {
@@ -36,7 +45,7 @@ export function Geysers() {
  );
 
  const spots = useMemo(() => GEYSERS.map((one) => ({ ...one, y: ground(one.x, one.z) })), []);
- const state = useRef(GEYSERS.map((_, i) => ({ rest: 0, blast: 0, puff: i * 0.15 })));
+ const state = useRef(GEYSERS.map((_, i) => ({ rest: 0, blast: 0, puff: i * 0.15, idle: 5 + i * 4 })));
  const columns = useRef([]);
  useEffect(() => {
   if (import.meta.env.DEV) window.__world.geysers = state.current;
@@ -50,14 +59,15 @@ export function Geysers() {
    const s = state.current[i];
    s.rest = Math.max(0, s.rest - dt);
    s.blast = Math.max(0, s.blast - dt * 0.7);
-   const over = Math.hypot(position.x - spot.x, position.z - spot.z) < MOUTH;
+   const far = Math.hypot(position.x - spot.x, position.z - spot.z);
+   const over = far < MOUTH;
    if (over && player.grounded && !player.frozen && !player.hidden && s.rest === 0) {
     player.velocity.y = LAUNCH;
     player.grounded = false;
-    Object.assign(s, { rest: REST, blast: 1 });
-    emit("sound", { id: "geyser", x: spot.x, z: spot.z });
-    dust(spot.x, spot.y + 0.3, spot.z, { count: 14, speed: 3.2, size: 0.42, duration: 1.1 });
+    erupt(spot, s);
    }
+   if (far < IDLE.near) s.idle -= dt;
+   if (s.idle <= 0 && s.rest === 0) erupt(spot, s);
    s.puff -= dt;
    if (s.puff < 0) {
     s.puff = PUFF;

@@ -123,6 +123,21 @@ export const GEYSERS = [
 export const FIELD = { x: 10, z: -35, width: 7.5, depth: 5, turn: 0.35 };
 export const ARENA = { x: 18.4, z: -28.6, r: 3.4 };
 export const RIFT = { x: -5.6, z: -38.6, lift: 3.6 };
+// Las piedras que quedan en pie de la arena; los huecos son las entradas y sobre las más altas aún queda algún arco
+export const ARCHED = [3, 4, 5, 8, 9, 10, 13, 14];
+export const ARENA_STONES = Array.from({ length: 16 }, (_, i) => i)
+ .filter((i) => ![0, 1, 6, 11].includes(i))
+ .map((i) => {
+  const angle = (i / 16) * Math.PI * 2;
+  return { i, x: ARENA.x + Math.sin(angle) * ARENA.r, z: ARENA.z + Math.cos(angle) * ARENA.r, turn: angle, tall: ARCHED.includes(i) ? 2.3 : 0.6 + ((i * 7) % 5) * 0.22 };
+ });
+// El sofá mira a la tele y, detrás, queda el planeta de los anillos: el plano de salón con cielo alienígena
+export const SOFA = { x: -15.5, z: -30, turn: 0.25, width: 2.3 };
+export const TV = { ...ahead(SOFA, SOFA.turn, 3.0, 0.95), turn: SOFA.turn + Math.PI };
+export const OFFICE_PROPS = { desk: ahead(OFFICE, OFFICE.turn, -0.35), boss: ahead(OFFICE, OFFICE.turn, -1.3), cat: ahead(OFFICE, OFFICE.turn, -1.45, 1.75), guest: ahead(OFFICE, OFFICE.turn, 0.75) };
+// El teseracto queda lejos del mapa y por encima: mientras se está dentro el suelo, la gravedad y el paso son los suyos
+export const POCKET = { x: 0, y: 60, z: -150, half: 5 };
+export const pocket = { on: false };
 
 export const PATHS = [
  [[SPAWN.x, SPAWN.z - 0.6], [1.6, 2], [PLAZA.x + 0.6, PLAZA.z + PLAZA.r - 0.4]],
@@ -196,6 +211,8 @@ const CLEAR = [
  { ...ARENA, r: ARENA.r + 1.4 },
  { x: FIELD.x, z: FIELD.z, r: 4.8 },
  { ...RIFT, r: 2.2 },
+ { ...SOFA, r: 4.6 },
+ { ...TV, r: 1.6 },
  ...TERMINALS.map((one) => ({ x: one.x, z: one.z, r: 2 })),
  ...Object.values(MACHINES).flatMap((machine) => [{ x: machine.x, z: machine.z, r: 3.2 }, { ...machine.use, r: 2.2 }]),
  ...POOLS.map((pool) => ({ ...pool, r: pool.r + 0.3 })),
@@ -313,6 +330,12 @@ export const colliders = [
  ...ring(DOME, DOME.r, DOME.turn + halfDoor, DOME.turn + Math.PI - halfBack),
  ...ring(DOME, DOME.r, DOME.turn + Math.PI + halfBack, DOME.turn + Math.PI * 2 - halfDoor),
  ...box(OFFICE, 1.4),
+ { ...ahead(OFFICE_PROPS.desk, OFFICE.turn, 0, -0.85), bx: ahead(OFFICE_PROPS.desk, OFFICE.turn, 0, 0.85).x, bz: ahead(OFFICE_PROPS.desk, OFFICE.turn, 0, 0.85).z, r: 0.45 },
+ { ...OFFICE_PROPS.boss, r: 0.45 },
+ { ...OFFICE_PROPS.cat, r: 0.4 },
+ ...ARENA_STONES.map((one) => ({ x: one.x, z: one.z, r: 0.38 })),
+ { ...ahead(SOFA, SOFA.turn, -0.1, -SOFA.width / 2 + 0.4), bx: ahead(SOFA, SOFA.turn, -0.1, SOFA.width / 2 - 0.4).x, bz: ahead(SOFA, SOFA.turn, -0.1, SOFA.width / 2 - 0.4).z, r: 0.55 },
+ { ...TV, r: 0.5 },
  ...CABINETS.map((one) => ({ ...one, r: one.big ? 0.75 : 0.6 })),
  ...PALMS.map((one) => ({ x: one.x, z: one.z, r: 0.4 * one.scale })),
  ...PLANTS.map((one) => ({ x: one.x, z: one.z, r: 0.42 * one.scale })),
@@ -363,12 +386,17 @@ const cosmic = {
  planet: true,
  moment: "day",
  ownMoon: true,
- gravity: GRAVITY,
+ get gravity() {
+  return pocket.on ? 0.05 : GRAVITY;
+ },
+ get pace() {
+  return pocket.on ? 0.45 : 1;
+ },
  spawn: SPAWN,
  waterLevel: LIQUID_LEVEL,
- height: ground,
+ height: (x, z) => (pocket.on ? POCKET.y : ground(x, z)),
  ground,
- blocked: (x, z) => edge(x, z) < 0.7,
+ blocked: (x, z) => (pocket.on ? Math.max(Math.abs(x - POCKET.x), Math.abs(z - POCKET.z)) > POCKET.half : edge(x, z) < 0.7),
  surface,
  ownAmbience: true,
  lookout: (x, z) => {

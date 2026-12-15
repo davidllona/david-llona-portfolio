@@ -2,51 +2,31 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { uniform } from "three/tsl";
 import { useFrame } from "@react-three/fiber";
-import { useGLTF } from "@react-three/drei";
 import { VISITOR as TEXT } from "../../content/cosmic";
 import { useInteractable } from "../../experience/interact";
 import { dust, ring } from "../../experience/effects/pools";
 import { emit, player } from "../../experience/state";
-import { beam, solid } from "./materials";
+import { beam } from "./materials";
 import { VISITOR, ground } from "./layout";
-import { MODEL_URL } from "./useLabModel";
+import { useAlien } from "./alien";
 
 const SIZE = 0.72;
 const HOVER = 0.3;
-const PAINT = { "Light green": "#86d95b", Purple: "#5a3fd9", "Dark purple": "#1a0b33", Blue: "#43b8ff", "Light yellow": "#ffd35c" };
-const ORBITING = new Set(["Blue", "Light yellow"]);
 const LOOK_RANGE = 9;
 const HANDS = 1.25;
 const ACT = { greet: 1.1, rise: 2.2, hold: 1.2, height: 3.2 };
 
-function split(scene, materials) {
- const body = new THREE.Group(), decor = new THREE.Group();
- scene.updateMatrixWorld(true);
- scene.traverse((node) => {
-  if (!node.isMesh) return;
-  const mesh = new THREE.Mesh(node.geometry, materials[node.material.name]);
-  node.matrixWorld.decompose(mesh.position, mesh.quaternion, mesh.scale);
-  mesh.castShadow = true;
-  (ORBITING.has(node.material.name) ? decor : body).add(mesh);
- });
- const feet = new THREE.Box3().setFromObject(body).min.y;
- return { body, decor, feet };
-}
-
 export function Visitor() {
- const { scene } = useGLTF(MODEL_URL("alien"));
- const materials = useMemo(() => Object.fromEntries(Object.entries(PAINT).map(([name, color]) => [name, ORBITING.has(name) ? solid({ color, vertexColors: false, emissive: color, emissiveIntensity: 0.6 }) : solid({ color, vertexColors: false, flatShading: false })])), []);
- const parts = useMemo(() => split(scene, materials), [scene, materials]);
+ const parts = useAlien(SIZE);
  const power = useMemo(() => uniform(0), []);
  const ray = useMemo(() => beam(power, 1.2), [power]);
  const rod = useMemo(() => new THREE.CylinderGeometry(0.05, 0.2, 1, 10, 1, true).translate(0, 0.5, 0), []);
  useEffect(
   () => () => {
-   Object.values(materials).forEach((one) => one.dispose());
    ray.dispose();
    rod.dispose();
   },
-  [materials, ray, rod],
+  [ray, rod],
  );
 
  const root = useRef(null);
@@ -153,4 +133,3 @@ export function Visitor() {
  );
 }
 
-useGLTF.preload(MODEL_URL("alien"));

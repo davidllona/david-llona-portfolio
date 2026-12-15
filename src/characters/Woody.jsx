@@ -159,7 +159,7 @@ export function Woody({ active }) {
   height: 1.3,
   priority: -1,
   hint: "Acariciar a Woody",
-  enabled: () => !player.hidden && brain.mode !== "pet" && !player.gesture && !isSpeaking(),
+  enabled: () => !player.hidden && !woody.pin && brain.mode !== "pet" && !player.gesture && !isSpeaking(),
   action: pet,
  });
 
