@@ -14,6 +14,7 @@ import { Modal } from "./ui/Modal";
 import { FootballHud } from "./ui/FootballHud";
 import { TriplesHud } from "./ui/TriplesHud";
 import { GrapesHud } from "./ui/GrapesHud";
+import { CinemaHud } from "./ui/CinemaHud";
 import { newYearsEve } from "./game/season";
 import { QuickMenu } from "./ui/QuickMenu";
 import { SoundToggle } from "./ui/SoundToggle";
@@ -112,6 +113,7 @@ function App() {
     {playing && touch && !football && <TouchControls onPause={() => setActive(false)} />}
     {playing && <FootballHud touch={touch} />}
     {playing && <TriplesHud />}
+    {playing && <CinemaHud touch={touch} />}
     {playing && newYearsEve && <GrapesHud />}
     <Sounds active={active} />
     {playing && <ThemeToggle />}

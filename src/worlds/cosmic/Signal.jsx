@@ -12,6 +12,7 @@ import { ENERGY, TERMINAL_SCREEN, createTerminal } from "./models";
 
 const RISE = 2.6;
 const TERMINAL_FOOT = 0.6;
+const BEAM = 70;
 const WAVE = 4.5;
 
 function Terminal({ spot, geometry, material }) {
@@ -32,10 +33,16 @@ function Terminal({ spot, geometry, material }) {
  return (
   <group name={`terminal de ${spot.id}`} position={[spot.x, y - 0.04, spot.z]} rotation-y={spot.turn}>
    <mesh geometry={geometry} material={material} castShadow receiveShadow />
-   <mesh position={[0, TERMINAL_SCREEN.y, TERMINAL_SCREEN.z + 0.012]}>
-    <circleGeometry args={[TERMINAL_SCREEN.r, 24]} />
-    <meshBasicMaterial map={texture} toneMapped={false} />
-   </mesh>
+   <group position={[0, TERMINAL_SCREEN.y - 0.37, TERMINAL_SCREEN.z - 0.015]} rotation-x={TERMINAL_SCREEN.tilt}>
+    <mesh name={`pantalla de ${spot.id}`} position={[0, 0.37, 0.07]}>
+     <planeGeometry args={[TERMINAL_SCREEN.width, TERMINAL_SCREEN.height]} />
+     <meshBasicMaterial color={spot.color} transparent opacity={0.22} toneMapped={false} />
+    </mesh>
+    <mesh position={[0, 0.37, 0.075]}>
+     <planeGeometry args={[0.46, 0.46]} />
+     <meshBasicMaterial map={texture} transparent toneMapped={false} />
+    </mesh>
+   </group>
   </group>
  );
 }
@@ -47,16 +54,17 @@ export function Signal({ level, top }) {
   () => ({
    rings: [0, 1, 2].map(() => new THREE.MeshBasicMaterial({ color: ENERGY, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })),
    wave: new THREE.MeshBasicMaterial({ color: "#9ffbe9", transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide }),
+   beam: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.9, 1.3, 0.5), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide, fog: false }),
   }),
   [],
  );
- // Sin haz al cielo: la antena queda justo detrás del cohete visto desde la llegada y el haz parecía salir de su punta
- const shapes = useMemo(() => ({ ring: new THREE.TorusGeometry(1, 0.05, 6, 32).rotateX(Math.PI / 2), wave: new THREE.RingGeometry(0.93, 1, 72).rotateX(-Math.PI / 2) }), []);
+ const shapes = useMemo(() => ({ ring: new THREE.TorusGeometry(1, 0.05, 6, 32).rotateX(Math.PI / 2), wave: new THREE.RingGeometry(0.93, 1, 72).rotateX(-Math.PI / 2), beam: new THREE.CylinderGeometry(0.35, 0.9, BEAM, 10, 1, true).translate(0, BEAM / 2, 0) }), []);
+ const beam = useRef(null);
  useEffect(
   () => () => {
    Object.values(models).forEach((one) => one.dispose());
    material.dispose();
-   [...glow.rings, glow.wave].forEach((one) => one.dispose());
+   [...glow.rings, glow.wave, glow.beam].forEach((one) => one.dispose());
    Object.values(shapes).forEach((one) => one.dispose());
   },
   [models, material, glow, shapes],
@@ -78,6 +86,8 @@ export function Signal({ level, top }) {
    glow.wave.opacity = 0.75 * (1 - k);
    if (k >= 1) state.wave = -1;
   } else wave.current.visible = false;
+  beam.current.visible = on > 0.02;
+  glow.beam.opacity = on * (0.32 + Math.sin(clock.elapsedTime * 3) * 0.06);
   rings.current.forEach((mesh, i) => {
    if (!mesh) return;
    const phase = ((clock.elapsedTime + (i * RISE) / 3) % RISE) / RISE;
@@ -96,6 +106,7 @@ export function Signal({ level, top }) {
    {[0, 1, 2].map((i) => (
     <mesh key={i} ref={(node) => (rings.current[i] = node)} name="anillo de señal" geometry={shapes.ring} material={glow.rings[i]} position={[top[0], top[1], top[2]]} visible={false} renderOrder={6} frustumCulled={false} />
    ))}
+   <mesh ref={beam} name="haz de la antena" geometry={shapes.beam} material={glow.beam} position={top} visible={false} renderOrder={6} frustumCulled={false} />
    <mesh ref={wave} name="onda de luz" geometry={shapes.wave} material={glow.wave} position={[ANTENNA.x, 0.3, ANTENNA.z]} visible={false} renderOrder={6} frustumCulled={false} />
   </>
  );

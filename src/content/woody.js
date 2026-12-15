@@ -17,6 +17,8 @@ export const ZONE_LINES = {
  "casa-tronco": "La casa del tronco. Dentro está su historia: acércate a la puerta.",
  torre: "La torre del reloj. Con los cuatro engranajes vuelve a andar.",
  "lab-nave": "Esto es The Cosmic Lab. Aquí se pesa poco: prueba a saltar.",
+ "lab-autocine": "El autocine. Súbete a un coche: yo me siento a tu lado.",
+ "lab-recreativos": "Los recreativos. Aquí están sus juegos… y uno mío.",
  "lab-nucleo": "El núcleo. Cada máquina encendida le manda su energía.",
  "lab-antena": "La antena del laboratorio: desde aquí se le envía una señal. LinkedIn, GitHub o un correo.",
 };
@@ -34,7 +36,9 @@ export const MENU = [
  { place: "luna-casita", ask: "A la casita de cuento" },
  { place: "luna-invernadero", ask: "Al invernadero" },
  { place: "luna-observatorio", ask: "Al observatorio" },
- { place: "lab-nucleo", ask: "Llévame al núcleo" },
+ { place: "lab-autocine", ask: "Al autocine" },
+ { place: "lab-recreativos", ask: "A los recreativos" },
+ { place: "lab-nucleo", ask: "Llévame al laboratorio" },
  { place: "lab-dosia", ask: "A la máquina de Dosia" },
 ];
 export const MENU_BUTTON = "Ir a…";
@@ -63,6 +67,8 @@ export const GUIDE = {
   "luna-observatorio": "El observatorio. Asómate al telescopio.",
   "lab-nucleo": "El núcleo. Está esperando energía.",
   "lab-dosia": "La máquina de Dosia. Enciéndela con la E.",
+  "lab-autocine": "El autocine. Sube a un coche con la E.",
+  "lab-recreativos": "Los recreativos. Entra, que hay sitio.",
   "lab-antena": "La antena. Envía una señal desde cualquiera de los tres terminales.",
  },
 };

@@ -2,15 +2,12 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { uCurve } from "../../experience/environment/bend";
-import { withWind } from "../../experience/environment/wind";
 import { Instances } from "../../experience/Instances";
-import { lambert } from "../../experience/materials";
 import { rig } from "../../experience/state";
 import { stretch } from "./globe";
-import { BULBS, CORALS, CRYSTALS, FAR, FLOATERS, LIQUID_LEVEL, MUSHROOMS, SPROUTS, STONES, TENTACLES, ground } from "./layout";
-import { floating, glassy, growing, solid } from "./materials";
-import { createBulb, createDome, createFloater, createGiantMushroom, createSprout, createStone, createTentacles } from "./models";
-import { preloadLabModel, useLabModel } from "./useLabModel";
+import { FAR, LIQUID_LEVEL, PALMS, PLANTS, SPROUTS, STUDS, ground } from "./layout";
+import { floating, glassy, growing } from "./materials";
+import { createDome, createFloater, createPalm, createStud, createTubePlant } from "./models";
 
 const seat = (list, { sink = 0, turned = true, size = 1 } = {}) =>
  list.map((one) => ({
@@ -59,19 +56,14 @@ function Beyond({ layers }) {
  return layers.map((layer, i) => <instancedMesh key={layer.name} ref={(mesh) => (meshes.current[i] = mesh)} name={layer.name} args={[layer.geometry, layer.material, layer.items.length]} frustumCulled={false} renderOrder={layer.order ?? 0} />);
 }
 
-const CRYSTAL_SIZE = 1.5, CORAL_SIZE = 1.9;
 export function Growth() {
- const crystal = useLabModel("cristal", { lit: 0.42 });
- const coral = useLabModel("coral", { lit: 0.16 });
- const models = useMemo(() => ({ mushroom: createGiantMushroom(), bulb: createBulb(), tentacles: createTentacles(), sprout: createSprout(), stone: createStone(), floater: createFloater(), dome: createDome() }), []);
+ const models = useMemo(() => ({ plant: createTubePlant(), sprout: createTubePlant(3, 0.7, 0.17), palm: createPalm(), stud: createStud(), floater: createFloater(), dome: createDome() }), []);
  const material = useMemo(
   () => ({
-   mushroom: growing({ gain: 1.25, cut: true }),
-   crystal: growing({ gain: 1.15, cut: true }),
-   bulb: growing({ gain: 1.5, beat: true, side: THREE.DoubleSide }),
-   tentacle: growing({ gain: 1.5, sway: 0.4 }),
-   sprout: withWind(lambert({ side: THREE.DoubleSide }), { flex: 0.6, power: 1.5, cap: 0.3, trail: 0.5 }),
-   stone: solid(),
+   plant: growing({ gain: 1.6, sway: 0.25, cut: true }),
+   sprout: growing({ gain: 1.5, sway: 0.35 }),
+   palm: growing({ gain: 1.3, sway: 0.12, cut: true }),
+   stud: growing({ gain: 2.2 }),
    floater: floating(),
    far: growing({ gain: 1.2 }),
    glass: glassy("#9ff5ee", { body: 0.16, rim: 0.6 }),
@@ -88,42 +80,30 @@ export function Growth() {
  );
  const items = useMemo(
   () => ({
-   mushrooms: seat(MUSHROOMS, { sink: 0.06 }),
-   crystals: seat(CRYSTALS, { sink: 0.03, size: CRYSTAL_SIZE }),
-   corals: seat(CORALS, { sink: 0.03, size: CORAL_SIZE }),
-   stones: seat(STONES, { sink: 0.06 }),
-   bulbs: seat(BULBS, { turned: false }),
-   tentacles: seat(TENTACLES, { sink: 0.02 }),
-   sprouts: seat(SPROUTS),
-   floaters: seat(FLOATERS),
+   plants: seat(PLANTS, { sink: 0.03 }),
+   sprouts: seat(SPROUTS, { sink: 0.02 }),
+   palms: seat(PALMS, { sink: 0.05 }),
+   studs: STUDS.map((one) => ({ position: [one.x, ground(one.x, one.z) - 0.02, one.z], rotation: [0, 0, 0], scale: 1, color: new THREE.Color("#7ff6ff") })),
   }),
   [],
  );
  const layers = useMemo(
   () => [
-   { name: "hongo gigante lejano", geometry: models.mushroom, material: material.far, ...FAR.mushrooms, colored: true, sink: 0.1 },
-   { name: "cristales lejanos", geometry: crystal, material: material.far, ...FAR.crystals, colored: true, size: CRYSTAL_SIZE },
-   { name: "coral lejano", geometry: coral, material: material.far, ...FAR.corals, colored: true, size: CORAL_SIZE },
-   { name: "tentáculos lejanos", geometry: models.tentacles, material: material.tentacle, ...FAR.tentacles, colored: true },
+   { name: "planta tubular lejana", geometry: models.plant, material: material.far, ...FAR.plants, colored: true, size: 1.2 },
+   { name: "palmera lejana", geometry: models.palm, material: material.far, ...FAR.palms, sink: 0.1 },
    { name: "roca que flota lejana", geometry: models.floater, material: material.floater, ...FAR.floaters },
    { name: "cúpula lejana", geometry: models.dome.base, material: material.far, ...FAR.domes, sink: 0.1 },
    { name: "cristal de la cúpula lejana", geometry: models.dome.glass, material: material.glass, ...FAR.domes, sink: 0.1, order: 4 },
   ],
-  [models, material, crystal, coral],
+  [models, material],
  );
  return (
   <>
-   <Instances name="hongo gigante" rests={0} geometry={models.mushroom} material={material.mushroom} items={items.mushrooms} colored castShadow receiveShadow />
-   <Instances name="cristales" rests={0} geometry={crystal} material={material.crystal} items={items.crystals} colored castShadow />
-   <Instances name="coral" rests={0} geometry={coral} material={material.crystal} items={items.corals} colored castShadow />
-   <Instances name="piedra redonda" rests={0} geometry={models.stone} material={material.stone} items={items.stones} castShadow receiveShadow />
-   <Instances name="bulbo" rests={0} geometry={models.bulb} material={material.bulb} items={items.bulbs} colored />
-   <Instances name="tentáculos" rests={0} geometry={models.tentacles} material={material.tentacle} items={items.tentacles} colored castShadow />
-   <Instances name="brote" rests={0} geometry={models.sprout} material={material.sprout} items={items.sprouts} colored />
-   <Instances name="roca que flota" geometry={models.floater} material={material.floater} items={items.floaters} castShadow />
+   <Instances name="planta tubular" rests={0} geometry={models.plant} material={material.plant} items={items.plants} colored castShadow />
+   <Instances name="brote tubular" rests={0} geometry={models.sprout} material={material.sprout} items={items.sprouts} colored />
+   <Instances name="palmera alienígena" rests={0} geometry={models.palm} material={material.palm} items={items.palms} castShadow />
+   <Instances name="baliza del camino" rests={0} geometry={models.stud} material={material.stud} items={items.studs} colored />
    <Beyond layers={layers} />
   </>
  );
 }
-
-["cristal", "coral"].forEach(preloadLabModel);

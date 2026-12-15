@@ -32,6 +32,7 @@ export const woody = {
  guideTo: null,
  tips: true,
  post: null,
+ pin: null,
  wag: false,
  leadOut: 0,
 };

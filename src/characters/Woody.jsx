@@ -192,6 +192,18 @@ export function Woody({ active }) {
    point.set(x, world.height(x, z) + 0.5, z).project(camera);
    return point.z < 1 && Math.abs(point.x) < 1.08 && Math.abs(point.y) < 1.08;
   };
+  // Sentado en un sitio fijo (el coche del autocine): ni cerebro ni mirada, solo su pose
+  const pin = woody.pin;
+  if (pin) {
+   woody.position.set(pin.x, pin.y, pin.z);
+   woody.facing = pin.facing;
+   group.current.visible = true;
+   controller.play(pin.clip ?? "Woody_SitIdle", { fade: 0.25, loop: pin.loop ?? true });
+   controller.update(delta);
+   group.current.position.copy(woody.position);
+   group.current.rotation.set(0, pin.facing, 0);
+   return;
+  }
   const out = updateBrain(brain, active ? delta : 0, { world, player, woody, busy, attend: speaking, visible, eye: camera.position });
   group.current.visible = !brain.hidden;
   if (woody.leadOut > 0) leadOut(delta);

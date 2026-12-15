@@ -304,7 +304,7 @@ export function Ship() {
    progress = 1 - ease(Math.min(state.time / DESCENT, 1));
    if (state.time >= DESCENT) {
     state.phase = "idle";
-    player.position.set(SHIP.x, 0, SHIP.z + SHIP.padRadius + 0.9);
+    player.position.set(SHIP.exit?.x ?? SHIP.x, 0, SHIP.exit?.z ?? SHIP.z + SHIP.padRadius + 0.9);
     player.facing = Math.PI;
     if (woodyLeadsOut()) {
      writeSaved(LEAD_KEY, true);

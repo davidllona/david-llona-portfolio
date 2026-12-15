@@ -22,21 +22,94 @@ function withLit(solid, lit, amount = 1) {
 const ball = (r, detail = 1) => new THREE.IcosahedronGeometry(r, detail);
 const drum = (top, bottom, tall, sides = 12) => new THREE.CylinderGeometry(top, bottom, tall, sides, 1).translate(0, tall / 2, 0);
 const ring = (r, thick, sides = 14) => new THREE.TorusGeometry(r, thick, 5, sides).rotateX(Math.PI / 2);
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0);
 const half = (r, up = true, around = 12, rows = 5) => new THREE.SphereGeometry(r, around, rows, 0, Math.PI * 2, up ? 0 : Math.PI / 2, Math.PI / 2);
 
-export function createMachineBase(tip) {
- return withLit(
+export const createMachinePlinth = () =>
+ withLit(
+  [piece(drum(2.1, 2.3, 0.2, 16), { bottom: SHELL.dark, top: SHELL.mid, jitter: 0.03, vary: 0.06, seed: 61 }), piece(box(1.5, 0.42, 0.16), { color: METAL.dark, position: [0, 0.08, 1.98], rotation: [-0.25, 0, 0] })],
+  [piece(drum(2.32, 2.32, 0.07, 16), { color: LIQUID, position: [0, 0.07, 0] })],
+ );
+
+// Dosia: un dispensador de botica; los frascos se llenan de luz uno tras otro (atributos «rise» y «order»)
+export function createDispenser() {
+ const body = withLit(
   [
-   piece(drum(2.3, 2.5, 0.2, 16), { bottom: SHELL.dark, top: SHELL.mid, jitter: 0.03, vary: 0.06, seed: 61 }),
-   piece(drum(0.34, 0.46, 0.5, 8), { bottom: METAL.dark, top: METAL.mid, position: [tip[0], 0.15, tip[2]] }),
-   piece(tube([[tip[0], 0.5, tip[2]], [tip[0] - 0.12, 2.4, tip[2]], [tip[0], tip[1] - 0.25, tip[2]]], (t) => 0.11 * (1 - t) + 0.04, { sides: 5, segments: 6 }), { bottom: METAL.dark, top: METAL.light }),
-   piece(ring(0.2, 0.04, 8), { color: SHELL.mid, position: [tip[0] - 0.04, tip[1] - 0.8, tip[2]] }),
-   piece(ring(0.14, 0.035, 8), { color: SHELL.mid, position: [tip[0], tip[1] - 0.46, tip[2]] }),
-   piece(tube([[-0.9, 0.3, 1.0], [-1.0, 0.24, 1.15], [-1.1, 0.17, 1.3]], () => 0.17, { sides: 6, segments: 3 }), { color: METAL.mid }),
+   piece(box(1.9, 1.0, 1.2), { bottom: "#5a3a2a", top: "#8a5a3c", vary: 0.04, seed: 3, position: [0, 0.2, 0] }),
+   ...[-0.45, 0.45].map((x) => piece(box(0.8, 0.34, 0.04), { color: "#a8744c", position: [x, 0.5, 0.6] })),
+   piece(drum(1.05, 1.1, 0.12, 16), { color: METAL.mid, position: [0, 1.2, 0] }),
+   piece(drum(1.12, 1.05, 0.14, 16), { color: METAL.mid, position: [0, 3.05, 0] }),
+   piece(half(0.5, true, 10, 3), { color: METAL.light, position: [0, 3.18, 0], scale: [1, 0.6, 1] }),
   ],
-  [piece(drum(2.52, 2.52, 0.07, 16), { color: LIQUID, position: [0, 0.07, 0] }), piece(ball(0.17), { color: ENERGY, position: tip })],
+  [...[-0.45, 0.45].map((x) => piece(ball(0.05, 0), { color: ENERGY, position: [x, 0.5, 0.64] }))],
+ );
+ const glass = merge([piece(new THREE.CylinderGeometry(1.0, 1.0, 1.85, 18, 1, true).translate(0, 2.17, 0), { color: "#ffffff" })]);
+ const flasks = [], tops = [];
+ [[-0.5, 0.1, 0.55], [0, 0.25, 0.7], [0.5, 0.1, 0.55], [-0.28, -0.35, 0.62], [0.3, -0.35, 0.5]].forEach(([x, z, tall], order) => {
+  const liquid = piece(drum(0.17, 0.2, tall, 8), { color: "#ffffff", position: [x, 1.32, z] });
+  const points = liquid.attributes.position, rise = new Float32Array(points.count), turn = new Float32Array(points.count).fill(order / 5);
+  for (let i = 0; i < points.count; i++) rise[i] = (points.getY(i) - 1.32) / tall;
+  liquid.setAttribute("rise", new THREE.BufferAttribute(rise, 1));
+  liquid.setAttribute("order", new THREE.BufferAttribute(turn, 1));
+  flasks.push(liquid);
+  tops.push(piece(drum(0.07, 0.09, 0.18, 6), { color: "#d9c6a0", position: [x, 1.32 + tall, z] }), piece(ball(0.08, 0), { color: "#c2955c", position: [x, 1.52 + tall, z] }));
+ });
+ const liquid = mergeGeometries(flasks);
+ flasks.forEach((one) => one.dispose());
+ liquid.computeVertexNormals();
+ return { body, glass, liquid, corks: merge(tops) };
+}
+
+// Epidos: la barra de pesas que flota encima del yunque
+export function createBarbell() {
+ const plates = [-1, 1].flatMap((side) => [
+  piece(new THREE.CylinderGeometry(0.42, 0.42, 0.14, 14).rotateZ(Math.PI / 2), { color: "#2a2340", position: [side * 0.8, 0, 0] }),
+  piece(new THREE.CylinderGeometry(0.32, 0.32, 0.12, 14).rotateZ(Math.PI / 2), { color: "#3a3058", position: [side * 0.96, 0, 0] }),
+ ]);
+ const glow = [
+  piece(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 8).rotateZ(Math.PI / 2), { color: "#ffffff" }),
+  ...[-1, 1].map((side) => piece(new THREE.TorusGeometry(0.42, 0.03, 5, 18).rotateY(Math.PI / 2), { color: "#ffffff", position: [side * 0.8, 0, 0] })),
+ ];
+ return withLit(plates, glow);
+}
+
+// Chuchómetro: el radar del tejado de la caseta
+export function createRadar() {
+ return withLit(
+  [piece(drum(0.05, 0.07, 0.6, 6), { color: METAL.mid }), piece(half(0.42, false, 12, 4).rotateX(-1.1), { bottom: SHELL.mid, top: SHELL.light, position: [0, 0.68, 0] })],
+  [piece(ball(0.07, 1), { color: "#ffffff", position: [0, 0.82, 0.25] })],
  );
 }
+
+// Nokei: una vitrina con tres dioramas pequeños, uno por balda
+export function createShowcase() {
+ const W = 1.7, D = 0.9, H = 3.0;
+ const frame = [
+  piece(box(W + 0.16, 0.22, D + 0.16), { color: "#3b2a4e" }),
+  piece(box(W + 0.16, 0.14, D + 0.16), { color: "#3b2a4e", position: [0, H, 0] }),
+  ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz]) => piece(box(0.08, H, 0.08), { color: "#4c3866", position: [(sx * W) / 2, 0.1, (sz * D) / 2] })),
+  ...[0.95, 1.8].map((y) => piece(box(W, 0.05, D), { color: "#5a4678", position: [0, y, 0] })),
+  piece(box(W, H - 0.2, 0.04), { color: "#2a1f3a", position: [0, 0.2, -D / 2 + 0.02] }),
+ ];
+ const scenes = [
+  piece(new THREE.ConeGeometry(0.34, 0.5, 6).translate(0, 0.25, 0), { bottom: "#4a5a7a", top: "#8a9ab8", position: [-0.2, 0.24, 0] }),
+  piece(new THREE.ConeGeometry(0.24, 0.36, 6).translate(0, 0.18, 0), { bottom: "#4a5a7a", top: "#8a9ab8", position: [0.3, 0.24, -0.1] }),
+  piece(new THREE.ConeGeometry(0.13, 0.16, 6), { color: "#ffffff", position: [-0.2, 0.66, 0] }),
+  piece(box(0.3, 0.42, 0.3), { bottom: "#8a3a3a", top: "#c25a4a", position: [-0.1, 1.0, 0] }),
+  piece(new THREE.ConeGeometry(0.26, 0.2, 4).rotateY(Math.PI / 4), { color: "#3a2a4a", position: [-0.1, 1.52, 0] }),
+  piece(box(0.18, 0.26, 0.18), { bottom: "#7a6a5a", top: "#b8a890", position: [0.32, 1.0, 0.05] }),
+  piece(drum(0.36, 0.42, 0.08, 10), { color: "#e0c890", position: [0, 1.85, 0] }),
+  piece(tube([[0.05, 1.9, 0], [0.1, 2.15, 0], [0.18, 2.36, 0]], () => 0.03, { sides: 4, segments: 4 }), { color: "#6a4a3a" }),
+  ...[0, 2.1, 4.2].map((a) => piece(blade([[0.18, 2.36, 0], [0.18 + Math.cos(a) * 0.22, 2.38, Math.sin(a) * 0.22]], 0.12, { facing: a + Math.PI / 2 }), { color: "#2f8a5a" })),
+ ];
+ const lights = [
+  piece(drum(0.43, 0.43, 0.02, 10), { color: LIQUID, position: [0, 1.85, 0] }),
+  ...[[-0.1, 1.15, 0.16], [0.32, 1.12, 0.1]].map((at) => piece(box(0.06, 0.06, 0.02), { color: "#ffd27a", position: at })),
+  ...[0.3, 1.2, 2.05].map((y) => piece(box(W - 0.2, 0.03, 0.03), { color: "#ffffff", position: [0, y + 0.6, D / 2 - 0.1] })),
+ ];
+ return { frame: withLit([...frame, ...scenes], lights), glass: merge([piece(box(W, H - 0.22, 0.02), { color: "#ffffff", position: [0, 0.22, D / 2] }), piece(box(0.02, H - 0.22, D), { color: "#ffffff", position: [-W / 2, 0.22, 0] }), piece(box(0.02, H - 0.22, D), { color: "#ffffff", position: [W / 2, 0.22, 0] })]) };
+}
+
 export const createStatusPost = () => merge([piece(drum(0.05, 0.09, 0.9, 6), { color: METAL.mid }), piece(ring(0.13, 0.035, 8), { color: SHELL.mid, position: [0, 0.9, 0] })]);
 
 export function createCore({ r, ball: lift }) {
@@ -83,59 +156,50 @@ export function createPipe(points, heightAt, radius = 0.17) {
  geometry.computeBoundingSphere();
  return geometry;
 }
-export const createSlab = () => merge([piece(drum(1, 1.08, 0.1, 9), { bottom: SHELL.dark, top: SHELL.mid, jitter: 0.03, vary: 0.08, seed: 51 })]);
 
-export function createGiantMushroom() {
- const random = randomFrom(0.377);
- const solid = [
-  piece(tube([[0, 0, 0], [0.25, 1.1, 0.05], [-0.1, 2.2, 0], [0.1, 3.0, 0]], (t) => 0.4 * (1 - t) + 0.24, { sides: 7, segments: 6 }), { bottom: "#b9a6d6", top: "#efe6f7", vary: 0.06 }),
-  piece(half(1.7, true, 11, 4), { bottom: PALE.low, top: PALE.high, jitter: 0.05, vary: 0.1, seed: 3, position: [0.1, 2.85, 0], scale: [1, 0.62, 1] }),
-  piece(new THREE.ConeGeometry(1.62, 0.5, 11), { color: "#77708a", position: [0.1, 2.72, 0], rotation: [Math.PI, 0, 0] }),
-  piece(half(0.62, true, 8, 3), { bottom: PALE.low, top: PALE.high, seed: 5, position: [0.08, 1.5, 0.02], scale: [1, 0.4, 1] }),
- ];
- const lit = [];
- for (let i = 0; i < 7; i++) {
-  const a = (i / 7) * Math.PI * 2 + random(), out = 0.5 + random() * 0.8, y = 2.85 + Math.sqrt(Math.max(0, 1.7 * 1.7 - out * out)) * 0.62;
-  lit.push(piece(ball(0.2 + random() * 0.12, 0), { color: "#ffffff", position: [0.1 + Math.cos(a) * out, y - 0.02, Math.sin(a) * out], scale: [1, 0.4, 1] }));
- }
- return withLit(solid, lit, 0.7);
-}
-export function createBulb() {
- return withLit(
-  [
-   piece(tube([[0, 0, 0], [0.06, 0.3, 0.02], [0, 0.6, 0]], (t) => 0.06 * (1 - t) + 0.035, { sides: 5, segments: 3 }), { bottom: "#7d7790", top: "#c9c4d6" }),
-   piece(blade([[0, 0.05, 0], [0.22, 0.26, 0], [0.42, 0.2, 0]], 0.2, { facing: Math.PI / 2, tipWidth: 0.02 }), { bottom: "#8c86a0", top: "#d8d4e2" }),
-   piece(blade([[0, 0.05, 0], [-0.2, 0.22, 0.1], [-0.38, 0.14, 0.18]], 0.18, { facing: Math.PI / 2 + 0.5, tipWidth: 0.02 }), { bottom: "#8c86a0", top: "#d8d4e2" }),
-  ],
-  [piece(ball(0.24, 1), { bottom: "#cfcfcf", top: "#ffffff", seed: 7, position: [0, 0.78, 0], scale: [1, 1.15, 1] })],
- );
-}
-export function createTentacles() {
- const random = randomFrom(0.829);
+// Planta tubular: tallos oscuros y una punta que brilla; el color lo pone cada copia según la zona
+export function createTubePlant(stems = 5, tall = 1.5, seed = 0.43) {
+ const random = randomFrom(seed);
  const solid = [], lit = [];
- for (let i = 0; i < 5; i++) {
-  const a = (i / 5) * Math.PI * 2 + random() * 0.6, tall = 1.0 + random() * 0.7, out = 0.3 + random() * 0.3, c = Math.cos(a), s = Math.sin(a);
-  const path = [[c * 0.1, 0, s * 0.1], [c * out * 0.5, tall * 0.45, s * out * 0.5], [c * out, tall * 0.85, s * out], [c * (out + 0.16), tall, s * (out + 0.16)], [c * (out + 0.26), tall - 0.14, s * (out + 0.26)]];
-  solid.push(piece(tube(path, (t) => 0.085 * (1 - t) + 0.03, { sides: 4, segments: 7 }), { bottom: "#77718c", top: PALE.high, vary: 0.08, seed: 3 + i }));
-  lit.push(piece(ball(0.06, 0), { color: "#ffffff", position: path[4] }));
+ for (let i = 0; i < stems; i++) {
+  const a = (i / stems) * Math.PI * 2 + random() * 0.8, out = 0.12 + random() * 0.26, high = tall * (0.55 + random() * 0.55), c = Math.cos(a), s = Math.sin(a);
+  const r = 0.07 + random() * 0.05;
+  const top = [c * out, high, s * out];
+  solid.push(piece(tube([[c * 0.04, 0, s * 0.04], [c * out * 0.6, high * 0.5, s * out * 0.6], top], (t) => r * (1 - t * 0.35), { sides: 6, segments: 5 }), { bottom: "#1d1530", top: "#4b3a72", vary: 0.06, seed: 11 + i }));
+  lit.push(piece(drum(r * 0.72, r * 0.72, 0.1, 6), { color: "#ffffff", position: [top[0], top[1] - 0.04, top[2]] }));
+  lit.push(piece(ball(r * 0.9, 1), { color: "#ffffff", position: [top[0], top[1] + 0.06, top[2]], scale: [1, 0.7, 1] }));
  }
- return withLit(solid, lit, 0.8);
+ return withLit(solid, lit);
 }
-export function createSprout() {
- const parts = [];
- for (let i = 0; i < 3; i++) {
-  const a = (i / 3) * Math.PI * 2 + 0.4, c = Math.cos(a), s = Math.sin(a);
-  parts.push(piece(blade([[0, 0, 0], [c * 0.1, 0.16, s * 0.1], [c * 0.2, 0.2, s * 0.2]], 0.07, { facing: a + Math.PI / 2, tipWidth: 0.01 }), { bottom: "#8b859e", top: "#ffffff" }));
+
+export function createPalm() {
+ const random = randomFrom(0.61);
+ const trunk = [[0, 0, 0], [0.25, 1.6, 0.05], [0.7, 3.2, 0.1], [1.25, 4.5, 0.08]];
+ const solid = [piece(tube(trunk, (t) => 0.26 * (1 - t) + 0.13, { sides: 7, segments: 10 }), { bottom: "#241a3a", top: "#5a3f86", vary: 0.08, seed: 5 })];
+ for (let i = 1; i < 7; i++) {
+  const t = i / 7, k = Math.floor(t * 3);
+  const p = [trunk[k][0] + (trunk[k + 1][0] - trunk[k][0]) * (t * 3 - k), trunk[k][1] + (trunk[k + 1][1] - trunk[k][1]) * (t * 3 - k), 0.08];
+  solid.push(piece(ring(0.27 * (1 - t) + 0.15, 0.045, 8), { color: "#2b2048", position: p, rotation: [0, 0, -0.2 * t] }));
  }
- parts.push(piece(ball(0.05, 0), { color: "#ffffff", position: [0, 0.1, 0] }));
- return merge(parts);
+ const crown = trunk[3], lit = [];
+ for (let i = 0; i < 8; i++) {
+  const a = (i / 8) * Math.PI * 2 + random() * 0.3, long = 2.0 + random() * 0.7;
+  const droop = 0.7 + random() * 0.5;
+  // Cada hoja son dos mitades en V, para que no se vea de canto desde abajo
+  for (const side of [-1, 1]) {
+   const leaf = blade([[0, 0, 0], [long * 0.45, 0.45, 0], [long, -droop, 0]], 0.42, { facing: Math.PI / 2, tipWidth: 0.04 }).translate(0, 0, side * 0.2).rotateX(side * 0.5).rotateY(-a).translate(...crown);
+   solid.push(piece(leaf, { bottom: "#2a7f8c", top: "#a04abc", vary: 0.1, seed: 21 + i }));
+  }
+  // Un nervio de neón por hoja: de noche la palmera se lee por su silueta encendida
+  lit.push(piece(blade([[0, 0.03, 0], [long * 0.45, 0.48, 0], [long * 0.97, -droop + 0.03, 0]], 0.05, { facing: Math.PI / 2, tipWidth: 0.01 }).rotateY(-a).translate(...crown), { color: "#ff6ad5" }));
+ }
+ for (let i = 0; i < 3; i++) lit.push(piece(ball(0.13, 1), { color: "#ffffff", position: [crown[0] + Math.cos(i * 2.1) * 0.22, crown[1] - 0.18, crown[2] + Math.sin(i * 2.1) * 0.22] }));
+ return withLit(solid, lit, 0.9);
 }
-export function createStone() {
- return merge([
-  piece(ball(0.62, 1), { bottom: "#3f2a70", top: "#8762c4", jitter: 0.05, vary: 0.12, seed: 3, position: [0, 0.3, 0], scale: [1.1, 0.72, 0.95] }),
-  piece(ball(0.3, 1), { bottom: "#3f2a70", top: "#9a76d2", jitter: 0.03, vary: 0.1, seed: 5, position: [0.6, 0.14, 0.22], scale: [1, 0.7, 1] }),
- ]);
-}
+
+// Baliza del borde del camino: un poste bajo con la cabeza encendida
+export const createStud = () => withLit([piece(drum(0.07, 0.1, 0.32, 6), { bottom: "#1b1430", top: "#3b2e5e" })], [piece(ball(0.08, 1), { color: "#ffffff", position: [0, 0.38, 0], scale: [1, 0.8, 1] })]);
+
 export function createFloater() {
  return withLit(
   [
@@ -190,19 +254,72 @@ export function createRingedPlanet() {
  return { body, rings };
 }
 
-export const TERMINAL_SCREEN = { y: 1.28, z: 0.3, r: 0.3 };
+export const TERMINAL_SCREEN = { y: 1.5, z: 0.12, width: 0.86, height: 0.6, tilt: -0.28 };
+// Los terminales de la antena: una consola con pantalla, teclado y su luz de color
 export function createTerminal(color) {
- const { y, z, r } = TERMINAL_SCREEN;
+ const { y, z, tilt } = TERMINAL_SCREEN;
  const solid = [
-  piece(drum(0.5, 0.6, 0.14, 14), { bottom: SHELL.dark, top: SHELL.mid, vary: 0.05, seed: 81 }),
-  piece(drum(0.19, 0.27, 0.8, 12), { bottom: SHELL.mid, top: SHELL.light, vary: 0.04, seed: 82, position: [0, 0.14, 0] }),
-  piece(ball(0.5, 1), { bottom: SHELL.mid, top: SHELL.light, vary: 0.05, seed: 83, position: [0, y, -0.02], scale: [1, 0.92, 0.6] }),
-  piece(drum(0.022, 0.03, 0.4, 6), { color: METAL.mid, position: [0.24, y + 0.32, -0.04] }),
+  piece(drum(0.46, 0.56, 0.12, 12), { bottom: SHELL.dark, top: SHELL.mid, vary: 0.05, seed: 81 }),
+  piece(box(0.5, 0.9, 0.42), { bottom: METAL.dark, top: METAL.mid, position: [0, 0.12, -0.05] }),
+  piece(box(0.9, 0.08, 0.5), { color: METAL.light, position: [0, 1.0, 0.12], rotation: [0.22, 0, 0] }),
+  piece(box(1.04, 0.74, 0.12), { bottom: METAL.dark, top: METAL.mid, position: [0, y - 0.37, z - 0.08], rotation: [tilt, 0, 0] }),
+  piece(drum(0.02, 0.03, 0.42, 6), { color: METAL.mid, position: [0.42, y + 0.36, z - 0.16] }),
  ];
  const lit = [
-  piece(new THREE.TorusGeometry(r + 0.04, 0.045, 6, 18), { color, position: [0, y, z - 0.01] }),
-  piece(ball(0.075, 1), { color, position: [0.24, y + 0.76, -0.04] }),
-  piece(drum(0.62, 0.62, 0.03, 14), { color, position: [0, 0.14, 0] }),
+  piece(box(0.72, 0.03, 0.3), { color, position: [0, 1.07, 0.16], rotation: [0.22, 0, 0] }),
+  piece(ball(0.06, 1), { color, position: [0.42, y + 0.82, z - 0.16] }),
+  piece(drum(0.58, 0.58, 0.03, 12), { color, position: [0, 0.12, 0] }),
  ];
  return withLit(solid, lit);
+}
+
+// Coche burbuja del autocine: carrocería morada, dos asientos y la cúpula de cristal aparte
+export const CAR = { seat: 0.55, width: 1.6, long: 2.5 };
+export function createBubbleCar() {
+ const body = withLit(
+  [
+   piece(new THREE.CapsuleGeometry(0.78, 1.1, 4, 12).rotateX(Math.PI / 2), { bottom: "#3a1a66", top: "#8a4ad8", vary: 0.04, seed: 7, position: [0, 0.62, 0], scale: [1.02, 0.55, 1] }),
+   ...[[-0.72, 0.72], [0.72, 0.72], [-0.72, -0.72], [0.72, -0.72]].map(([x, z]) => piece(new THREE.CylinderGeometry(0.26, 0.26, 0.2, 10).rotateZ(Math.PI / 2), { color: "#1a1428", position: [x, 0.26, z] })),
+   ...[-0.32, 0.32].flatMap((x) => [piece(box(0.5, 0.14, 0.5), { color: "#d0c4e8", position: [x, CAR.seat - 0.14, -0.15] }), piece(box(0.5, 0.55, 0.12), { color: "#d0c4e8", position: [x, CAR.seat - 0.05, -0.45], rotation: [-0.15, 0, 0] })]),
+   piece(box(1.2, 0.16, 0.3), { color: "#2a1a48", position: [0, 0.72, 0.62] }),
+  ],
+  [...[-0.5, 0.5].map((x) => piece(ball(0.11, 1), { color: "#fff4c8", position: [x, 0.66, 1.3], scale: [1, 0.8, 0.5] })), ...[-0.5, 0.5].map((x) => piece(ball(0.08, 1), { color: "#ff3a6a", position: [x, 0.66, -1.3], scale: [1, 0.8, 0.5] }))],
+  1,
+ );
+ const glass = merge([piece(half(0.82, true, 16, 6), { color: "#ffffff", position: [0, 0.86, -0.05], scale: [0.95, 0.85, 1.25] })]);
+ return { body, glass };
+}
+
+export function createSpeaker() {
+ return withLit(
+  [piece(drum(0.05, 0.07, 1.05, 6), { color: METAL.mid }), piece(box(0.34, 0.26, 0.18), { bottom: METAL.dark, top: METAL.mid, position: [0, 1.0, 0] }), piece(box(0.06, 0.06, 0.3), { color: METAL.light, position: [0, 1.1, 0.2] })],
+  [piece(new THREE.CircleGeometry(0.09, 10), { color: "#ffffff", position: [0, 1.13, 0.092] })],
+  0.6,
+ );
+}
+
+export function createScreenFrame({ width, height, lift }) {
+ const legs = [-0.42, 0.42].flatMap((k) => [piece(drum(0.16, 0.22, lift + height * 0.55, 8), { bottom: "#1c1430", top: "#3a2c5c", position: [k * width, 0, -0.35] }), piece(box(0.12, lift + 0.4, 1.5), { color: "#2a2046", position: [k * width, 0, -0.9], rotation: [0.35, 0, 0] })]);
+ const frame = [piece(box(width + 0.5, height + 0.5, 0.25), { bottom: "#1a1228", top: "#2e2248", position: [0, lift - 0.25, -0.2] })];
+ const lights = Array.from({ length: 14 }, (_, i) => piece(ball(0.09, 0), { color: "#ffffff", position: [-(width + 0.3) / 2 + ((width + 0.3) * i) / 13, lift + height + 0.1, -0.05] }));
+ return withLit([...legs, ...frame], lights);
+}
+
+export const BOOTH_DOOR = 1.1;
+// La caseta del proyector: ventana hacia la pantalla, puerta por detrás y tejado plano
+export function createBooth({ width, depth }) {
+ const H = 2.6;
+ const walls = [
+  ...[-1, 1].map((side) => piece(box((width - BOOTH_DOOR) / 2, H, 0.16), { bottom: "#2a1e44", top: "#4a3870", position: [side * (BOOTH_DOOR / 2 + (width - BOOTH_DOOR) / 4), 0, -depth / 2] })),
+  piece(box(BOOTH_DOOR, 0.55, 0.16), { color: "#4a3870", position: [0, H - 0.55, -depth / 2] }),
+  piece(box(0.16, H, depth), { bottom: "#2a1e44", top: "#4a3870", position: [-width / 2, 0, 0] }),
+  piece(box(0.16, H, depth), { bottom: "#2a1e44", top: "#4a3870", position: [width / 2, 0, 0] }),
+  piece(box(width, 1.0, 0.16), { bottom: "#2a1e44", top: "#4a3870", position: [0, 0, depth / 2] }),
+  piece(box(width, 0.5, 0.16), { color: "#4a3870", position: [0, H - 0.5, depth / 2] }),
+  ...[-1, 1].map((side) => piece(box(0.35, 1.1, 0.16), { color: "#4a3870", position: [side * (width / 2 - 0.17), 1.0, depth / 2] })),
+  piece(box(width + 0.5, 0.18, depth + 0.5), { color: "#1d1530", position: [0, H, 0] }),
+  piece(box(width - 0.3, 0.06, depth - 0.3), { color: "#3a2c58", position: [0, 0.02, 0] }),
+ ];
+ const lit = [piece(box(width + 0.52, 0.06, 0.06), { color: "#ff4fb0", position: [0, H + 0.06, (depth + 0.5) / 2] }), piece(box(width - 0.7, 0.04, 0.04), { color: "#ffd27a", position: [0, 2.06, depth / 2 + 0.09] })];
+ return withLit(walls, lit);
 }

@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
+import { attribute, mix, vec3 } from "three/tsl";
 import { lambert } from "../../experience/materials";
 import { rig } from "../../experience/state";
 import { REACH, createRandom, noiseAt, onSphere } from "./globe";
-import { LIQUID_LEVEL, NEAR, edge, ground } from "./layout";
-import { liquid } from "./materials";
+import { LIQUID_LEVEL, NEAR, edge, ground, pathDistance } from "./layout";
+import { liquid, night } from "./materials";
 
 const COARSE = { coarse: true };
 const tones = (list) => list.map((c) => new THREE.Color(c));
@@ -49,7 +50,7 @@ function paint(triangles) {
  const position = new THREE.Float32BufferAttribute(triangles, 3);
  geometry.setAttribute("position", position);
  const random = createRandom(20261321);
- const colors = new Float32Array(position.count * 3);
+ const colors = new Float32Array(position.count * 3), paths = new Float32Array(position.count);
  const color = new THREE.Color(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), normal = new THREE.Vector3(), p = [0, 0, 0];
  for (let i = 0; i < position.count; i += 3) {
   a.fromBufferAttribute(position, i), b.fromBufferAttribute(position, i + 1), c.fromBufferAttribute(position, i + 2);
@@ -76,16 +77,29 @@ function paint(triangles) {
   if (y < LIQUID_LEVEL + 0.15) color.lerp(BED, smooth(LIQUID_LEVEL + 0.15, LIQUID_LEVEL - 0.3, y));
   color.multiplyScalar(0.93 + random() * 0.14);
   for (let k = 0; k < 3; k++) color.toArray(colors, (i + k) * 3);
+  paths.fill(inside > 0.5 ? 1 - smooth(0.75, 1.25, pathDistance(x, z)) : 0, i, i + 3);
  }
  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+ geometry.setAttribute("path", new THREE.BufferAttribute(paths, 1));
  geometry.computeVertexNormals();
  geometry.computeBoundingSphere();
  return geometry;
 }
 
+// De noche el suelo es violeta muy oscuro y los caminos, claros; al amanecer vuelve a sus colores
+function createSoil() {
+ const material = lambert({ vertexColors: false });
+ const day = attribute("color", "vec3"), path = attribute("path", "float");
+ const shade = day.dot(vec3(0.3, 0.55, 0.15)).mul(0.5).add(0.55);
+ const dark = mix(vec3(0.075, 0.032, 0.13).mul(shade), vec3(0.42, 0.36, 0.6), path);
+ material.colorNode = mix(mix(day, vec3(0.86, 0.8, 0.9), path.mul(0.45)), dark, night);
+ material.emissiveNode = vec3(0.13, 0.11, 0.22).mul(path).mul(night);
+ return material;
+}
+
 export function Terrain() {
  const land = useMemo(createLand, []);
- const soil = useMemo(() => lambert(), []);
+ const soil = useMemo(createSoil, []);
  const pool = useMemo(() => new THREE.RingGeometry(0.3, REACH - 0.6, 96, 44).rotateX(-Math.PI / 2), []);
  const juice = useMemo(liquid, []);
  const far = useRef(null);

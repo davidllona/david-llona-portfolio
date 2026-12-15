@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { attribute, diffuseColor, float, hash, instanceIndex, mix, normalView, positionGeometry, positionLocal, sin, texture, vec2, vec3 } from "three/tsl";
+import { attribute, diffuseColor, float, hash, instanceIndex, mix, normalView, positionGeometry, positionLocal, sin, step, texture, uniform, vec2, vec3 } from "three/tsl";
 import { noiseTexture } from "../../experience/environment/noise";
 import { withSeeThrough } from "../../experience/environment/seeThrough";
 import { withWind } from "../../experience/environment/wind";
@@ -7,6 +7,8 @@ import { lambert, unlit } from "../../experience/materials";
 import { uniforms } from "../../experience/theme";
 
 const LIT = () => attribute("lit", "float");
+// 1 mientras el planeta está de noche, 0 cuando ha amanecido; lo mueve el laboratorio
+export const night = uniform(1);
 
 export const solid = (options) => withSeeThrough(lambert(options));
 
@@ -45,12 +47,24 @@ export function glassy(tint = "#9ff5ee", { body = 0.1, rim = 0.62 } = {}) {
  return material;
 }
 
-export function flowing(power) {
+// El tubo se llena desde la máquina hasta el núcleo a medida que «reach» va de 0 a 1
+export function flowing(power, reach, length) {
  const material = withSeeThrough(lambert({ vertexColors: false }));
  const along = attribute("along", "float");
  const band = sin(along.mul(2.6).sub(uniforms.uTime.mul(5))).mul(0.5).add(0.5);
- material.colorNode = mix(vec3(0.11, 0.09, 0.24), vec3(0.2, 0.75, 0.72), power);
- material.emissiveNode = vec3(0.32, 1.0, 0.92).mul(band.pow(2).mul(1.5).add(0.25)).mul(power);
+ const filled = step(along, reach.mul(length + 0.8));
+ material.colorNode = mix(vec3(0.11, 0.09, 0.24), vec3(0.2, 0.75, 0.72), power.mul(filled));
+ material.emissiveNode = vec3(0.32, 1.0, 0.92).mul(band.pow(2).mul(1.5).add(0.25)).mul(power).mul(filled);
+ return material;
+}
+
+// Los frascos de Dosia: cada uno se llena de abajo arriba, uno detrás de otro
+export function filling(power) {
+ const material = withSeeThrough(lambert({ vertexColors: false }));
+ const level = power.sub(attribute("order", "float").mul(0.6)).div(0.4).clamp(0, 1);
+ const full = step(attribute("rise", "float"), level);
+ material.colorNode = mix(vec3(0.1, 0.14, 0.22), vec3(0.4, 1.0, 0.85), full);
+ material.emissiveNode = vec3(0.35, 1.0, 0.8).mul(full).mul(1.7);
  return material;
 }
 

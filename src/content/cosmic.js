@@ -45,10 +45,10 @@ export const LAB = {
 };
 
 export const WOODY_LAB = {
- arrival: ["Esto es The Cosmic Lab. Aquí se pesa poco: prueba a saltar.", "El laboratorio está apagado. Cada máquina que enciendas manda energía al núcleo.", "Ven, te llevo a la primera."],
+ arrival: ["Esto es The Cosmic Lab: lo que le apasiona a David. Aquí se pesa poco, prueba a saltar.", "A la izquierda, el autocine; a la derecha, los recreativos; al fondo, su laboratorio, apagado.", "Cada máquina que enciendas manda energía al núcleo. Ven, te llevo a la primera."],
  afterFirst: "¡Guau! Ya llega energía al núcleo. Vamos a por la siguiente.",
  next: "Otra más. Ven, te llevo a la siguiente.",
- allOn: "¡Todo encendido! Mira la antena del fondo: desde ahí se le envía una señal a David.",
+ allOn: "¡Ha amanecido! Mira la antena del fondo: desde ahí se le envía una señal a David.",
  antenna: "La antena. Desde aquí se le envía una señal: LinkedIn, GitHub o un correo, en esos tres terminales.",
 };
 
