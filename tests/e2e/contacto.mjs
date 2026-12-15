@@ -119,13 +119,13 @@ if (!onlyShots) {
   const before = await t.evaluate(() => window.__world.signal);
   check(before.level < 0.01 && before.rings === 0, "con las máquinas apagadas la antena no hace la animación (pero funciona)");
   await t.evaluate(() => window.__world.lab.ready.forEach((id) => window.__world.lab.quest.switchOn(id)));
+  const waved = await t.page.waitForFunction(() => window.__world.signal?.wave >= 0, { timeout: 20000 }).then(() => true, () => false);
   await t.page.waitForFunction(() => window.__world.lab.quest.flag("lit") && window.__world.lab.finale === null, { timeout: 20000 });
   await wait(1500);
-  const rising = await t.evaluate(() => window.__world.signal);
   await t.put(ANTENNA.x, ANTENNA.z + 7, { withWoody: false, settle: 300 });
   await frontView(t, { x: ANTENNA.x, y: 1.6, z: ANTENNA.z + 3 }, "mundo3-activa", { distance: 1.2, lift: 0.6 });
   const after = await t.evaluate(() => window.__world.signal);
-  check(rising.wave >= 0 && after.level > 0.9 && after.rings >= 2, `con todas encendidas, la antena se activa: ${after.rings} anillos de señal y la onda de luz por el planeta (nivel ${after.level.toFixed(2)})`);
+  check(waved && after.level > 0.9 && after.rings >= 2, `con todas encendidas, la antena se activa: ${after.rings} anillos de señal y la onda de luz por el planeta (nivel ${after.level.toFixed(2)})`);
   await t.put(ANTENNA.x, ANTENNA.z + 2.4, { withWoody: false, settle: 600 });
   await t.page.keyboard.press("KeyE");
   await wait(1200);

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { Tracker } from "./achievements/Tracker";
@@ -14,7 +14,6 @@ import { Modal } from "./ui/Modal";
 import { FootballHud } from "./ui/FootballHud";
 import { TriplesHud } from "./ui/TriplesHud";
 import { GrapesHud } from "./ui/GrapesHud";
-import { CinemaHud } from "./ui/CinemaHud";
 import { BonesGame } from "./ui/BonesGame";
 import { WinkHud } from "./ui/WinkHud";
 import { newYearsEve } from "./game/season";
@@ -30,6 +29,10 @@ import { TravelOverlay } from "./ui/TravelOverlay";
 import { WoodyMenu } from "./ui/WoodyMenu";
 import { WoodyPointer } from "./ui/WoodyPointer";
 import { hasWebGL } from "./ui/webgl";
+import { world } from "./worlds";
+
+// El autocine solo existe en el mundo 3: su interfaz se descarga al llegar allí
+const CinemaHud = lazy(() => import("./ui/CinemaHud").then((module) => ({ default: module.CinemaHud })));
 
 const prefersTouch = () => window.matchMedia("(pointer: coarse)").matches;
 
@@ -57,6 +60,12 @@ function App() {
   return () => events.removeEventListener("arrived", onArrived);
  }, []);
  const playing = active && arrived;
+ const [place, setPlace] = useState(world.id);
+ useEffect(() => {
+  const onWorld = () => setPlace(world.id);
+  events.addEventListener("world", onWorld);
+  return () => events.removeEventListener("world", onWorld);
+ }, []);
  const [football, setFootball] = useState(false);
  useEffect(() => {
   const onFootball = (event) => {
@@ -115,7 +124,11 @@ function App() {
     {playing && touch && !football && <TouchControls onPause={() => setActive(false)} />}
     {playing && <FootballHud touch={touch} />}
     {playing && <TriplesHud />}
-    {playing && <CinemaHud touch={touch} />}
+    {playing && place === "cosmic" && (
+     <Suspense fallback={null}>
+      <CinemaHud touch={touch} />
+     </Suspense>
+    )}
     {playing && <BonesGame touch={touch} />}
     {playing && <WinkHud />}
     {playing && newYearsEve && <GrapesHud />}

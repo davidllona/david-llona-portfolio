@@ -1,9 +1,9 @@
 import { open, check, wait } from "./common.mjs";
 import { APP_STATUS } from "../../src/content/cards.js";
 import { LAB, MACHINES as TEXT, MACHINE_ORDER } from "../../src/content/cosmic.js";
-import cosmic, { CORE, GRAVITY, MACHINES, edge } from "../../src/worlds/cosmic/layout.js";
+import cosmic, { CORE, GRAVITY, MACHINES, PAD, edge } from "../../src/worlds/cosmic/layout.js";
 
-const COSMIC_MUSIC = ["energia-solar.mp3", "espacio-tranquilo.mp3", "ambiente-espacial.mp3"];
+const COSMIC_MUSIC = ["conduccion-nocturna.mp3", "noche-galactica.mp3"];
 const t = await open();
 const state = () =>
  t.evaluate(() => {
@@ -38,7 +38,7 @@ const modal = () =>
   const card = document.querySelector(".modal__card");
   return card ? { object: [...card.classList].find((name) => name.startsWith("card--"))?.slice(6), status: card.querySelector(".maquina__status")?.textContent.trim() ?? null, tagline: card.querySelector(".maquina__tagline")?.textContent ?? null, energy: card.querySelector(".maquina__energy")?.textContent ?? null, phones: card.querySelectorAll(".maquina__holo img").length, button: card.querySelectorAll(".modal__link").length, title: card.querySelector(".modal__title")?.textContent ?? null, text: [...card.querySelectorAll(".modal__text")].map((one) => one.textContent) } : null;
  });
-const labNow = () => t.evaluate(() => { const l = window.__world.lab; return { on: l.quest.isOn("dosia"), count: l.quest.count(), machine: l.machine, core: l.core, beam: l.beam, lamps: l.lamps, sequence: l.sequence }; });
+const labNow = () => t.evaluate(() => { const l = window.__world.lab; return { on: l.quest.isOn("dosia"), count: l.quest.count(), machine: l.machine, core: l.core, fill: l.fill, lamps: l.lamps, sequence: l.sequence }; });
 
 check((await loaded()) === 0, "al entrar en The Living World no se ha descargado nada de The Cosmic Lab");
 await t.enter();
@@ -97,16 +97,16 @@ check(edge(west.x, west.z) > 0.5 && west.x < -24.5, `andando hacia fuera no se p
 const dosia = MACHINES.dosia;
 await t.put(dosia.use.x + 0.4, dosia.use.z + 0.9, { settle: 2200 });
 let state0 = await labNow();
-check(!state0.on && state0.machine === 0 && state0.core === 0 && state0.beam === 0, "al llegar, el laboratorio está apagado: la máquina, el rayo y el núcleo");
+check(!state0.on && state0.machine === 0 && state0.core === 0 && state0.fill === 0, "al llegar, el laboratorio está apagado: la máquina, su tubo y el núcleo");
 check((await t.hint()) === LAB.hintOff(TEXT.dosia.name), `junto a la máquina: «${await t.hint()}»`);
 await t.page.keyboard.press("KeyE");
 await wait(700);
 const mid = await labNow();
 check(mid.sequence && mid.machine > 0.2 && !(await modal()), `con la E se enciende: primero sus luces (${mid.machine.toFixed(2)}), sin controles y sin panel todavía`);
-await wait(1100);
+for (let i = 0; i < 25 && !(await labNow()).on; i++) await wait(200);
 const lit = await labNow();
 const toast = (await t.toasts()).join(" | ");
-check(lit.on && lit.beam > 0.95 && lit.count === 1, `el rayo de energía llega al núcleo y la máquina queda encendida (rayo ${lit.beam.toFixed(2)}; ${lit.count} de ${MACHINE_ORDER.length})`);
+check(lit.on && lit.fill > 0.95 && lit.count === 1, `su tubo se llena de energía hasta el núcleo y la máquina queda encendida (tubo ${lit.fill.toFixed(2)}; ${lit.count} de ${MACHINE_ORDER.length})`);
 check(toast.includes(LAB.on(TEXT.dosia.name, 1, MACHINE_ORDER.length)), `aviso: «${toast}»`);
 await t.page.waitForSelector(".modal__card", { timeout: 8000 }).catch(() => {});
 const card = await modal();
@@ -124,7 +124,7 @@ const heard = await t.evaluate(() => {
  return { played: window.__world.audio.played, track: window.__world.cosmicSounds.track, files: named(/sounds\/cosmic\//), music: named(/\/musica\//) };
 });
 check(heard.played["muestra:encendido"] >= 1 && heard.played["muestra:rayo"] >= 1 && heard.played["muestra:salto"] >= 1, `al encenderla suenan el arranque y el rayo, y al saltar, su salto (${["encendido", "rayo", "salto"].map((name) => `${name}: ${heard.played["muestra:" + name] ?? 0}`).join(", ")})`);
-check(heard.music.join() === COSMIC_MUSIC[heard.track - 1] && ["ambiente.mp3", "zumbido.mp3", "antena.mp3"].every((name) => heard.files.includes(name)), `se descargan sus sonidos y, de las tres músicas, solo la elegida (${heard.music.join(", ")})`);
+check(heard.music.join() === COSMIC_MUSIC[heard.track - 1] && ["ambiente.mp3", "zumbido.mp3", "antena.mp3"].every((name) => heard.files.includes(name)), `se descargan sus sonidos y, de las dos músicas, solo la elegida (${heard.music.join(", ")})`);
 const lights = await t.evaluate(() => {
  const found = {};
  window.__world.scene.traverse((node) => {
@@ -144,13 +144,13 @@ check(second?.title === TEXT.epidos.name && second.status === APP_STATUS.buildin
 check((await t.evaluate(() => document.querySelector(".modal").textContent.includes("["))) === false, "ninguna carta enseña un «[PENDIENTE]»");
 await t.page.keyboard.press("Escape");
 await wait(1200);
-check((await t.evaluate(() => window.__world.lab.all.epidos)).beam > 0.95, "y su rayo llega también al núcleo");
+check((await t.evaluate(() => window.__world.lab.all.epidos)).fill > 0.95, "y su tubo también se llena hasta el núcleo");
 await t.put(CORE.x, CORE.z + CORE.r + 1.1, { withWoody: false, settle: 1500 });
 check((await t.hint()) === LAB.coreSome(2, MACHINE_ORDER.length), `el núcleo cuenta lo que le falta: «${await t.hint()}»`);
 compiled = await hot();
 check(compiled.length === 0, `0 pipelines en caliente en todo el paseo (salto, máquina, rayo, panel)${compiled.length ? ": " + compiled.join(", ") : ""}`);
 
-await t.put(0, 5.6, { withWoody: false, settle: 1000 });
+await t.put(PAD.x - 3, PAD.z, { withWoody: false, settle: 1000 });
 await t.page.keyboard.press("KeyE");
 check(await until((s) => s.phase === "orbit", 20000), "se despega de The Cosmic Lab y se llega a la órbita");
 const back = await t.evaluate(() => window.__world.space.open);
