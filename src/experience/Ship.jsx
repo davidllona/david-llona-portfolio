@@ -65,13 +65,14 @@ const CREAM_HULL = "#f6ead6";
 const ORANGE = "#ff7a2f";
 const ORANGE_DARK = "#e8591c";
 const METAL = "#5a4a44";
-const paint = (color, options) => {
+const paint = (color, options, glow) => {
  const material = withSeeThrough(lambert({ vertexColors: false, color, ...options }));
- material.emissiveNode = materialColor.mul(vec3(1, 0.8, 0.56)).mul(uniforms.uGlow).mul(normalWorld.z.max(0).mul(0.22).add(normalWorld.y.negate().max(0).mul(0.12)).add(normalWorld.y.max(0).mul(0.14)).add(0.34));
+ material.emissiveNode = materialColor.mul(vec3(1, 0.8, 0.56)).mul(uniforms.uGlow.mul(glow)).mul(normalWorld.z.max(0).mul(0.22).add(normalWorld.y.negate().max(0).mul(0.12)).add(normalWorld.y.max(0).mul(0.14)).add(0.34));
  return material;
 };
 const SPOT_ANGLES = [Math.PI / 2 - 0.62, Math.PI / 2 + 0.62, -Math.PI / 2];
 function Rocket({ flame }) {
+ const { glow = 1 } = world.rocket ?? {};
  const fire = useMemo(() => {
   const make = (color, opacity) => {
    const one = unlit({ color: new THREE.Color(...color), transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false, side: THREE.DoubleSide });
@@ -83,30 +84,30 @@ function Rocket({ flame }) {
  useEffect(() => () => Object.values(fire).forEach((one) => one.dispose()), [fire]);
  const material = useMemo(
   () => ({
-   hull: paint(CREAM_HULL, { side: THREE.DoubleSide }),
-   orange: paint(ORANGE),
-   orangeDark: paint(ORANGE_DARK),
-   metal: paint(METAL),
-   nozzle: paint(METAL, { side: THREE.DoubleSide }),
-   door: paint("#e3d3b8"),
-   tip: paint("#ffd98a"),
+   hull: paint(CREAM_HULL, { side: THREE.DoubleSide }, glow),
+   orange: paint(ORANGE, {}, glow),
+   orangeDark: paint(ORANGE_DARK, {}, glow),
+   metal: paint(METAL, {}, glow),
+   nozzle: paint(METAL, { side: THREE.DoubleSide }, glow),
+   door: paint("#e3d3b8", {}, glow),
+   tip: paint("#ffd98a", {}, glow),
    glass: withSeeThrough(lambert({ vertexColors: false, color: "#8fe9f2", emissive: new THREE.Color("#ffd28a") })),
    port: withSeeThrough(lambert({ vertexColors: false, color: "#bfeff2", emissive: new THREE.Color("#ffc46a") })),
   }),
-  [],
+  [glow],
  );
  const glass = material.glass;
  const geometry = useMemo(() => ({ hull: new THREE.LatheGeometry(profile(HULL), SIDES), nose: new THREE.LatheGeometry(profile(NOSE), SIDES), fin: createFin() }), []);
  useEffect(() => {
-  const stop = registerGlow(glass, 0.22, 1.3);
-  const stopPorts = registerGlow(material.port, 0.15, 1.3);
+  const stop = registerGlow(glass, 0.22, 1.3 * glow);
+  const stopPorts = registerGlow(material.port, 0.15, 1.3 * glow);
   return () => {
    stop();
    stopPorts();
    Object.values(geometry).forEach((one) => one.dispose());
    Object.values(material).forEach((one) => one.dispose());
   };
- }, [glass, geometry, material]);
+ }, [glass, geometry, material, glow]);
  return (
   <group>
    {[0, 1, 2].map((i) => (
@@ -182,7 +183,7 @@ export function Ship() {
  const lens = useMemo(() => new THREE.MeshLambertMaterial({ color: "#000000", emissive: "#ffc878" }), []);
  const lensPoints = useMemo(() => spots.map((spot) => [spot.x - Math.cos(spot.angle) * 0.1, 0.42, spot.z - Math.sin(spot.angle) * 0.1]), [spots]);
  useEffect(() => {
-  const stop = [registerGlow(lens, 0.3, 1.3), ...spots.map((spot) => addWarmSource({ x: spot.x - Math.cos(spot.angle) * 1.1, y: 1.3, z: spot.z - Math.sin(spot.angle) * 1.1, reach: 10, power: 1.15, flicker: 0.01 }))];
+  const stop = [registerGlow(lens, 0.3, 1.3), ...spots.map((spot) => addWarmSource({ x: spot.x - Math.cos(spot.angle) * 1.1, y: 1.3, z: spot.z - Math.sin(spot.angle) * 1.1, reach: 10, power: 1.15 * (world.rocket?.light ?? 1), flicker: 0.01 }))];
   return () => {
    stop.forEach((off) => off());
    lens.dispose();

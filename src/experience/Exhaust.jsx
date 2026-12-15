@@ -17,6 +17,19 @@ const DUST_RAMP = [
  [0, [0.82, 0.71, 0.52]],
  [1, [0.94, 0.9, 0.82]],
 ];
+// Humo de luna: arranca con el fuego y enseguida se queda gris azulado y oscuro, porque la luz cálida de la plataforma lo vuelve beis
+const COLD = {
+ smoke: [
+  [0, [1.1, 0.45, 0.14]],
+  [0.08, [0.42, 0.3, 0.3]],
+  [0.2, [0.12, 0.16, 0.36]],
+  [1, [0.11, 0.15, 0.32]],
+ ],
+ dust: [
+  [0, [0.11, 0.14, 0.32]],
+  [1, [0.14, 0.17, 0.34]],
+ ],
+};
 function ramp(stops, t, target) {
  let i = 0;
  while (i < stops.length - 2 && t > stops[i + 1][0]) i++;
@@ -41,6 +54,9 @@ function createPuff() {
 const pool = (count) => Array.from({ length: count }, () => ({ life: 0, max: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, size: 1, spin: 0, turn: 0, landed: false }));
 
 export function Exhaust({ source }) {
+ const { smoke: look } = world.rocket ?? {};
+ const size = look?.size ?? 1, life = look?.life ?? 1, amount = look?.amount ?? 1;
+ const ramps = look?.cold ? COLD : { smoke: SMOKE_RAMP, dust: DUST_RAMP };
  const smokeMesh = useRef(null), dustMesh = useRef(null), sparkMesh = useRef(null);
  const state = useMemo(() => ({ smoke: pool(SMOKE), dust: pool(DUST), sparks: pool(SPARKS), next: { smoke: 0, dust: 0, sparks: 0 }, owed: { smoke: 0, dust: 0, sparks: 0 }, busy: false }), []);
  const geometry = useMemo(() => ({ puff: createPuff(), spark: new THREE.OctahedronGeometry(1, 0) }), []);
@@ -81,11 +97,11 @@ export function Exhaust({ source }) {
   p.turn = Math.random() * 6;
   if (kind === "smoke") {
    const open = Math.random() * 1.6;
-   Object.assign(p, { x: source.x + cos * 0.25, y: source.y, z: source.z + sin * 0.25, vx: cos * open, vy: -(7 + Math.random() * 4), vz: sin * open, size: 0.42 + Math.random() * 0.4, max: 1.7 + Math.random() * 1.1 });
+   Object.assign(p, { x: source.x + cos * 0.25, y: source.y, z: source.z + sin * 0.25, vx: cos * open, vy: -(7 + Math.random() * 4), vz: sin * open, size: (0.42 + Math.random() * 0.4) * size, max: (1.7 + Math.random() * 1.1) * life });
   } else if (kind === "dust") {
    const from = source.radius * (0.7 + Math.random() * 0.45), speed = 6 + Math.random() * 5;
    const x = source.x + cos * from, z = source.z + sin * from;
-   Object.assign(p, { x, y: Math.max(world.height(x, z), source.ground) + 0.25, z, vx: cos * speed, vy: 0.5 + Math.random() * 0.9, vz: sin * speed, size: 0.34 + Math.random() * 0.36, max: 0.9 + Math.random() * 0.7, landed: true });
+   Object.assign(p, { x, y: Math.max(world.height(x, z), source.ground) + 0.25, z, vx: cos * speed, vy: 0.5 + Math.random() * 0.9, vz: sin * speed, size: (0.34 + Math.random() * 0.36) * size, max: (0.9 + Math.random() * 0.7) * life, landed: true });
   } else {
    const speed = 2.5 + Math.random() * 7;
    Object.assign(p, { x: source.x + cos * 0.3, y: source.y - 0.1, z: source.z + sin * 0.3, vx: cos * speed, vy: -2 - Math.random() * 6, vz: sin * speed, size: 0.05 + Math.random() * 0.05, max: 0.4 + Math.random() * 0.55 });
@@ -99,8 +115,8 @@ export function Exhaust({ source }) {
   const thrust = source.thrust;
   const above = source.y - source.ground;
   if (thrust > 0) {
-   state.owed.smoke += dt * thrust * (above < 20 ? 62 : 0);
-   state.owed.dust += dt * thrust * (above < 5 ? 34 : 0);
+   state.owed.smoke += dt * thrust * amount * (above < 20 ? 62 : 0);
+   state.owed.dust += dt * thrust * amount * (above < 5 ? 34 : 0);
    state.owed.sparks += dt * thrust * (above < 7 ? 44 : 0);
    for (const kind of ["smoke", "dust", "sparks"]) {
     while (state.owed[kind] >= 1) {
@@ -113,7 +129,7 @@ export function Exhaust({ source }) {
   if (!state.busy) return;
   let alive = 0;
 
-  for (const [list, mesh, stops, flat] of [[state.smoke, smokeMesh.current, SMOKE_RAMP, 0.9], [state.dust, dustMesh.current, DUST_RAMP, 0.55]]) {
+  for (const [list, mesh, stops, flat] of [[state.smoke, smokeMesh.current, ramps.smoke, 0.9], [state.dust, dustMesh.current, ramps.dust, 0.55]]) {
    for (let i = 0; i < list.length; i++) {
     const p = list[i];
     if (p.life <= 0) continue;

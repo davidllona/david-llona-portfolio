@@ -13,7 +13,8 @@ import { SEA_ROCKS } from "./farland";
 import { LEVELS, POND, POOL, RIVER_SEEN, SEA_BED, SPRING, SPRING_RUN, STREAM, TAILS, WATER_LEVEL, cragEdge, islandEdge } from "./layout";
 
 const COARSE = { coarse: true };
-const AQUA = vec3(0.3, 1.0, 0.98);
+// La espuma y el halo de la orilla, grises y fríos: turquesa saturado, el mar le quitaba protagonismo a la luna
+const FOAM = vec3(0.4, 0.5, 0.56);
 
 function createGroundMaterial() {
  const { paths } = groundData();
@@ -91,12 +92,12 @@ function createSeaMaterial() {
  const facets = mix(float(0.9), float(1.13), facet.mul(0.5).add(swell.mul(0.5))).mul(open).add(open.oneMinus());
  const waves = mix(float(1), facets.sub(1).mul(2.4).add(1), uClosed).mul(uClosed.mul(1.9).add(1));
  const body = mix(uWaterShallow, uWaterDeep, smoothstep(0.5, 9, shore)).mul(mix(facets, waves, uClosed));
- const halo = vec3(0.05, 0.62, 0.6).mul(smoothstep(18, 0.5, coast).pow(2.2).mul(0.3)).mul(uClosed.mul(0.5).oneMinus());
+ const halo = vec3(0.08, 0.26, 0.3).mul(smoothstep(18, 0.5, coast).pow(2.2).mul(0.3)).mul(uClosed.mul(0.5).oneMinus());
  const toward = away.div(far.max(0.01)).dot(vec2(MOON_PATH.x, MOON_PATH.y));
  const band = smoothstep(float(0.9), float(0.985), toward).mul(smoothstep(2, 9, far));
  const lit = smoothstep(0.6, 0.8, swell);
  const glitter = band.mul(lit.mul(0.6).add(0.06)).mul(smoothstep(0.8, 2.5, shore)).mul(uClosed.oneMinus());
-  material.colorNode = mix(body.add(vec3(0.4, 0.52, 0.9).mul(glitter.mul(0.24)).add(halo)), AQUA.mul(1.5), foam);
+  material.colorNode = mix(body.add(vec3(0.4, 0.52, 0.9).mul(glitter.mul(0.24)).add(halo)), FOAM, foam);
  return material;
 }
 function createSea() {

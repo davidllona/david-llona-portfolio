@@ -591,7 +591,7 @@ const NIGHT = {
  background: "#1d2447",
  skyTop: "#060b1f",
  skyHorizon: "#283463",
- waterShallow: "#15465c",
+ waterShallow: "#1a3442",
  waterDeep: "#0a1130",
  glow: 1,
  bloom: 0.95,
@@ -604,6 +604,8 @@ const twisted = {
  planet: true,
  moment: "night",
  ownMoon: true,
+ // La luna tiene que ser lo que más brilla: el cohete se queda en penumbra y el humo, pequeño, corto y frío
+ rocket: { glow: 0.35, light: 0.55, smoke: { size: 0.45, life: 0.5, amount: 0.6, cold: true } },
  woodyStaysUp: true,
  spawn: SPAWN,
  waterLevel: WATER_LEVEL,

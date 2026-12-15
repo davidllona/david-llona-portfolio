@@ -52,7 +52,7 @@ function createLand(triangles) {
 function createLandMaterial() {
  const material = lambert();
  const y = positionLocal.y, foam = smoothstep(WATER_LEVEL + 0.75, WATER_LEVEL + 0.2, y).mul(smoothstep(WATER_LEVEL - 0.5, WATER_LEVEL - 0.05, y));
- material.emissiveNode = attribute("color", "vec3").mul(vec3(0.7, 0.8, 1.0)).mul(0.15).add(vec3(0.2, 0.95, 0.9).mul(foam).mul(0.8));
+ material.emissiveNode = attribute("color", "vec3").mul(vec3(0.7, 0.8, 1.0)).mul(0.15).add(vec3(0.36, 0.5, 0.56).mul(foam).mul(0.6));
  return material;
 }
 function createLitMaterial() {
