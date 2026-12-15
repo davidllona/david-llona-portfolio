@@ -49,9 +49,9 @@ export const PROJECTS = [
   year: "2026",
   tagline: "Simulador visual de alfombras a medida",
   description:
-   "Configurador 3D donde el cliente elige medidas, color y diseño de alfombra y obtiene en tiempo real una vista realista del producto antes de pedir presupuesto. Pensado para reducir dudas y agilizar el cierre de venta.",
+   "Configurador visual donde el cliente elige medidas, color y diseño de alfombra y obtiene en tiempo real una vista realista del producto antes de pedir presupuesto. Pensado para reducir dudas y agilizar el cierre de venta.",
   role: null,
-  tags: ["3D Web", "Configurador", "E-commerce"],
+  tags: ["Canvas 2D", "Configurador", "E-commerce"],
   color: "#c97a36",
   images: [
    { src: "/images/projects/temyplast-configurador.webp", alt: "Configurador de alfombras TEPLON: opciones de cenefa a la izquierda y la alfombra con el detalle del tejido a la derecha" },
