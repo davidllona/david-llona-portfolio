@@ -1,6 +1,6 @@
 # Estado del universo de tres planetas
 
-Actualizado: 14 de diciembre de 2026 · rama `estacion-espacial`.
+Actualizado: 15 de diciembre de 2026 · rama `estacion-espacial`.
 
 Encargo completo: `Porfolio_3D_David_Llona/01_PROMPTS/03_CLAUDE_CODE_PORFOLIO_3D_COMPLETO.txt` (carpeta fuera de git). Texto íntegro del objetivo 16: `docs/OBJETIVO-16.md`.
 **Objetivo 29 — varios cambios (pantalla de entrada y mundo 1)** (`docs/OBJETIVO-29.md`): **hecho** (30-11 y 1-12-2026), los doce puntos. Pendiente de que David lo revise. Ver «Objetivo 29» abajo.
@@ -25,6 +25,14 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** D–G sin empezar.
 
+- **Bloque P — Nueva portada: la consola de la nave** (15-12-2026; capturas en `capturas/53-consola-portada/`: 1920×800, 1366×650, móvil vertical y apaisado, con Navidad y la pausa; prueba `tests/e2e/welcome.mjs` ampliada; parado hasta que David lo revise):
+  - La parte izquierda de la portada es ahora una columna de 480 px: «DESARROLLADOR FRONTEND», «David Llona» en Bricolage condensada, la consola de la nave (`src/ui/ShipConsole.jsx`), el panel de controles si está abierto y los botones «aterrizar ↵» y «Ver controles». Fuera el párrafo, el botón «Aterrizar», «o pulsa Intro» y la barra «Cómo moverte». Los estilos van en `src/styles/intro.css`, con el bocadillo de Woody.
+  - La consola se escribe letra a letra (0,7 s de pausa y 34 ms por letra). El cursor queda fijo mientras escribe y parpadea al acabar. Las tres líneas tienen su alto reservado desde el principio y el lector de pantalla tiene el texto entero aunque aún no se vea (`aria-live="polite"`). «aterrizar» aparece con un fundido al terminar. Intro aterriza en cualquier momento; si se aterriza a medias, la escritura se corta.
+  - Panel de controles con el mismo marco: 3 × 2, entra bajando, las celdas se escalonan y W, A, S y D se pulsan en naranja una vez. En táctil enseña lo que hay de verdad en `TouchControls.jsx`: joystick, correr llevando el pulgar al borde, botón de saltar, usar (tocar el objeto), pellizcar para el zoom y el botón de pausa. La pausa en táctil también lista ahora ese botón.
+  - Móvil vertical: arriba el nombre y la consola; abajo el panel y los botones, para dejar la isla a la vista. Apaisado: con los controles abiertos se esconden la consola y el bocadillo, porque no cabe todo.
+  - «Reducir movimiento»: todo sale escrito, sin escalonado, sin pulsaciones y con el cursor quieto. JetBrains Mono se carga con los pesos 500 y 700 desde `index.html` (ya no la pide aparte la ventana de las cartas). Con `?navidad=1` la portada no cambia y funciona igual.
+  - Las reglas pequeñas de teclas y fichas del menú de pausa se aplicaban a cualquier `.key`; ahora solo afectan a la pausa (`.controls`).
+  - *Sin comprobar*: el ritmo real de la escritura y del panel en un dispositivo de verdad, y cómo lo lee un lector de pantalla real (la prueba solo mira el árbol accesible).
 - **Limpieza de comentarios** (14-12-2026; sin cambios de lógica): repaso de los 172 comentarios de `src/`, `tests/`, `tools/` (no hay carpeta `scripts/`) y la configuración (`vite.config.js`, `eslint.config.js`, `index.html`, `firestore.rules`). Se quitan 47 que contaban lo que hace el código o describían una prueba, en 29 ficheros. Se reescriben 10 que explicaban un porqué contando la historia («quedaba negra», «se metía»). Se mantienen los que explican un porqué y las directivas de ESLint. ESLint, la build, `npm run fechas` y la suite e2e dan lo mismo que antes.
 - **Música de Navidad, música junta, luces y Nochevieja** (14-12-2026; capturas en `capturas/49-navidad-nochevieja/`, ancho y móvil; pruebas `tests/e2e/nochevieja.mjs`, `tests/e2e/navidad.mjs` ampliada y `tests/fechas-navidad.mjs`; parado hasta que David lo revise):
   - *Música de Navidad*: «Christmas» de AudioCopper (el «Full Track» que dejó David) suena de fondo en The Living World solo dentro de las fechas de Navidad. Se apaga al acercarse al jardín japonés, que tiene su música, y calla mientras suena la gramola o una narración (`hushed()` en el motor). Se para al despegar.

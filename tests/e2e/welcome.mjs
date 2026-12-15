@@ -12,9 +12,10 @@ const browser = await puppeteer.launch({ executablePath: CHROME, headless: "new"
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 
-async function open(viewport, { watch = true } = {}) {
+async function open(viewport, { watch = true, reduced = false } = {}) {
  const page = await browser.newPage();
  await page.setViewport(viewport);
+ if (reduced) await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
  const logs = [];
  page.on("console", (message) => ["error", "warning"].includes(message.type()) && !/Clock|PCFSoft/.test(message.text()) && logs.push(message.text().slice(0, 200)));
  page.on("pageerror", (error) => logs.push("[pageerror] " + error.message.slice(0, 200)));
@@ -30,7 +31,7 @@ async function open(viewport, { watch = true } = {}) {
    const loader = document.getElementById("loader");
    if (loader && !loader.classList.contains("is-leaving")) return requestAnimationFrame(look);
    const enter = document.querySelector(".overlay__enter");
-   window.__leave = { at: performance.now(), enabled: Boolean(enter) && !enter.disabled, text: enter?.textContent ?? null, player: Boolean(window.__world?.camera), arrow: Boolean(document.querySelector(".landing__icon")) };
+   window.__leave = { at: performance.now(), enabled: Boolean(enter) && !enter.disabled, text: enter?.textContent ?? null, player: Boolean(window.__world?.camera), spoken: document.querySelector(".console__body")?.textContent ?? null };
   };
   document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(look));
  }, watch);
@@ -77,24 +78,33 @@ const told = (r) => `${r.ms.toFixed(0)} ms; el descenso, a los ${r.descent.toFix
  const { page, logs } = await open(DESKTOP);
  const leave = await page.evaluate(() => window.__leave);
  check(leave?.enabled && leave.player, `la pantalla de carga no empieza a retirarse hasta que se puede entrar: en ese instante (${leave?.at.toFixed(0)} ms) la entrada está habilitada (${leave?.enabled}) y el planeta montado (${leave?.player})`);
- check(leave?.text === "Aterrizar" && leave.arrow, `y la portada nunca muestra «Preparando el planeta…»: lo primero que se lee es «${leave?.text}», con la flecha`);
- await wait(900);
+ check(leave?.text === "aterrizar↵", `y la portada nunca muestra «Preparando el planeta…»: el botón ya dice «${leave?.text}»`);
+ const SPOKEN = ["destino the-living-world", "tripulación david, woody", "estado listo para aterrizar"];
+ check(SPOKEN.every((line) => leave?.spoken?.includes(line)), "el lector de pantalla tiene la consola entera desde el principio, aunque aún no se haya escrito");
+ const typing = await page.evaluate(() => ({ live: document.querySelector(".console__body").getAttribute("aria-live"), shown: getComputedStyle(document.querySelector(".intro__land")).opacity, height: document.querySelector(".console").getBoundingClientRect().height }));
+ check(typing.live === "polite" && typing.shown === "0", `mientras se escribe, la consola avisa con aria-live «${typing.live}» y «aterrizar» aún no se ve (opacidad ${typing.shown})`);
+ await page.waitForSelector(".intro__land--shown", { timeout: 8000 });
+ await wait(600);
 
  const hint = await page.evaluate(() => {
   const enter = document.querySelector(".overlay__enter");
   const style = getComputedStyle(enter);
-  const keys = [...document.querySelectorAll(".intro__foot .control .key")];
-  return {
-   background: style.backgroundColor,
-   animation: style.animationName,
-   controls: document.querySelectorAll(".intro__foot .control").length,
-   key: keys.length ? Math.min(...keys.map((key) => key.getBoundingClientRect().height)) : 0,
-   label: parseFloat(getComputedStyle(document.querySelector(".control__label")).fontSize),
-   box: enter.getBoundingClientRect().toJSON(),
-  };
+  const typed = [...document.querySelectorAll(".console__body [aria-hidden]")].map((line) => line.textContent);
+  return { background: style.backgroundColor, font: style.fontFamily, opacity: style.opacity, box: enter.getBoundingClientRect().toJSON(), typed, height: document.querySelector(".console").getBoundingClientRect().height };
  });
- check(hint.background === "rgb(255, 107, 44)" && hint.animation === "landing-glow" && hint.box.height >= 52, `aterrizar es un botón naranja de verdad (${hint.box.width.toFixed(0)}×${hint.box.height.toFixed(0)} px) que late con un brillo`);
- check(hint.controls === 6 && hint.key >= 28 && hint.label >= 15, `los controles se ven grandes: ${hint.controls} fichas, teclas de ${hint.key.toFixed(0)} px y etiquetas de ${hint.label} px`);
+ check(hint.background === "rgb(242, 116, 60)" && /JetBrains Mono/.test(hint.font) && hint.opacity === "1" && hint.box.height === 56, `al terminar de escribir aparece «aterrizar», naranja, en JetBrains Mono y de ${hint.box.width.toFixed(0)}×${hint.box.height.toFixed(0)} px`);
+ check(hint.typed.map((line) => line.slice(2)).join("|") === SPOKEN.join("|") && hint.height === typing.height, `la consola queda escrita entera y la tarjeta no ha cambiado de alto (${typing.height.toFixed(0)} → ${hint.height.toFixed(0)} px)`);
+ await page.click(".intro__toggle");
+ await wait(1300);
+ const panel = await page.evaluate(() => {
+  const toggle = document.querySelector(".intro__toggle");
+  const keys = [...document.querySelectorAll(".intro__control .key")];
+  return { expanded: toggle.getAttribute("aria-expanded"), label: toggle.textContent, cells: document.querySelectorAll(".intro__control").length, key: Math.min(...keys.map((key) => key.getBoundingClientRect().height)), accent: getComputedStyle(document.querySelector(".key--accent")).backgroundColor };
+ });
+ check(panel.expanded === "true" && panel.label === "Ocultar controles" && panel.cells === 6 && panel.key >= 24 && panel.accent === "rgb(242, 116, 60)", `«Ver controles» abre el panel (${panel.cells} celdas, teclas de ${panel.key.toFixed(0)} px, la E en naranja) y pasa a «${panel.label}»`);
+ await page.click(".intro__toggle");
+ await wait(200);
+ check(await page.evaluate(() => !document.querySelector(".console--controls") && document.querySelector(".intro__toggle").getAttribute("aria-expanded") === "false"), "el mismo botón lo cierra");
  await page.mouse.click(1100, 300, { delay: 90 });
  await wait(600);
  check(await page.evaluate(() => window.__world.rig.introTarget === 1), "un clic fuera del botón no aterriza");
@@ -161,6 +171,20 @@ const told = (r) => `${r.ms.toFixed(0)} ms; el descenso, a los ${r.descent.toFix
  await page.close();
 }
 
+{
+ const { page, logs } = await open(DESKTOP, { reduced: true });
+ const still = await page.evaluate(() => ({
+  typed: [...document.querySelectorAll(".console__body [aria-hidden]")].map((line) => line.textContent.slice(2)).join("|"),
+  shown: getComputedStyle(document.querySelector(".intro__land")).opacity,
+  cursor: getComputedStyle(document.querySelector(".console__cursor")).animationName,
+ }));
+ await page.click(".intro__toggle");
+ const panel = await page.evaluate(() => [".console--controls", ".intro__control", ".keys-cluster .key"].map((selector) => getComputedStyle(document.querySelector(selector)).animationName));
+ check(still.typed === "destino the-living-world|tripulación david, woody|estado listo para aterrizar" && still.shown === "1" && still.cursor === "none" && panel.every((name) => name === "none"), `con «reducir movimiento» la consola sale ya escrita, «aterrizar» visible, el cursor quieto y el panel sin animar (${panel.join(", ")})`);
+ check(logs.length === 0, logs.length ? `consola: ${logs.join(" | ")}` : "sin errores ni avisos en consola con movimiento reducido");
+ await page.close();
+}
+
 const times = [];
 for (const [how, act] of [
  ["clic en «Aterrizar», nada más retirarse la carga", (page) => page.click(".overlay__enter", { delay: 90 })],
@@ -190,9 +214,9 @@ console.log(`     tiempos medidos entre el gesto y la respuesta (inicio del desc
  const phone = await page.evaluate(() => {
   const enter = document.querySelector(".overlay__enter").getBoundingClientRect();
   const globe = window.__world.destination.group.getWorldPosition(new window.__world.camera.position.constructor()).project(window.__world.camera);
-  return { text: document.querySelector(".landing__text").textContent, enter: enter.toJSON(), globe: [((globe.x + 1) / 2) * innerWidth, ((1 - globe.y) / 2) * innerHeight] };
+  return { text: document.querySelector(".overlay__enter").textContent, enter: enter.toJSON(), globe: [((globe.x + 1) / 2) * innerWidth, ((1 - globe.y) / 2) * innerHeight] };
  });
- check(phone.text === "Aterrizar" && phone.enter.left >= 0 && phone.enter.right <= 390 && phone.enter.bottom < 844, `en móvil vertical el botón dice «${phone.text}» y cabe entero (de x ${phone.enter.left.toFixed(0)} a ${phone.enter.right.toFixed(0)}, hasta y ${phone.enter.bottom.toFixed(0)})`);
+ check(phone.text === "aterrizar" && phone.enter.left >= 0 && phone.enter.right <= 390 && phone.enter.bottom < 844, `en móvil vertical el botón dice «${phone.text}» y cabe entero (de x ${phone.enter.left.toFixed(0)} a ${phone.enter.right.toFixed(0)}, hasta y ${phone.enter.bottom.toFixed(0)})`);
  check(phone.globe[0] > 0 && phone.globe[0] < 390 && phone.globe[1] > 0 && phone.globe[1] < 844, `y el planeta de destino se ve (centro en ${phone.globe.map((v) => v.toFixed(0)).join(", ")})`);
  await page.screenshot({ path: `${out}bienvenida-movil-${tag}.jpg`, type: "jpeg", quality: 90 });
  await page.close();

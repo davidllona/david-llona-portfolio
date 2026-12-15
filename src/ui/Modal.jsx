@@ -12,7 +12,7 @@ const MOBILE = 720;
 
 const OBJECTS = { cartel: WoodSign, colgante: HangingSign, maquina: LabMachine };
 
-const FONTS_URL = "https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@600;700;800;900&family=Mystery+Quest&family=Caveat:wght@600;700&family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@500&display=swap";
+const FONTS_URL = "https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@600;700;800;900&family=Mystery+Quest&family=Caveat:wght@600;700&family=Fredoka:wght@600;700&display=swap";
 const FACES = {
  cartel: ['1em "Titan One"', '700 1em "Nunito"', '900 1em "Nunito"'],
  colgante: ['1em "Mystery Quest"', '700 1em "Caveat"', '700 1em "Nunito"'],
