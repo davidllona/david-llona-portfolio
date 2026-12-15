@@ -1,8 +1,8 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { useGLTF } from "@react-three/drei";
-import { color as tslColor, mix, normalView, smoothstep, vec3 } from "three/tsl";
-import { MeshBasicNodeMaterial } from "three/webgpu";
+import { color as tslColor, mix, normalView, output, saturation, smoothstep, vec3, vec4 } from "three/tsl";
+import { MeshBasicNodeMaterial, MeshLambertNodeMaterial } from "three/webgpu";
 import { uniforms } from "../experience/theme";
 import { AnimationController } from "./AnimationController";
 
@@ -18,6 +18,14 @@ function createGlass(color) {
  return material;
 }
 
+// La luz de cada mundo (cálida de día, rosa en el laboratorio) teñía de marrón el pelo negro: se le quita casi todo el color a lo que sale, y un borde frío muy flojo lo recorta del fondo de noche
+function createNeutral({ color, neutral, rim }) {
+ const material = new MeshLambertNodeMaterial({ color, flatShading: true });
+ material.outputNode = vec4(saturation(output.rgb, 1 - neutral), output.a);
+ if (rim) material.emissiveNode = tslColor(rim).mul(normalView.z.abs().oneMinus().pow(3).mul(0.12));
+ return material;
+}
+
 export function useRiggedModel(url, { palette = {}, aliases, events, onEvent, sockets = [], clips = [] }) {
  const { scene, animations } = useGLTF(url);
 
@@ -27,7 +35,7 @@ export function useRiggedModel(url, { palette = {}, aliases, events, onEvent, so
    const convert = (original) => {
     if (!materials.has(original.name)) {
      const spec = palette[original.name] ?? {};
-     const material = spec.glass ? createGlass(spec.color) : new THREE.MeshLambertMaterial({
+     const material = spec.glass ? createGlass(spec.color) : spec.neutral ? createNeutral(spec) : new THREE.MeshLambertMaterial({
       color: spec.color ?? original.color,
       emissive: spec.emissive ?? "#000000",
       emissiveIntensity: spec.glow ?? 0,

@@ -42,9 +42,11 @@ function wholeFade(object) {
  return memo.fade;
 }
 
+export const seeThroughGap = () => max(holeAt(view.screen, view.depth, CLEAR, EDGE), holeAt(view.woody, view.woodyDepth, WOODY_CLEAR, WOODY_EDGE));
+
 export function withSeeThrough(material, { whole = false } = {}) {
  const close = smoothstep(view.near.sub(0.8), view.near, positionView.z.negate()).oneMinus();
- let hole = max(holeAt(view.screen, view.depth, CLEAR, EDGE), holeAt(view.woody, view.woodyDepth, WOODY_CLEAR, WOODY_EDGE));
+ let hole = seeThroughGap();
  if (whole) {
   const fade = uniform(0).onObjectUpdate(({ object }) => wholeFade(object));
   const noise = fract(float(52.9829189).mul(fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715)))));
