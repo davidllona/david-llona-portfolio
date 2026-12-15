@@ -4,7 +4,7 @@ const worlds = (process.argv[2] ?? "living,twisted,cosmic").split(",");
 const poses = (process.argv[3] ?? "stand,sit,lie").split(",");
 const shots = process.argv.includes("capturas");
 const DIR = [Math.cos(0.6), Math.sin(0.6)];
-const SPOT = { living: [2, 38], twisted: null, cosmic: null };
+const SPOT = { living: [2, 38], twisted: null, cosmic: [-3, 2] };
 
 for (const name of worlds) {
  const t = await open({ query: name === "living" ? "" : `?world=${name}` });

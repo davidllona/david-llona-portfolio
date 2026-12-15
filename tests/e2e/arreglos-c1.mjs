@@ -85,7 +85,12 @@ async function counters(name) {
  await t.browser.close();
 
  const unlocked = { version: 1, unlocked: { "cuatro-engranajes": 1, "mente-inquieta": 1 }, counts: {}, sets: { "cuatro-engranajes": ["alquimista", "casa-arbol", "casita", "invernadero"], "mente-inquieta": ["dosia"] } };
- const keep = async (page) => page.evaluateOnNewDocument((saved) => localStorage.getItem("planeta-logros") || localStorage.setItem("planeta-logros", JSON.stringify(saved)), unlocked);
+ const keep = async (page) =>
+  page.evaluateOnNewDocument((saved) => {
+   if (sessionStorage.getItem("sembrado")) return;
+   sessionStorage.setItem("sembrado", "1");
+   localStorage.setItem("planeta-logros", JSON.stringify(saved));
+  }, unlocked);
  const u = await start(name, { query: "?world=twisted", prepare: keep });
  const gears = await u.text(".quick__gears b");
  check(gears === "4/4", `${name}: con el logro «Cuatro engranajes» conseguido, el contador dice ${gears}`);
@@ -93,9 +98,10 @@ async function counters(name) {
  await u.evaluate(() => document.querySelector(".quick__trophy").click());
  await wait(400);
  await u.evaluate(() => [...document.querySelectorAll(".achievements__reset button")].find((b) => /Reiniciar/.test(b.textContent)).click());
- await u.evaluate(() => [...document.querySelectorAll(".achievements__reset button")].find((b) => /Sí, borrar/.test(b.textContent)).click());
- await u.evaluate(() => document.querySelector(".sheet__close").click());
- await wait(400);
+ await Promise.all([u.page.waitForNavigation({ waitUntil: "load" }), u.evaluate(() => [...document.querySelectorAll(".achievements__reset button")].find((b) => /^Sí,/.test(b.textContent.trim())).click())]);
+ await u.page.waitForFunction(() => !document.querySelector("#loader"), { timeout: 90000 });
+ await u.page.evaluate(() => document.querySelector(".overlay__enter").click());
+ await u.page.waitForFunction(() => window.__world.rig.intro === 0, { timeout: 20000 });
  check((await u.text(".quick__gears b")) === "0/4", `${name}: al reiniciar los logros el contador vuelve a 0/4`);
  await u.done();
 }
