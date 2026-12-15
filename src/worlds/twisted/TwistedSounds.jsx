@@ -7,7 +7,7 @@ import { BELL, FIREFLIES, MUSHROOMS, height } from "./layout";
 import { quest } from "../../game/moonQuest";
 import soundData from "./soundData.json";
 
-const asked = Number(new URLSearchParams(window.location.search).get("musica"));
+const asked = import.meta.env.DEV ? Number(new URLSearchParams(window.location.search).get("musica")) : 0;
 const TRACK = [1, 2, 3].includes(asked) ? asked : 1;
 const MUSIC = `musica-${TRACK}`;
 const MUSIC_VOLUME = 0.3;

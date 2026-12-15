@@ -8,7 +8,7 @@ const CONFIG = {
  appId: env.VITE_FIREBASE_APP_ID,
 };
 const APP_CHECK_KEY = env.VITE_FIREBASE_APPCHECK_KEY;
-const forcedLocal = Boolean(env.DEV) && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("marcador") === "local";
+const forcedLocal = import.meta.env.DEV && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("marcador") === "local";
 export const isRemote = () => Boolean(CONFIG.apiKey && CONFIG.projectId && CONFIG.appId) && !forcedLocal;
 
 export const MAX_SCORE = 30;

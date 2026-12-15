@@ -29,8 +29,8 @@ const parentTurn = new THREE.Quaternion();
 const turnBy = new THREE.Quaternion();
 const petAt = new THREE.Vector3();
 
-const SHOW_COLLIDERS = new URLSearchParams(window.location.search).get("debug") === "colisiones";
-const CollisionDebug = lazy(() => import("../dev/CollisionDebug").then((module) => ({ default: module.CollisionDebug })));
+const SHOW_COLLIDERS = import.meta.env.DEV && new URLSearchParams(window.location.search).get("debug") === "colisiones";
+const CollisionDebug = SHOW_COLLIDERS ? lazy(() => import("../dev/CollisionDebug").then((module) => ({ default: module.CollisionDebug }))) : null;
 const TIPS = ["SOCKET_mouth", "SOCKET_head_top", "head", "ear2L", "ear2R", "frontpawL", "frontpawR", "hockL", "hockR", "hindpawL", "hindpawR", "tail2", "tail3", "tail4", "tail5"];
 const tipAt = new THREE.Vector3();
 const LOOK = { aside: 1.1, settle: 0.32, behind: 1.9, rejoin: 1.5, near: 0.8, far: 14, fast: 4.5 };
