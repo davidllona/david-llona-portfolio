@@ -1,12 +1,14 @@
 import { NodeMaterial } from "three/webgpu";
-import { diffuseColor, float, mix, positionWorld, smoothstep, texture, vec3 } from "three/tsl";
+import { diffuseColor, float, max, mix, positionGeometry, positionWorld, smoothstep, texture, vec3 } from "three/tsl";
 import { noiseTexture } from "../../../experience/environment/noise";
 import { uSnow } from "../../../experience/environment/snowCover";
 import { uniforms } from "../../../experience/theme";
 import { WATER_LEVEL } from "../layout";
 
 // De noche las farolas y el cohete la iluminan de cerca: con el albedo de día se queman los blancos
-const SNOW = vec3(0.74, 0.79, 0.86).mul(mix(1, 0.72, uniforms.uNight));
+const SNOW = mix(vec3(0.9, 0.93, 0.98), vec3(0.53, 0.57, 0.62), uniforms.uNight);
+// Los caminos son nieve pisada, más oscura que el manto: si no, de día no se distinguen
+const TRODDEN = vec3(0.47, 0.49, 0.55).mul(mix(1, 0.72, uniforms.uNight));
 
 // La normal de la cara se saca de la posición en el mundo sin curvar: así el manto sale facetado y no depende de las normales que traiga cada modelo
 function cover(material) {
@@ -15,8 +17,11 @@ function cover(material) {
  const dry = smoothstep(WATER_LEVEL - 0.02, WATER_LEVEL + 0.06, positionWorld.y);
  const frost = mix(0.4, 1, smoothstep(WATER_LEVEL + 0.06, WATER_LEVEL + 0.22, positionWorld.y));
  let amount = float(material.userData.snow ?? 1);
- if (material.userData.paths) amount = amount.mul(material.userData.paths.mul(0.5).oneMinus());
- return smoothstep(0.45, 0.75, facing.y.add(ragged)).mul(dry).mul(frost).mul(amount).mul(uSnow);
+ if (material.userData.paths) amount = amount.mul(material.userData.paths.mul(0.85).oneMinus());
+ let laid = smoothstep(0.45, 0.75, facing.y.add(ragged));
+ // Las hojas de hierba y los tallos casi nunca miran arriba: se nieva la punta según la altura de la planta
+ if (material.userData.tips) laid = max(laid, smoothstep(material.userData.tips * 0.15, material.userData.tips * 0.6, positionGeometry.y));
+ return laid.mul(dry).mul(frost).mul(amount).mul(uSnow);
 }
 
 // Lo que lleva imagen (la cara de los carteles, los balones) no se nieva: se nieva la madera de alrededor y lo escrito sigue leyéndose
@@ -27,16 +32,18 @@ NodeMaterial.prototype.setupDiffuseColor = function (builder) {
  setupDiffuseColor.call(this, builder);
  if (!snows(this) || builder.object?.isSkinnedMesh) return;
  diffuseColor.rgb.assign(mix(diffuseColor.rgb, SNOW, cover(this)));
+ if (this.userData.paths) diffuseColor.rgb.assign(mix(diffuseColor.rgb, TRODDEN, this.userData.paths.mul(uSnow).mul(0.7)));
 };
 
 const programKey = NodeMaterial.prototype.customProgramCacheKey;
 NodeMaterial.prototype.customProgramCacheKey = function () {
- return programKey.call(this) + (snows(this) ? `·nieve${this.userData.snow ?? 1}${this.userData.paths ? "·sendas" : ""}` : "");
+ return programKey.call(this) + (snows(this) ? `·nieve${this.userData.snow ?? 1}${this.userData.paths ? "·sendas" : ""}${this.userData.tips ? `·puntas${this.userData.tips}` : ""}` : "");
 };
 
 export const WINTER = {
  day: { hemiSky: "#e4eeff", hemiGround: "#9fb2c6", hemiPower: 1.15, sun: "#fff0dc", sunPower: 2.6, fog: "#dce8ef", background: "#dce8ef", skyHorizon: "#e2eef3", skyTop: "#6aa8e0" },
- dusk: { hemiGround: "#8a6f9e", fog: "#e9a98e", background: "#e9a98e" },
+ // Con la luz naranja del atardecer el blanco se volvía arena: luz rosada y cielo frío, que la sombra salga azul
+ dusk: { hemiSky: "#c9cdf0", hemiGround: "#6a64a8", sun: "#ffc6a4", sunPower: 2.5, fog: "#e6b4ab", background: "#e6b4ab", skyHorizon: "#f0b9a8" },
  // La nieve devuelve casi toda la luz: de noche se baja el ambiente y el brillo para que no se pierdan las sombras
  night: { hemiGround: "#1b2f5e", hemiPower: 0.9, sunPower: 1.3, bloom: 0.5, fog: "#132a58", background: "#132a58" },
 };

@@ -9,6 +9,7 @@ import { drawAfterSeeThrough } from "../../../experience/environment/seeThrough"
 import { trailPush } from "../../../experience/environment/trail";
 import { WIND, windOffset } from "../../../experience/environment/wind";
 import { player, rig } from "../../../experience/state";
+import { uniforms } from "../../../experience/theme";
 import { SPAN, sampleTerrain, terrainTextures } from "../terrainData";
 
 const PATCH = 48;
@@ -104,9 +105,9 @@ function createMaterial(centre, size, rise) {
  const green = mix(mix(vec3(0.68, 0.94, 0.82), vec3(1.0, 1.2, 0.78), smoothstep(0.28, 0.36, pick)), vec3(1.36, 1.32, 0.56), smoothstep(0.7, 0.78, pick));
  const shaded = mix(vec3(1), vec3(0.8, 0.94, 1.08), terrain.g.mul(0.8));
  const base = soil.mul(vec3(0.36, 0.5, 0.44)).mul(mix(0.8, 1, radial));
- // Con nieve la hierba asoma poco y escarchada: el pie queda enterrado en blanco y la punta conserva algo de verde
+ // Con nieve la hierba asoma poco y escarchada: el pie queda enterrado en blanco y la punta apenas conserva verde
  const blade = mix(base, soil.mul(green), along.pow(1.15)).mul(shaded);
- material.colorNode = mix(blade, vec3(0.74, 0.79, 0.86), uSnow.mul(mix(0.95, 0.4, along)));
+ material.colorNode = mix(blade, mix(vec3(0.86, 0.9, 0.96), vec3(0.74, 0.79, 0.86), uniforms.uNight), uSnow.mul(mix(1, 0.8, along)));
  material.userData.snow = 0;
  material.normalNode = transformNormalToView(vec3(0, 1, 0));
  return drawAfterSeeThrough(material);

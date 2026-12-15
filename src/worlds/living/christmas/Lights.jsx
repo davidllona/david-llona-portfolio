@@ -8,7 +8,7 @@ import { merge, piece, tube } from "../kit/geometry";
 import { BULB_COLORS, lightStrings } from "./lightStrings";
 
 const BULB = { radius: 0.06, stretch: 1.3 };
-const WIRE = { color: "#1f2b22", radius: 0.011 };
+const WIRE = { color: "#2c5234", radius: 0.006 };
 
 function createBulbs(strings) {
  const shape = new THREE.IcosahedronGeometry(BULB.radius, 0).scale(1, BULB.stretch, 1).toNonIndexed();

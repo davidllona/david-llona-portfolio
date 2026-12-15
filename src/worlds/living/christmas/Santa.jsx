@@ -9,8 +9,8 @@ import { playSample } from "../../../audio/engine";
 import { events } from "../../../experience/state";
 
 const URL = "/models/living/navidad/papa-noel.glb";
-// Cruza delante de la cámara mientras el cohete sube y se va antes de que salgan las cartas de los planetas
-const FLIGHT = { delay: 2.2, duration: 4.4, distance: 15, size: 3.4, low: -0.46, arc: 0.2, face: 0.6, wave: 0.42, beat: 7.5 };
+// Cruza delante de la cámara mientras el cohete sube, subiendo por la mitad de arriba (más bajo parecía aparcado entre las casas, más alto lo tapa el aviso de logro), y se va antes de que salgan las cartas de los planetas
+const FLIGHT = { delay: 2.2, duration: 4.4, distance: 15, size: 3.4, low: -0.08, rise: 0.22, arc: 0.12, face: 0.6, wave: 0.42, beat: 7.5 };
 const TRAIL = { count: 120, life: 1.3, every: 0.016, size: 0.42 };
 let flown = false;
 
@@ -93,20 +93,22 @@ export function SantaFlyby() {
   back.setFromMatrixColumn(camera.matrixWorld, 2);
   if (flying && k < 1) {
    const tall = FLIGHT.distance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-   const wide = tall * (size.width / size.height) + FLIGHT.size;
+   // En un móvil en vertical el trineo, a su tamaño, ocupaba toda la pantalla
+   const sled = FLIGHT.size * Math.min(1, (size.width / size.height) * 1.3);
+   const wide = tall * (size.width / size.height) + sled;
    const g = group.current;
-   g.position.copy(camera.position).addScaledVector(back, -FLIGHT.distance).addScaledVector(right, -wide + 2 * wide * k).addScaledVector(up, tall * (FLIGHT.low + FLIGHT.arc * Math.sin(k * Math.PI)));
+   g.position.copy(camera.position).addScaledVector(back, -FLIGHT.distance).addScaledVector(right, -wide + 2 * wide * k).addScaledVector(up, tall * (FLIGHT.low + FLIGHT.rise * k + FLIGHT.arc * Math.sin(k * Math.PI)));
    face.copy(right).addScaledVector(back, FLIGHT.face).normalize();
    side.crossVectors(up, face).normalize();
    matrix.makeBasis(side, up, face);
    g.quaternion.setFromRotationMatrix(matrix);
-   g.scale.setScalar(FLIGHT.size);
+   g.scale.setScalar(sled);
    arm.current.rotation.z = Math.sin(clock.elapsedTime * FLIGHT.beat) * FLIGHT.wave;
    state.next -= dt;
    while (state.next < 0) {
     state.next += TRAIL.every;
     const one = state.sparks[state.spawn++ % TRAIL.count];
-    one.at.copy(g.position).addScaledVector(face, -FLIGHT.size * 0.45).addScaledVector(up, FLIGHT.size * (0.08 + Math.random() * 0.2)).addScaledVector(side, (Math.random() - 0.5) * FLIGHT.size * 0.4);
+    one.at.copy(g.position).addScaledVector(face, -sled * 0.45).addScaledVector(up, sled * (0.08 + Math.random() * 0.2)).addScaledVector(side, (Math.random() - 0.5) * sled * 0.4);
     one.drift.set((Math.random() - 0.5) * 0.4, -0.35 - Math.random() * 0.4, (Math.random() - 0.5) * 0.4);
     one.age = 0;
    }

@@ -27,10 +27,10 @@ export function Plants() {
  useEffect(() => () => bushes.forEach((geometry) => geometry.dispose()), [bushes]);
  const material = useMemo(
   () => ({
-   blades: withWind(lambert({ side: THREE.DoubleSide }), { flex: WIND.flex.grass, cap: 0.9, trail: 1 }),
-   flowers: withWind(lambert({ side: THREE.DoubleSide }), { flex: WIND.flex.flower, cap: 0.45, trail: 1 }),
-   ferns: withWind(lambert({ side: THREE.DoubleSide }), { flex: WIND.flex.fern, cap: 0.45, trail: 0.7 }),
-   reeds: withWind(lambert({ side: THREE.DoubleSide }), { flex: WIND.flex.reed, cap: 1.4, trail: 0.5 }),
+   blades: withWind(lambert({ side: THREE.DoubleSide, userData: { tips: 0.9 } }), { flex: WIND.flex.grass, cap: 0.9, trail: 1 }),
+   flowers: withWind(lambert({ side: THREE.DoubleSide, userData: { tips: 0.45 } }), { flex: WIND.flex.flower, cap: 0.45, trail: 1 }),
+   ferns: withWind(lambert({ side: THREE.DoubleSide, userData: { tips: 0.45 } }), { flex: WIND.flex.fern, cap: 0.45, trail: 0.7 }),
+   reeds: withWind(lambert({ side: THREE.DoubleSide, userData: { tips: 1.4 } }), { flex: WIND.flex.reed, cap: 1.4, trail: 0.5 }),
    bushes: withWind(lambert({ side: THREE.DoubleSide }), { flex: WIND.flex.bush, power: 1.5, cap: 1.1 }),
    still: lambert(),
    rocks: withSeeThrough(lambert()),
