@@ -23,8 +23,59 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 ## Encargo por bloques A–G (2-12-2026)
 
-Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H e I hechos (abajo), parados hasta que David los revise.
+Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H, I y J hechos (abajo), parados hasta que David los revise.
 
+- **Bloque J — Segunda vuelta del mundo 3** (16-12-2026; sustituye al I donde se pisan; un commit por bloque, de `8a646f6` a este; parado hasta que David lo revise):
+  - *J0, recursos*: voz del alien (entera y en frases sueltas), piano de cine mudo para los cortos y 15 de los 34 clips de 8 bits para las recreativas. Todo en `docs/RECURSOS.md` y `docs/CREDITOS.md`.
+  - *J1*: `npm run colores` revisa los GLB de los tres mundos. Las placas de las máquinas son opacas, con el nombre en una cara delante de la caja. El cubo de palomitas mide unos 35 cm, sobre una mesita. Sentado (coche, sofá, banco, cohete), las manos van abiertas sobre los muslos. Se quitan el túnel, la tormenta, el póster y el logro «Libre».
+  - *J2, alien*: sale a recibir la primera vez, saluda y habla en su idioma con bocadillos que avanzan con la E; luego vuelve a la plaza y la E repite la explicación. Ya no hace volar.
+  - *J3, autocine*: en lugar del concurso, cuatro cortos mudos con piano, dibujados en un plató aparte (`shorts/`). Desde un coche se ven los cuatro y se gana «Sesión completa».
+  - *J4, recreativos*: cuatro máquinas jugables con su marco: «Palo a palo», «Invasores», «Comehuesos» y «Huesos en órbita». Tienen sonidos de 8 bits, récords en la colección `arcade` de Firestore (o en local) y un logro por máquina más «Récord en los recreativos».
+  - *J5, sofá*: ocho gags en mazo, sin repetir hasta acabarlo: palomitas con el alien, canales en la tele, vuelo, la pista de baloncesto, la casa de David, nieve, el planeta y el teseracto (que sale dos veces por mazo, nunca seguidas). «Gag de sofá» pide los ocho. En Navidad hay manta y gorro. El teseracto se juega: «Quedarte» deja al astronauta al otro lado de las estanterías; cinco empujones tiran filas de libros que escriben DAVID en binario («Más allá del tiempo»). Fuera el agujero del cielo. La cámara corta de golpe en los viajes largos (`rig.cut`).
+  - *J6, rincón de la consola*: junto a los recreativos, una tele de tubo con su consola, un puf, una alfombra y una estantería con las cajas de tres sagas. La E enciende la tele, que escribe a qué juega David. Cada caja abre su carta, pero solo cuando tenga texto: hoy están vacías (`ARCADE.sagas[].why` en `content/recreativos.js`). En The Twisted Moon desaparece la consola desenchufada de la casa del árbol y el reloj pasa a tres engranajes (logro «Tres engranajes»).
+  - *J7, resto del mundo*:
+    - El despacho es de ladrillo oscuro, sin alien ni trato (fuera el logro «Un trato justo»). Dentro hay una silla de oficina, y las naranjas siguen rodando.
+    - El suelo lleva normal y color por vértice, así que no salen triángulos de luz. Los caminos son una banda clara y la plaza, piedra violeta con el borde oscuro.
+    - Al amanecer hay menos velo y el núcleo se ve lima. El haz de la antena es más fino y late.
+    - En la noche de estreno, el cordón de Krafted sustituye a los postes dorados de la alfombra.
+  - *J8, cierre*:
+    - Pruebas al día:
+      - `guinos` (sin túnel ni trato; panel 3/5);
+      - `twisted-quest`, `arreglos-c1`, `cards`, `cartas` y `mundo2-c7` (tres engranajes);
+      - `apoyo` (sin póster ni agujero);
+      - `mundo3-c7` y `cosmic` (el piano de los cortos no es música de fondo);
+      - `secretos-c4` (se sube a la nave desde la salida del mundo 3);
+      - `alien` (guarda las capturas donde diga `E2E_SHOTS`);
+      - `mundo3-vistas` (vista de la alfombra).
+    - Arreglos de este cierre:
+      - el alien se quedaba a un pelo del astronauta sin llegar a saludar (tolerancia al llegar);
+      - la luna donut había subido tanto en J1 que desde el mirador de la antena no contaba como mirada: baja un poco y el margen vertical pasa a 0,9;
+      - al precompilar, la sombra del sol en órbita solo se repintaba cada pocos fotogramas, así que algunas sombras se compilaban al aterrizar: ahora cada tanda la fuerza (`Experience.jsx`).
+    - En verde:
+      - `guinos ancho`, `sofa ancho`, `consola`, `recreativos`, `cortos`, `alien` (escritorio y móvil), `mundo3-c7`, `cosmic`, `lab`, `caricia`, `secretos-c4`, `apoyo cosmic`;
+      - `twisted-quest`, `arreglos-c1`, `mundo2-c7`, `cards`;
+      - `collisions` de los mundos 2 y 3 (0 puntos dentro de algo);
+      - `tests/recreativos.mjs`.
+    - ESLint con los 3 avisos de siempre. Build sin avisos.
+    - Fps sin límite (`tests/perf/mundo3.mjs`, Chrome sin ventana), antes del bloque (`4b22097`) → después:
+
+      | Punto | Escritorio (1440 × 900) | Móvil (844 × 390 ×2) |
+      |---|---|---|
+      | Llegada | 337 → 259–304 | 285 → 314 |
+      | Plaza | 336 → 279–287 | 353 → 346 |
+      | Izquierda | 333 → 272–282 | 343 → 352 |
+      | Derecha | 298 → 258–263 | 342 → 321 |
+      | Fondo | 300 → 249–261 | 348 → 324 |
+      | Antena | 215 → 229–231 | 273 → 261 |
+
+      En escritorio baja un 15–20 %, aunque hay menos llamadas de dibujo (197–210 frente a 185–219) y menos triángulos (392–411 k frente a 408–426 k). En móvil queda igual. Todo sigue muy por encima de 60.
+  - *Capturas*: `capturas/56-mundo3-J/antes/` y `despues/`; los modelos de Envato, renderizados, en `modelos/`.
+  - *Para publicar en Firebase*: `firebase deploy --only firestore:rules,firestore:indexes`. Las reglas cambian la colección `huesos` por `arcade`, con el juego y su máximo en cada puntuación, y el índice es `juego` + `score`. Los récords antiguos de `huesos` no pasan a la colección nueva.
+  - *Lo que no se ha hecho o queda a medias*:
+    - Las cajas del rincón de la consola no tienen texto: falta que David escriba por qué le gusta cada saga.
+    - `cartas.mjs` sigue rota por algo anterior a este bloque: pide `CONTACT.antenna` del mundo 1, que ya no existe.
+    - `portfolio.mjs` no arranca con Node a pelo porque `cv.js` importa sin extensión.
+    - Con el servidor de desarrollo que lleva horas en marcha, las pruebas que importan módulos de `src` desde la página (`mundo2-c7`, por ejemplo) fallan: Vite sirve al juego la copia recargada (`?t=`) y la prueba recibe otra. Con un servidor recién arrancado pasan.
 - **Bloque I — Pulido del mundo 3** (16-12-2026; un commit por bloque, de `8de88c8` a este; parado hasta que David lo revise):
   - *I0–I1, modelos y sonidos*: el conversor (`tools/assets/cosmic.py`) perdía los colores, porque al etiquetar cada material creaba uno vacío. Ahora copia el original y reduce triángulos pieza a pieza y por superficie, antes de unir. Se vuelven a convertir recreativa, palomitas, proyector, caseta, yunque y foco. Hay dos modelos nuevos, taquilla y cordón, y tres sonidos nuevos: tormenta, tele (encender y zumbido) y trigo. `npm run colores` comprueba que cada modelo sin textura tiene más de un tono. `tools/assets/preview.py` renderiza con Workbench. Todo apuntado en `docs/RECURSOS.md` y `docs/CREDITOS.md`.
   - *I2, autocine*: la taquilla repintada sustituye al cubo negro y es la caseta del proyector. El proyector asoma por una ventana, con un haz suave y polvoriento. La pantalla tiene un cielo frío que se mueve, estrellas y «Próximamente», y alumbra los coches. El cono entre los coches y la pantalla queda libre de plantas. Las palomitas salen con sus colores. En móvil vertical, la vista desde el coche sube y se aleja en la línea del coche para que quepa la pantalla.
@@ -73,12 +124,10 @@ Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-
   - *G9*: pruebas al día (`cosmic.mjs`, `contacto.mjs`, `caricia.mjs`, `arreglos-c1.mjs`), build sin avisos nuevos y medidas en `docs/RENDIMIENTO.md`.
   - *G10 y H, guiños* (`src/worlds/cosmic/winks/`): ver «Guiños del mundo 3» abajo.
 - **Guiños del mundo 3** (G10 y bloque H; fuera del camino y de la guía; cada uno es un logro secreto de la sección «Guiños» del panel, que enseña cuántos llevas sin decir cuáles faltan; `tests/e2e/guinos.mjs [ancho|movil] [solo]`, entera en los dos):
-  - *Más allá del tiempo*: de noche, un agujero negro sobre la colina de la antena. Al saltar dentro se llega a un teseracto de estanterías (cargado al entrar) con gravedad y paso lentos, niebla y una ventana al pasado (la isla de la portada dibujada en una textura). Cinco empujones con la E escriben DAVID en binario en el polvo. Al volver, Woody espera con un bocadillo: «¿Dónde estabas? Para mí han sido años.»
-  - *Libre*: en la caseta del proyector, un póster y un martillo de geólogo. La E quita el póster; otra vez, a gatas por un túnel con truenos y al salir, junto a la piscina, lluvia solo sobre el astronauta, que mira arriba.
-  - *Un trato justo*: un despacho oscuro detrás de la cúpula, con lámpara, mesa, gato dormido y frutero. El alien, serio, ofrece un hueso para Woody a cambio de una partida de «Huesos en órbita»; al acabarla, Woody lo lleva en la escafandra. Las naranjas ruedan con física.
+  - *Más allá del tiempo*: el teseracto del sofá (ver bloque J, J5). Quedarse al otro lado de las estanterías y tirar los libros que escriben DAVID en binario.
   - *Campo de trigo*: andando (sin correr) entre las espigas se apartan, todo se vuelve dorado, baja la música y la cámara se acerca. En el centro de la arena en ruinas suena un rugido de público.
   - *Algo se acerca*: un vaso de agua en el salpicadero de cada coche burbuja tiembla cuando revienta un géiser; desde dentro del coche la cámara baja un momento al vaso. Los géiseres revientan solos cada 12–22 s.
-  - *Gag de sofá*: un sofá de tres plazas con el cojín del medio hundido, una tele de tubo y una alfombra, al aire libre. Sentarse da un plano fijo de salón y un gag distinto cada vez (en orden y luego al azar): Woody ocupa el sofá entero, el sofá da una vuelta volando, fundido al teseracto, el alien sale de un cojín y saluda, el sofá se traga al astronauta y reaparece detrás y, desde la décima vez, la cámara se aleja hasta el planeta, el sistema y la galaxia y vuelve de golpe. La tele se enciende con su zumbido: cielo azul de dibujos y, al abrirse las nubes, «David Llona» con la letra del porfolio, con luz azulada sobre el sofá.
+  - *Gag de sofá*: un sofá de tres plazas con una tele de tubo y una alfombra, al aire libre. Cada vez que te sientas sale un gag del mazo de ocho, sin repetir (ver bloque J, J5). El logro pide verlos todos.
   - *Mmm, donut*: una luna nueva, un donut con glaseado rosa y virutas, junto al planeta de los anillos (se añade, no sustituye a ninguno). Mirarla un rato hace que Woody diga «Mmm…».
 
 - **Bloque F — Cierre** (15-12-2026; capturas en `capturas/54-cierre/`; un commit por punto; parado hasta que David lo revise):

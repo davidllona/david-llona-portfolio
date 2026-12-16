@@ -53,24 +53,24 @@ check(!state.running && state.level < 0.01 && state.cogs === 0, `al llegar el re
 check(Math.abs(state.hourAngle - stoppedAngle) < 0.01, `las agujas están quietas en las diez y diez, no en la hora real (${((state.hourAngle / (Math.PI * 2)) * 12).toFixed(2)} h)`);
 await wait(1200);
 check(Math.abs((await clock()).minuteAngle - state.minuteAngle) < 1e-6, "y no se mueven");
-check((await counter()) === `${CLOCK.counter} 0/4`, `el contador, junto a los logros: «${await counter()}»`);
-check((await gearsSeen()) === 4, `hay cuatro engranajes a la vista, uno ante cada parada (${await gearsSeen()})`);
+check((await counter()) === `${CLOCK.counter} 0/3`, `el contador, junto a los logros: «${await counter()}»`);
+check((await gearsSeen()) === 3, `hay tres engranajes a la vista, uno ante cada parada (${await gearsSeen()})`);
 
 const props = await t.evaluate(() => {
  const names = {};
  window.__world.scene.traverse((node) => node.name && (names[node.name] = (names[node.name] ?? 0) + 1));
  return { names, stops: window.__world.stops };
 });
-const expected = ["tablón de notas", "notas del tablón", "mesa de bocetos", "estantería", "consola desenchufada", "cama de Woody", "hueco de Woody", "retrato de Woody", "mapa con chinchetas", "maleta", "farolillo de papel"];
+const expected = ["tablón de notas", "notas del tablón", "mesa de bocetos", "estantería", "cama de Woody", "hueco de Woody", "retrato de Woody", "mapa con chinchetas", "maleta", "farolillo de papel"];
 check(expected.every((name) => props.names[name] === 1), `cada parada tiene su detalle: ${expected.filter((name) => props.names[name] === 1).join(", ")}`);
 check(props.stops.notes === 0 && props.stops.lantern < 0.01 && props.stops.scope < 0.01, "al llegar las notas están revueltas, el farolillo de papel apagado y el telescopio sin usar");
 check(props.names["foto de Woody"] === 1, "el marco de la casita lleva la foto de Woody");
 
 await t.put(TOWER_DOOR.x, TOWER_DOOR.z + 0.4, { settle: 1200 });
-check((await t.hint()) === CLOCK.doorMissing(0, 4), `la puerta de la torre avisa: «${await t.hint()}»`);
+check((await t.hint()) === CLOCK.doorMissing(0, 3), `la puerta de la torre avisa: «${await t.hint()}»`);
 await t.page.keyboard.press("KeyE");
 await wait(600);
-check((await t.toasts()).includes(CLOCK.missing(4)) && !(await clock()).running && !(await modal()), `sin engranajes no arranca: «${(await t.toasts()).join(" · ")}»`);
+check((await t.toasts()).includes(CLOCK.missing(3)) && !(await clock()).running && !(await modal()), `sin engranajes no arranca: «${(await t.toasts()).join(" · ")}»`);
 
 let have = 0;
 for (const id of STOP_ORDER) {
@@ -82,13 +82,13 @@ for (const id of STOP_ORDER) {
  const card = await modal();
  const sameText = card && card.text.length === text.paragraphs.length && card.text.every((line, i) => line === text.paragraphs[i]);
  check(hint === text.hint && card?.title === text.title && sameText, `${text.place}: la E («${hint}») abre «${card?.title}» con su texto tal cual (${card?.text.length} párrafos)`);
- check(card?.object === "colgante" && card.photos === (text.steps ? 0 : TALE_CARDS[id].photos.length) && card.steps === (text.steps?.length ?? 0) && card.gear === `${STOP_ORDER.indexOf(id) + 1}/4` && card.next === (text.go ?? CLOCK.next) && card.subtitle === (TALE_CARDS[id].subtitle ?? text.place), `   es un cartel colgante con ${text.steps ? `su esquema en 3D (${card?.steps} pasos)` : `sus ${card?.photos} polaroids`}, su engranaje («${card?.gear}») y el botón «${card?.next}»`);
+ check(card?.object === "colgante" && card.photos === (text.steps ? 0 : TALE_CARDS[id].photos.length) && card.steps === (text.steps?.length ?? 0) && card.gear === `${STOP_ORDER.indexOf(id) + 1}/3` && card.next === (text.go ?? CLOCK.next) && card.subtitle === (TALE_CARDS[id].subtitle ?? text.place), `   es un cartel colgante con ${text.steps ? `su esquema en 3D (${card?.steps} pasos)` : `sus ${card?.photos} polaroids`}, su engranaje («${card?.gear}») y el botón «${card?.next}»`);
  const before = await t.evaluate(() => window.__world.quest.count());
  await close();
  have += 1;
  const now = await t.evaluate((id) => ({ count: window.__world.quest.count(), has: window.__world.quest.has(id) }), id);
- check(before === have - 1 && now.count === have && now.has, `al cerrar el panel se gana su engranaje (${now.count}/4)`);
- check((await t.toasts()).includes(CLOCK.gear(have, 4)) && (await counter()) === `${CLOCK.counter} ${have}/4`, `aviso «${CLOCK.gear(have, 4)}» y contador «${await counter()}»`);
+ check(before === have - 1 && now.count === have && now.has, `al cerrar el panel se gana su engranaje (${now.count}/3)`);
+ check((await t.toasts()).includes(CLOCK.gear(have, 3)) && (await counter()) === `${CLOCK.counter} ${have}/3`, `aviso «${CLOCK.gear(have, 3)}» y contador «${await counter()}»`);
  if (id === "alquimista") check((await t.evaluate(() => window.__world.stops.notes)) > 0.99, "al usarla, las notas del tablón han volado y están ordenadas en columnas");
  if (id === "invernadero") check((await t.evaluate(() => window.__world.stops.lantern)) > 0.9, "al usarla, el farolillo de papel se ha encendido");
  if (id === "casita") {
@@ -104,24 +104,24 @@ await t.put(QUEST_STOPS.casita.x, QUEST_STOPS.casita.z, { settle: 900 });
 await t.page.keyboard.press("KeyE");
 await t.page.waitForSelector(".modal__card", { timeout: 5000 }).catch(() => {});
 await close();
-check((await t.evaluate(() => window.__world.quest.count())) === 4, "repetir una parada no suma engranajes");
+check((await t.evaluate(() => window.__world.quest.count())) === 3, "repetir una parada no suma engranajes");
 const saved = await t.evaluate(() => JSON.parse(window.localStorage.getItem("luna-reloj") ?? "null"));
-check(saved?.gears?.length === 4 && saved.running === false, `el progreso se guarda en la visita: ${saved?.gears?.join(", ")}`);
-check((await t.evaluate(() => JSON.parse(window.localStorage.getItem("planeta-logros") ?? "{}").unlocked?.["cuatro-engranajes"])) > 0, "logro «Cuatro engranajes» conseguido");
+check(saved?.gears?.length === 3 && saved.running === false, `el progreso se guarda en la visita: ${saved?.gears?.join(", ")}`);
+check((await t.evaluate(() => JSON.parse(window.localStorage.getItem("planeta-logros") ?? "{}").unlocked?.["tres-engranajes"])) > 0, "logro «Tres engranajes» conseguido");
 
 const chimes = () => t.evaluate(() => window.__world.audio.sampled.campanada ?? 0);
 const rung = await chimes();
 await t.put(TOWER_DOOR.x, TOWER_DOOR.z + 0.4, { settle: 1200 });
-check((await t.hint()) === CLOCK.doorReady, `con los cuatro, la puerta ofrece «${await t.hint()}»`);
+check((await t.hint()) === CLOCK.doorReady, `con los tres, la puerta ofrece «${await t.hint()}»`);
 await t.page.keyboard.press("KeyE");
 await wait(1500);
 state = await clock();
-check(state.running && state.sequence > 1 && state.sequence < 3 && state.cogs >= 2 && state.cogs < 4 && state.level < 0.01, `secuencia en marcha: a los ${state.sequence.toFixed(1)} s ya han encajado ${state.cogs} engranajes y las esferas siguen apagadas`);
+check(state.running && state.sequence > 1 && state.sequence < 3 && state.cogs >= 2 && state.level < 0.01, `secuencia en marcha: a los ${state.sequence.toFixed(1)} s ya han encajado ${state.cogs} engranajes y las esferas siguen apagadas`);
 await t.page.keyboard.press("KeyW");
 check(!(await modal()), "mientras dura no se abre nada");
 await wait(2600);
 state = await clock();
-check(state.cogs === 4 && state.level > 0.3 && state.level < 1, `a los ${state.sequence.toFixed(1)} s están los cuatro y las esferas se van encendiendo (nivel ${state.level.toFixed(2)})`);
+check(state.cogs === 3 && state.level > 0.3 && state.level < 1, `a los ${state.sequence.toFixed(1)} s están los tres y las esferas se van encendiendo (nivel ${state.level.toFixed(2)})`);
 await t.page.waitForSelector(".modal__card", { timeout: 8000 }).catch(() => {});
 let card = await modal();
 check(card?.title === TIMELINE.title && card.timeline.length === TIMELINE.milestones.length && card.timeline.every(([when, what], i) => when === TIMELINE.milestones[i].when && what === TIMELINE.milestones[i].what), `al acabar se abre «${card?.title}» con sus ${card?.timeline.length} hitos: ${card?.timeline.map(([when]) => when).join(" · ")}`);
@@ -168,7 +168,7 @@ await t.page.waitForFunction(() => { const enter = document.querySelector(".over
 await t.enter();
 await wait(1500);
 state = await clock();
-check(state.running && state.level > 0.99 && state.cogs === 4 && (await counter()) === `${CLOCK.counter} 4/4` && (await gearsSeen()) === 0, `tras recargar el reloj sigue en marcha y el contador en «${await counter()}»`);
+check(state.running && state.level > 0.99 && state.cogs === 3 && (await counter()) === `${CLOCK.counter} 3/3` && (await gearsSeen()) === 0, `tras recargar el reloj sigue en marcha y el contador en «${await counter()}»`);
 const safe = await t.evaluate(() => {
  const original = Storage.prototype.setItem;
  Storage.prototype.setItem = () => { throw new Error("almacenamiento lleno"); };

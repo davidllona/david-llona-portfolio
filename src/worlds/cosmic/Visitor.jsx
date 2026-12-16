@@ -135,7 +135,7 @@ export function Visitor() {
 // Avanza hacia «to» hasta quedarse a «stop» metros; devuelve true al llegar
 function step(spot, to, dt, stop) {
  const dx = to.x - spot.x, dz = to.z - spot.z, distance = Math.hypot(dx, dz);
- if (distance <= stop) return true;
+ if (distance <= stop + 0.01) return true;
  const move = Math.min(distance - stop, WALK.speed * dt);
  spot.x += (dx / distance) * move;
  spot.z += (dz / distance) * move;

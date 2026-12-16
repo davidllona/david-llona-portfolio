@@ -1,7 +1,7 @@
 // La bienvenida del alien: se acerca, saluda, habla con bocadillos que avanzan con E y vuelve a la plaza
-import { check, open, wait } from "./common.mjs";
+import { check, open, out, wait } from "./common.mjs";
 
-const folder = process.env.E2E_SHOTS ? "" : "capturas/56-mundo3-J/despues/";
+const folder = process.env.E2E_SHOTS ? out : "capturas/56-mundo3-J/despues/";
 const mobile = process.argv.includes("movil");
 const t = await open({ mobile, welcome: true, query: "?world=cosmic" });
 if (mobile) await t.page.tap(".overlay__enter").catch(() => {});

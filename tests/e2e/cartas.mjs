@@ -13,7 +13,7 @@ fs.mkdirSync(folder, { recursive: true });
 const menu = (label) => (t) => t.evaluate((label) => window.__world.section(label), label);
 const clockOn = () => {
  const q = window.__world.quest;
- ["alquimista", "casa-arbol", "casita", "invernadero"].forEach((id) => q.collect(id));
+ ["alquimista", "casita", "invernadero"].forEach((id) => q.collect(id));
  q.start();
 };
 const machineOn = (id) => [(id) => window.__world.lab.quest.switchOn(id), id];
@@ -33,7 +33,6 @@ const CARDS = {
   cards: [
    { name: "historia", at: [STORY_DOOR.x, STORY_DOOR.z] },
    { name: "alquimista", at: [QUEST_STOPS.alquimista.x, QUEST_STOPS.alquimista.z], hold: 2600 },
-   { name: "casa-arbol", at: [QUEST_STOPS["casa-arbol"].x, QUEST_STOPS["casa-arbol"].z] },
    { name: "woody", at: [QUEST_STOPS.casita.x, QUEST_STOPS.casita.z], movil: true },
    { name: "invernadero", at: [QUEST_STOPS.invernadero.x, QUEST_STOPS.invernadero.z], hold: 2000 },
    { name: "torre", at: [TOWER_DOOR.x, TOWER_DOOR.z], before: [clockOn], movil: true },

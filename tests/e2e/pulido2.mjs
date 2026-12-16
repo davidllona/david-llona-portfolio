@@ -97,7 +97,7 @@ if (shots.length || wanted("nave")) {
    const started = await t.evaluate(() => {
     const q = window.__world.quest;
     if (q.running()) return false;
-    ["alquimista", "casa-arbol", "casita", "invernadero"].forEach((id) => q.collect(id));
+    ["alquimista", "casita", "invernadero"].forEach((id) => q.collect(id));
     return q.start();
    });
    if (started) await wait(1500);

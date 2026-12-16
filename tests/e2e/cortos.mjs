@@ -1,9 +1,9 @@
 // Los cortos del autocine: desde un coche suena el piano, se ven los cuatro y se gana «Sesión completa»
 // node tests/e2e/cortos.mjs [movil] [corto:segundo…] captura esos momentos con el reloj del programa parado
-import { check, open, wait } from "./common.mjs";
+import { check, open, out, wait } from "./common.mjs";
 import { CARS } from "../../src/worlds/cosmic/layout.js";
 
-const folder = process.env.E2E_SHOTS ? "" : "capturas/56-mundo3-J/despues/";
+const folder = process.env.E2E_SHOTS ? out : "capturas/56-mundo3-J/despues/";
 const mobile = process.argv.includes("movil");
 const asked = process.argv.slice(2).filter((one) => /^\d/.test(one)).map((one) => one.split(":").map(Number));
 const MOMENTS = asked.length ? asked : [[0, 15], [1, 18], [2, 20], [3, 16]];

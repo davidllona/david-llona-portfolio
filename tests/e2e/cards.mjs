@@ -133,7 +133,7 @@ check(board.arm && board.lantern && /polygon/.test(board.wood) && board.tape && 
 check(near(woody.turns.polaroidTop, -6) && near(woody.turns.polaroidBottom, 5) && board.pins === 3 && board.drawn === 0 && board.photos === 2, `dos polaroids torcidas (${woody.turns.polaroidTop}° y ${woody.turns.polaroidBottom}°) con chinchetas doradas y las dos fotos de Woody`);
 check(board.captions.join("|") === TALE_CARDS.casita.captions.join("|") && board.captionFont === "Caveat" && board.subtitle === TALE_CARDS.casita.subtitle, `con su nota manuscrita en ${board.captionFont} («${board.captions.join("», «")}») y el subtítulo «${board.subtitle}»`);
 check((await fontReady(t, '1em "Mystery Quest"')) && woody.font === "Mystery Quest" && /polygon/.test(board.paper) && board.note === STOPS.casita.paragraphs.at(-1) && board.noteFont === "Caveat", `el texto, en una hoja de bordes rotos: título en ${woody.font} y la última frase manuscrita`);
-check(board.gear === "3/4" && board.closeAt < 0.04 && woody.buttons.length === 1 && woody.buttons[0] === CLOCK.next && board.button === "rgb(255, 194, 74)", `el engranaje de la parada («${board.gear}») al lateral, la X arriba en el centro y un botón, «${woody.buttons[0]}», oscuro con letra dorada`);
+check(board.gear === "2/3" && board.closeAt < 0.04 && woody.buttons.length === 1 && woody.buttons[0] === CLOCK.next && board.button === "rgb(255, 194, 74)", `el engranaje de la parada («${board.gear}») al lateral, la X arriba en el centro y un botón, «${woody.buttons[0]}», oscuro con letra dorada`);
 await t.page.click(".modal__guide");
 await wait(1500);
 const after = await t.evaluate(() => ({ modal: document.querySelectorAll(".modal").length, gear: window.__world.quest.has("casita"), mode: window.__world.woodyBrain.mode, to: window.__world.woody.guideTo }));
@@ -143,7 +143,7 @@ await useIt(t, [STORY_DOOR.x, STORY_DOOR.z], 1400);
 const story = await read(t);
 check(story?.object === "colgante" && (await count(t, ".colgante__gear")) === 0 && (await count(t, ".colgante__ficha .toolbox dd span")) > 30 && story.buttons.length === 1, `la casa sobre tronco, sin engranaje y con la ficha de herramientas («${story?.title}»)`);
 await close(t);
-await t.evaluate(() => { const q = window.__world.quest; ["alquimista", "casa-arbol", "casita", "invernadero"].forEach((id) => q.collect(id)); q.start(); });
+await t.evaluate(() => { const q = window.__world.quest; ["alquimista", "casita", "invernadero"].forEach((id) => q.collect(id)); q.start(); });
 await useIt(t, [TOWER_DOOR.x, TOWER_DOOR.z], 1600);
 const tower = await read(t);
 const line = await t.evaluate(() => ({ items: [...document.querySelectorAll(".colgante .modal__timeline > li")].map((one) => one.querySelector("b").textContent), drawn: getComputedStyle(document.querySelector(".colgante .modal__timeline"), "::before").backgroundImage, font: getComputedStyle(document.querySelector(".colgante .modal__timeline b")).fontFamily.split(",")[0].replace(/"/g, "") }));

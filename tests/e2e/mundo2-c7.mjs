@@ -67,15 +67,6 @@ check((await spills()).length === 0, `la carta de la torre no se desborda (${(aw
 await shot("torre");
 await closeCard();
 
-await t.put(QUEST_STOPS["casa-arbol"].x, QUEST_STOPS["casa-arbol"].z, { settle: 1200 });
-await use();
-await wait(1800);
-const unplugged = await t.evaluate(() => ({ title: document.querySelector(".modal h2, .modal__title")?.textContent ?? "", photos: document.querySelectorAll(".colgante__polaroid img").length, voyage: document.querySelector(".modal__voyage")?.textContent ?? "" }));
-check(/desenchufada/i.test(unplugged.title) && unplugged.photos === 0 && /Cosmic Lab/.test(unplugged.voyage), `en la casa del árbol queda la consola desenchufada, sin fotos de juegos y con viaje a The Cosmic Lab: «${unplugged.title}» · «${unplugged.voyage.trim()}»`);
-check(/otro planeta/.test((await t.speech()) ?? ""), `Woody dice que los juegos se han ido a otro planeta: «${await t.speech()}»`);
-await shot("casa-arbol");
-await closeCard();
-
 await openCard("alquimista");
 await t.page.waitForSelector(".proceso__legend", { timeout: 6000 }).catch(() => {});
 await wait(2200);
@@ -100,7 +91,7 @@ await closeCard();
 
 await t.evaluate(() => {
  const q = window.__world.quest;
- ["alquimista", "casa-arbol", "casita", "invernadero"].forEach((id) => q.collect(id));
+ ["alquimista", "casita", "invernadero"].forEach((id) => q.collect(id));
  q.start();
 });
 await t.put(STOP_PROPS.spyglass.x + 0.25, STOP_PROPS.spyglass.z + 1.3, { withWoody: false, settle: 900 });

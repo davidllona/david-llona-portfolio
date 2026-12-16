@@ -76,15 +76,15 @@ async function counters(name) {
   prepare: (page) => page.evaluateOnNewDocument((legacy) => sessionStorage.setItem("luna-reloj", JSON.stringify(legacy)), legacy),
  });
  const counter = () => t.text(".quick__gears b");
- check((await counter()) === "2/4", `${name}: los engranajes de sessionStorage se conservan (${await counter()})`);
+ check((await counter()) === "2/3", `${name}: los engranajes de sessionStorage se conservan (${await counter()})`);
  const stored = await t.evaluate(() => [JSON.parse(localStorage.getItem("luna-reloj"))?.gears.length, sessionStorage.getItem("luna-reloj")]);
  check(stored[0] === 2 && stored[1] === null, "y pasan a localStorage");
- const set = await t.evaluate(() => JSON.parse(localStorage.getItem("planeta-logros")).sets["cuatro-engranajes"]);
+ const set = await t.evaluate(() => JSON.parse(localStorage.getItem("planeta-logros")).sets["tres-engranajes"]);
  check(set?.length === 2, `y el logro lleva la misma cuenta (${set?.length} de 4)`);
  await t.shot(`c1-${name}-contador-migrado`);
  await t.browser.close();
 
- const unlocked = { version: 1, unlocked: { "cuatro-engranajes": 1, "mente-inquieta": 1 }, counts: {}, sets: { "cuatro-engranajes": ["alquimista", "casa-arbol", "casita", "invernadero"], "mente-inquieta": ["dosia"] } };
+ const unlocked = { version: 1, unlocked: { "tres-engranajes": 1, "mente-inquieta": 1 }, counts: {}, sets: { "tres-engranajes": ["alquimista", "casita", "invernadero"], "mente-inquieta": ["dosia"] } };
  const keep = async (page) =>
   page.evaluateOnNewDocument((saved) => {
    if (sessionStorage.getItem("sembrado")) return;
@@ -93,7 +93,7 @@ async function counters(name) {
   }, unlocked);
  const u = await start(name, { query: "?world=twisted", prepare: keep });
  const gears = await u.text(".quick__gears b");
- check(gears === "4/4", `${name}: con el logro «Cuatro engranajes» conseguido, el contador dice ${gears}`);
+ check(gears === "3/3", `${name}: con el logro «Tres engranajes» conseguido, el contador dice ${gears}`);
  await u.shot(`c1-${name}-contador-logro`);
  await u.evaluate(() => document.querySelector(".quick__trophy").click());
  await wait(400);
@@ -102,7 +102,7 @@ async function counters(name) {
  await u.page.waitForFunction(() => !document.querySelector("#loader"), { timeout: 90000 });
  await u.page.evaluate(() => document.querySelector(".overlay__enter").click());
  await u.page.waitForFunction(() => window.__world.rig.intro === 0, { timeout: 20000 });
- check((await u.text(".quick__gears b")) === "0/4", `${name}: al reiniciar los logros el contador vuelve a 0/4`);
+ check((await u.text(".quick__gears b")) === "0/3", `${name}: al reiniciar los logros el contador vuelve a 0/3`);
  await u.done();
 }
 

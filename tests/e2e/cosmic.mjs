@@ -121,7 +121,7 @@ check((await t.evaluate(() => JSON.parse(window.localStorage.getItem("planeta-lo
 check((await t.evaluate(() => JSON.parse(window.localStorage.getItem("lab-energia")).on.join())) === "dosia", "queda guardado en la visita");
 const heard = await t.evaluate(() => {
  const named = (pattern) => performance.getEntriesByType("resource").map((entry) => entry.name).filter((name) => pattern.test(name)).map((name) => name.split("/").pop());
- return { played: window.__world.audio.played, track: window.__world.cosmicSounds.track, files: named(/sounds\/cosmic\//), music: named(/\/musica\//) };
+ return { played: window.__world.audio.played, track: window.__world.cosmicSounds.track, files: named(/sounds\/cosmic\//), music: named(/\/musica\//).filter((name) => name !== "piano-cine-mudo.mp3") };
 });
 check(heard.played["muestra:encendido"] >= 1 && heard.played["muestra:rayo"] >= 1 && heard.played["muestra:salto"] >= 1, `al encenderla suenan el arranque y el rayo, y al saltar, su salto (${["encendido", "rayo", "salto"].map((name) => `${name}: ${heard.played["muestra:" + name] ?? 0}`).join(", ")})`);
 check(heard.music.join() === COSMIC_MUSIC[heard.track - 1] && ["ambiente.mp3", "zumbido.mp3", "antena.mp3"].every((name) => heard.files.includes(name)), `se descargan sus sonidos y, de las dos músicas, solo la elegida (${heard.music.join(", ")})`);

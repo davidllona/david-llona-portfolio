@@ -10,6 +10,7 @@ import { progress, stage } from "../ui/loaderControl";
 import { SCENES, world } from "../worlds";
 import { Staged } from "../worlds/Staged";
 import { voyageReady } from "../worlds/travel";
+import { sceneLights } from "./lightSources";
 import { events } from "./state";
 import { Interactions } from "./Interactions";
 import { Lights } from "./Lights";
@@ -303,6 +304,8 @@ function Pipeline({ quality, effects }) {
   live.depth = null;
   live.draw = (objects) => {
    hold(scene);
+   // En órbita la sombra del sol solo se repinta cada pocos fotogramas: sin forzarla, la tanda no compilaría su sombra
+   sceneLights.sun.shadow.needsUpdate = true;
    const receiver = objects.length && !objects.some(receives) ? shadowReceiver(scene) : null;
    exposed(receiver ? [...objects, receiver] : objects, () => pipeline.render());
   };

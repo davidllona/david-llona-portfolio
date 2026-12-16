@@ -4,11 +4,11 @@ import { open, check } from "./common.mjs";
 // Fuera quedan las zonas de clic invisibles, las rocas que flotan en The Cosmic Lab (a propósito), lo que hay más allá de 48 m y los picos de pizarra (decorado del horizonte, pisan su propio suelo lejano),
 // las piezas de pared o de remate (chimeneas, ventanas, testigos, sombreros de seta), que cuelgan de su objeto; los puentes, que cruzan el agua; lo de la pista y el campo, que pisa su suelo y no el terreno;
 // el agua y el líquido, y la vista por el telescopio, que no está en el mundo sino delante de la cámara.
-// En The Cosmic Lab tampoco pisan suelo el alien, que vuela, ni lo que va encima de otra cosa: las cúpulas y los vasos de los coches, el póster de la caseta y el agujero del cielo
+// En The Cosmic Lab tampoco pisan suelo el alien, que vuela, ni lo que va encima de otra cosa: las cúpulas y los vasos de los coches
 const GAP = 0.05;
 const BASE = 0.03;
 const SKIP = /^(suelo|mar|agua|fondo del mar|río|pozas|manantial|cascada|tierra lejana|cielo|nube|sol|luna|halo|planeta|estrella fugaz|pájaros|hojas|cohete|escafandra|astronauta|Woody|Scene|charco|reflejo|rayo|onda|haz|niebla|humo|chispa|luciérnaga|brillo|cristal|vidrio|luz|resplandor|copa|tejado|letrero|cartel|texto|roca flotante|rocas flotantes|roca que flota|asteroide|anillo|globo|bandera|cuerda|red|aro|tablero|velero|faro|koi|pez|nenúfar|barca|lejan|puente|pista|campo de fútbol|portería|canasta|línea de tres|tablón de triples|soporte del balón|balón|defensa que marca|barrera de la pista|tablón de los logros|medallas|chimenea|ventana|tablón de notas|engranaje|testigo|sombrero de seta|río de estrellas|urracas de luz|Orihime y Hikoboshi|vista por el telescopio|líquido)/i;
-const ASIDE = /lejan|flota|pico de pizarra|^alien(\/|$)|cúpulas de los coches|vasos de agua|póster de la caseta|agujero en el cielo/i;
+const ASIDE = /lejan|flota|pico de pizarra|^alien(\/|$)|cúpulas de los coches|vasos de agua/i;
 const HORIZON = 48;
 const groupBy = (list, key) => list.reduce((all, item, i) => all.set(key(item, i), [...(all.get(key(item, i)) ?? []), item]), new Map());
 const worlds = process.argv.slice(2).length ? process.argv.slice(2) : ["living", "twisted", "cosmic"];

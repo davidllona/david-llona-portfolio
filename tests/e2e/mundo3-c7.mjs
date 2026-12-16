@@ -20,8 +20,10 @@ const use = async () => {
 };
 const unlocked = (id) => t.evaluate((id) => Boolean(JSON.parse(localStorage.getItem("planeta-logros") ?? "{}").unlocked?.[id]), id);
 
+// El piano de los cortos también vive en /musica/, pero no es música de fondo
+const PIANO = "piano-cine-mudo.mp3";
 await t.page.waitForFunction(() => performance.getEntriesByType("resource").some((entry) => /\/musica\//.test(entry.name)), { timeout: 20000 }).catch(() => {});
-const music = await t.evaluate(() => ({ track: window.__world.cosmicSounds.track, files: performance.getEntriesByType("resource").map((entry) => entry.name).filter((name) => /\/musica\//.test(name)).map((name) => name.split("/").pop()) }));
+const music = await t.evaluate((piano) => ({ track: window.__world.cosmicSounds.track, files: performance.getEntriesByType("resource").map((entry) => entry.name).filter((name) => /\/musica\//.test(name)).map((name) => name.split("/").pop()).filter((name) => name !== piano) }), PIANO);
 const COSMIC_MUSIC = ["conduccion-nocturna.mp3", "noche-galactica.mp3"];
 check(music.files.join() === COSMIC_MUSIC[music.track - 1], `de fondo suena su pista synthwave, solo esa (${music.files.join(", ")})`);
 

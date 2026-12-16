@@ -144,7 +144,7 @@ async function moon() {
  await use(t);
  await t.evaluate(() => {
   const q = window.__world.quest;
-  ["alquimista", "casa-arbol", "casita", "invernadero"].forEach((id) => q.collect(id));
+  ["alquimista", "casita", "invernadero"].forEach((id) => q.collect(id));
   q.start();
  });
  await t.put(STOP_PROPS.spyglass.x + 0.25, STOP_PROPS.spyglass.z + 1.3, { withWoody: false, settle: 900 });
@@ -198,7 +198,9 @@ async function worlds() {
  }
  check(await unlocked(t, "explorador-galactico"), "Explorador galáctico: pisar los tres mundos");
  check(await unlocked(t, "companeros-de-aventura"), "Compañeros de aventura: acariciar a Woody en los tres mundos");
- await t.put(0, 5.6, { withWoody: false, settle: 600 });
+ // La prueba acaba en The Cosmic Lab: se sube a la nave desde la salida de su plataforma
+ const spawn = await t.evaluate(() => window.__world.world().spawn);
+ await t.put(spawn.x, spawn.z, { withWoody: false, settle: 600 });
  await use(t);
  await until(t, () => window.__world.ship.flight.phase === "orbit" && window.__world.rig.space === 1, 25000);
  await wait(1100);

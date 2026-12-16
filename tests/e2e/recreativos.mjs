@@ -1,8 +1,8 @@
 // Las cuatro máquinas jugables: la E acerca la cámara y la partida ocupa la ventana; se empieza, se juega un poco y se sale
-import { check, open, wait } from "./common.mjs";
+import { check, open, out, wait } from "./common.mjs";
 import { CABINETS } from "../../src/worlds/cosmic/layout.js";
 
-const folder = process.env.E2E_SHOTS ? "" : "capturas/56-mundo3-J/despues/";
+const folder = process.env.E2E_SHOTS ? out : "capturas/56-mundo3-J/despues/";
 const mobile = process.argv.includes("movil");
 const viewport = mobile ? { width: 844, height: 390, deviceScaleFactor: 2, isMobile: true, hasTouch: true, isLandscape: true } : { width: 1440, height: 900 };
 const t = await open({ mobile, viewport, query: "?world=cosmic&marcador=local" });

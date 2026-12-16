@@ -9,11 +9,11 @@ import { emit, player, rig } from "../../../experience/state";
 import { createDonut } from "./models";
 
 // Alta y pequeña, a la derecha y por encima del planeta de los anillos: se ve desde el sofá y desde el mirador de la antena
-const TOWARDS = new THREE.Vector3(0.14, 0.36, -0.92).normalize();
+const TOWARDS = new THREE.Vector3(0.14, 0.33, -0.92).normalize();
 const FAR = 2400;
 const SIZE = 72;
 // Cuánto tiene que quedarse en pantalla, y cerca del centro, para que cuente como mirarlo
-const STARE = { seconds: 3, x: 0.7, y: 0.8 };
+const STARE = { seconds: 3, x: 0.7, y: 0.9 };
 const seen = new THREE.Vector3();
 
 export function Donut() {
