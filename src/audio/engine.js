@@ -256,11 +256,6 @@ const SOUNDS = {
   tone(out, t, { from: f * 2.76, peak: 0.03, attack: 0.002, decay: 0.7 });
  }])),
  chime: (out, t) => [1318.5, 1568, 1760, 2093, 1568, 2349.3].forEach((f, i) => tone(out, t + i * 0.13 + Math.random() * 0.05, { from: f, peak: 0.1, attack: 0.003, decay: 1.4 })),
- "alien-hello": (out, t) => [[520, 780], [780, 520], [640, 980]].forEach(([from, to], i) => tone(out, t + i * 0.15, { from, to, type: "sine", peak: 0.09, attack: 0.02, decay: 0.16 })),
- "alien-beam": (out, t) => {
-  tone(out, t, { from: 180, to: 720, type: "triangle", peak: 0.07, attack: 0.5, decay: 2.4 });
-  hiss(out, t, { filter: "bandpass", from: 600, to: 2400, q: 1.5, peak: 0.05, attack: 0.7, decay: 2 });
- },
  geyser: (out, t, s) => {
   hiss(out, t, { filter: "bandpass", from: 400, to: 1800, q: 0.7, peak: 0.26 * s, attack: 0.04, decay: 1.1 });
   tone(out, t, { from: 90, to: 260, type: "sine", peak: 0.11 * s, attack: 0.02, decay: 0.5 });

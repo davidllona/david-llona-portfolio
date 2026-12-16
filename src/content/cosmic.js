@@ -52,8 +52,14 @@ export const WOODY_LAB = {
  antenna: "La antena. Desde aquí se le envía una señal: LinkedIn, GitHub o un correo, en esos tres terminales.",
 };
 
+// El alien habla en su idioma; los bocadillos son la traducción
 export const VISITOR = {
- hint: "Saludar al alien",
- greetings: ["¡Hola, terrícola! Agárrate, que esto hace cosquillas.", "En mi planeta se saluda así. ¡Arriba!", "¿Otra vuelta? ¡Allá vamos!"],
- landed: "¿A que en tu planeta no se vuela así?",
+ hint: "Hablar con el alien",
+ next: "Seguir",
+ welcome: [
+  "¡Bienvenido a The Cosmic Lab!",
+  "Aquí está lo que más le gusta a David: el cine, los videojuegos y sus apps.",
+  "A la izquierda, el autocine. A la derecha, los recreativos. Al fondo, el laboratorio: enciende sus cuatro máquinas.",
+  "Y si quieres hablar con él, la antena está en la loma.",
+ ],
 };

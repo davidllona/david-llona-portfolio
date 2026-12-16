@@ -27,10 +27,10 @@ check(music.files.join() === COSMIC_MUSIC[music.track - 1], `de fondo suena su p
 
 const alien = await t.evaluate(() => {
  let meshes = 0;
- window.__world.scene.getObjectByName("alien")?.traverse((node) => node.isMesh && node.name !== "rayo del alien" && (meshes += 1));
+ window.__world.scene.getObjectByName("alien")?.traverse((node) => node.isMesh && (meshes += 1));
  return meshes;
 });
-check(alien === 14, `el alien está en el llano con sus 14 piezas (${alien})`);
+check(alien === 15, `el alien está en la plaza con sus piezas y el brazo suelto para saludar (${alien})`);
 
 await t.put(VISITOR.x, VISITOR.z, { withWoody: false, settle: 600 });
 const pushed = await t.pos();
@@ -38,29 +38,10 @@ check(Math.hypot(pushed.x - VISITOR.x, pushed.z - VISITOR.z) > VISITOR.solid, `e
 
 await t.put(VISITOR.x + 2.3, VISITOR.z + 0.3, { settle: 1400 });
 check((await t.hint()) === TEXT.hint, `junto a él: «${await t.hint()}»`);
-const ground = (await t.pos()).y;
 await use();
 await wait(400);
-check((await t.toasts()).includes(TEXT.greetings[0]), `saluda: «${TEXT.greetings[0]}»`);
-let top = ground, beam = false;
-for (let i = 0; i < 14; i++) {
- await wait(250);
- const now = await t.evaluate(() => ({ y: window.__world.player.position.y, beam: window.__world.scene.getObjectByName("rayo del alien").visible }));
- top = Math.max(top, now.y);
- beam ||= now.beam;
- if (i === 9) await shot("abduccion");
-}
-check(top - ground > 3 && beam, `con un rayo le levanta por los aires (${(top - ground).toFixed(1)} m)`);
-await t.page.waitForFunction(() => window.__world.visitor.phase === "idle", { timeout: 8000 }).catch(() => {});
-const landed = await t.evaluate(() => ({ grounded: window.__world.player.grounded, frozen: window.__world.player.frozen }));
-check(landed.grounded && !landed.frozen, "y le deja bajar despacito, con el control de vuelta");
-await wait(300);
-check((await t.toasts()).includes(TEXT.landed) && (await unlocked("encuentro-cercano")), `al aterrizar: «${TEXT.landed}» y el logro «Encuentro cercano»`);
-await t.page.waitForFunction((hint) => window.__world.ui3d.hint?.text === hint, { timeout: 4000 }, TEXT.hint).catch(() => {});
-await use();
-await wait(400);
-check((await t.toasts()).includes(TEXT.greetings[1]), `la segunda vez dice otra cosa: «${TEXT.greetings[1]}»`);
-await t.page.waitForFunction(() => window.__world.visitor.phase === "idle", { timeout: 9000 }).catch(() => {});
+check((await t.speech()) === TEXT.welcome[0], `vuelve a explicar: «${await t.speech()}»`);
+check(!(await t.evaluate(() => window.__world.player.frozen)), "ya no te levanta por los aires");
 
 const vent = GEYSERS[0];
 await t.put(vent.x, vent.z + 2, { settle: 900 });

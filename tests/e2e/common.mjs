@@ -18,7 +18,7 @@ export const check = (ok, text) => {
 const MOBILE_UA =
  "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 
-export async function open({ mobile = false, viewport, query = "", uncapped = false, tips = false, early = false, firestore = false, prepare, patience = 180000, headful = !!process.env.E2E_HEADFUL } = {}) {
+export async function open({ mobile = false, viewport, query = "", uncapped = false, tips = false, welcome = false, early = false, firestore = false, prepare, patience = 180000, headful = !!process.env.E2E_HEADFUL } = {}) {
  const browser = await puppeteer.launch({
   executablePath: CHROME,
   protocolTimeout: patience,
@@ -44,15 +44,17 @@ export async function open({ mobile = false, viewport, query = "", uncapped = fa
  const pageErrors = [];
  page.on("pageerror", (error) => pageErrors.push(`${error.message.slice(0, 300)}\n${(error.stack ?? "").split("\n").slice(1, 9).join("\n")}`));
  await page.evaluateOnNewDocument(() => performance.setResourceTimingBufferSize(5000));
- await page.evaluateOnNewDocument((tips) => {
+ await page.evaluateOnNewDocument((tips, welcome) => {
   try {
    if (!sessionStorage.getItem("e2e-conservar")) {
     localStorage.clear();
     localStorage.setItem("woody-consejos", tips ? "on" : "off");
+    // La bienvenida del alien deja bocadillos esperando a la E: solo la ve la prueba que la pide
+    if (!welcome) localStorage.setItem("alien-bienvenida", "1");
    }
   } catch {
   }
- }, tips);
+ }, tips, welcome);
  await prepare?.(page);
  // La hora, la Navidad y la Nochevieja se fijan salvo que la prueba las pida: así el resultado no depende del día en que se pase
  const pinned = [["hora", "12:00"], ["temporada", "ninguna"], ["nochevieja", "0"]].reduce((url, [key, value]) => (new RegExp(`[?&]${key}=`).test(url) ? url : `${url}${url.includes("?") ? "&" : "?"}${key}=${value}`), query);

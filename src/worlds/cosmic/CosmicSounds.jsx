@@ -21,6 +21,9 @@ const WHEAT = { volume: 0.22, walk: 0.4, full: 2.5 };
 const LOOPS = [MUSIC, "ambiente", "zumbido", "proyector", "recreativos"];
 const NEAR_LOOPS = ["tele-zumbido", "trigo"];
 const fade = (distance, reach) => Math.max(0, 1 - distance / reach) ** 2;
+// El alien habla a trozos sueltos de su grabación, cada uno con otro tono
+const VOICE = { gain: 0.55, gap: 0.05, low: 0.9, high: 1.25 };
+const PHRASES = soundData["alien-voz"].phrases;
 
 export function CosmicSounds() {
  useEffect(() => {
@@ -36,7 +39,7 @@ export function CosmicSounds() {
    }
   };
   const later = (ms, work) => pending.push(window.setTimeout(work, ms));
-  const files = Object.fromEntries([...LOOPS, ...NEAR_LOOPS, "tele-encender", "encendido", "rayo", "salto", "antena", "ganar", "perder", "aplausos"].map((name) => [name, soundData[name]]));
+  const files = Object.fromEntries([...LOOPS, ...NEAR_LOOPS, "tele-encender", "encendido", "rayo", "salto", "antena", "ganar", "perder", "aplausos", "alien-voz"].map((name) => [name, soundData[name]]));
   const begin = () => {
    started = true;
    loadExtra(files).then(() => {
@@ -73,6 +76,18 @@ export function CosmicSounds() {
    tv.on = event.detail.on;
    if (tv.on) playSample("tele-encender", { x: TV.x, z: TV.z, gain: 0.5 });
   };
+  let chatter = [];
+  const onAlien = ({ detail: { x, z, count } }) => {
+   chatter.forEach((one) => window.clearTimeout(one));
+   chatter = [];
+   let start = 0;
+   for (let i = 0; i < count; i++) {
+    const [from, to] = PHRASES[Math.floor(Math.random() * PHRASES.length)];
+    const rate = VOICE.low + Math.random() * (VOICE.high - VOICE.low);
+    chatter.push(window.setTimeout(() => live && playSample("alien-voz", { x, z, gain: VOICE.gain, rate, offset: from, duration: to - from }), start * 1000));
+    start += (to - from) / rate + VOICE.gap;
+   }
+  };
   const onSound = (event) => event.detail?.id === "jump" && !player.hidden && playSample("salto", { gain: 0.1, rate: 0.96 + Math.random() * 0.08 });
   events.addEventListener("voyage", onVoyage);
   events.addEventListener("lab", onLab);
@@ -81,6 +96,7 @@ export function CosmicSounds() {
   events.addEventListener("aplausos", onApplause);
   events.addEventListener("musica", onMusic);
   events.addEventListener("tele", onTv);
+  events.addEventListener("alien-habla", onAlien);
   const timer = window.setInterval(() => {
    if (!isReady()) return;
    if (!started) begin();
@@ -110,6 +126,8 @@ export function CosmicSounds() {
    events.removeEventListener("aplausos", onApplause);
    events.removeEventListener("musica", onMusic);
    events.removeEventListener("tele", onTv);
+   events.removeEventListener("alien-habla", onAlien);
+   chatter.forEach((one) => window.clearTimeout(one));
    for (const name of [...LOOPS, ...NEAR_LOOPS]) stopExtraLoop(name, 1);
   };
  }, []);

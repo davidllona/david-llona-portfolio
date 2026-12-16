@@ -84,7 +84,6 @@ export const SECRET_HINTS = {
  "medianoche-magica": { world: "twisted", line: "Con el reloj de la torre en marcha, quédate a su lado hasta que den las doce." },
  "ducha-de-luna": { world: "twisted", line: "Las cascadas de la luna caen a una poza. Ponte debajo, que no muerde." },
  mitologo: { world: "twisted", line: "Al lado de la torre hay un catalejo. Con el reloj en marcha, una estrella parpadea encima: únelas en orden." },
- "encuentro-cercano": { world: "cosmic", line: "En el llano, a la izquierda del camino al núcleo, hay un visitante verde con capa. Salúdalo, verás qué pasa." },
 };
 export const HINT_ELSEWHERE = (place) => `Una pista para ${place}:`;
 export const HINT_DONE = "Ya has encontrado todos los secretos. ¡Ni yo tengo tan buen olfato!";

@@ -33,12 +33,13 @@ function memory() {
 const lifeOf = (text) => Math.min(9, 2.2 + text.length * 0.055);
 
 function next() {
- const text = queue.shift();
- ui3d.speech = text ? { text, age: 0, life: lifeOf(text) } : null;
+ const line = queue.shift();
+ ui3d.speech = line ? { ...line, age: 0, life: lifeOf(line.text) } : null;
  events.dispatchEvent(new CustomEvent("speech"));
 }
 
-export function say(lines, { once, tip = false, now = false } = {}) {
+// «at» ancla el bocadillo a otro que no sea Woody; con «hold» no se va solo: espera a la E o a un toque
+export function say(lines, { once, tip = false, now = false, at = null, hold = false } = {}) {
  if (tip && !woody.tips) return false;
  if (once) {
   if (memory().has(once)) return false;
@@ -49,7 +50,7 @@ export function say(lines, { once, tip = false, now = false } = {}) {
   }
  }
  if (now) queue.length = 0;
- queue.push(...[lines].flat());
+ queue.push(...[lines].flat().map((text) => ({ text, at, hold })));
  if (now || !ui3d.speech) next();
  return true;
 }
@@ -72,5 +73,5 @@ export function updateSpeech(dt) {
  const speech = ui3d.speech;
  if (!speech || speechPaused()) return;
  speech.age += dt;
- if (speech.age > speech.life) next();
+ if (speech.age > speech.life && !speech.hold) next();
 }

@@ -156,7 +156,8 @@ export function WorldUi() {
   updateSpeech(delta);
   const line = speechPaused() ? null : ui3d.speech;
   if (import.meta.env.DEV) ui3d.speechShown = Boolean(line);
-  point.set(woody.position.x, woody.position.y + 1.45, woody.position.z);
+  const speaker = line?.at?.() ?? woody.position;
+  point.set(speaker.x, speaker.y + (line?.at ? 0 : 1.45), speaker.z);
   const speechSize = sized(SIZE.speech, speech, aspect);
   const high = place(speech, camera, delta, line?.text ?? null, drawSpeech, point, speechSize);
   if (high > 0) {

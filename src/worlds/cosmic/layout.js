@@ -365,11 +365,13 @@ const premiereColliders = () => [
  { ...PREMIERE.mic, r: 0.2 },
 ];
 export const shipCollider = { x: PAD.x, z: PAD.z, r: 2.3, active: true };
+// El alien sale a recibir: su choque se mueve con él
+export const visitorCollider = { x: VISITOR.x, z: VISITOR.z, r: VISITOR.solid };
 export const colliders = [
  { x: CORE.x, z: CORE.z, r: CORE.solid },
  ...Object.values(MACHINES).flatMap((machine) => [{ x: machine.x, z: machine.z, r: 2.35 }, { ...ahead(machine, machine.sign, 2.25, -1.1), bx: ahead(machine, machine.sign, 2.25, 1.1).x, bz: ahead(machine, machine.sign, 2.25, 1.1).z, r: 0.25 }]),
  { x: ANTENNA.x, z: ANTENNA.z, r: ANTENNA.solid },
- { x: VISITOR.x, z: VISITOR.z, r: VISITOR.solid },
+ visitorCollider,
  ...TERMINALS.map((one) => ({ x: one.x, z: one.z, r: 0.6 })),
  ...[-1, 1].map((side) => ({ ...ahead(SCREEN, SCREEN.turn, 0, (side * SCREEN.width) / 2.4), bx: ahead(SCREEN, SCREEN.turn, -1.6, (side * SCREEN.width) / 2.4).x, bz: ahead(SCREEN, SCREEN.turn, -1.6, (side * SCREEN.width) / 2.4).z, r: 0.4 })),
  ...CARS.flatMap((car) => [{ ...ahead(car, car.turn, 0.55), bx: ahead(car, car.turn, -0.55).x, bz: ahead(car, car.turn, -0.55).z, r: 0.95 }, { ...car.speaker, r: 0.2 }]),
