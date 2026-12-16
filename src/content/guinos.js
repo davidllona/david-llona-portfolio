@@ -3,10 +3,10 @@ export const WINKS = {
  found: (count, total) => `Has encontrado ${count} de ${total}. Los que faltan no salen en la guía.`,
 };
 
-export const RIFT_TEXT = {
+export const TESSERACT_TEXT = {
+ stay: "Quedarte",
  push: "Empujar el libro",
- leave: "Volver",
- back: "¿Dónde estabas? Para mí han sido años.",
+ leave: "Volver al sofá",
 };
 
 export const OFFICE_TEXT = {

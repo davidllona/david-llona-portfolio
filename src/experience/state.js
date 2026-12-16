@@ -39,7 +39,7 @@ export const woody = {
 };
 export const WOODY_LEAD = 1.2;
 
-export const rig = { focus: null, distance: 1, zoom: 1, shake: 0, space: 0, bend: 0, cards: null, intro: 1, introTarget: 1, yaw: 0, lift: 1, viewYaw: 0 };
+export const rig = { focus: null, distance: 1, zoom: 1, shake: 0, space: 0, bend: 0, cards: null, intro: 1, introTarget: 1, yaw: 0, lift: 1, viewYaw: 0, cut: false };
 const asked = import.meta.env?.DEV && typeof window !== "undefined" ? Number(new URLSearchParams(window.location.search).get("radio")) : 0;
 export const PLANET = { radius: asked >= 20 && asked <= 80 ? asked : 32 };
 function orbitView(radius) {

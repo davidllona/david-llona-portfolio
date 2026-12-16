@@ -1,8 +1,8 @@
 import { open, check, wait } from "./common.mjs";
-import { ANTENNA, ARENA, BOOTH, CARS, FIELD, OFFICE, OFFICE_PROPS, POCKET, RIFT, SOFA, ahead, ground } from "../../src/worlds/cosmic/layout.js";
-import { OFFICE_TEXT, RIFT_TEXT, SOFA_TEXT, ESCAPE } from "../../src/content/guinos.js";
+import { ANTENNA, ARENA, BOOTH, CARS, FIELD, OFFICE, OFFICE_PROPS, ahead } from "../../src/worlds/cosmic/layout.js";
+import { OFFICE_TEXT, ESCAPE } from "../../src/content/guinos.js";
 
-// Un recorrido por los guiños del mundo 3; con «movil» se hace con la pantalla táctil
+// Un recorrido por los guiños del mundo 3 (el sofá y el teseracto van en sofa.mjs); con «movil» se hace con la pantalla táctil
 const VIEWS = {
  ancho: { viewport: { width: 1440, height: 900 } },
  movil: { mobile: true, viewport: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true } },
@@ -137,63 +137,6 @@ if (run("tunel")) {
  check(await until(() => unlocked("libre"), 10), "bajo la lluvia junto a la piscina se consigue «Libre»");
  await wait(1800);
  check((await loop("tormenta")) === 0, "y se calla al acabar");
-}
-
-if (run("teseracto")) {
- await t.put(RIFT.x, RIFT.z, { withWoody: false, settle: 400 });
- await t.evaluate((y) => {
-  const w = window.__world;
-  w.player.position.y = y;
-  w.player.velocity.y = 0;
- }, ground(RIFT.x, RIFT.z) + RIFT.lift - 1);
- check(await until(() => t.evaluate((p) => window.__world.world().height(p.x, p.z) === p.y, POCKET), 6), "saltar al agujero lleva al teseracto");
- await wait(2500);
- await shot("teseracto");
- const books = { x: POCKET.x + 2.6, z: POCKET.z - 6.3 + 1.0 };
- await t.put(books.x, books.z, { withWoody: false, settle: 1500 });
- check((await t.hint()) === RIFT_TEXT.push, `junto a la estantería: «${await t.hint()}»`);
- for (let i = 0; i < 5; i++) {
-  await use();
-  await wait(700);
- }
- await shot("david");
- check(await unlocked("mas-alla-del-tiempo"), "cinco empujones escriben DAVID en binario: «Más allá del tiempo»");
- const door = { x: POCKET.x - 3.6, z: POCKET.z + 3.2 };
- await t.put(door.x + 0.6, door.z + 0.6, { withWoody: false, settle: 1500 });
- check((await t.hint()) === RIFT_TEXT.leave, "la salida del teseracto");
- await use();
- await wait(2600);
- const back = await t.pos();
- await shot("vuelta");
- check(Math.hypot(back.x - RIFT.x, back.z - RIFT.z) < 4, "de vuelta en la colina");
- check((await t.speech()) === RIFT_TEXT.back, `Woody espera con un bocadillo: «${await t.speech()}»`);
-}
-
-if (run("sofa")) {
- const spot = ahead(SOFA, SOFA.turn, 1.2);
- const gags = [];
- const sit = async (label) => {
-  await t.put(spot.x, spot.z, { settle: 1200 });
-  check((await t.hint()) === SOFA_TEXT.sit, `delante del sofá: «${await t.hint()}»`);
-  await use();
-  if (label === 2) {
-   const tv = { on: 0, hum: 0 };
-   await until(async () => Object.assign(tv, await t.evaluate(() => ({ on: window.__world.audio.played["muestra:tele-encender"] ?? 0, hum: window.__world.audio.extraLoops()["tele-zumbido"]?.set ?? 0 }))).hum > 0.01, 6);
-   check(tv.on > 0 && tv.hum > 0.01, `la tele suena al encenderse y luego zumba (${tv.on}, ${tv.hum})`);
-  } else await wait(2600);
-  await shot(`sofa-${label}`);
-  await until(() => t.evaluate(() => !window.__world.player.frozen || window.__world.ui3d.hint?.text === "Levantarse"), 10);
-  gags.push(await t.evaluate(() => JSON.parse(localStorage.getItem("planeta-logros")).sets["gag-de-sofa"]?.length ?? 0));
-  if ((await t.hint()) === SOFA_TEXT.stand) {
-   await use();
-   await wait(1600);
-  }
- };
- for (let i = 1; i <= 5; i++) await sit(i);
- check(gags.join() === "1,2,3,4,5", `cada vez un gag distinto, en orden (${gags.join()})`);
- await t.evaluate(() => localStorage.setItem("sofa-veces", "9"));
- await sit(6);
- check(await unlocked("gag-de-sofa"), "a la décima vez la cámara se aleja hasta la galaxia: «Gag de sofá»");
 }
 
 if (!only) {

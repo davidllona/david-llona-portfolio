@@ -83,16 +83,6 @@ export function createBone() {
  return unlitParts([piece(new THREE.CylinderGeometry(0.018, 0.018, 0.16, 5).rotateZ(Math.PI / 2), { color: "#fff4d8" }), knob(-0.085, 0.02), knob(-0.085, -0.02), knob(0.085, 0.02), knob(0.085, -0.02)]);
 }
 
-// El bocadillo de Woody mientras espera
-export function createSandwich() {
- return merge([
-  piece(box(0.2, 0.04, 0.12), { color: "#e6b87a" }),
-  piece(box(0.21, 0.02, 0.13), { color: "#6abf4a", position: [0, 0.04, 0] }),
-  piece(box(0.19, 0.015, 0.11), { color: "#d84a3a", position: [0, 0.06, 0] }),
-  piece(box(0.2, 0.04, 0.12), { color: "#f0c68a", position: [0, 0.075, 0] }),
- ]);
-}
-
 export const SOFA_SHAPE = { seat: 0.34, sunk: 0.28, depth: 0.95, cushions: [-0.72, 0, 0.72] };
 // Un sofá de tres plazas ya viejo: el cojín del medio hundido de tanto usarlo
 export function createSofa(width) {
@@ -108,7 +98,7 @@ export function createSofa(width) {
  ]);
 }
 
-export const TV_SHAPE = { stand: 0.45, screen: { width: 0.56, height: 0.42, y: 0.72, z: 0.255 } };
+export const TV_SHAPE = { stand: 0.45, screen: { width: 0.56, height: 0.42, y: 0.72, z: 0.275 } };
 export function createTvSet() {
  const { stand } = TV_SHAPE;
  return unlitParts([
@@ -156,4 +146,34 @@ export function createDonut() {
  [torus, sprinkled, loose].forEach((one) => one.dispose());
  whole.computeVertexNormals();
  return whole;
+}
+
+// Un cubo de palomitas a rayas, colmado
+export function createPopcorn() {
+ const random = randomFrom(0.58);
+ const stripes = Array.from({ length: 8 }, (_, i) => piece(new THREE.CylinderGeometry(0.105, 0.08, 0.22, 3, 1, true, (i / 8) * Math.PI * 2, Math.PI / 4).translate(0, 0.11, 0), { color: i % 2 ? "#f4eee0" : "#d8322a" }));
+ const kernels = Array.from({ length: 26 }, () => {
+  const around = random() * Math.PI * 2, out = random() * 0.085;
+  return piece(ball(0.026 + random() * 0.012, 0), { color: random() < 0.25 ? "#ffe9a8" : "#fff8e8", position: [Math.cos(around) * out, 0.22 + (0.09 - out) * 0.5 + random() * 0.03, Math.sin(around) * out] });
+ });
+ return unlitParts([...stripes, piece(new THREE.CircleGeometry(0.08, 8).rotateX(Math.PI / 2), { color: "#d8322a" }), ...kernels]);
+}
+
+export function createRemote() {
+ return unlitParts([piece(box(0.05, 0.025, 0.16), { color: "#202024" }), piece(box(0.018, 0.006, 0.018), { color: "#e83a3a", position: [0, 0.025, 0.05] }), ...[-1, 1].map((side) => piece(box(0.012, 0.006, 0.012), { color: "#8a8a90", position: [side * 0.012, 0.025, -0.01] }))]);
+}
+
+// La manta de cuadros sobre las rodillas y el gorro de lana: solo con la nieve de Navidad
+export function createBlanket() {
+ const squares = [];
+ for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) squares.push(piece(box(0.2, 0.04, 0.17), { color: (i + j) % 2 ? "#c83a32" : "#2f6a3a", position: [-0.3 + i * 0.2, 0, -0.17 + j * 0.17], rotation: [0, 0, 0] }));
+ return unlitParts([...squares, piece(box(0.8, 0.22, 0.03).translate(0, -0.2, 0), { color: "#c83a32", position: [0, 0.03, 0.27] })]);
+}
+
+export function createHat() {
+ return unlitParts([
+  piece(new THREE.SphereGeometry(0.15, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), { bottom: "#c8302a", top: "#e04a3a" }),
+  piece(new THREE.TorusGeometry(0.15, 0.035, 6, 16).rotateX(Math.PI / 2), { color: "#f4f0e8" }),
+  piece(ball(0.05, 1), { color: "#f4f0e8", position: [0, 0.16, 0] }),
+ ]);
 }

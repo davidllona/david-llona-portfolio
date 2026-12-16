@@ -1,7 +1,6 @@
 import { Donut } from "./Donut";
 import { Glasses } from "./Glasses";
 import { Office } from "./Office";
-import { Rift } from "./Rift";
 import { Sofa } from "./Sofa";
 import { Wheat } from "./Wheat";
 
@@ -12,7 +11,6 @@ export function Winks() {
    <Glasses />
    <Wheat />
    <Office />
-   <Rift />
    <Sofa />
    <Donut />
   </group>

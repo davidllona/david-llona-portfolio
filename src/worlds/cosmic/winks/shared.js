@@ -25,3 +25,9 @@ export function aim(from, to) {
  const focus = rig.focus?.wink ? Object.assign(rig.focus, to) : { ...to, wink: true };
  Object.assign(rig, { focus, distance, tilt: 0, yaw: Math.atan2(from.x - to.x, from.z - to.z), lift: (from.y - to.y) / (HIGH * distance * rig.zoom) });
 }
+
+// Igual que «aim», pero la cámara salta sin recorrer el camino
+export function cut(from, to) {
+ aim(from, to);
+ rig.cut = true;
+}

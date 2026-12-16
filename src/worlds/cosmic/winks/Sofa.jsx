@@ -1,90 +1,83 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { SOFA_TEXT } from "../../../content/guinos";
+import { SOFA_TEXT, TESSERACT_TEXT } from "../../../content/guinos";
 import { dust } from "../../../experience/effects/pools";
 import { useInteractable } from "../../../experience/interact";
-import { addWarmSource } from "../../../experience/lightSources";
-import { ORBIT_VIEW, PLANET, emit, player, rig, woody } from "../../../experience/state";
+import { ORBIT_VIEW, PLANET, emit, player, rig, ui, woody } from "../../../experience/state";
+import { season } from "../../../game/season";
 import { useAlien } from "../alien";
-import { POCKET, SOFA, TV, ahead, ground } from "../layout";
+import { AWAY, POCKET, SOFA, TV, ahead, ground, pocket } from "../layout";
 import { growing } from "../materials";
-import { SOFA_SHAPE, TV_SHAPE, createRug, createSofa, createThrusters, createTvSet } from "./models";
-import { aim, fade, shot, wait } from "./shared";
+import { SOFA_SHAPE, TV_SHAPE, createBlanket, createHat, createPopcorn, createRemote, createRug, createSofa, createThrusters, createTvSet } from "./models";
+import { aim, cut, fade, shot, wait } from "./shared";
+import { createSnow } from "./snow";
+import { useTv } from "./useTv";
 
 const Tesseract = lazy(() => import("./Tesseract"));
+const Elsewhere = lazy(() => import("./Elsewhere"));
 const base = ground(SOFA.x, SOFA.z);
-const COUNT_KEY = "sofa-veces";
-const FACING_TV = SOFA.turn + Math.PI;
+const DECK_KEY = "sofa-mazo";
+const GAGS = ["palomitas", "canales", "vuelo", "pista", "casa", "nieve", "planeta", "teseracto"];
 const SEAT = { player: new THREE.Vector3(0, 0, 0.42), woody: new THREE.Vector3(0.72, SOFA_SHAPE.seat, 0.05), alien: -0.72 };
 // El plano fijo de salón: desde detrás de la tele, un poco a un lado y a la altura de los ojos, con el cielo detrás del sofá
 const CAMERA = { ...ahead(SOFA, SOFA.turn, 4.3, -0.45), y: base + 1.05 };
 const LOOK = { x: SOFA.x, y: base + 1.15, z: SOFA.z };
 const FLIGHT = { rise: 1, lap: 2.6, land: 1, high: 4.2, wide: 5 };
-const ZOOM_OUT = { seconds: 4.4, hold: 0.8 };
-const point = new THREE.Vector3();
+// La vuelta se sigue desde más lejos para que el sofá no pase por encima de la cámara
+const FLIGHT_CAMERA = { ...ahead(SOFA, SOFA.turn, 9.5, -2), y: base + 2.2 };
+// Entre el sofá y la tele, para ver la pantalla mientras Woody cambia de canal
+const COUCH_VIEW = { ...ahead(SOFA, SOFA.turn, 1.15, 0.45), y: base + 0.95 };
+const SCREEN_AT = { x: TV.x, y: base + TV_SHAPE.screen.y, z: TV.z };
+const ZOOM_OUT = { seconds: 3.6, hold: 0.6 };
+const INSIDE = { distance: 0.62, music: 0.25 };
+// Dónde se planta el sofá en cada rincón lejano y desde dónde se mira
+const TRIPS = {
+ pista: { place: "court", sofa: [0, 0, 0], from: [1.6, 1.5, 5.4], to: [0, 1.0, -1.2], stay: 3.2 },
+ casa: { place: "house", sofa: [0, 0, 0], from: [1.3, 2.5, 6.4], to: [-0.4, 1.9, -3], stay: 3.4 },
+ teseracto: { place: "pocket", sofa: [0, 0, -2], from: [1.2, 1.4, 2.6], to: [0, 0.9, -2], stay: 2.8 },
+};
+const point = new THREE.Vector3(), mark = new THREE.Vector3();
 
-function readCount() {
- try {
-  return Number(window.localStorage.getItem(COUNT_KEY)) || 0;
- } catch {
-  return 0;
+function shuffle(list) {
+ const deck = [...list];
+ for (let i = deck.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [deck[i], deck[j]] = [deck[j], deck[i]];
+ }
+ return deck;
+}
+
+// Ninguno se repite hasta haberlos visto todos; el teseracto va dos veces por mazo, nunca seguidas
+function dealDeck(last) {
+ for (;;) {
+  const deck = shuffle([...GAGS, "teseracto"]);
+  if (deck[0] !== last && deck.every((gag, i) => gag !== deck[i + 1])) return deck;
  }
 }
-function saveCount(count) {
+
+function nextGag(last) {
+ let deck = [];
  try {
-  window.localStorage.setItem(COUNT_KEY, String(count));
+  deck = JSON.parse(window.localStorage.getItem(DECK_KEY)) ?? [];
+ } catch {
+  deck = [];
+ }
+ if (!deck.length) deck = dealDeck(last);
+ const [gag, ...rest] = deck;
+ try {
+  window.localStorage.setItem(DECK_KEY, JSON.stringify(rest));
  } catch {
  }
-}
-
-// Primero en orden; desde la décima vez sale el de alejarse hasta la galaxia
-function pickGag(count, last) {
- if (count < 5) return count + 1;
- if (count === 9) return 6;
- const pool = [1, 2, 3, 4, 5, ...(count > 9 ? [6] : [])].filter((one) => one !== last);
- return pool[Math.floor(Math.random() * pool.length)];
+ return gag;
 }
 
 const smooth = (t) => {
  const k = Math.min(1, Math.max(0, t));
  return k * k * (3 - 2 * k);
 };
-
-function drawTv(ctx, t) {
- const { width: w, height: h } = ctx.canvas;
- const sky = ctx.createLinearGradient(0, 0, 0, h);
- sky.addColorStop(0, "#3aa8ff");
- sky.addColorStop(1, "#9fdcff");
- ctx.fillStyle = sky;
- ctx.fillRect(0, 0, w, h);
- const open = smooth((t - 0.5) / 1.8);
- ctx.fillStyle = "#ffffff";
- ctx.font = '800 38px "Bricolage Grotesque", system-ui, sans-serif';
- ctx.textAlign = "center";
- ctx.textBaseline = "middle";
- ctx.lineWidth = 6;
- ctx.strokeStyle = "#163a7a";
- ctx.strokeText(SOFA_TEXT.name, w / 2, h / 2, w - 30);
- ctx.fillText(SOFA_TEXT.name, w / 2, h / 2, w - 30);
- for (const side of [-1, 1]) {
-  const x = w / 2 + side * (50 + open * 150);
-  ctx.fillStyle = "#ffffff";
-  for (const [dx, dy, r] of [[0, 0, 46], [side * 40, 14, 36], [-side * 38, 18, 34], [side * 10, -30, 32], [-side * 20, 40, 30]]) {
-   ctx.beginPath();
-   ctx.arc(x + dx, h / 2 + dy, r, 0, Math.PI * 2);
-   ctx.fill();
-  }
- }
- ctx.fillStyle = "rgba(0, 0, 0, 0.12)";
- for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 1);
- if (t < 0.35) {
-  ctx.fillStyle = "#000000";
-  const line = h * smooth(t / 0.35);
-  ctx.fillRect(0, 0, w, (h - line) / 2);
-  ctx.fillRect(0, (h + line) / 2, w, (h - line) / 2);
- }
-}
+const spot = (place) => (place === "pocket" ? POCKET : AWAY[place]);
+const offset = (place, [x, y, z]) => ({ x: spot(place).x + x, y: spot(place).y + y, z: spot(place).z + z });
 
 function createGalaxy() {
  const size = 1024, mid = size / 2;
@@ -109,87 +102,66 @@ function createGalaxy() {
  return texture;
 }
 
-function useTv() {
- return useMemo(() => {
-  const canvas = Object.assign(document.createElement("canvas"), { width: 256, height: 192 });
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  const material = new THREE.MeshBasicMaterial({ color: "#050505", toneMapped: false });
-  const light = addWarmSource({ ...ahead(TV, TV.turn, 0.8), y: base + 0.9, color: "#8fc4ff", power: 0, reach: 4.5, flicker: 0.08 });
-  const tv = { on: false, t: 0 };
-  return {
-   tv,
-   texture,
-   material,
-   switchOn: () => {
-    Object.assign(tv, { on: true, t: 0 });
-    Object.assign(material, { map: texture, color: new THREE.Color("#ffffff") });
-    material.needsUpdate = true;
-    emit("tele", { on: true });
-   },
-   switchOff: () => {
-    tv.on = false;
-    emit("tele", { on: false });
-    Object.assign(material, { map: null, color: new THREE.Color("#050505") });
-    material.needsUpdate = true;
-    light.source.power = 0;
-   },
-   tick: (dt) => {
-    if (!tv.on) return;
-    tv.t += dt;
-    if (tv.t < 3) {
-     drawTv(canvas.getContext("2d"), tv.t);
-     texture.needsUpdate = true;
-    }
-    light.source.power = Math.min(1, tv.t * 3) * (1.1 + Math.sin(tv.t * 9) * 0.12);
-   },
-   dispose: () => {
-    light();
-    texture.dispose();
-    material.dispose();
-   },
-  };
- }, []);
+function createParts() {
+ return { sofa: createSofa(SOFA.width), tv: createTvSet(), rug: createRug(), thrusters: createThrusters(SOFA.width), galaxy: createGalaxy(), popcorn: createPopcorn(), remote: createRemote(), blanket: createBlanket(), hat: createHat(), snow: createSnow() };
 }
 
 export function Sofa() {
- const parts = useMemo(() => ({ sofa: createSofa(SOFA.width), tv: createTvSet(), rug: createRug(), thrusters: createThrusters(SOFA.width), galaxy: createGalaxy() }), []);
+ const parts = useMemo(createParts, []);
  const material = useMemo(() => growing({ gain: 1.6, cut: true }), []);
- const screen = useTv();
+ const screen = useTv(base);
  const alien = useAlien(0.32);
  const sofa = useRef(null);
- const thrusters = useRef(null);
- const popper = useRef(null);
- const galaxy = useRef(null);
- const [cameo, setCameo] = useState(false);
- const run = useRef({ busy: false, seated: false, riding: false, last: 0, restore: null, zoom: null });
+ const props = { thrusters: useRef(null), popper: useRef(null), remote: useRef(null), snow: useRef(null), blanket: useRef(null), hat: useRef(null), galaxy: useRef(null) };
+ const [away, setAway] = useState(null);
+ const run = useRef({ busy: false, seated: false, riding: false, inside: false, offer: false, stay: false, last: null, forced: null, restore: null, flight: null });
  useEffect(
   () => () => {
-   [parts.sofa, parts.tv, parts.rug, parts.thrusters, parts.galaxy, material].forEach((one) => one.dispose());
+   Object.values(parts).forEach((one) => (one.isMesh ? [one.geometry, one.material] : [one]).forEach((each) => each.dispose()));
+   material.dispose();
    screen.dispose();
    run.current.restore?.();
+   pocket.on = false;
   },
   [parts, material, screen],
  );
+
+ const show = (name, visible) => (props[name].current.visible = visible);
+ const home = () => {
+  sofa.current.position.set(SOFA.x, base, SOFA.z);
+  sofa.current.rotation.set(0, SOFA.turn, 0);
+ };
+ // Mueve algo cada fotograma durante unos segundos
+ const animate = (seconds, step) =>
+  new Promise((resolve) => {
+   const start = performance.now();
+   run.current.flight = (now, camera) => {
+    const t = (now - start) / 1000;
+    step(Math.min(t, seconds), camera);
+    if (t < seconds) return;
+    run.current.flight = null;
+    resolve();
+   };
+  });
 
  const seatPlayer = () => {
   player.frozen = true;
   player.velocity.set(0, 0, 0);
   player.position.copy(sofa.current.localToWorld(point.copy(SEAT.player)));
-  player.facing = FACING_TV;
+  player.facing = sofa.current.rotation.y + Math.PI;
   player.pose = { name: "Astro_SofaIdle" };
   player.act?.("Astro_SofaSitDown", { fade: 0.15 });
-  woody.pin = { ...sofa.current.localToWorld(point.copy(SEAT.woody)), facing: FACING_TV, clip: "Woody_SitIdle" };
+  woody.pin = { ...sofa.current.localToWorld(point.copy(SEAT.woody)), facing: player.facing, clip: "Woody_SitIdle", sofa: true };
   run.current.riding = true;
   run.current.seated = true;
   screen.switchOn();
  };
  const release = () => {
   const s = run.current;
-  s.riding = false;
-  s.seated = false;
+  Object.assign(s, { riding: false, seated: false });
   woody.pin = null;
   screen.switchOff();
+  ["popper", "remote", "snow", "blanket", "hat"].forEach((name) => show(name, false));
   s.restore?.();
   s.restore = null;
   Object.assign(player, { frozen: false, pose: null });
@@ -204,141 +176,181 @@ export function Sofa() {
   release();
   s.busy = false;
  };
+ const backHome = () => {
+  home();
+  cut(CAMERA, LOOK);
+ };
+
+ // Un salto con fundido a otro sitio: el sofá, con quien va sentado, aparece allí y luego vuelve
+ const trip = async (gag, whileThere) => {
+  const { place, sofa: at, from, to } = TRIPS[gag];
+  const loading = place === "pocket" ? import("./Tesseract") : import("./Elsewhere");
+  seatPlayer();
+  setAway({ place, start: 0 });
+  await Promise.all([loading, wait(1.2)]);
+  await fade(1, 0.3);
+  if (place === "pocket") pocket.on = true;
+  sofa.current.position.copy(offset(place, at));
+  sofa.current.rotation.set(0, 0, 0);
+  cut(offset(place, from), offset(place, to));
+  setAway({ place, start: performance.now() });
+  await wait(0.15);
+  await fade(0, 0.25);
+  await whileThere();
+  if (run.current.stay) return;
+  await fade(1, 0.3);
+  pocket.on = false;
+  backHome();
+  setAway(null);
+  await wait(0.15);
+  await fade(0, 0.3);
+ };
+
+ // Desde el teseracto se puede volver al sofá en cualquier momento
+ const leaveTesseract = async () => {
+  const s = run.current;
+  if (!s.inside || s.busy) return;
+  s.busy = true;
+  await fade(1, 0.5);
+  Object.assign(s, { inside: false, stay: false });
+  pocket.on = false;
+  setAway(null);
+  home();
+  player.pose = null;
+  seatPlayer();
+  rig.distance = 1;
+  s.restore = shot(CAMERA, LOOK);
+  rig.cut = true;
+  emit("musica", { level: 1 });
+  await wait(0.2);
+  await fade(0, 0.6);
+  s.busy = false;
+ };
+ const stayInside = async () => {
+  const s = run.current;
+  await fade(1, 0.4);
+  Object.assign(s, { riding: false, seated: false, inside: true });
+  screen.switchOff();
+  s.restore?.();
+  s.restore = null;
+  player.position.copy(sofa.current.localToWorld(point.set(0, 0, 1.2)));
+  player.facing = 0;
+  Object.assign(player, { frozen: false, pose: null });
+  rig.distance = INSIDE.distance;
+  rig.cut = true;
+  emit("musica", { level: INSIDE.music });
+  await wait(0.2);
+  await fade(0, 0.6);
+ };
 
  const gags = {
-  1: async () => {
-   woody.pin = { ...sofa.current.localToWorld(point.set(0, SOFA_SHAPE.seat, 0.1)), facing: SOFA.turn - Math.PI / 2, clip: "Woody_Sleep" };
-   player.frozen = true;
-   player.velocity.set(0, 0, 0);
-   player.position.copy(sofa.current.localToWorld(point.set(-1.55, 0, 0.85)));
-   player.facing = Math.atan2(player.position.x - SOFA.x, player.position.z - SOFA.z);
-   await wait(0.6);
-   await (player.act?.("Astro_Shrug", { fade: 0.2 }) ?? wait(1.2));
-   await wait(2.2);
-   release();
-   return false;
-  },
-  2: async () => {
+  palomitas: async () => {
+   show("popper", true);
    seatPlayer();
-   await wait(1.4);
-   thrusters.current.visible = true;
-   emit("sound", { id: "propulsor", x: SOFA.x, z: SOFA.z });
-   const start = performance.now(), total = FLIGHT.rise + FLIGHT.lap + FLIGHT.land;
-   await new Promise((resolve) => {
-    run.current.flight = (now) => {
-     const t = (now - start) / 1000;
-     const up = t < FLIGHT.rise ? smooth(t / FLIGHT.rise) : t < FLIGHT.rise + FLIGHT.lap ? 1 : 1 - smooth((t - FLIGHT.rise - FLIGHT.lap) / FLIGHT.land);
-     const around = smooth((t - FLIGHT.rise * 0.5) / (FLIGHT.lap + FLIGHT.rise * 0.5)) * Math.PI * 2;
-     const reach = Math.sin(around / 2) * FLIGHT.wide;
-     sofa.current.position.set(SOFA.x + Math.sin(SOFA.turn + Math.PI / 2 + around) * reach * 0.6, base + up * FLIGHT.high + Math.sin(t * 7) * 0.05 * up, SOFA.z + Math.cos(SOFA.turn + Math.PI / 2 + around) * reach * 0.6 - Math.sin(around) * reach * 0.3);
-     sofa.current.rotation.set(Math.sin(t * 5) * 0.05 * up, SOFA.turn + around, Math.sin(around) * 0.25);
-     aim(CAMERA, { x: sofa.current.position.x, y: sofa.current.position.y + 0.9, z: sofa.current.position.z });
-     if (t >= total) resolve();
-    };
+   await wait(0.9);
+   emit("alien-habla", { x: SOFA.x, z: SOFA.z, count: 2 });
+   await animate(3.6, (t) => {
+    const bite = Math.max(0, Math.sin(t * 2.6 - 0.6));
+    alien.arm.rotation.set(0.35 + bite * 1.1, 0, -0.35 * bite);
+    alien.body.rotation.z = Math.sin(t * 1.4) * 0.03;
    });
-   run.current.flight = null;
-   thrusters.current.visible = false;
-   sofa.current.position.set(SOFA.x, base, SOFA.z);
-   sofa.current.rotation.set(0, SOFA.turn, 0);
-   aim(CAMERA, LOOK);
-   dust(SOFA.x, base + 0.1, SOFA.z, { count: 10, speed: 2, size: 0.4, duration: 0.9 });
-   return true;
+   alien.arm.rotation.set(0, 0, 0);
   },
-  3: async () => {
+  canales: async () => {
+   show("remote", true);
    seatPlayer();
-   const loading = import("./Tesseract");
-   setCameo(true);
-   await Promise.all([loading, wait(1.4)]);
-   await fade(1, 0.35);
-   sofa.current.position.set(POCKET.x, POCKET.y, POCKET.z - 2);
-   sofa.current.rotation.set(0, 0, 0);
-   aim({ x: POCKET.x + 1.2, y: POCKET.y + 1.4, z: POCKET.z + 2.6 }, { x: POCKET.x, y: POCKET.y + 0.9, z: POCKET.z - 2 });
-   await wait(0.25);
-   await fade(0, 0.25);
-   await wait(1.1);
-   await fade(1, 0.3);
-   sofa.current.position.set(SOFA.x, base, SOFA.z);
-   sofa.current.rotation.set(0, SOFA.turn, 0);
+   const images = await Promise.all([screen.channels(), wait(1.2)]).then(([loaded]) => loaded);
+   aim(COUCH_VIEW, SCREEN_AT);
+   for (const image of [...images, null]) {
+    woody.pin = { ...woody.pin, clip: "Woody_PawGive", loop: false };
+    emit("sound", { id: "ui-toggle", x: SOFA.x, z: SOFA.z });
+    screen.tune(image);
+    await wait(0.35);
+    woody.pin = { ...woody.pin, clip: "Woody_SitIdle", loop: true };
+    await wait(image ? 0.65 : 0.4);
+   }
+   show("remote", false);
    aim(CAMERA, LOOK);
-   setCameo(false);
-   await wait(0.25);
-   await fade(0, 0.35);
-   return true;
   },
-  4: async () => {
-   seatPlayer();
-   await wait(1.3);
-   const start = performance.now();
-   await new Promise((resolve) => {
-    run.current.flight = (now) => {
-     const t = (now - start) / 1000;
-     const up = t < 0.5 ? smooth(t / 0.5) : t < 2.3 ? 1 : 1 - smooth((t - 2.3) / 0.5);
-     popper.current.visible = t < 2.8;
-     popper.current.position.y = SOFA_SHAPE.seat - 0.45 + up * 0.55;
-     popper.current.rotation.z = t > 0.6 && t < 2.2 ? Math.sin(t * 14) * 0.25 : 0;
-     if (t >= 2.9) resolve();
-    };
-   });
-   run.current.flight = null;
-   popper.current.visible = false;
-   return true;
-  },
-  5: async () => {
+  vuelo: async () => {
    seatPlayer();
    await wait(1.2);
-   run.current.riding = false;
-   const from = player.position.y;
-   for (let t = 0; t <= 1; t += 1 / 30) {
-    player.position.y = from - smooth(t) * 0.95;
-    await wait(1 / 30);
-   }
-   dust(SOFA.x, base + 0.5, SOFA.z, { count: 8, speed: 1.2, size: 0.3, duration: 0.8 });
-   await wait(0.7);
-   const behind = sofa.current.localToWorld(point.set(0.3, 0, -1.0));
-   player.pose = null;
-   player.facing = FACING_TV;
-   for (let t = 0; t <= 1; t += 1 / 30) {
-    player.position.set(behind.x, base - 1 + smooth(t), behind.z);
-    await wait(1 / 40);
-   }
-   await (player.act?.("Astro_Surprised", { fade: 0.15 }) ?? wait(0.8));
-   await wait(0.8);
-   release();
-   return false;
+   show("thrusters", true);
+   emit("sound", { id: "propulsor", x: SOFA.x, z: SOFA.z });
+   await animate(FLIGHT.rise + FLIGHT.lap + FLIGHT.land, (t) => {
+    const up = t < FLIGHT.rise ? smooth(t / FLIGHT.rise) : t < FLIGHT.rise + FLIGHT.lap ? 1 : 1 - smooth((t - FLIGHT.rise - FLIGHT.lap) / FLIGHT.land);
+    const around = smooth((t - FLIGHT.rise * 0.5) / (FLIGHT.lap + FLIGHT.rise * 0.5)) * Math.PI * 2;
+    const reach = Math.sin(around / 2) * FLIGHT.wide;
+    sofa.current.position.set(SOFA.x + Math.sin(SOFA.turn + Math.PI / 2 + around) * reach * 0.6, base + up * FLIGHT.high + Math.sin(t * 7) * 0.05 * up, SOFA.z + Math.cos(SOFA.turn + Math.PI / 2 + around) * reach * 0.6 - Math.sin(around) * reach * 0.3);
+    sofa.current.rotation.set(Math.sin(t * 5) * 0.05 * up, SOFA.turn + around, Math.sin(around) * 0.25);
+    aim(FLIGHT_CAMERA, { x: sofa.current.position.x, y: sofa.current.position.y + 0.9, z: sofa.current.position.z });
+   });
+   show("thrusters", false);
+   home();
+   aim(CAMERA, LOOK);
+   dust(SOFA.x, base + 0.1, SOFA.z, { count: 10, speed: 2, size: 0.4, duration: 0.9 });
   },
-  6: async () => {
+  pista: () =>
+   trip("pista", async () => {
+    const landing = offset("court", TRIPS.pista.sofa);
+    await animate(0.45, (t) => (sofa.current.position.y = landing.y + 3 * (1 - (t / 0.45) ** 2)));
+    dust(landing.x, landing.y + 0.1, landing.z, { count: 12, speed: 2, size: 0.4, duration: 0.9 });
+    emit("sound", { id: "crate", x: landing.x, z: landing.z });
+    await wait(TRIPS.pista.stay);
+   }),
+  casa: () =>
+   trip("casa", async () => {
+    emit("sound", { id: "chime" });
+    await wait(TRIPS.casa.stay);
+   }),
+  nieve: async () => {
+   const cosy = season?.id === "navidad";
    seatPlayer();
-   await wait(1.4);
+   await wait(0.8);
+   show("snow", true);
+   show("blanket", cosy);
+   show("hat", cosy);
+   await wait(4.6);
+   show("snow", false);
+  },
+  planeta: async () => {
+   seatPlayer();
+   await wait(1);
+   await animate(1, (t) => sofa.current.rotation.set(0, SOFA.turn + smooth(t) * Math.PI, 0));
    const start = performance.now(), from = { distance: rig.distance, lift: rig.lift };
    const sofaAt = { ...rig.focus }, centre = { x: 0, y: -PLANET.radius, z: 0 }, far = ORBIT_VIEW.distance * 2.6;
    // El foco baja al centro del planeta al ritmo al que se aleja la cámara, para no meterla bajo tierra
    const sinking = (distance) => smooth((distance - from.distance) / (ORBIT_VIEW.distance - from.distance));
-   galaxy.current.visible = true;
-   await new Promise((resolve) => {
-    run.current.flight = (now, camera) => {
-     const t = Math.min(1, (now - start) / 1000 / ZOOM_OUT.seconds);
-     rig.distance = from.distance * Math.pow(far / from.distance, t);
-     const k = sinking(rig.distance);
-     Object.assign(rig.focus, { x: sofaAt.x + (centre.x - sofaAt.x) * k, y: sofaAt.y + (centre.y - sofaAt.y) * k, z: sofaAt.z + (centre.z - sofaAt.z) * k });
-     rig.lift = from.lift + (1 - from.lift) * smooth(t * 1.5);
-     rig.tilt = ORBIT_VIEW.tilt * k;
-     rig.bend = k;
-     rig.space = Math.min(1, t * 1.8);
-     const look = point.set(centre.x, centre.y, centre.z).sub(camera.position).normalize();
-     galaxy.current.position.copy(camera.position).addScaledVector(look, 1400);
-     galaxy.current.quaternion.copy(camera.quaternion);
-     galaxy.current.material.opacity = smooth((t - 0.55) / 0.4);
-     if (t >= 1 && now - start > (ZOOM_OUT.seconds + ZOOM_OUT.hold) * 1000) resolve();
-    };
+   const galaxy = props.galaxy.current;
+   galaxy.visible = true;
+   await animate(ZOOM_OUT.seconds + ZOOM_OUT.hold, (_, camera) => {
+    const t = Math.min(1, (performance.now() - start) / 1000 / ZOOM_OUT.seconds);
+    rig.distance = from.distance * Math.pow(far / from.distance, t);
+    const k = sinking(rig.distance);
+    Object.assign(rig.focus, { x: sofaAt.x + (centre.x - sofaAt.x) * k, y: sofaAt.y + (centre.y - sofaAt.y) * k, z: sofaAt.z + (centre.z - sofaAt.z) * k });
+    rig.lift = from.lift + (1 - from.lift) * smooth(t * 1.5);
+    rig.tilt = ORBIT_VIEW.tilt * k;
+    rig.bend = k;
+    rig.space = Math.min(1, t * 1.8);
+    const look = point.set(centre.x, centre.y, centre.z).sub(camera.position).normalize();
+    galaxy.position.copy(camera.position).addScaledVector(look, 1400);
+    galaxy.quaternion.copy(camera.quaternion);
+    galaxy.material.opacity = smooth((t - 0.55) / 0.4);
    });
-   run.current.flight = null;
-   await fade(1, 0.06);
-   galaxy.current.visible = false;
+   await fade(1, 0.1);
+   galaxy.visible = false;
    Object.assign(rig, { bend: 0, space: 0, tilt: 0 });
-   aim(CAMERA, LOOK);
+   backHome();
    await wait(0.3);
-   await fade(0, 0.12);
-   return true;
+   await fade(0, 0.2);
+  },
+  teseracto: async () => {
+   await trip("teseracto", async () => {
+    run.current.offer = true;
+    await wait(TRIPS.teseracto.stay);
+    run.current.offer = false;
+   });
+   if (run.current.stay) await stayInside();
   },
  };
 
@@ -346,33 +358,62 @@ export function Sofa() {
   const s = run.current;
   if (s.busy) return;
   s.busy = true;
-  const count = readCount();
-  const gag = pickGag(count, s.last);
-  saveCount(count + 1);
+  const gag = s.forced ?? nextGag(s.last);
+  s.forced = null;
   s.last = gag;
   s.restore = shot(CAMERA, LOOK);
-  const stays = await gags[gag]();
+  await gags[gag]();
   emit("sofa", { gag });
-  if (!stays && s.seated) release();
   s.busy = false;
  };
+ if (import.meta.env.DEV) window.__world.sofa = { next: (gag) => (run.current.forced = gag), state: run.current };
 
  useInteractable({
   position: () => ({ ...ahead(SOFA, SOFA.turn, 1.1), y: base }),
   radius: 1.6,
   height: 1.6,
   hint: () => (run.current.seated ? SOFA_TEXT.stand : SOFA_TEXT.sit),
-  enabled: () => !run.current.busy && (run.current.seated || !player.frozen),
+  enabled: () => !run.current.busy && !run.current.inside && (run.current.seated || !player.frozen),
   action: () => (run.current.seated ? standUp() : sit()),
  });
+ useInteractable({
+  position: () => player.position,
+  sign: () => sofa.current.localToWorld(mark.set(-1.5, 1.3, 0.3)),
+  radius: 4,
+  priority: 3,
+  hint: TESSERACT_TEXT.stay,
+  enabled: () => run.current.offer,
+  action: () => {
+   run.current.stay = true;
+   run.current.offer = false;
+  },
+ });
+ // Esc vuelve al sofá antes de que lo coja la pausa
+ const leave = useRef(leaveTesseract);
+ leave.current = leaveTesseract;
+ useEffect(() => {
+  const onKey = (event) => {
+   if (event.key !== "Escape" || ui.open || !run.current.inside) return;
+   event.stopImmediatePropagation();
+   leave.current();
+  };
+  window.addEventListener("keydown", onKey, true);
+  return () => window.removeEventListener("keydown", onKey, true);
+ }, []);
 
  useFrame(({ camera }, rawDelta) => {
   const s = run.current;
   screen.tick(Math.min(rawDelta, 0.05));
   s.flight?.(performance.now(), camera);
+  if (props.hat.current.visible && player.sockets?.Head_LookSocket) {
+   player.sockets.Head_LookSocket.getWorldPosition(props.hat.current.position);
+   props.hat.current.position.y += 0.2;
+   props.hat.current.rotation.y = player.facing;
+  }
   if (!s.riding) return;
   player.position.copy(sofa.current.localToWorld(point.copy(SEAT.player)));
-  if (woody.pin?.clip === "Woody_SitIdle") Object.assign(woody.pin, sofa.current.localToWorld(point.copy(SEAT.woody)));
+  player.facing = sofa.current.rotation.y + Math.PI;
+  if (woody.pin?.sofa) Object.assign(woody.pin, sofa.current.localToWorld(point.copy(SEAT.woody)), { facing: player.facing });
  });
 
  return (
@@ -380,26 +421,31 @@ export function Sofa() {
    <mesh name="alfombra del salón" geometry={parts.rug} material={material} position={[SOFA.x + (TV.x - SOFA.x) * 0.5, base, SOFA.z + (TV.z - SOFA.z) * 0.5]} rotation-y={SOFA.turn} receiveShadow />
    <group ref={sofa} name="sofá" position={[SOFA.x, base, SOFA.z]} rotation-y={SOFA.turn}>
     <mesh geometry={parts.sofa} material={material} castShadow receiveShadow />
-    <mesh ref={thrusters} geometry={parts.thrusters} material={material} visible={false} />
-    <group ref={popper} position={[SEAT.alien, 0, 0.05]} visible={false}>
+    <mesh ref={props.thrusters} geometry={parts.thrusters} material={material} visible={false} />
+    <group ref={props.popper} name="alien con palomitas" position={[SEAT.alien, SOFA_SHAPE.seat, 0.12]} visible={false}>
      <group scale={alien.size} position-y={-alien.feet * alien.size}>
       <primitive object={alien.body} />
      </group>
+     <mesh geometry={parts.popcorn} material={material} position={[0.16, 0.08, 0.2]} />
     </group>
+    <mesh ref={props.remote} name="mando de la tele" geometry={parts.remote} material={material} position={[SEAT.woody.x - 0.1, SOFA_SHAPE.seat + 0.02, 0.38]} visible={false} />
+    <mesh ref={props.blanket} name="manta" geometry={parts.blanket} material={material} position={[0, SOFA_SHAPE.seat + 0.13, 0.5]} visible={false} />
+    <primitive ref={props.snow} object={parts.snow} position={[0, 0.3, 0.1]} visible={false} />
    </group>
+   <mesh ref={props.hat} name="gorro de lana" geometry={parts.hat} material={material} visible={false} />
    <group name="tele" position={[TV.x, base, TV.z]} rotation-y={TV.turn}>
     <mesh geometry={parts.tv} material={material} castShadow receiveShadow />
     <mesh name="pantalla de la tele" material={screen.material} position={[0, TV_SHAPE.screen.y, TV_SHAPE.screen.z]}>
      <planeGeometry args={[TV_SHAPE.screen.width, TV_SHAPE.screen.height]} />
     </mesh>
    </group>
-   <mesh ref={galaxy} name="galaxia" visible={false} scale={2600} frustumCulled={false} renderOrder={-6}>
+   <mesh ref={props.galaxy} name="galaxia" visible={false} scale={2600} frustumCulled={false} renderOrder={-6}>
     <planeGeometry />
     <meshBasicMaterial map={parts.galaxy} transparent opacity={0} depthWrite={false} fog={false} toneMapped={false} blending={THREE.AdditiveBlending} userData={{ flat: true }} />
    </mesh>
-   {cameo && (
+   {away && (
     <Suspense fallback={null}>
-     <Tesseract onLeave={() => {}} />
+     {away.place === "pocket" ? <Tesseract free={() => run.current.inside && !run.current.busy} onLeave={leaveTesseract} /> : <Elsewhere place={away.place} start={away.start} />}
     </Suspense>
    )}
   </>

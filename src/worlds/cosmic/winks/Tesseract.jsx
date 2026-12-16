@@ -5,8 +5,7 @@ import { useGLTF } from "@react-three/drei";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { positionView, smoothstep, vec3 } from "three/tsl";
 import { ASTRONAUT_SCALE, WOODY_SCALE } from "../../../characters/looks";
-import { RIFT_TEXT } from "../../../content/guinos";
-import { dust } from "../../../experience/effects/pools";
+import { TESSERACT_TEXT } from "../../../content/guinos";
 import { Instances } from "../../../experience/Instances";
 import { useInteractable } from "../../../experience/interact";
 import { HAMMOCK_MID, HAMMOCK_TURN, createHammock } from "../../../experience/intro/hammock";
@@ -26,7 +25,6 @@ const DESK = { x: 2.6, z: -6.3 };
 const DOOR = { x: -3.6, y: 1.3, z: 3.2 };
 const WORD = "DAVID";
 const BITS = [...WORD].map((letter) => letter.charCodeAt(0).toString(2).padStart(8, "0"));
-const DUST = { x: 2.6, z: -4.2, width: 3.2, depth: 1.9 };
 const FAR = { from: 9, to: 30 };
 const steps = (from, to) => Array.from({ length: Math.round((to - from) / CELL) + 1 }, (_, i) => from + i * CELL);
 const XS = steps(-19.2, 19.2), ZS = steps(-22.4, 19.2);
@@ -163,77 +161,78 @@ function PastWindow() {
  );
 }
 
-function drawDust(ctx, rows) {
- const { width, height } = ctx.canvas;
- ctx.clearRect(0, 0, width, height);
- ctx.fillStyle = "rgba(230, 205, 150, 0.85)";
- BITS.slice(0, rows).forEach((bits, row) => {
-  [...bits].forEach((bit, i) => {
-   const x = 18 + i * 60, y = 16 + row * 40;
-   if (bit === "1") ctx.fillRect(x, y, 44, 22);
-   else ctx.fillRect(x + 16, y + 6, 12, 10);
-  });
- });
-}
+// Cada empujón tira una fila de ocho libros al suelo: de pie son unos y tumbados ceros; las cinco filas dicen DAVID
+const FLOOR = { x: 2.6, z: -4.7, step: 0.32, row: 0.42, fall: 0.5, stagger: 0.06 };
+const TINTS = ["#7a2a1e", "#1e4a6a", "#c9a04a", "#2a5a3a", "#5a2a5a"].map((tint) => new THREE.Color(tint));
 
-// Cinco libros: cada empujón deja en el polvo una letra en binario
-function Books() {
+function Books({ free }) {
  const [pushed, setPushed] = useState(0);
- const canvas = useMemo(() => Object.assign(document.createElement("canvas"), { width: 512, height: 220 }), []);
- const texture = useMemo(() => new THREE.CanvasTexture(canvas), [canvas]);
- const parts = useMemo(() => ({ ledge: merge([piece(new THREE.BoxGeometry(1.6, 1.0, 0.5).translate(0, 0.5, 0), { color: "#3a2412" })]), book: piece(new THREE.BoxGeometry(0.2, 0.42, 0.5), { color: "#7a2a1e" }), material: lambert() }), []);
- const mesh = useRef(null);
+ const fell = useRef([]);
+ const parts = useMemo(() => ({ ledge: merge([piece(new THREE.BoxGeometry(1.6, 1.0, 0.5).translate(0, 0.5, 0), { color: "#3a2412" })]), book: piece(new THREE.BoxGeometry(0.2, 0.42, 0.5), { color: "#7a2a1e" }), small: new THREE.BoxGeometry(0.07, 0.3, 0.22), material: lambert(), plain: lambert({ vertexColors: false }) }), []);
+ const shelf = useRef(null);
+ const floor = useRef(null);
  const helper = useMemo(() => new THREE.Object3D(), []);
- useEffect(() => () => [texture, parts.ledge, parts.book, parts.material].forEach((one) => one.dispose()), [texture, parts]);
+ useEffect(() => () => Object.values(parts).forEach((one) => one.dispose()), [parts]);
  useEffect(() => {
-  drawDust(canvas.getContext("2d"), pushed);
-  texture.needsUpdate = true;
-  if (pushed === BITS.length) {
-   emit("secret", { id: "mas-alla-del-tiempo" });
-   emit("toast", { text: WORD.split("").join(" "), at: { x: POCKET.x + DUST.x, y: POCKET.y + 1.4, z: POCKET.z + DUST.z } });
-  }
- }, [pushed, canvas, texture]);
+  BITS.forEach((_, row) => [...BITS[row]].forEach((__, i) => floor.current.setColorAt(row * 8 + i, TINTS[(row + i) % TINTS.length])));
+  floor.current.instanceColor.needsUpdate = true;
+ }, []);
+ useEffect(() => {
+  if (pushed < BITS.length) return;
+  emit("secret", { id: "mas-alla-del-tiempo" });
+  emit("toast", { text: WORD.split("").join(" "), at: { x: POCKET.x + FLOOR.x, y: POCKET.y + 1.4, z: POCKET.z + FLOOR.z + FLOOR.row * 2 } });
+ }, [pushed]);
  useInteractable({
   position: { x: POCKET.x + DESK.x, y: POCKET.y, z: POCKET.z + DESK.z + 1.0 },
   radius: 1.3,
   height: 1.8,
-  hint: RIFT_TEXT.push,
-  enabled: () => pushed < BITS.length,
+  hint: TESSERACT_TEXT.push,
+  enabled: () => free() && fell.current.length < BITS.length,
   action: () => {
    emit("sound", { id: "libro" });
-   for (let i = 0; i < 4; i++) dust(POCKET.x + DUST.x - DUST.width / 2 + Math.random() * DUST.width, POCKET.y + 1.6, POCKET.z + DUST.z - 0.6 + pushed * 0.35, { count: 2, speed: 0.4, size: 0.2, duration: 1.4 });
-   setPushed((n) => n + 1);
+   fell.current.push(performance.now());
+   setPushed(fell.current.length);
   },
  });
+ const place = (mesh, index, x, y, z, turn = 0, size = 1) => {
+  helper.position.set(x, y, z);
+  helper.rotation.set(0, 0, turn);
+  helper.scale.setScalar(size);
+  helper.updateMatrix();
+  mesh.setMatrixAt(index, helper.matrix);
+ };
  useFrame(() => {
-  for (let i = 0; i < BITS.length; i++) {
-   helper.position.set(DESK.x - 0.5 + i * 0.25, 1.21, DESK.z - (i < pushed ? 0.22 : 0));
-   helper.updateMatrix();
-   mesh.current.setMatrixAt(i, helper.matrix);
-  }
-  mesh.current.instanceMatrix.needsUpdate = true;
+  const now = performance.now();
+  for (let i = 0; i < BITS.length; i++) place(shelf.current, i, DESK.x - 0.5 + i * 0.25, 1.21, DESK.z - (i < fell.current.length ? 0.22 : 0));
+  BITS.forEach((bits, row) => {
+   [...bits].forEach((bit, i) => {
+    const at = fell.current[row];
+    const k = at === undefined ? 0 : Math.min(1, Math.max(0, (now - at) / 1000 - i * FLOOR.stagger) / FLOOR.fall);
+    const lying = bit === "0" ? Math.PI / 2 : 0;
+    place(floor.current, row * 8 + i, FLOOR.x - FLOOR.step * 3.5 + i * FLOOR.step, (1.3 + 0.15) * (1 - k * k) + (lying ? 0.035 : 0.15), FLOOR.z + row * FLOOR.row, lying * k + (1 - k) * 0.8 * (i % 2 ? 1 : -1), k > 0 ? 1 : 0);
+   });
+  });
+  shelf.current.instanceMatrix.needsUpdate = true;
+  floor.current.instanceMatrix.needsUpdate = true;
  });
  return (
   <>
    <mesh geometry={parts.ledge} material={parts.material} position={[DESK.x, 0, DESK.z]} castShadow />
-   <instancedMesh ref={mesh} args={[parts.book, parts.material, BITS.length]} frustumCulled={false} />
-   <mesh name="polvo en el suelo" position={[DUST.x, 0.02, DUST.z]} rotation-x={-Math.PI / 2}>
-    <planeGeometry args={[DUST.width, DUST.depth]} />
-    <meshBasicMaterial map={texture} transparent depthWrite={false} />
-   </mesh>
+   <instancedMesh ref={shelf} args={[parts.book, parts.material, BITS.length]} frustumCulled={false} />
+   <instancedMesh ref={floor} name="DAVID en binario" args={[parts.small, parts.plain, BITS.length * 8]} frustumCulled={false} castShadow />
   </>
  );
 }
 
-function Door({ onLeave }) {
+function Door({ free, onLeave }) {
  const ring = useMemo(() => new THREE.TorusGeometry(0.85, 0.06, 6, 40), []);
  const glow = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.4, 0.55), toneMapped: false }), []);
  useEffect(() => () => [ring, glow].forEach((one) => one.dispose()), [ring, glow]);
- useInteractable({ position: { x: POCKET.x + DOOR.x, y: POCKET.y, z: POCKET.z + DOOR.z }, radius: 1.3, height: 2.4, hint: RIFT_TEXT.leave, action: onLeave });
+ useInteractable({ position: { x: POCKET.x + DOOR.x, y: POCKET.y, z: POCKET.z + DOOR.z }, radius: 1.3, height: 2.4, hint: TESSERACT_TEXT.leave, enabled: free, action: onLeave });
  return <mesh name="salida del teseracto" geometry={ring} material={glow} position={[DOOR.x, DOOR.y, DOOR.z]} rotation-y={0.6} />;
 }
 
-export default function Tesseract({ onLeave }) {
+export default function Tesseract({ free, onLeave }) {
  const cells = useCells();
  const lines = useLines();
  const shelf = useMemo(createShelf, []);
@@ -257,8 +256,8 @@ export default function Tesseract({ onLeave }) {
     <planeGeometry args={[ROOM.side * 2, ROOM.back - ROOM.front]} />
    </mesh>
    <PastWindow />
-   <Books />
-   <Door onLeave={onLeave} />
+   <Books free={free} />
+   <Door free={free} onLeave={onLeave} />
   </group>
  );
 }

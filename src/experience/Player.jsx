@@ -127,18 +127,20 @@ export function Player({ active }) {
 
   const target = rig.focus ?? position;
   const jumped = !rig.focus && Math.hypot(target.x - state.focus.x, target.z - state.focus.z) > 10;
-  const follow = state.started && !jumped ? 1 - Math.exp(-CAMERA.response * dt) : 1;
+  const follow = state.started && !jumped && !rig.cut ? 1 - Math.exp(-CAMERA.response * dt) : 1;
   state.started = true;
+  const ease = rig.cut ? 1 : follow * 0.6;
+  rig.cut = false;
   state.focus.x += (target.x - state.focus.x) * follow;
   state.focus.y += (target.y - state.focus.y) * follow * (rig.focus ? 1 : 0.5);
   state.focus.z += (target.z - (rig.focus ? 0 : CAMERA.lookAhead) - state.focus.z) * follow;
-  state.distance += (rig.distance * rig.zoom * portrait - state.distance) * follow * 0.6;
-  state.tilt += ((rig.focus ? rig.tilt ?? 0 : 0) - state.tilt) * follow * 0.6;
+  state.distance += (rig.distance * rig.zoom * portrait - state.distance) * ease;
+  state.tilt += ((rig.focus ? rig.tilt ?? 0 : 0) - state.tilt) * ease;
   let swing = (rig.focus ? rig.yaw ?? 0 : 0) - state.yaw;
   swing = Math.atan2(Math.sin(swing), Math.cos(swing));
-  state.yaw += swing * follow * 0.6;
+  state.yaw += swing * ease;
   rig.viewYaw = state.yaw;
-  state.lift += ((rig.focus ? rig.lift ?? 1 : 1) - state.lift) * follow * 0.6;
+  state.lift += ((rig.focus ? rig.lift ?? 1 : 1) - state.lift) * ease;
 
   rig.shake = Math.max(0, rig.shake - dt * 1.6);
   const shake = reducedMotion ? 0 : rig.shake * rig.shake;

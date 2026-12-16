@@ -130,7 +130,6 @@ export const inField = (x, z) => {
  return Math.abs(dx * c - dz * s) < FIELD.width / 2 && Math.abs(dx * s + dz * c) < FIELD.depth / 2;
 };
 export const ARENA = { x: 18.4, z: -28.6, r: 3.4 };
-export const RIFT = { x: -5.6, z: -38.6, lift: 3.6 };
 // Las piedras que quedan en pie de la arena; los huecos son las entradas y sobre las más altas aún queda algún arco
 export const ARCHED = [3, 4, 5, 8, 9, 10, 13, 14];
 export const ARENA_STONES = Array.from({ length: 16 }, (_, i) => i)
@@ -146,6 +145,8 @@ export const OFFICE_PROPS = { desk: ahead(OFFICE, OFFICE.turn, -0.35), boss: ahe
 // El teseracto queda lejos del mapa y por encima: mientras se está dentro el suelo, la gravedad y el paso son los suyos
 export const POCKET = { x: 0, y: 60, z: -150, half: 5 };
 export const pocket = { on: false };
+// Los gags que se llevan el sofá a otro mundo pasan aquí, lejos del mapa y cada uno en su rincón
+export const AWAY = { court: { x: 150, y: 60, z: 0 }, house: { x: -150, y: 60, z: 0 } };
 
 export const PATHS = [
  [[SPAWN.x, SPAWN.z - 0.6], [1.6, 2], [PLAZA.x + 0.6, PLAZA.z + PLAZA.r - 0.4]],
@@ -219,7 +220,6 @@ const CLEAR = [
  { x: SCREEN.x, z: SCREEN.z, r: 4 },
  { ...ARENA, r: ARENA.r + 1.4 },
  { x: FIELD.x, z: FIELD.z, r: 4.8 },
- { ...RIFT, r: 2.2 },
  { ...SOFA, r: 4.6 },
  { ...TV, r: 1.6 },
  ...TERMINALS.map((one) => ({ x: one.x, z: one.z, r: 2 })),
