@@ -95,11 +95,11 @@ const GUIDE_SPOTS = { autocine: ahead(BOOTH, BOOTH.turn, 1.6, -3.1), paso: ahead
 export const DOME = { x: 16, z: -9, r: 5.6, door: 1.5 };
 DOME.turn = facing(DOME, PLAZA);
 DOME.entry = ahead(DOME, DOME.turn, DOME.r + 1.2);
-const CABINET_SPOTS = [["assassins", -2.9, 2.6], ["resident", -1.0, 3.6], ["red-dead", 1.0, 3.6], ["huesos", 2.9, 2.4]];
-export const CABINETS = CABINET_SPOTS.map(([id, side, back]) => {
- const spot = ahead(DOME, DOME.turn, -back, side);
- const turn = facing(spot, DOME);
- return { id, ...spot, turn, big: id === "huesos", use: ahead(spot, turn, 1.25) };
+// En fila de cara a la puerta, con un pasillo en medio hacia la puerta de atrás del despacho
+const CABINET_SPOTS = [["assassins", -3.0], ["resident", -1.35], ["red-dead", 1.35], ["huesos", 3.05]];
+export const CABINETS = CABINET_SPOTS.map(([id, side]) => {
+ const spot = ahead(DOME, DOME.turn, -2.0, side);
+ return { id, ...spot, turn: DOME.turn, big: id === "huesos", use: ahead(spot, DOME.turn, 1.3) };
 });
 export const OFFICE = (() => {
  const at = ahead(DOME, DOME.turn, -(DOME.r + 2.4));

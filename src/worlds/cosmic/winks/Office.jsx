@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
+import { hash, mix, positionLocal, step, vec3 } from "three/tsl";
 import { OFFICE_TEXT } from "../../../content/guinos";
 import { isUnlocked } from "../../../achievements/store";
 import { withSeeThrough } from "../../../experience/environment/seeThrough";
@@ -11,7 +12,7 @@ import { emit, events, player } from "../../../experience/state";
 import { useAlien } from "../alien";
 import { GRAVITY, OFFICE, OFFICE_PROPS, ahead, ground } from "../layout";
 import { growing } from "../materials";
-import { OFFICE_ROOM, createOfficeFurniture, createOfficeRoom, createOrange } from "./models";
+import { OFFICE_ROOM, createOfficeFurniture, createOfficeTrim, createOfficeWalls, createOrange } from "./models";
 
 const base = ground(OFFICE.x, OFFICE.z);
 const local = (front, side, y = 0) => ({ ...ahead(OFFICE, OFFICE.turn, front, side), y: base + y });
@@ -42,6 +43,17 @@ function settle(orange, dt) {
  }
  orange.spin += Math.hypot(speed.x, speed.z) * dt / ROLL.radius;
  return hit;
+}
+
+// Ladrillo oscuro: hiladas de 21 cm, cada una corrida media pieza, y cada ladrillo con su tono
+function createBricks() {
+ const material = withSeeThrough(lambert(), { whole: true });
+ const p = positionLocal, course = p.y.div(0.21);
+ const along = p.x.add(p.z).div(0.46).add(course.floor().mod(2).mul(0.5));
+ const tone = hash(along.floor().add(course.floor().mul(57)));
+ const mortar = step(0.88, course.fract()).max(step(0.93, along.fract()));
+ material.colorNode = mix(mix(vec3(0.3, 0.09, 0.07), vec3(0.48, 0.16, 0.11), tone), vec3(0.1, 0.075, 0.08), mortar);
+ return material;
 }
 
 function Oranges({ group }) {
@@ -126,14 +138,17 @@ function Boss() {
  );
 }
 
-// El despacho detrás de los recreativos: oscuro, una lámpara sobre la mesa, un gato dormido y fruta
+// El despacho detrás de los recreativos: ladrillo oscuro por fuera; dentro, en penumbra, una lámpara sobre la mesa, un gato dormido y fruta
 export function Office() {
  const group = useRef(null);
- const room = useMemo(() => createOfficeRoom(OFFICE), []);
+ const walls = useMemo(() => createOfficeWalls(OFFICE), []);
+ const trim = useMemo(() => createOfficeTrim(OFFICE), []);
  const furniture = useMemo(() => createOfficeFurniture(OFFICE), []);
- const material = useMemo(() => ({ room: withSeeThrough(growing({ gain: 0.8 }), { whole: true }), furniture: growing({ gain: 2.2, cut: true }) }), []);
+ const material = useMemo(() => ({ walls: createBricks(), trim: withSeeThrough(growing({ gain: 1.6 }), { whole: true }), furniture: growing({ gain: 2.2, cut: true }) }), []);
  useEffect(() => {
   const lamp = addWarmSource({ ...local(OFFICE_ROOM.at, 0, 1.7), color: "#ffb15a", power: 1.3, reach: 4.2, flicker: 0.03 });
+  // La luz de la lámpara sale por las dos ventanas y se ve desde fuera
+  const spill = [-1, 1].map((side) => addWarmSource({ ...local(OFFICE_ROOM.window.at, side * (OFFICE.width / 2 + 0.9), 1.1), color: "#ffb15a", power: 0.5, reach: 3.6, flicker: 0.03 }));
   const onBones = (event) => {
    if (event.detail?.type !== "end" || !deal.pending) return;
    deal.pending = false;
@@ -143,13 +158,15 @@ export function Office() {
   events.addEventListener("huesos", onBones);
   return () => {
    lamp();
+   spill.forEach((stop) => stop());
    events.removeEventListener("huesos", onBones);
-   [room, furniture, ...Object.values(material)].forEach((one) => one.dispose());
+   [walls, trim, furniture, ...Object.values(material)].forEach((one) => one.dispose());
   };
- }, [room, furniture, material]);
+ }, [walls, trim, furniture, material]);
  return (
   <group ref={group} name="despacho" position={[OFFICE.x, base, OFFICE.z]} rotation-y={OFFICE.turn}>
-   <mesh geometry={room} material={material.room} castShadow receiveShadow />
+   <mesh name="paredes del despacho" geometry={walls} material={material.walls} castShadow receiveShadow />
+   <mesh name="tejado, puerta y ventanas del despacho" geometry={trim} material={material.trim} castShadow receiveShadow />
    <mesh geometry={furniture} material={material.furniture} castShadow receiveShadow />
    <Boss />
    <Oranges group={group} />

@@ -8,6 +8,7 @@ export const ARCADE = {
   { id: "red-dead", name: "Red Dead Redemption", why: [] },
  ],
  door: "Entrar en los recreativos",
+ sign: "Recreativos",
  look: "Mirar",
 };
 

@@ -315,7 +315,9 @@ export function createProjectorWindow({ width, height }) {
 }
 
 export const DOOR_HEIGHT = 2.6;
-// La cúpula de los recreativos: cristal casi invisible con nervios, un anillo de neón en la base y la puerta encendida
+// La puerta en arco: los postes llegan a «spring» y encima va medio aro del ancho de la puerta
+export const ARCH = { spring: 1.15 };
+// La cúpula de los recreativos: cristal tintado con nervios, un anillo de neón en la base y la puerta en arco encendida
 export function createArcadeDome({ r, door, back }) {
  const top = Math.acos(DOOR_HEIGHT / r), quarter = Math.PI / 2;
  const doorGap = (2 * door) / r, backGap = (2 * back) / r;
@@ -332,12 +334,15 @@ export function createArcadeDome({ r, door, back }) {
   });
   return piece(tube(arc, () => 0.07, { sides: 5, segments: 12 }), { bottom: "#2a1a48", top: "#4a2f7a" });
  });
- const arch = [-1, 1].map((side) => piece(box(0.22, DOOR_HEIGHT, 0.3), { color: "#2a1a48", position: [side * (door + 0.1), 0, r] }));
+ const half = (radius, thick, color, z) => piece(new THREE.TorusGeometry(radius, thick, 6, 24, Math.PI), { color, position: [0, ARCH.spring, z] });
+ const arch = [...[-1, 1].map((side) => piece(box(0.26, ARCH.spring, 0.3), { color: "#2a1a48", position: [side * (door + 0.1), 0, r] })), half(door + 0.1, 0.15, "#2a1a48", r)];
  const lit = [
-  piece(new THREE.TorusGeometry(r + 0.05, 0.09, 6, 64, Math.PI * 2 - doorGap * 1.1).rotateX(Math.PI / 2).rotateY(-(quarter + doorGap * 0.55)), { color: "#ff4fc8", position: [0, 0.25, 0] }),
+  piece(new THREE.TorusGeometry(r + 0.05, 0.14, 6, 64, Math.PI * 2 - doorGap * 1.1).rotateX(Math.PI / 2).rotateY(-(quarter + doorGap * 0.55)), { color: "#ff4fc8", position: [0, 0.25, 0] }),
   piece(new THREE.TorusGeometry(Math.sqrt(r * r - 3.4 * 3.4), 0.06, 6, 64).rotateX(Math.PI / 2), { color: "#ff4fc8", position: [0, 3.4, 0] }),
-  piece(box(door * 2 + 0.44, 0.16, 0.34), { color: "#ffe27a", position: [0, DOOR_HEIGHT, r] }),
-  ...[-1, 1].map((side) => piece(box(0.06, DOOR_HEIGHT, 0.06), { color: "#3ff2dc", position: [side * (door - 0.02), 0, r + 0.16] })),
+  half(door + 0.3, 0.08, "#ffe27a", r + 0.08),
+  half(door - 0.08, 0.05, "#3ff2dc", r + 0.16),
+  ...[-1, 1].map((side) => piece(box(0.12, ARCH.spring, 0.12), { color: "#ffe27a", position: [side * (door + 0.3), 0, r + 0.08] })),
+  ...[-1, 1].map((side) => piece(box(0.08, ARCH.spring, 0.08), { color: "#3ff2dc", position: [side * (door - 0.08), 0, r + 0.16] })),
  ];
  return { glass, frame: withLit([...ribs, ...arch], lit) };
 }

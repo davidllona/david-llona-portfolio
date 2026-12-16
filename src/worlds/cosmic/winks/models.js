@@ -13,20 +13,44 @@ function unlitParts(pieces) {
  return geometry;
 }
 
-export const OFFICE_ROOM = { height: 2.7, door: 1.4, desk: 0.8, at: -0.35, bowl: 0.55 };
-const WOOD = { dark: "#1c110c", mid: "#3a2216", light: "#5a3420" };
+export const OFFICE_ROOM = { height: 2.5, door: 1.4, desk: 0.8, at: -0.35, bowl: 0.55, window: { at: -0.4, bottom: 0.85, width: 1.4, height: 0.95 } };
+const WOOD = { dark: "#1c110c", mid: "#3a2216", light: "#5a3420", door: "#7a4a2a" };
 
-export function createOfficeRoom({ width, depth }) {
+// Las paredes van en blanco: el ladrillo lo pinta el material
+export function createOfficeWalls({ width, depth }) {
  const { height: H, door } = OFFICE_ROOM, wall = 0.14;
- const panel = (w, h, d, position) => piece(box(w, h, d), { bottom: WOOD.dark, top: WOOD.mid, position });
+ const panel = (w, h, d, position) => piece(box(w, h, d), { color: "#ffffff", position });
  return unlitParts([
   panel(width, H, wall, [0, 0, -depth / 2]),
   panel(wall, H, depth, [-width / 2, 0, 0]),
   panel(wall, H, depth, [width / 2, 0, 0]),
   ...[-1, 1].map((side) => panel((width - door) / 2, H, wall, [side * (door / 2 + (width - door) / 4), 0, depth / 2])),
-  piece(box(door, 0.5, wall), { color: WOOD.mid, position: [0, H - 0.5, depth / 2] }),
-  piece(box(width + 0.3, 0.16, depth + 0.3), { color: "#120a08", position: [0, H, 0] }),
+  panel(door, 0.5, wall, [0, H - 0.5, depth / 2]),
  ]);
+}
+
+// Tejado, puerta de madera abierta hacia dentro y una ventana a cada lado con la persiana a media altura y la luz de la lámpara detrás
+export function createOfficeTrim({ width, depth }) {
+ const { height: H, door, window: glass } = OFFICE_ROOM;
+ const front = depth / 2 + 0.08;
+ const roof = [piece(box(width + 0.4, 0.14, depth + 0.4), { color: "#3a2a36", position: [0, H, 0] }), piece(box(width + 0.5, 0.06, depth + 0.5), { color: "#5a4252", position: [0, H + 0.14, 0] })];
+ const frame = [
+  ...[-1, 1].map((side) => piece(box(0.12, H - 0.5, 0.1), { color: WOOD.light, position: [side * (door / 2 + 0.06), 0, front] })),
+  piece(box(door + 0.24, 0.12, 0.1), { color: WOOD.light, position: [0, H - 0.5, front] }),
+ ];
+ const leaf = [
+  piece(box(door - 0.1, H - 0.58, 0.06).translate((door - 0.1) / 2, 0, 0), { bottom: WOOD.mid, top: WOOD.door, position: [-door / 2 + 0.05, 0.02, depth / 2 - 0.05], rotation: [0, 1.75, 0] }),
+ ];
+ const windows = [-1, 1].flatMap((side) => {
+  const x = side * (width / 2 + 0.08), at = (w, h, y, z = glass.at, d = 0.05) => ({ geometry: box(d, h, w), position: [x, y, z] });
+  const part = ({ geometry, position }, color) => piece(geometry, { color, position });
+  const slats = Array.from({ length: 6 }, (_, i) => part(at(glass.width - 0.08, 0.065, glass.bottom + glass.height - 0.08 - i * 0.08, glass.at, 0.07), "#d8c6a0"));
+  return {
+   solid: [part(at(glass.width + 0.16, 0.08, glass.bottom - 0.08, glass.at, 0.16), WOOD.light), part(at(glass.width + 0.12, 0.07, glass.bottom + glass.height), WOOD.mid), ...[-1, 1].map((end) => part(at(0.07, glass.height, glass.bottom, glass.at + (end * (glass.width + 0.05)) / 2), WOOD.mid)), ...slats],
+   lit: [part(at(glass.width, glass.height, glass.bottom, glass.at, 0.03), "#ffb15a")],
+  };
+ });
+ return withLit([...roof, ...frame, ...leaf, ...windows.flatMap((one) => one.solid)], windows.flatMap((one) => one.lit), 0.8);
 }
 
 export function createOfficeFurniture({ width, depth }) {
