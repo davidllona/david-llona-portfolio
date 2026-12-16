@@ -254,11 +254,37 @@ export function zoneOf(x, z) {
 }
 const tinted = (one) => ({ ...one, tint: TINTS[zoneOf(one.x, one.z)] });
 export const PALMS = scatter(20261401, 9, { margin: 1.2, spacing: 9, pick: (random) => ({ scale: 0.9 + random() * 0.5 }) });
-export const PLANTS = scatter(20261402, 46, { margin: 0.4, spacing: 2.4, others: PALMS, pick: (random) => ({ scale: 0.7 + random() * 0.7 }) }).map(tinted);
-export const SPROUTS = scatter(20261403, 90, { margin: -0.6, spacing: 1.1, others: [...PALMS, ...PLANTS], pick: (random) => ({ scale: 0.5 + random() * 0.5 }) }).map(tinted);
+// Las plantas crecen en matas: al borde de cada zona, a los lados de los caminos y al pie de las rocas
+const FRINGES = [{ ...PAD, r: PAD.padRadius + 2.2 }, { ...CORE, r: CORE.r + 2.6 }, { ...ANTENNA, r: 3.4 }, { ...DOME, r: DOME.r + 1.6 }, { x: OFFICE.x, z: OFFICE.z, r: 3.8 }, { ...BOOTH, r: 3 }, ...Object.values(MACHINES).map((machine) => ({ x: machine.x, z: machine.z, r: 3.2 }))];
+const ROCKS = [{ ...ARENA, r: ARENA.r + 1.4 }, ...POOLS.map((pool) => ({ ...pool, r: pool.r + 0.3 })), ...GEYSERS.map((one) => ({ ...one, r: 1.6 }))];
+function rootFor(random) {
+ const roll = random();
+ if (roll < 0.62) {
+  const around = roll < 0.4 ? FRINGES : ROCKS, at = around[Math.floor(random() * around.length)], angle = random() * TAU;
+  return { x: at.x + Math.sin(angle) * (at.r + 0.5 + random()), z: at.z + Math.cos(angle) * (at.r + 0.5 + random()) };
+ }
+ const path = PATHS[Math.floor(random() * PATHS.length)], i = Math.floor(random() * (path.length - 1)), t = random();
+ const [ax, az] = path[i], [bx, bz] = path[i + 1], length = Math.hypot(bx - ax, bz - az) || 1, side = (random() > 0.5 ? 1 : -1) * (2.3 + random() * 0.6);
+ return { x: ax + (bx - ax) * t - ((bz - az) / length) * side, z: az + (bz - az) * t + ((bx - ax) / length) * side };
+}
+function clumps(seed, count, { roots, spread, spacing, others = [], pick }) {
+ const random = createRandom(seed), out = [];
+ for (let tries = 0; out.length < count && tries < count * 40; tries++) {
+  const root = roots(random);
+  for (let k = 3 + Math.floor(random() * 3); k > 0 && out.length < count; k--) {
+   const angle = random() * TAU, d = Math.sqrt(random()) * spread;
+   const x = root.x + Math.cos(angle) * d, z = root.z + Math.sin(angle) * d;
+   if (!open(x, z) || [...out, ...others].some((one) => Math.hypot(one.x - x, one.z - z) < spacing)) continue;
+   out.push({ x, z, turn: random() * TAU, ...pick(random) });
+  }
+ }
+ return out;
+}
+export const PLANTS = clumps(20261402, 46, { roots: rootFor, spread: 1.3, spacing: 1.05, others: PALMS, pick: (random) => ({ scale: 0.7 + random() * 0.7 }) }).map(tinted);
+export const SPROUTS = clumps(20261403, 90, { roots: (random) => PLANTS[Math.floor(random() * PLANTS.length)], spread: 1.5, spacing: 0.55, others: [...PALMS, ...PLANTS], pick: (random) => ({ scale: 0.5 + random() * 0.5 }) }).map(tinted);
 export const STUDS = PATHS.flatMap((path) =>
  path.slice(1).flatMap((point, i) => {
-  const [ax, az] = path[i], dx = point[0] - ax, dz = point[1] - az, length = Math.hypot(dx, dz), count = Math.floor(length / 2.2);
+  const [ax, az] = path[i], dx = point[0] - ax, dz = point[1] - az, length = Math.hypot(dx, dz), count = Math.floor(length / 1.5);
   return Array.from({ length: count }, (_, k) => {
    const t = (k + 0.5) / count;
    return [-1, 1].map((side) => ({ x: ax + dx * t - (dz / length) * side * 1.15, z: az + dz * t + (dx / length) * side * 1.15 }));

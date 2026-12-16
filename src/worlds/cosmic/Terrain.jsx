@@ -10,8 +10,7 @@ import { liquid, night } from "./materials";
 
 const COARSE = { coarse: true };
 const tones = (list) => list.map((c) => new THREE.Color(c));
-const PLAIN = tones(["#8c4a77", "#985684", "#7e416c", "#a2648f"]);
-const VEIN = tones(["#27b8a8", "#34cdb8"]);
+const PLAIN = tones(["#8c4a77", "#985684", "#7e416c"]);
 const TEAL = new THREE.Color("#16a394"), MAGENTA = new THREE.Color("#c13fa6"), LIME = new THREE.Color("#b7e84e"), INK = new THREE.Color("#4f2a86"), BED = new THREE.Color("#0f8a88");
 const smooth = (a, b, x) => {
  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -65,9 +64,6 @@ function paint(triangles) {
   const inside = smooth(-4, 1.5, edge(x, z));
   const patch = noiseAt(p, 0.16, 3) * 0.7 + noiseAt(p, 0.45, 9) * 0.3;
   color.copy(PLAIN[patch > 0.6 ? 1 : patch < 0.4 ? 2 : 0]);
-  if (random() > 0.92) color.copy(PLAIN[3]);
-  const vein = Math.abs(noiseAt(p, 0.11, 21) - 0.5);
-  if (vein < 0.022) color.copy(VEIN[random() > 0.5 ? 1 : 0]);
   if (inside < 1) {
    const band = noiseAt(p, 0.035, 40) * 2 - 1;
    const wild = TEAL.clone().lerp(MAGENTA, smooth(-0.1, 0.25, band)).lerp(LIME, smooth(2.2, 4.2, y) * smooth(0.1, -0.3, band));
@@ -75,7 +71,7 @@ function paint(triangles) {
    color.lerp(wild, 1 - inside);
   }
   if (y < LIQUID_LEVEL + 0.15) color.lerp(BED, smooth(LIQUID_LEVEL + 0.15, LIQUID_LEVEL - 0.3, y));
-  color.multiplyScalar(0.93 + random() * 0.14);
+  color.multiplyScalar(0.97 + random() * 0.06);
   for (let k = 0; k < 3; k++) color.toArray(colors, (i + k) * 3);
   for (let k = 0; k < 3; k++) {
    const vx = position.getX(i + k), vz = position.getZ(i + k);

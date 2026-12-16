@@ -198,7 +198,7 @@ export function createPalm() {
 }
 
 // Baliza del borde del camino: un poste bajo con la cabeza encendida
-export const createStud = () => withLit([piece(drum(0.07, 0.1, 0.32, 6), { bottom: "#1b1430", top: "#3b2e5e" })], [piece(ball(0.08, 1), { color: "#ffffff", position: [0, 0.38, 0], scale: [1, 0.8, 1] })]);
+export const createStud = () => withLit([piece(drum(0.06, 0.08, 0.1, 6), { bottom: "#1b1430", top: "#3b2e5e" })], [piece(ball(0.05, 1), { color: "#ffffff", position: [0, 0.12, 0], scale: [1, 0.7, 1] })]);
 
 export function createFloater() {
  return withLit(
