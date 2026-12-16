@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
-import { cameraPosition, color, densityFogFactor, float, hash, mix, output, positionLocal, positionWorld, reference, renderGroup, smoothstep, step, texture, vec2, vec3, vec4 } from "three/tsl";
+import { cameraPosition, densityFogFactor, float, hash, mix, output, positionLocal, positionWorld, reference, renderGroup, smoothstep, step, texture, vec2, vec3, vec4 } from "three/tsl";
 import { noiseTexture } from "../../experience/environment/noise";
 import { celestial } from "../../experience/intro/skyModels";
 import { unlit } from "../../experience/materials";
@@ -18,7 +18,8 @@ const PLANET_RADIUS = 250;
 const SECOND_SUN = new THREE.Vector3(0.52, 0.2, -0.83).normalize();
 const LIGHT = [0.5, 0.55, 0.4];
 
-const MIST_TOP = 0.7, MIST_TINT = "#8ff0d6";
+const MIST_TOP = 0.7;
+// La bruma va pegada al suelo: menta y fina al amanecer; de noche violeta, para que las zonas sin luz sigan oscuras
 function createFog(scene) {
  const tint = reference("color", "color", scene.fog).setGroup(renderGroup);
  const density = reference("density", "float", scene.fog).setGroup(renderGroup);
@@ -28,8 +29,9 @@ function createFog(scene) {
  const top = float(MIST_TOP).add(banks.sub(0.75).mul(2.2));
  const depth = top.sub(positionWorld.y).max(0);
  const through = depth.mul(positionWorld.distance(cameraPosition)).div(cameraPosition.y.sub(positionWorld.y).max(0.7));
- const low = through.mul(-0.045).exp().oneMinus().mul(0.5).mul(uSpace.oneMinus());
- return vec4(mix(mix(output.rgb, color(MIST_TINT), low), tint, densityFogFactor(density)), output.a);
+ const low = through.mul(-0.045).exp().oneMinus().mul(mix(float(0.28), float(0.45), night)).mul(uSpace.oneMinus());
+ const mist = mix(vec3(0.56, 0.94, 0.84), vec3(0.09, 0.06, 0.17), night);
+ return vec4(mix(mix(output.rgb, mist, low), tint, densityFogFactor(density)), output.a);
 }
 
 // Cielo de noche: casi negro, con nebulosa, estrellas y un brillo rosa a un lado del horizonte y cian al otro

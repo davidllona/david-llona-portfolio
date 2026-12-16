@@ -353,31 +353,32 @@ export const colliders = [
  ...(season?.id === "estreno" ? premiereColliders() : QUEUE.flatMap((one) => [-1, 1].map((end) => ({ ...ahead(one, one.turn, 0, (end * one.length) / 2.9), r: 0.22 })))),
 ];
 
+// Amanecer con poca niebla y poco ambiente para que el sol marque sombras: cielo lima arriba y rosa en el horizonte
 const ALIEN = {
- hemiSky: "#c9f7ee",
- hemiGround: "#a0388a",
- hemiPower: 1.0,
+ hemiSky: "#c6ecdf",
+ hemiGround: "#6e3463",
+ hemiPower: 0.62,
  sun: "#fff1cf",
- sunPower: 2.3,
- fog: "#bfe9b4",
- fogDensity: 0.005,
- background: "#bfe9b4",
- skyTop: "#0e8696",
- skyHorizon: "#d9f48e",
+ sunPower: 2.7,
+ fog: "#e3aac4",
+ fogDensity: 0.0028,
+ background: "#e3aac4",
+ skyTop: "#a9d94a",
+ skyHorizon: "#eea0c2",
  waterShallow: "#5ff5e6",
  waterDeep: "#12b5ae",
  glow: 0.5,
- bloom: 0.7,
- shadow: 0.82,
+ bloom: 0.55,
+ shadow: 0.95,
 };
 
 // La noche de neón: suelo violeta muy oscuro, cielo casi negro y el brillo rosa y cian del horizonte lo pone el cielo
 const ALIEN_UNLIT = {
- hemiSky: "#3b2c72",
- hemiGround: "#170a26",
- hemiPower: 0.5,
+ hemiSky: "#2e2260",
+ hemiGround: "#12081e",
+ hemiPower: 0.3,
  sun: "#8a78ff",
- sunPower: 0.42,
+ sunPower: 0.3,
  fog: "#1b1035",
  fogDensity: 0.0105,
  background: "#0a0716",

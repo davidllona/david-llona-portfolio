@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { attribute, mix, vec3 } from "three/tsl";
+import { attribute, mix, smoothstep, vec3 } from "three/tsl";
 import { lambert } from "../../experience/materials";
 import { rig } from "../../experience/state";
 import { REACH, createRandom, noiseAt, onSphere } from "./globe";
@@ -10,7 +10,7 @@ import { liquid, night } from "./materials";
 
 const COARSE = { coarse: true };
 const tones = (list) => list.map((c) => new THREE.Color(c));
-const PLAIN = tones(["#b83a8d", "#c84b9b", "#a83181", "#d55ea9"]);
+const PLAIN = tones(["#8c4a77", "#985684", "#7e416c", "#a2648f"]);
 const VEIN = tones(["#27b8a8", "#34cdb8"]);
 const TEAL = new THREE.Color("#16a394"), MAGENTA = new THREE.Color("#c13fa6"), LIME = new THREE.Color("#b7e84e"), INK = new THREE.Color("#4f2a86"), BED = new THREE.Color("#0f8a88");
 const smooth = (a, b, x) => {
@@ -50,7 +50,7 @@ function paint(triangles) {
  const position = new THREE.Float32BufferAttribute(triangles, 3);
  geometry.setAttribute("position", position);
  const random = createRandom(20261321);
- const colors = new Float32Array(position.count * 3), paths = new Float32Array(position.count);
+ const colors = new Float32Array(position.count * 3), ways = new Float32Array(position.count);
  const color = new THREE.Color(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), normal = new THREE.Vector3(), p = [0, 0, 0];
  for (let i = 0; i < position.count; i += 3) {
   a.fromBufferAttribute(position, i), b.fromBufferAttribute(position, i + 1), c.fromBufferAttribute(position, i + 2);
@@ -77,23 +77,28 @@ function paint(triangles) {
   if (y < LIQUID_LEVEL + 0.15) color.lerp(BED, smooth(LIQUID_LEVEL + 0.15, LIQUID_LEVEL - 0.3, y));
   color.multiplyScalar(0.93 + random() * 0.14);
   for (let k = 0; k < 3; k++) color.toArray(colors, (i + k) * 3);
-  paths.fill(inside > 0.5 ? 1 - smooth(0.75, 1.25, pathDistance(x, z)) : 0, i, i + 3);
+  for (let k = 0; k < 3; k++) {
+   const vx = position.getX(i + k), vz = position.getZ(i + k);
+   ways[i + k] = edge(vx, vz) > -0.5 ? Math.min(4, pathDistance(vx, vz)) : 4;
+  }
  }
  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
- geometry.setAttribute("path", new THREE.BufferAttribute(paths, 1));
+ geometry.setAttribute("way", new THREE.BufferAttribute(ways, 1));
  geometry.computeVertexNormals();
  geometry.computeBoundingSphere();
  return geometry;
 }
 
-// De noche el suelo es violeta muy oscuro y los caminos, claros; al amanecer vuelve a sus colores
+// La distancia al camino va por vértice para que el borde de la piedra salga liso y no en dientes de triángulo
 function createSoil() {
  const material = lambert({ vertexColors: false });
- const day = attribute("color", "vec3"), path = attribute("path", "float");
+ const day = attribute("color", "vec3"), way = attribute("way", "float");
+ const stone = smoothstep(1.22, 1.08, way), rim = stone.mul(smoothstep(0.7, 0.98, way));
  const shade = day.dot(vec3(0.3, 0.55, 0.15)).mul(0.5).add(0.55);
- const dark = mix(vec3(0.075, 0.032, 0.13).mul(shade), vec3(0.42, 0.36, 0.6), path);
- material.colorNode = mix(mix(day, vec3(0.86, 0.8, 0.9), path.mul(0.45)), dark, night);
- material.emissiveNode = vec3(0.13, 0.11, 0.22).mul(path).mul(night);
+ const paving = mix(vec3(0.3, 0.26, 0.4), vec3(0.1, 0.075, 0.16), rim);
+ const dark = mix(vec3(0.075, 0.032, 0.13).mul(shade), mix(vec3(0.19, 0.16, 0.28), vec3(0.07, 0.055, 0.12), rim), stone);
+ material.colorNode = mix(mix(day, paving, stone), dark, night);
+ material.emissiveNode = vec3(0.04, 0.035, 0.08).mul(stone.sub(rim)).mul(night);
  return material;
 }
 
