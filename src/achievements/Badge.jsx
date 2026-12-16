@@ -279,14 +279,6 @@ const GLYPHS = {
    <path d="M8 8h8v8H8zM4 4l4 4M20 4l-4 4M4 20l4-4M20 20l-4-4" fill="none" strokeWidth="1.1" />
   </>
  ),
- "un-trato-justo": (
-  <>
-   <circle cx="9" cy="14" r="4" />
-   <circle cx="15.5" cy="15.5" r="3.4" />
-   <path d="M9 10V8M15.5 12v-2" fill="none" />
-   <path d="M4 21h16" fill="none" />
-  </>
- ),
  "campo-de-trigo": (
   <>
    <path d="M6 22V9M12 22V6M18 22V9" fill="none" strokeWidth="1.2" />

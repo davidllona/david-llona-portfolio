@@ -61,7 +61,12 @@ export function createOfficeFurniture({ width, depth }) {
   ...[-1, 1].map((end) => piece(box(0.06, top - 0.08, 0.8), { color: WOOD.dark, position: [end * 0.87, 0, z] })),
   piece(box(0.5, 0.02, 0.35), { color: "#2a3a2a", position: [-0.45, top, z + 0.05] }),
  ];
- const chair = [piece(box(0.75, 1.55, 0.18), { bottom: "#1a0a0a", top: "#4a1a16", position: [0, 0.35, -1.78] }), piece(box(0.75, 0.12, 0.6), { color: "#3a1210", position: [0, 0.45, -1.45] })];
+ const chair = [
+  piece(box(0.5, 0.08, 0.48), { color: "#3a1e14", position: [0, 0.46, -1.2] }),
+  piece(box(0.48, 0.5, 0.06), { bottom: "#2a140e", top: "#4a2618", position: [0, 0.56, -1.42], rotation: [-0.1, 0, 0] }),
+  piece(drum(0.03, 0.03, 0.42), { color: "#1a1a1a", position: [0, 0.04, -1.2] }),
+  ...[0, 1, 2, 3, 4].map((i) => piece(box(0.04, 0.03, 0.26).translate(0, 0, 0.13), { color: "#1a1a1a", position: [0, 0.02, -1.2], rotation: [0, (i / 5) * Math.PI * 2, 0] })),
+ ];
  const floor = [piece(box(width - 0.2, 0.03, depth - 0.2), { color: "#2a1810", position: [0, 0.005, 0] }), piece(box(2.4, 0.015, 1.8), { color: "#4a1414", position: [0, 0.03, 0.2] })];
  const cabinet = [piece(box(0.8, 0.62, 0.5), { bottom: WOOD.dark, top: WOOD.mid, position: [1.75, 0, -1.45] })];
  const cat = [

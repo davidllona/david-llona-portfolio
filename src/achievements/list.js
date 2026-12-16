@@ -41,7 +41,6 @@ export const ACHIEVEMENTS = [
  { id: "mitologo", name: "Mitólogo", description: "Dibuja el Can Mayor en el cielo de la luna.", group: "Secretos", secret: true, hint: "Junto a la torre hay un catalejo. Cuando el reloj anda, apunta a unas estrellas." },
  // Guiños: en el panel solo se cuentan; cada uno se enseña cuando se consigue
  { id: "mas-alla-del-tiempo", name: "Más allá del tiempo", description: "Quédate al otro lado de las estanterías y tira los libros que escriben un nombre.", group: "Guiños", secret: true, wink: true },
- { id: "un-trato-justo", name: "Un trato justo", description: "Acepta el trato del despacho y juega la partida.", group: "Guiños", secret: true, wink: true },
  { id: "campo-de-trigo", name: "Campo de trigo", description: "Llega al centro de la arena en ruinas.", group: "Guiños", secret: true, wink: true },
  { id: "algo-se-acerca", name: "Algo se acerca", description: "Mira temblar el vaso de agua desde dentro del coche.", group: "Guiños", secret: true, wink: true },
  { id: "gag-de-sofa", name: "Gag de sofá", description: "Ve todos los gags del sofá.", group: "Guiños", secret: true, wink: true, goal: 8 },

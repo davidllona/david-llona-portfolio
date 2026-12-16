@@ -3,14 +3,12 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { hash, mix, positionLocal, step, vec3 } from "three/tsl";
 import { OFFICE_TEXT } from "../../../content/guinos";
-import { isUnlocked } from "../../../achievements/store";
 import { withSeeThrough } from "../../../experience/environment/seeThrough";
 import { useInteractable } from "../../../experience/interact";
 import { addWarmSource } from "../../../experience/lightSources";
 import { lambert } from "../../../experience/materials";
-import { emit, events, player } from "../../../experience/state";
-import { useAlien } from "../alien";
-import { GRAVITY, OFFICE, OFFICE_PROPS, ahead, ground } from "../layout";
+import { emit, player } from "../../../experience/state";
+import { GRAVITY, OFFICE, ahead, ground } from "../layout";
 import { growing } from "../materials";
 import { OFFICE_ROOM, createOfficeFurniture, createOfficeTrim, createOfficeWalls, createOrange } from "./models";
 
@@ -18,7 +16,6 @@ const base = ground(OFFICE.x, OFFICE.z);
 const local = (front, side, y = 0) => ({ ...ahead(OFFICE, OFFICE.turn, front, side), y: base + y });
 const ORANGES = 5;
 const ROLL = { radius: 0.065, push: 1.5, hop: 1.1, bounce: 0.35, friction: 0.55, reset: 7 };
-const deal = { pending: false };
 
 // Las naranjas viven en el plano del despacho: x a lo ancho, z de fondo; la mesa es un escalón
 function settle(orange, dt) {
@@ -52,7 +49,7 @@ function createBricks() {
  const along = p.x.add(p.z).div(0.46).add(course.floor().mod(2).mul(0.5));
  const tone = hash(along.floor().add(course.floor().mul(57)));
  const mortar = step(0.88, course.fract()).max(step(0.93, along.fract()));
- material.colorNode = mix(mix(vec3(0.3, 0.09, 0.07), vec3(0.48, 0.16, 0.11), tone), vec3(0.1, 0.075, 0.08), mortar);
+ material.colorNode = mix(mix(vec3(0.07, 0.02, 0.014), vec3(0.14, 0.04, 0.026), tone), vec3(0.03, 0.024, 0.028), mortar);
  return material;
 }
 
@@ -105,38 +102,6 @@ function Oranges({ group }) {
  return <instancedMesh ref={mesh} name="naranjas" args={[geometry, material, ORANGES]} castShadow frustumCulled={false} />;
 }
 
-function offer() {
- const done = isUnlocked("un-trato-justo");
- emit("open", {
-  kind: "trato",
-  eyebrow: OFFICE_TEXT.eyebrow,
-  title: OFFICE_TEXT.title,
-  paragraphs: done ? OFFICE_TEXT.done : OFFICE_TEXT.offer,
-  deal: done
-   ? null
-   : {
-      label: OFFICE_TEXT.deal,
-      run: () => {
-       deal.pending = true;
-       emit("arcade", { type: "open", id: "huesos" });
-      },
-     },
-  at: { ...OFFICE_PROPS.boss, y: base + 1.4, distance: 0.7 },
- });
-}
-
-function Boss() {
- const alien = useAlien(0.72);
- useInteractable({ position: { ...OFFICE_PROPS.guest, y: base }, radius: 1.3, height: 2, hint: OFFICE_TEXT.talk, action: offer });
- return (
-  <group position={[0, 0, -1.3]}>
-   <group scale={alien.size} position-y={0.12 - alien.feet * alien.size}>
-    <primitive object={alien.body} />
-    <primitive object={alien.decor} />
-   </group>
-  </group>
- );
-}
 
 // El despacho detrás de los recreativos: ladrillo oscuro por fuera; dentro, en penumbra, una lámpara sobre la mesa, un gato dormido y fruta
 export function Office() {
@@ -149,17 +114,9 @@ export function Office() {
   const lamp = addWarmSource({ ...local(OFFICE_ROOM.at, 0, 1.7), color: "#ffb15a", power: 1.3, reach: 4.2, flicker: 0.03 });
   // La luz de la lámpara sale por las dos ventanas y se ve desde fuera
   const spill = [-1, 1].map((side) => addWarmSource({ ...local(OFFICE_ROOM.window.at, side * (OFFICE.width / 2 + 0.9), 1.1), color: "#ffb15a", power: 0.5, reach: 3.6, flicker: 0.03 }));
-  const onBones = (event) => {
-   if (event.detail?.type !== "end" || event.detail.id !== "huesos" || !deal.pending) return;
-   deal.pending = false;
-   emit("secret", { id: "un-trato-justo" });
-   emit("toast", { text: OFFICE_TEXT.paid, at: { ...OFFICE_PROPS.guest, y: base + 2.2 } });
-  };
-  events.addEventListener("arcade", onBones);
   return () => {
    lamp();
    spill.forEach((stop) => stop());
-   events.removeEventListener("arcade", onBones);
    [walls, trim, furniture, ...Object.values(material)].forEach((one) => one.dispose());
   };
  }, [walls, trim, furniture, material]);
@@ -168,7 +125,6 @@ export function Office() {
    <mesh name="paredes del despacho" geometry={walls} material={material.walls} castShadow receiveShadow />
    <mesh name="tejado, puerta y ventanas del despacho" geometry={trim} material={material.trim} castShadow receiveShadow />
    <mesh geometry={furniture} material={material.furniture} castShadow receiveShadow />
-   <Boss />
    <Oranges group={group} />
   </group>
  );

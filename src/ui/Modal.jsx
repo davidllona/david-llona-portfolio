@@ -184,10 +184,6 @@ export function Modal() {
    emit("about");
   },
   browse: (step) => content.browse(step),
-  deal: () => {
-   close();
-   content.deal.run();
-  },
  };
 
  return (

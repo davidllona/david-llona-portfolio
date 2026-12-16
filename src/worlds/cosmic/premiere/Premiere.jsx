@@ -11,23 +11,35 @@ import { emit, player } from "../../../experience/state";
 import { CARPET, PREMIERE, ahead, carpetPosts, ground } from "../layout";
 import { growing, solid } from "../materials";
 import { preloadLabModel, useLabModel } from "../useLabModel";
-import { createArchSign, createCarpet, createMic, createPedestal, createPost, createRopes } from "./models";
+import { createArchSign, createCarpet, createMic, createPedestal } from "./models";
 
 const WOODY = "/models/characters/woody.glb";
 preloadLabModel("foco");
+preloadLabModel("cordon");
 const GOLD = new THREE.Color("#ffc74a");
 const SWEEP = { speed: 0.35, reach: 0.55, tilt: 0.42, length: 60 };
+// En el modelo del cordón los postes están a 0,35 del centro; se estira a lo largo para ir de poste a poste
+const BARRIER = { posts: 0.7, scale: 1.4 };
+
+function barriers(posts) {
+ return posts.flatMap((a, i) => {
+  const b = posts.slice(i + 1).find((one) => one.side === a.side);
+  if (!b) return [];
+  const dx = b.x - a.x, dz = b.z - a.z;
+  return [{ position: [(a.x + b.x) / 2, Math.min(a.y, b.y), (a.z + b.z) / 2], rotation: [0, Math.atan2(-dz, dx), 0], scale: [Math.hypot(dx, dz) / BARRIER.posts, BARRIER.scale, BARRIER.scale] }];
+ });
+}
 
 function Carpet() {
- const posts = useMemo(() => carpetPosts().map((one) => ({ ...one, y: ground(one.x, one.z) })), []);
- const model = useMemo(() => ({ carpet: createCarpet(CARPET, PREMIERE.width, ground), post: createPost(), ropes: createRopes(posts) }), [posts]);
- const material = useMemo(() => ({ carpet: solid(), gold: growing({ gain: 1.4, cut: true }) }), []);
- useEffect(() => () => [...Object.values(model), ...Object.values(material)].forEach((one) => one.dispose()), [model, material]);
+ const rope = useLabModel("cordon", { lit: 0 });
+ const items = useMemo(() => barriers(carpetPosts().map((one) => ({ ...one, y: ground(one.x, one.z) }))), []);
+ const carpet = useMemo(() => createCarpet(CARPET, PREMIERE.width, ground), []);
+ const material = useMemo(() => ({ carpet: solid(), rope: growing({ gain: 1.4, cut: true }) }), []);
+ useEffect(() => () => [carpet, ...Object.values(material)].forEach((one) => one.dispose()), [carpet, material]);
  return (
   <>
-   <mesh name="alfombra roja" geometry={model.carpet} material={material.carpet} receiveShadow />
-   <Instances name="postes dorados" geometry={model.post} material={material.gold} items={posts.map((one) => ({ position: [one.x, one.y, one.z] }))} castShadow />
-   <mesh name="cordones" geometry={model.ropes} material={material.carpet} />
+   <mesh name="alfombra roja" geometry={carpet} material={material.carpet} receiveShadow />
+   <Instances name="cordón de la alfombra" geometry={rope} material={material.rope} items={items} castShadow />
   </>
  );
 }

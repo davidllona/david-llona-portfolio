@@ -4,8 +4,8 @@ import { useFrame } from "@react-three/fiber";
 import { attribute, mix, smoothstep, vec3 } from "three/tsl";
 import { lambert } from "../../experience/materials";
 import { rig } from "../../experience/state";
-import { REACH, createRandom, noiseAt, onSphere } from "./globe";
-import { LIQUID_LEVEL, NEAR, edge, ground, pathDistance } from "./layout";
+import { REACH, noiseAt, onSphere } from "./globe";
+import { LIQUID_LEVEL, NEAR, PLAZA, edge, ground, pathDistance } from "./layout";
 import { liquid, night } from "./materials";
 
 const COARSE = { coarse: true };
@@ -44,54 +44,70 @@ function createLand() {
  }
  return { near: paint(near), far: paint(far) };
 }
+// Color y normal van por vértice, sacados del mismo sitio para todos los triángulos que lo comparten: el suelo sale liso, sin triángulos de luz
+function slopeAt(x, z) {
+ const step = 0.35;
+ return new THREE.Vector3(ground(x - step, z) - ground(x + step, z), step * 2, ground(x, z - step) - ground(x, z + step)).normalize();
+}
+function colourAt(x, y, z, normal, color) {
+ const p = [0, 0, 0];
+ onSphere(x, z, p);
+ const inside = smooth(-4, 1.5, edge(x, z));
+ const patch = noiseAt(p, 0.16, 3) * 0.7 + noiseAt(p, 0.45, 9) * 0.3;
+ color.copy(PLAIN[0]).lerp(PLAIN[1], smooth(0.5, 0.75, patch)).lerp(PLAIN[2], smooth(0.5, 0.25, patch));
+ if (inside < 1) {
+  const band = noiseAt(p, 0.035, 40) * 2 - 1;
+  const wild = TEAL.clone().lerp(MAGENTA, smooth(-0.1, 0.25, band)).lerp(LIME, smooth(2.2, 4.2, y) * smooth(0.1, -0.3, band));
+  wild.lerp(INK, smooth(0.9, 0.75, normal.y) * 0.5);
+  color.lerp(wild, 1 - inside);
+ }
+ if (y < LIQUID_LEVEL + 0.15) color.lerp(BED, smooth(LIQUID_LEVEL + 0.15, LIQUID_LEVEL - 0.3, y));
+ return color;
+}
 function paint(triangles) {
  const geometry = new THREE.BufferGeometry();
  const position = new THREE.Float32BufferAttribute(triangles, 3);
  geometry.setAttribute("position", position);
- const random = createRandom(20261321);
- const colors = new Float32Array(position.count * 3), ways = new Float32Array(position.count);
- const color = new THREE.Color(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), normal = new THREE.Vector3(), p = [0, 0, 0];
- for (let i = 0; i < position.count; i += 3) {
+ const count = position.count;
+ const colors = new Float32Array(count * 3), normals = new Float32Array(count * 3), ways = new Float32Array(count), squares = new Float32Array(count);
+ const color = new THREE.Color(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), face = new THREE.Vector3();
+ for (let i = 0; i < count; i += 3) {
   a.fromBufferAttribute(position, i), b.fromBufferAttribute(position, i + 1), c.fromBufferAttribute(position, i + 2);
-  normal.copy(b).sub(a).cross(c.clone().sub(a)).normalize();
-  if (normal.y < 0) {
+  if (face.copy(b).sub(a).cross(c.clone().sub(a)).y < 0) {
    position.setXYZ(i + 1, c.x, c.y, c.z);
    position.setXYZ(i + 2, b.x, b.y, b.z);
-   normal.negate();
-  }
-  const x = (a.x + b.x + c.x) / 3, y = (a.y + b.y + c.y) / 3, z = (a.z + b.z + c.z) / 3;
-  onSphere(x, z, p);
-  const inside = smooth(-4, 1.5, edge(x, z));
-  const patch = noiseAt(p, 0.16, 3) * 0.7 + noiseAt(p, 0.45, 9) * 0.3;
-  color.copy(PLAIN[patch > 0.6 ? 1 : patch < 0.4 ? 2 : 0]);
-  if (inside < 1) {
-   const band = noiseAt(p, 0.035, 40) * 2 - 1;
-   const wild = TEAL.clone().lerp(MAGENTA, smooth(-0.1, 0.25, band)).lerp(LIME, smooth(2.2, 4.2, y) * smooth(0.1, -0.3, band));
-   if (normal.y < 0.82) wild.lerp(INK, 0.5);
-   color.lerp(wild, 1 - inside);
-  }
-  if (y < LIQUID_LEVEL + 0.15) color.lerp(BED, smooth(LIQUID_LEVEL + 0.15, LIQUID_LEVEL - 0.3, y));
-  color.multiplyScalar(0.97 + random() * 0.06);
-  for (let k = 0; k < 3; k++) color.toArray(colors, (i + k) * 3);
-  for (let k = 0; k < 3; k++) {
-   const vx = position.getX(i + k), vz = position.getZ(i + k);
-   ways[i + k] = edge(vx, vz) > -0.5 ? Math.min(4, pathDistance(vx, vz)) : 4;
   }
  }
+ // Cada vértice lo comparten hasta seis triángulos: se calcula una vez
+ const done = new Map();
+ for (let i = 0; i < count; i++) {
+  const x = position.getX(i), y = position.getY(i), z = position.getZ(i), key = `${x.toFixed(3)},${z.toFixed(3)}`;
+  let vertex = done.get(key);
+  if (!vertex) {
+   const normal = slopeAt(x, z);
+   vertex = { normal, color: colourAt(x, y, z, normal, color).clone(), way: edge(x, z) > -0.5 ? Math.min(4, pathDistance(x, z)) : 4, square: smooth(PLAZA.r + 0.8, PLAZA.r - 0.4, Math.hypot(x - PLAZA.x, z - PLAZA.z)) };
+   done.set(key, vertex);
+  }
+  vertex.normal.toArray(normals, i * 3);
+  vertex.color.toArray(colors, i * 3);
+  ways[i] = vertex.way;
+  squares[i] = vertex.square;
+ }
  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+ geometry.setAttribute("normal", new THREE.BufferAttribute(normals, 3));
  geometry.setAttribute("way", new THREE.BufferAttribute(ways, 1));
- geometry.computeVertexNormals();
+ geometry.setAttribute("square", new THREE.BufferAttribute(squares, 1));
  geometry.computeBoundingSphere();
  return geometry;
 }
 
-// La distancia al camino va por vértice para que el borde de la piedra salga liso y no en dientes de triángulo
+// La distancia al camino va por vértice para que el borde salga liso: los caminos son una banda clara y la plaza, piedra violeta con su borde oscuro
 function createSoil() {
- const material = lambert({ vertexColors: false });
- const day = attribute("color", "vec3"), way = attribute("way", "float");
- const stone = smoothstep(1.22, 1.08, way), rim = stone.mul(smoothstep(0.7, 0.98, way));
+ const material = lambert({ vertexColors: false, flatShading: false });
+ const day = attribute("color", "vec3"), way = attribute("way", "float"), square = attribute("square", "float");
+ const stone = smoothstep(1.22, 1.08, way), rim = stone.mul(smoothstep(0.62, 0.98, way));
  const shade = day.dot(vec3(0.3, 0.55, 0.15)).mul(0.5).add(0.55);
- const paving = mix(vec3(0.3, 0.26, 0.4), vec3(0.1, 0.075, 0.16), rim);
+ const paving = mix(mix(vec3(0.62, 0.57, 0.7), vec3(0.4, 0.34, 0.5), square), mix(vec3(0.3, 0.24, 0.38), vec3(0.12, 0.08, 0.2), square), rim);
  const dark = mix(vec3(0.075, 0.032, 0.13).mul(shade), mix(vec3(0.19, 0.16, 0.28), vec3(0.07, 0.055, 0.12), rim), stone);
  material.colorNode = mix(mix(day, paving, stone), dark, night);
  material.emissiveNode = vec3(0.04, 0.035, 0.08).mul(stone.sub(rim)).mul(night);

@@ -17,13 +17,14 @@ const TERMINAL_FOOT = 0.6;
 const BEAM = 70;
 const WAVE = 4.5;
 
-// Un haz fino que se apaga hacia arriba, con pulsos suaves que suben
+// Un haz lima muy fino que se apaga hacia arriba: late entero, como un corazón, y por dentro le suben pulsos
 function createBeam(level) {
  const material = unlit({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, toneMapped: false });
  const pulse = sin(positionLocal.y.mul(0.3).sub(uniforms.uTime.mul(2))).mul(0.5).add(0.5).pow(3);
+ const beat = sin(uniforms.uTime.mul(3.4)).mul(0.5).add(0.5).pow(2);
  const fade = positionLocal.y.div(BEAM).oneMinus().pow(1.8);
  material.colorNode = vec3(0.62, 1.05, 0.16);
- material.opacityNode = level.mul(normalView.z.abs().pow(1.5)).mul(fade).mul(pulse.mul(0.7).add(0.2));
+ material.opacityNode = level.mul(normalView.z.abs().pow(1.5)).mul(fade).mul(pulse.mul(0.6).add(0.2)).mul(beat.mul(0.6).add(0.4));
  return material;
 }
 
@@ -71,7 +72,7 @@ export function Signal({ level, top }) {
  );
  const beamLevel = useMemo(() => uniform(0), []);
  const beamMaterial = useMemo(() => createBeam(beamLevel), [beamLevel]);
- const shapes = useMemo(() => ({ ring: new THREE.TorusGeometry(1, 0.05, 6, 32).rotateX(Math.PI / 2), wave: new THREE.RingGeometry(0.93, 1, 72).rotateX(-Math.PI / 2), beam: new THREE.CylinderGeometry(0.1, 0.2, BEAM, 10, 1, true).translate(0, BEAM / 2, 0) }), []);
+ const shapes = useMemo(() => ({ ring: new THREE.TorusGeometry(1, 0.05, 6, 32).rotateX(Math.PI / 2), wave: new THREE.RingGeometry(0.93, 1, 72).rotateX(-Math.PI / 2), beam: new THREE.CylinderGeometry(0.04, 0.09, BEAM, 8, 1, true).translate(0, BEAM / 2, 0) }), []);
  const beam = useRef(null);
  useEffect(
   () => () => {

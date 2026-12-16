@@ -19,21 +19,6 @@ export function createCarpet(points, width, ground) {
  return merge(parts);
 }
 
-export const createPost = () =>
- withLit([piece(drum(0.05, 0.08, 0.95), { bottom: GOLD.low, top: GOLD.high }), piece(drum(0.16, 0.18, 0.06, 12), { color: GOLD.low })], [piece(new THREE.IcosahedronGeometry(0.09, 1), { color: "#ffe08a", position: [0, 0.98, 0] })], 0.5);
-
-// Cordón de terciopelo entre postes vecinos del mismo lado, con su caída
-export function createRopes(posts) {
- const ropes = [];
- for (let i = 0; i < posts.length; i++) {
-  const a = posts[i], b = posts.slice(i + 1).find((one) => one.side === a.side);
-  if (!b || Math.hypot(b.x - a.x, b.z - a.z) > 3.2) continue;
-  const points = [0, 0.5, 1].map((t) => [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t + 0.85 - Math.sin(t * Math.PI) * 0.22, a.z + (b.z - a.z) * t]);
-  ropes.push(piece(tube(points, () => 0.035, { sides: 5, segments: 6 }), { bottom: RED.low, top: RED.high }));
- }
- return merge(ropes);
-}
-
 export function createArchSign(span) {
  const height = 3.1;
  const frame = withLit(

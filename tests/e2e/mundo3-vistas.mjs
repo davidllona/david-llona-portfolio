@@ -11,6 +11,7 @@ const query = process.env.VISTAS_QUERY ?? "";
 const middle = ahead(DOME, DOME.turn, -3);
 const inside = ahead(DOME, DOME.turn, 1.6);
 const desk = OFFICE_PROPS.desk;
+const guest = ahead(OFFICE, OFFICE.turn, 0.8);
 const lookFrom = (eye, at) => Math.atan2(eye.x - at.x, eye.z - at.z);
 // De cerca y desde el lado de la plaza
 function close(at, height, distance) {
@@ -24,13 +25,14 @@ const VIEWS = {
  autocine: { car: 1 },
  recreativos: { at: [9, -7.6], focus: [15, 2, -9], distance: 1.5 },
  "recreativos-dentro": { at: [inside.x, inside.z], focus: [middle.x, ground(middle.x, middle.z) + 1.2, middle.z], distance: 0.75, yaw: lookFrom(inside, middle) },
- oficina: { at: [OFFICE_PROPS.guest.x, OFFICE_PROPS.guest.z], focus: [desk.x, ground(desk.x, desk.z) + 1, desk.z], distance: 0.6, yaw: lookFrom(DOME, desk) },
+ oficina: { at: [guest.x, guest.z], focus: [desk.x, ground(desk.x, desk.z) + 1, desk.z], distance: 0.6, yaw: lookFrom(DOME, desk) },
  "oficina-fuera": { at: [ahead(OFFICE, OFFICE.turn, -1, 5).x, ahead(OFFICE, OFFICE.turn, -1, 5).z], focus: [OFFICE.x, 1.2, OFFICE.z], distance: 1.2, yaw: lookFrom(ahead(OFFICE, OFFICE.turn, 1, 6), OFFICE) },
  "recreativos-puerta": { at: [DOME.entry.x, DOME.entry.z], focus: [DOME.x, 2.4, DOME.z], distance: 1.5, yaw: lookFrom(ahead(DOME, DOME.turn, 10), DOME) },
  laboratorio: { at: [0, -15], focus: [CORE.x, 1.5, CORE.z - 1], distance: 2.2 },
  antena: { at: [0, -29.5], focus: [ANTENNA.x, 3, ANTENNA.z + 0.5], distance: 1.8 },
  palomitas: { at: [ahead(POPCORN, lookFrom(POPCORN, BOOTH), 2.2).x, ahead(POPCORN, lookFrom(POPCORN, BOOTH), 2.2).z], focus: [POPCORN.x, ground(POPCORN.x, POPCORN.z) + 0.9, POPCORN.z], distance: 0.4, yaw: lookFrom(POPCORN, BOOTH) },
  taquilla: close(BOOTH, 1.6, 0.9),
+ alfombra: close({ x: -1.1, z: 0.6 }, 0.7, 1.1),
  yunque: close(MACHINES.epidos, 1.4, 0.75),
  caseta: close(MACHINES.chuchometro, 1.8, 0.75),
  recreativa: close(ahead(DOME, DOME.turn, -1.5), 1.2, 0.6),

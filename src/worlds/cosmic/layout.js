@@ -146,7 +146,7 @@ export const ARENA_STONES = Array.from({ length: 16 }, (_, i) => i)
 // El sofá mira a la tele y, detrás, queda el planeta de los anillos: el plano de salón con cielo alienígena
 export const SOFA = { x: -15.5, z: -30, turn: 0.25, width: 2.3 };
 export const TV = { ...ahead(SOFA, SOFA.turn, 3.0, 0.95), turn: SOFA.turn + Math.PI };
-export const OFFICE_PROPS = { desk: ahead(OFFICE, OFFICE.turn, -0.35), boss: ahead(OFFICE, OFFICE.turn, -1.3), cat: ahead(OFFICE, OFFICE.turn, -1.45, 1.75), guest: ahead(OFFICE, OFFICE.turn, 0.75) };
+export const OFFICE_PROPS = { desk: ahead(OFFICE, OFFICE.turn, -0.35), chair: ahead(OFFICE, OFFICE.turn, -1.2), cat: ahead(OFFICE, OFFICE.turn, -1.45, 1.75) };
 // El teseracto queda lejos del mapa y por encima: mientras se está dentro el suelo, la gravedad y el paso son los suyos
 export const POCKET = { x: 0, y: 60, z: -150, half: 5 };
 export const pocket = { on: false };
@@ -353,8 +353,8 @@ const box = ({ x, z, turn, width, depth }, gap) => {
  const front = gap ? [wall(a, ahead(a, turn - Math.PI / 2, (width - gap) / 2)), wall(b, ahead(b, turn + Math.PI / 2, (width - gap) / 2))] : [wall(a, b)];
  return [...front, wall(b, c), wall(c, d), wall(d, a)];
 };
-// Postes dorados a los dos lados de la alfombra, cada poco más de dos metros
-export function carpetPosts(every = 2.3) {
+// Postes del cordón a los dos lados de la alfombra: cada tramo del cordón va de un poste al siguiente
+export function carpetPosts(every = 0.98) {
  const posts = [];
  CARPET.slice(1).forEach(([x, z], i) => {
   const [px, pz] = CARPET[i], length = Math.hypot(x - px, z - pz), steps = Math.max(1, Math.round(length / every));
@@ -387,7 +387,7 @@ export const colliders = [
  ...ring(DOME, DOME.r, DOME.turn + Math.PI + halfBack, DOME.turn + Math.PI * 2 - halfDoor),
  ...box(OFFICE, 1.4),
  { ...ahead(OFFICE_PROPS.desk, OFFICE.turn, 0, -0.85), bx: ahead(OFFICE_PROPS.desk, OFFICE.turn, 0, 0.85).x, bz: ahead(OFFICE_PROPS.desk, OFFICE.turn, 0, 0.85).z, r: 0.45 },
- { ...OFFICE_PROPS.boss, r: 0.45 },
+ { ...OFFICE_PROPS.chair, r: 0.35 },
  { ...OFFICE_PROPS.cat, r: 0.4 },
  ...ARENA_STONES.map((one) => ({ x: one.x, z: one.z, r: 0.38 })),
  { ...ahead(SOFA, SOFA.turn, -0.1, -SOFA.width / 2 + 0.4), bx: ahead(SOFA, SOFA.turn, -0.1, SOFA.width / 2 - 0.4).x, bz: ahead(SOFA, SOFA.turn, -0.1, SOFA.width / 2 - 0.4).z, r: 0.55 },
@@ -402,22 +402,22 @@ export const colliders = [
  ...(season?.id === "estreno" ? premiereColliders() : QUEUE.flatMap((one) => [-1, 1].map((end) => ({ ...ahead(one, one.turn, 0, (end * one.length) / 2.9), r: 0.22 })))),
 ];
 
-// Amanecer con poca niebla y poco ambiente para que el sol marque sombras: cielo lima arriba y rosa en el horizonte
+// Amanecer con poca niebla y poco ambiente para que el sol marque sombras: cielo lima arriba y rosa en el horizonte, sin velo blanco
 const ALIEN = {
- hemiSky: "#c6ecdf",
- hemiGround: "#6e3463",
- hemiPower: 0.62,
+ hemiSky: "#a6d2c4",
+ hemiGround: "#4e2048",
+ hemiPower: 0.5,
  sun: "#fff1cf",
- sunPower: 2.7,
- fog: "#e3aac4",
- fogDensity: 0.0028,
- background: "#e3aac4",
+ sunPower: 2.5,
+ fog: "#c98ab0",
+ fogDensity: 0.0016,
+ background: "#c98ab0",
  skyTop: "#a9d94a",
- skyHorizon: "#eea0c2",
+ skyHorizon: "#e48ab6",
  waterShallow: "#5ff5e6",
  waterDeep: "#12b5ae",
  glow: 0.5,
- bloom: 0.55,
+ bloom: 0.38,
  shadow: 0.95,
 };
 

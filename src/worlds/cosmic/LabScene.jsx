@@ -172,8 +172,9 @@ export function LabScene() {
  const material = useMemo(() => {
   const ball = lambert({ vertexColors: false });
   const facet = attribute("color", "vec3"), pulse = sin(uniforms.uTime.mul(2.2)).mul(0.5).add(0.5);
-  ball.colorNode = facet.mul(mix(vec3(0.2, 0.13, 0.42), vec3(0.72, 0.9, 0.3), power.core.pow(1.5)));
-  ball.emissiveNode = vec3(0.62, 1.0, 0.16).mul(facet).mul(power.core).mul(pulse.mul(0.35).add(0.55));
+  ball.colorNode = facet.mul(mix(vec3(0.2, 0.13, 0.42), vec3(0.42, 0.66, 0.1), power.core.pow(1.5)));
+  // De día brilla menos, para que bajo el sol se vea la bola lima y no un borrón blanco
+  ball.emissiveNode = vec3(0.62, 1.0, 0.16).mul(facet).mul(power.core).mul(pulse.mul(0.35).add(0.55)).mul(night.mul(0.6).add(0.4));
   return {
    machines: Object.fromEntries(MACHINE_ORDER.map((id) => [id, powered(power[id].machine)])),
    pipes: Object.fromEntries(MACHINE_ORDER.map((id) => [id, flowing(power[id].machine, power[id].fill, pipeLength(TUBES[id]))])),
