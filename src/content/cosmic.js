@@ -52,6 +52,8 @@ export const WOODY_LAB = {
  antenna: "La antena. Desde aquí se le envía una señal: LinkedIn, GitHub o un correo, en esos tres terminales.",
 };
 
+export const CINEMA = { sign: "Autocine", enter: "Subir al coche", leave: "Bajar del coche" };
+
 // El alien habla en su idioma; los bocadillos son la traducción
 export const VISITOR = {
  hint: "Hablar con el alien",

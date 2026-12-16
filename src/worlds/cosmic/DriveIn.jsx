@@ -1,20 +1,22 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { hash, mix, normalView, positionGeometry, sin, smoothstep, step, texture, uv, vec2, vec3 } from "three/tsl";
-import { CINE } from "../../content/cine";
+import { hash, mix, normalView, positionGeometry, smoothstep, step, texture, uv, vec2, vec3 } from "three/tsl";
+import { CINEMA } from "../../content/cosmic";
 import { noiseTexture } from "../../experience/environment/noise";
 import { Instances } from "../../experience/Instances";
 import { useInteractable } from "../../experience/interact";
 import { addWarmSource } from "../../experience/lightSources";
 import { unlit } from "../../experience/materials";
-import { events, player, rig, view, woody } from "../../experience/state";
+import { player, rig, view, woody } from "../../experience/state";
 import { uniforms } from "../../experience/theme";
 import { season } from "../../game/season";
-import { FONT, cinema, createScreenTexture, sitIn, standUp, step as nextFilm } from "./cinema";
+import { FONT } from "./canvas";
+import { cinema, sitIn, standUp } from "./cinema";
 import { BOOTH, CARS, GRAVITY, POPCORN, QUEUE, SCREEN, ahead, ground } from "./layout";
 import { glassy, growing, solid } from "./materials";
 import { CAR, createBubbleCar, createProjectorWindow, createScreenFrame, createSnackTable, createSpeaker } from "./models";
+import { useShorts } from "./shorts/useShorts";
 import { preloadLabModel, useLabModel } from "./useLabModel";
 
 preloadLabModel("proyector");
@@ -24,6 +26,7 @@ preloadLabModel("cordon");
 
 const base = (at) => ground(at.x, at.z);
 const SCREEN_MIDDLE = { x: SCREEN.x, y: base(SCREEN) + SCREEN.lift + SCREEN.height / 2, z: SCREEN.z };
+const SCREEN_VIEW = { ...SCREEN_MIDDLE, radius: SCREEN.width / 2 + 1 };
 // Medidas sobre la taquilla a escala: la trasera queda a 1,24 m del centro y el rótulo de delante, a 1,15 m
 const WINDOW = { y: 1.45, z: 1.24, width: 0.95, height: 0.62 };
 const SIGN = { y: 2.75, z: 1.15, width: 1.7, height: 0.46 };
@@ -36,48 +39,49 @@ const SCREEN_TOP = base(SCREEN) + SCREEN.lift + SCREEN.height + 0.9;
 const BUCKET = { size: 0.34, stand: 0.82 };
 const KERNELS = { count: 18, rest: 9, every: [1.2, 2.6], near: 12, bite: 0.8 };
 
+const SPILL = 2.6;
+
 function Screen() {
  const frame = useMemo(() => createScreenFrame(SCREEN), []);
  const frameMaterial = useMemo(() => growing({ gain: 1.6, cut: true }), []);
- const { texture, redraw } = useMemo(createScreenTexture, []);
- const picture = useMemo(() => createScreenMaterial(texture), [texture]);
+ const film = useShorts(SCREEN_VIEW);
+ const picture = useMemo(() => createFilmMaterial(film.target.texture, film.look), [film]);
+ const spill = useMemo(() => addWarmSource({ ...ahead(SCREEN, SCREEN.turn, 7), y: SCREEN_MIDDLE.y - 2, color: "#d8e4ff", power: SPILL, reach: 15, flicker: 0 }), []);
  useEffect(() => {
-  events.addEventListener("cine", redraw);
-  document.fonts?.ready.then(redraw);
-  const spill = addWarmSource({ ...ahead(SCREEN, SCREEN.turn, 7), y: SCREEN_MIDDLE.y - 2, color: "#9fd4ff", power: 2.4, reach: 15, flicker: 0.04 });
   if (import.meta.env.DEV) window.__world.cinema = cinema;
   return () => {
-   events.removeEventListener("cine", redraw);
    spill();
-   [frame, frameMaterial, texture, picture].forEach((one) => one.dispose());
+   [frame, frameMaterial, picture].forEach((one) => one.dispose());
   };
- }, [frame, frameMaterial, texture, picture, redraw]);
- const tap = (event) => {
-  if (cinema.car === null || cinema.quiz) return;
-  event.stopPropagation();
-  nextFilm(1);
- };
+ }, [frame, frameMaterial, picture, spill]);
+ useFrame(() => {
+  spill.source.power = SPILL * film.look.light;
+ });
  return (
   <group name="autocine" position={[SCREEN.x, base(SCREEN), SCREEN.z]} rotation-y={SCREEN.turn}>
    <mesh geometry={frame} material={frameMaterial} castShadow receiveShadow />
-   <mesh name="pantalla del autocine" material={picture} position-y={SCREEN.lift + SCREEN.height / 2} onClick={tap}>
+   <mesh name="pantalla del autocine" material={picture} position-y={SCREEN.lift + SCREEN.height / 2}>
     <planeGeometry args={[SCREEN.width, SCREEN.height]} />
    </mesh>
   </group>
  );
 }
 
-// Sin película la pantalla sigue encendida: un cielo frío que se mueve despacio y estrellas que titilan, con el lienzo encima
-function createScreenMaterial(map) {
+// Cine mudo: el corto en un solo tono con algo de su color, grano, parpadeo, alguna raya y el iris que abre y cierra cada corto
+// El render target sale con la vertical al revés respecto a una textura normal
+function createFilmMaterial(map, look) {
  const material = unlit();
- const at = uv(), time = uniforms.uTime;
- const sweep = sin(at.x.mul(2.4).add(at.y.mul(1.4)).add(time.mul(0.22))).mul(0.5).add(0.5);
- const sky = mix(vec3(0.012, 0.035, 0.11), vec3(0.05, 0.16, 0.34), sweep.mul(at.y.mul(0.5).add(0.5)));
- const grid = at.mul(vec2(72, 40)), seed = hash(grid.x.floor().add(grid.y.floor().mul(131)));
- const twinkle = sin(time.mul(seed.mul(2.5).add(0.6)).add(seed.mul(50))).mul(0.4).add(0.6);
- const star = step(0.94, seed).mul(smoothstep(0.3, 0.05, grid.fract().sub(0.5).length())).mul(twinkle);
- const picture = texture(map, at);
- material.colorNode = mix(sky.add(vec3(0.85, 0.92, 1.0).mul(star)), picture.rgb, picture.a);
+ const at = uv();
+ const picture = texture(map, vec2(at.x, at.y.oneMinus())).rgb;
+ const toned = mix(look.tint.mul(picture.dot(vec3(0.3, 0.59, 0.11)).mul(1.5)), picture.mul(1.2), 0.3);
+ const cell = at.mul(vec2(384, 216)).floor();
+ const grain = hash(cell.x.add(cell.y.mul(389)).add(look.frame.mul(7919))).sub(0.5).mul(0.025);
+ const flicker = hash(look.frame.add(0.5)).sub(0.5).mul(0.07).add(1);
+ const centered = at.sub(0.5).mul(vec2(16 / 9, 1)).length();
+ const vignette = smoothstep(1.05, 0.45, centered);
+ const iris = smoothstep(look.iris.mul(1.05), look.iris.mul(1.05).sub(0.03), centered);
+ const scratch = step(0.8, hash(look.frame.add(9))).mul(smoothstep(0.003, 0, at.x.sub(hash(look.frame.add(3))).abs())).mul(0.25);
+ material.colorNode = toned.mul(flicker).add(grain).mul(vignette).add(scratch).mul(iris).max(0);
  material.toneMapped = false;
  return material;
 }
@@ -114,7 +118,7 @@ function useSign() {
    ctx.shadowColor = "#3ff2dc";
    ctx.shadowBlur = 24;
    ctx.fillStyle = "#eaffb4";
-   ctx.fillText(CINE.sign.toUpperCase(), canvas.width / 2, canvas.height / 2 + 4, canvas.width - 40);
+   ctx.fillText(CINEMA.sign.toUpperCase(), canvas.width / 2, canvas.height / 2 + 4, canvas.width - 40);
    map.needsUpdate = true;
   };
   draw();
@@ -215,7 +219,7 @@ function CarDoor({ car, ride, doors }) {
   position: car.use,
   radius: 1.8,
   height: 2.2,
-  hint: CINE.enter,
+  hint: CINEMA.enter,
   enabled: () => cinema.car === null && !player.seated && !player.hidden,
   action: () => ride.board(car),
  });

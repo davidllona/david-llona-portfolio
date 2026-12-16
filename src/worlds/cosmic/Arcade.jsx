@@ -10,7 +10,7 @@ import { unlit } from "../../experience/materials";
 import { emit, events, player } from "../../experience/state";
 import { uniforms } from "../../experience/theme";
 import { huesosBoard } from "../../game/scores";
-import { FONT } from "./cinema";
+import { FONT } from "./canvas";
 import { CABINETS, DOME, ground } from "./layout";
 import { growing } from "./materials";
 import { ARCH, createArcadeDome, createArcadeSigns } from "./models";
