@@ -14,9 +14,9 @@ import { isSpeaking, say } from "../../experience/speech";
 import { emit, events, player, rig, ui, voyage, woody } from "../../experience/state";
 import { darkness, uniforms } from "../../experience/theme";
 import { lab } from "../../game/labQuest";
-import { ANTENNA, CORE, MACHINES, MACHINE_KINDS, MACHINE_LAMP, SPAWN, TUBES, footing, ground } from "./layout";
+import { ANTENNA, CORE, MACHINES, MACHINE_KINDS, MACHINE_LAMP, PLAZA, SPAWN, TUBES, footing, ground } from "./layout";
 import { filling, flowing, glassy, night, powered, solid } from "./materials";
-import { ENERGY, createBarbell, createCore, createCoreLamp, createDispenser, createMachinePlinth, createPipe, createRadar, createShowcase, createStatusPost } from "./models";
+import { ENERGY, createBarbell, createCore, createCoreLamp, createDispenser, createMachinePlinth, createMachineSign, createPipe, createRadar, createShowcase, createStatusPost } from "./models";
 import { Signal } from "./Signal";
 import { preloadLabModel, useLabModel } from "./useLabModel";
 
@@ -31,6 +31,8 @@ const smooth = (a, b, x) => {
  return t * t * (3 - 2 * t);
 };
 const coreLevel = (count) => (count ? 0.22 + (0.78 * (count - 1)) / (MACHINE_ORDER.length - 1) : 0);
+// El rótulo de cada máquina va en el borde que mira a la plaza, que es desde donde se llega
+const toPlaza = (machine) => Math.atan2(PLAZA.x - machine.x, PLAZA.z - machine.z) - machine.turn;
 const pipeLength = (points) => new THREE.CatmullRomCurve3(points.map(([x, z]) => new THREE.Vector3(x, 0, z))).getLength();
 
 function Dosia({ power }) {
@@ -159,6 +161,7 @@ export function LabScene() {
  const models = useMemo(
   () => ({
    plinth: createMachinePlinth(),
+   sign: createMachineSign(),
    post: createStatusPost(),
    bulb: new THREE.IcosahedronGeometry(0.2, 1),
    core: createCore(CORE),
@@ -396,8 +399,11 @@ export function LabScene() {
      <group key={id} name={`máquina de ${TEXT[id].name}`} position={[machine.x, base[id], machine.z]} rotation-y={machine.turn}>
       <mesh geometry={models.plinth} material={material.machines[id]} castShadow receiveShadow />
       <Device power={power[id]} material={material.machines[id]} />
-      <group name={`rótulo de ${TEXT[id].name}`} position={[0, 0.32, 2.07]} rotation-x={-0.25}>
-       <Label text={TEXT[id].name} color={ENERGY} width={1.4} />
+      <group rotation-y={toPlaza(machine)}>
+       <group name={`rótulo de ${TEXT[id].name}`} position={[0, 0.36, 2.2]} rotation-x={-0.3}>
+        <mesh geometry={models.sign} material={material.machines[id]} position-z={-0.08} castShadow />
+        <Label text={TEXT[id].name} color={ENERGY} width={2.25} title />
+       </group>
       </group>
       <mesh geometry={models.post} material={material.solid} position={[MACHINE_LAMP[0], 0.15, MACHINE_LAMP[2]]} />
       <mesh name={`luz de estado de ${id}: ${status}`} geometry={models.bulb} material={material.status[status]} position={MACHINE_LAMP} />

@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { createLabelTexture } from "./textures";
 
-export function Label({ text, color, width, position, rotY = 0, plate = false, billboard = false, flat = false }) {
+export function Label({ text, color, width, position, rotY = 0, plate = false, title = false, billboard = false, flat = false }) {
  const mesh = useRef(null);
- const texture = useMemo(() => createLabelTexture(text, color, { plate }), [text, color, plate]);
+ const texture = useMemo(() => createLabelTexture(text, color, { plate, title }), [text, color, plate, title]);
  useEffect(() => () => texture.dispose(), [texture]);
 
  useFrame(({ camera }) => {

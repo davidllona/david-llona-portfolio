@@ -27,9 +27,10 @@ const half = (r, up = true, around = 12, rows = 5) => new THREE.SphereGeometry(r
 
 export const createMachinePlinth = () =>
  withLit(
-  [piece(drum(2.1, 2.3, 0.2, 16), { bottom: SHELL.dark, top: SHELL.mid, jitter: 0.03, vary: 0.06, seed: 61 }), piece(box(1.5, 0.42, 0.16), { color: METAL.dark, position: [0, 0.08, 1.98], rotation: [-0.25, 0, 0] })],
+  [piece(drum(2.1, 2.3, 0.2, 16), { bottom: SHELL.dark, top: SHELL.mid, jitter: 0.03, vary: 0.06, seed: 61 })],
   [piece(drum(2.32, 2.32, 0.07, 16), { color: LIQUID, position: [0, 0.07, 0] })],
  );
+export const createMachineSign = () => withLit([piece(box(2.4, 0.66, 0.14), { color: "#140f26" })], [piece(box(2.4, 0.04, 0.15), { color: LIQUID, position: [0, -0.33, 0] })]);
 
 // Dosia: un dispensador de botica; los frascos se llenan de luz uno tras otro (atributos «rise» y «order»)
 export function createDispenser() {
