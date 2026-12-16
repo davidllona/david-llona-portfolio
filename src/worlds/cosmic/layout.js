@@ -124,6 +124,10 @@ export const GEYSERS = [
  { x: 14.6, z: -0.6 },
 ];
 export const FIELD = { x: 10, z: -35, width: 7.5, depth: 5, turn: 0.35 };
+export const inField = (x, z) => {
+ const dx = x - FIELD.x, dz = z - FIELD.z, c = Math.cos(FIELD.turn), s = Math.sin(FIELD.turn);
+ return Math.abs(dx * c - dz * s) < FIELD.width / 2 && Math.abs(dx * s + dz * c) < FIELD.depth / 2;
+};
 export const ARENA = { x: 18.4, z: -28.6, r: 3.4 };
 export const RIFT = { x: -5.6, z: -38.6, lift: 3.6 };
 // Las piedras que quedan en pie de la arena; los huecos son las entradas y sobre las más altas aún queda algún arco

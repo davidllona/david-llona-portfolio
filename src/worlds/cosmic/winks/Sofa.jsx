@@ -125,10 +125,11 @@ function useTv() {
     Object.assign(tv, { on: true, t: 0 });
     Object.assign(material, { map: texture, color: new THREE.Color("#ffffff") });
     material.needsUpdate = true;
-    emit("sound", { id: "tele", x: TV.x, z: TV.z });
+    emit("tele", { on: true });
    },
    switchOff: () => {
     tv.on = false;
+    emit("tele", { on: false });
     Object.assign(material, { map: null, color: new THREE.Color("#050505") });
     material.needsUpdate = true;
     light.source.power = 0;

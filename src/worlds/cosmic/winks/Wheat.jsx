@@ -8,7 +8,7 @@ import { addWarmSource } from "../../../experience/lightSources";
 import { lambert } from "../../../experience/materials";
 import { emit, input, player, rig } from "../../../experience/state";
 import { merge, piece, randomFrom } from "../../living/kit/geometry";
-import { ARCHED, ARENA, ARENA_STONES, FIELD, ahead, ground } from "../layout";
+import { ARCHED, ARENA, ARENA_STONES, FIELD, ahead, ground, inField } from "../layout";
 import { solid } from "../materials";
 import { withLit } from "../models";
 
@@ -32,11 +32,6 @@ function createMaterial(gold, hand) {
  material.emissiveNode = ear.mul(lit).mul(touched.mul(1.5).add(0.45).add(gold.mul(0.6)));
  return material;
 }
-
-const inside = (x, z) => {
- const dx = x - FIELD.x, dz = z - FIELD.z, c = Math.cos(FIELD.turn), s = Math.sin(FIELD.turn);
- return Math.abs(dx * c - dz * s) < FIELD.width / 2 && Math.abs(dx * s + dz * c) < FIELD.depth / 2;
-};
 
 function useField() {
  return useMemo(() => {
@@ -70,7 +65,7 @@ function useGolden(gold, hand) {
  useFrame((_, rawDelta) => {
   const dt = Math.min(rawDelta, 0.05), s = state.current, { position, velocity } = player;
   const speed = Math.hypot(velocity.x, velocity.z);
-  const here = inside(position.x, position.z) && !player.hidden;
+  const here = inField(position.x, position.z) && !player.hidden;
   const strolling = here && speed > STROLL.from && speed < STROLL.to && !input.keys.run;
   const wanted = strolling || (s.on && here && speed < STROLL.to) ? 1 : 0;
   gold.value += (wanted - gold.value) * Math.min(1, dt * GOLDEN.rate);

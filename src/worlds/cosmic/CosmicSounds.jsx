@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { isReady, loadExtra, playSample, setExtraVolume, startExtraLoop, stopExtraLoop } from "../../audio/engine";
 import { events, player } from "../../experience/state";
 import { lab } from "../../game/labQuest";
-import { BOOTH, CORE, DOME, MACHINES } from "./layout";
+import { BOOTH, CORE, DOME, MACHINES, TV, inField } from "./layout";
 import soundData from "./soundData.json";
 
 const asked = import.meta.env.DEV ? Number(new URLSearchParams(window.location.search).get("musica")) : 0;
@@ -15,15 +15,29 @@ const BEAM_AT = 900;
 // El proyector se oye alrededor del autocine y se apaga con la distancia; los recreativos, solo dentro de la cúpula
 const PROJECTOR = { volume: 0.2, reach: 16 };
 const ARCADE = { volume: 0.2, edge: 1.2 };
+// La tormenta, la tele y el trigo suenan solo mientras hacen falta, y se apagan con la distancia
+const STORM = { volume: 0.3, reach: 14 };
+const TV_HUM = { volume: 0.12, reach: 9 };
+const WHEAT = { volume: 0.22, walk: 0.4, full: 2.5 };
 const LOOPS = [MUSIC, "ambiente", "zumbido", "proyector", "recreativos"];
+const NEAR_LOOPS = ["tormenta", "tele-zumbido", "trigo"];
 const fade = (distance, reach) => Math.max(0, 1 - distance / reach) ** 2;
 
 export function CosmicSounds() {
  useEffect(() => {
   let live = true, started = false, humming = false, loaded = false;
-  const pending = [];
+  const pending = [], playing = {}, storm = { level: 0, x: 0, z: 0 }, tv = { on: false };
+  const follow = (name, volume) => {
+   if (volume > 0.002) {
+    if (!playing[name]) playing[name] = startExtraLoop(name, volume, 0.6);
+    else setExtraVolume(name, volume, 0.3);
+   } else if (playing[name]) {
+    stopExtraLoop(name, 0.8);
+    playing[name] = false;
+   }
+  };
   const later = (ms, work) => pending.push(window.setTimeout(work, ms));
-  const files = Object.fromEntries([...LOOPS, "encendido", "rayo", "salto", "antena", "ganar", "perder", "aplausos"].map((name) => [name, soundData[name]]));
+  const files = Object.fromEntries([...LOOPS, ...NEAR_LOOPS, "tele-encender", "encendido", "rayo", "salto", "antena", "ganar", "perder", "aplausos"].map((name) => [name, soundData[name]]));
   const begin = () => {
    started = true;
    loadExtra(files).then(() => {
@@ -37,7 +51,8 @@ export function CosmicSounds() {
   };
   const onVoyage = (event) => {
    if (event.detail?.phase !== "leaving") return;
-   for (const name of LOOPS) stopExtraLoop(name, 2);
+   for (const name of [...LOOPS, ...NEAR_LOOPS]) stopExtraLoop(name, 2);
+   Object.keys(playing).forEach((name) => (playing[name] = false));
    humming = false;
    loaded = false;
   };
@@ -55,6 +70,11 @@ export function CosmicSounds() {
    else if (type === "finale") playSample("encendido", { x: CORE.x, z: CORE.z, gain: 0.7, rate: 0.72 });
    else if (type === "lit") playSample("antena", { gain: 0.28 });
   };
+  const onStorm = (event) => Object.assign(storm, event.detail);
+  const onTv = (event) => {
+   tv.on = event.detail.on;
+   if (tv.on) playSample("tele-encender", { x: TV.x, z: TV.z, gain: 0.5 });
+  };
   const onSound = (event) => event.detail?.id === "jump" && !player.hidden && playSample("salto", { gain: 0.1, rate: 0.96 + Math.random() * 0.08 });
   events.addEventListener("voyage", onVoyage);
   events.addEventListener("lab", onLab);
@@ -62,6 +82,8 @@ export function CosmicSounds() {
   events.addEventListener("huesos", onBones);
   events.addEventListener("aplausos", onApplause);
   events.addEventListener("musica", onMusic);
+  events.addEventListener("tormenta", onStorm);
+  events.addEventListener("tele", onTv);
   const timer = window.setInterval(() => {
    if (!isReady()) return;
    if (!started) begin();
@@ -75,6 +97,10 @@ export function CosmicSounds() {
    const { x, z } = player.position, away = player.hidden ? 1 : 0;
    setExtraVolume("proyector", PROJECTOR.volume * fade(Math.hypot(x - BOOTH.x, z - BOOTH.z), PROJECTOR.reach) * (1 - away), 0.4);
    setExtraVolume("recreativos", Math.hypot(x - DOME.x, z - DOME.z) < DOME.r - ARCADE.edge && !away ? ARCADE.volume : 0, 0.6);
+   follow("tormenta", STORM.volume * storm.level * fade(Math.hypot(x - storm.x, z - storm.z), STORM.reach));
+   follow("tele-zumbido", tv.on ? TV_HUM.volume * fade(Math.hypot(x - TV.x, z - TV.z), TV_HUM.reach) : 0);
+   const speed = Math.hypot(player.velocity.x, player.velocity.z);
+   follow("trigo", inField(x, z) && !away && speed > WHEAT.walk ? WHEAT.volume * Math.min(1, speed / WHEAT.full) : 0);
   }, 300);
   if (import.meta.env.DEV) window.__world.cosmicSounds = { track: TRACK };
   return () => {
@@ -87,7 +113,9 @@ export function CosmicSounds() {
    events.removeEventListener("huesos", onBones);
    events.removeEventListener("aplausos", onApplause);
    events.removeEventListener("musica", onMusic);
-   for (const name of LOOPS) stopExtraLoop(name, 1);
+   events.removeEventListener("tormenta", onStorm);
+   events.removeEventListener("tele", onTv);
+   for (const name of [...LOOPS, ...NEAR_LOOPS]) stopExtraLoop(name, 1);
   };
  }, []);
  return null;

@@ -23,6 +23,8 @@ const START = ahead(BOOTH, BOOTH.turn, POSTER.front, POSTER.side + 0.6);
 // El túnel cuelga en alto, fuera de la neblina del suelo; desde dentro no se nota
 const DEPTH = 40;
 const TUNNEL = { radius: 0.8, crawl: 6, rain: 6.5, behind: 4.2, eye: 0.35 };
+// Dentro del túnel la tormenta llega apagada; al salir, a cielo abierto, suena entera
+const STORM = { tunnel: 0.35, open: 1 };
 const ALONG = (() => {
  const dx = EXIT.x - START.x, dz = EXIT.z - START.z, length = Math.hypot(dx, dz);
  return { x: dx / length, z: dz / length };
@@ -131,6 +133,7 @@ function useSequence({ tunnel, rain, flash }) {
   player.pose = { name: "Astro_CrouchIdle" };
   state.restore = shot(...crawlView(START.x, START.z));
   tunnel.current.visible = true;
+  emit("tormenta", { level: STORM.tunnel, x: EXIT.x, z: EXIT.z });
   Object.assign(state, { phase: "crawl", t: 0 });
   await fade(0, 0.5);
   await wait(TUNNEL.crawl);
@@ -146,9 +149,11 @@ function useSequence({ tunnel, rain, flash }) {
   aim({ ...front, y: y + 0.45 }, { x: EXIT.x, y: y + 1.5, z: EXIT.z });
   rain.current.visible = true;
   rain.current.position.set(EXIT.x, y + 0.2, EXIT.z);
+  emit("tormenta", { level: STORM.open, x: EXIT.x, z: EXIT.z });
   await fade(0, 0.6);
   await wait(TUNNEL.rain);
   emit("secret", { id: "libre" });
+  emit("tormenta", { level: 0 });
   rain.current.visible = false;
   state.restore();
   woody.pin = null;
@@ -173,7 +178,7 @@ function useSequence({ tunnel, rain, flash }) {
     flash.value = 0.4 + state.flashes * 0.2;
    }
    flash.value = Math.max(0, flash.value - dt * 3);
-  } else if (state.phase === "rain" && state.t % 0.8 < dt) emit("sound", { id: "lluvia" });
+  }
  });
  useEffect(
   () => () => {

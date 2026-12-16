@@ -37,6 +37,7 @@ const until = async (test, seconds) => {
  return false;
 };
 const run = (id) => !only || only === id;
+const loop = (name) => t.evaluate((name) => window.__world.audio.extraLoops()[name]?.set ?? 0, name);
 
 if (run("donut")) {
  await t.put(ANTENNA.x, ANTENNA.z + 3.6, { settle: 600 });
@@ -68,9 +69,18 @@ if (run("trigo")) {
  await t.page.keyboard.down("KeyD");
  await wait(1600);
  const inside = await t.evaluate(() => ({ distance: window.__world.rig.distance }));
+ const rustle = await loop("trigo");
+ await t.evaluate(() => document.querySelector(".sound-toggle")?.click());
+ await wait(400);
+ const silent = await t.evaluate(() => window.__world.audio.master());
+ await t.evaluate(() => document.querySelector(".sound-toggle")?.click());
  await shot("trigo");
  await t.page.keyboard.up("KeyD");
  check(inside.distance < 0.95, `andando entre las espigas la cámara se acerca (${inside.distance.toFixed(2)})`);
+ check(rustle > 0.02, `y suena el roce del trigo (${rustle})`);
+ check(silent < 0.001, `con el sonido quitado no se oye (salida ${silent.toFixed(3)})`);
+ await wait(1500);
+ check((await loop("trigo")) === 0, "parado, el trigo deja de sonar");
  await t.put(ARENA.x + 2, ARENA.z, { settle: 800 });
  await t.put(ARENA.x, ARENA.z, { settle: 1200 });
  await shot("arena");
@@ -117,12 +127,16 @@ if (run("tunel")) {
  await shot("poster");
  await use();
  await wait(4000);
+ const muffled = await loop("tormenta");
  await shot("tunel");
  check(await t.evaluate(() => window.__world.scene.getObjectByName("túnel").visible && window.__world.player.pose?.name === "Astro_CrouchIdle"), "a gatas por el túnel");
  await wait(5500);
+ const open = await loop("tormenta");
  await shot("lluvia");
+ check(muffled > 0.01 && open > muffled * 1.5, `la tormenta suena apagada en el túnel y entera al salir (${muffled} → ${open})`);
  check(await until(() => unlocked("libre"), 10), "bajo la lluvia junto a la piscina se consigue «Libre»");
- await wait(800);
+ await wait(1800);
+ check((await loop("tormenta")) === 0, "y se calla al acabar");
 }
 
 if (run("teseracto")) {
@@ -162,7 +176,11 @@ if (run("sofa")) {
   await t.put(spot.x, spot.z, { settle: 1200 });
   check((await t.hint()) === SOFA_TEXT.sit, `delante del sofá: «${await t.hint()}»`);
   await use();
-  await wait(2600);
+  if (label === 2) {
+   const tv = { on: 0, hum: 0 };
+   await until(async () => Object.assign(tv, await t.evaluate(() => ({ on: window.__world.audio.played["muestra:tele-encender"] ?? 0, hum: window.__world.audio.extraLoops()["tele-zumbido"]?.set ?? 0 }))).hum > 0.01, 6);
+   check(tv.on > 0 && tv.hum > 0.01, `la tele suena al encenderse y luego zumba (${tv.on}, ${tv.hum})`);
+  } else await wait(2600);
   await shot(`sofa-${label}`);
   await until(() => t.evaluate(() => !window.__world.player.frozen || window.__world.ui3d.hint?.text === "Levantarse"), 10);
   gags.push(await t.evaluate(() => JSON.parse(localStorage.getItem("planeta-logros")).sets["gag-de-sofa"]?.length ?? 0));
