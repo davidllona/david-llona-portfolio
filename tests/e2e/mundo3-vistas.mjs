@@ -33,6 +33,8 @@ const VIEWS = {
  yunque: close(MACHINES.epidos, 1.4, 0.75),
  caseta: close(MACHINES.chuchometro, 1.8, 0.75),
  recreativa: close(ahead(DOME, DOME.turn, -1.5), 1.2, 0.6),
+ proyector: { at: [ahead(BOOTH, BOOTH.turn, 4.5).x, ahead(BOOTH, BOOTH.turn, 4.5).z], focus: [BOOTH.x, ground(BOOTH.x, BOOTH.z) + 1.8, BOOTH.z], distance: 1.1, yaw: BOOTH.turn + 0.5 },
+ ...Object.fromEntries(CARS.map((car) => [`coche-${car.i + 1}`, { car: car.i }])),
 };
 const wanted = args.length ? args : Object.keys(VIEWS);
 const viewport = mobile ? { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { width: 1440, height: 900 };

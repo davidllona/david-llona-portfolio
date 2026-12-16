@@ -11,14 +11,15 @@ import { BOOTH, POOLS, ahead, ground } from "../layout";
 import { solid } from "../materials";
 import { aim, fade, shot, wait } from "./shared";
 
-const POSTER = { front: -0.35, side: 1.5, y: 1.35, width: 0.62, height: 0.9 };
+// En la pared de fuera de la taquilla, la que da a las palomitas
+const POSTER = { front: -0.35, side: 1.31, y: 1.35, width: 0.62, height: 0.9 };
 const POOL = POOLS[0];
 const toBooth = (() => {
  const dx = BOOTH.x - POOL.x, dz = BOOTH.z - POOL.z, length = Math.hypot(dx, dz);
  return { x: dx / length, z: dz / length };
 })();
 const EXIT = { x: POOL.x + toBooth.x * (POOL.r + 0.6), z: POOL.z + toBooth.z * (POOL.r + 0.6) };
-const START = ahead(BOOTH, BOOTH.turn, POSTER.front, BOOTH.width / 2 + 0.6);
+const START = ahead(BOOTH, BOOTH.turn, POSTER.front, POSTER.side + 0.6);
 // El túnel cuelga en alto, fuera de la neblina del suelo; desde dentro no se nota
 const DEPTH = 40;
 const TUNNEL = { radius: 0.8, crawl: 6, rain: 6.5, behind: 4.2, eye: 0.35 };
@@ -199,7 +200,7 @@ export function Escape() {
  useEffect(() => () => [poster, hammer.handle, hammer.head, tunnel.tube, tunnel.material, tunnel.glow, tunnel.cap, rainParts.geometry, rainParts.material, ...Object.values(material)].forEach((one) => one.dispose()), [poster, hammer, tunnel, rainParts, material]);
  const base = ground(BOOTH.x, BOOTH.z);
  useInteractable({
-  position: { ...ahead(BOOTH, BOOTH.turn, POSTER.front, POSTER.side - 0.6), y: base },
+  position: { ...ahead(BOOTH, BOOTH.turn, POSTER.front, POSTER.side + 0.6), y: base },
   radius: 0.9,
   height: 2.0,
   hint: down ? ESCAPE.crawl : ESCAPE.poster,
@@ -215,13 +216,13 @@ export function Escape() {
  return (
   <>
    <group name="póster de la caseta" position={[BOOTH.x, base, BOOTH.z]} rotation-y={BOOTH.turn}>
-    <mesh material={material.hole} position={[POSTER.side + 0.005, POSTER.y - 0.15, POSTER.front]} rotation-y={-Math.PI / 2}>
+    <mesh material={material.hole} position={[POSTER.side + 0.01, POSTER.y - 0.15, POSTER.front]} rotation-y={Math.PI / 2}>
      <planeGeometry args={[0.5, 0.55]} />
     </mesh>
-    <mesh material={material.poster} position={down ? [POSTER.side - 0.25, 0.02, POSTER.front] : [POSTER.side - 0.01, POSTER.y, POSTER.front]} rotation={down ? [-Math.PI / 2, 0, 0.5] : [0, -Math.PI / 2, 0]}>
+    <mesh material={material.poster} position={down ? [POSTER.side + 0.4, 0.02, POSTER.front] : [POSTER.side + 0.02, POSTER.y, POSTER.front]} rotation={down ? [-Math.PI / 2, 0, 0.5] : [0, Math.PI / 2, 0]}>
      <planeGeometry args={[POSTER.width, POSTER.height]} />
     </mesh>
-    <group position={[POSTER.side - 0.3, 0.03, POSTER.front + 0.55]} rotation={[Math.PI / 2, 0, 0.7]}>
+    <group position={[POSTER.side + 0.45, 0.03, POSTER.front + 0.55]} rotation={[Math.PI / 2, 0, 0.7]}>
      <mesh geometry={hammer.handle} material={material.wood} />
      <mesh geometry={hammer.head} material={material.iron} />
     </group>

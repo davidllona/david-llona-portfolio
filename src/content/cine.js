@@ -5,6 +5,7 @@ export const QUESTIONS = [];
 
 export const CINE = {
  soon: "Próximamente",
+ sign: "Autocine",
  board: "Lo que le gusta a David",
  nominees: "Las nominadas",
  enter: "Subir al coche",

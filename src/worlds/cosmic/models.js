@@ -305,23 +305,13 @@ export function createScreenFrame({ width, height, lift }) {
  return withLit([...legs, ...frame], lights);
 }
 
-export const BOOTH_DOOR = 1.1;
-// La caseta del proyector: ventana hacia la pantalla, puerta por detrás y tejado plano
-export function createBooth({ width, depth }) {
- const H = 2.6;
- const walls = [
-  ...[-1, 1].map((side) => piece(box((width - BOOTH_DOOR) / 2, H, 0.16), { bottom: "#2a1e44", top: "#4a3870", position: [side * (BOOTH_DOOR / 2 + (width - BOOTH_DOOR) / 4), 0, -depth / 2] })),
-  piece(box(BOOTH_DOOR, 0.55, 0.16), { color: "#4a3870", position: [0, H - 0.55, -depth / 2] }),
-  piece(box(0.16, H, depth), { bottom: "#2a1e44", top: "#4a3870", position: [-width / 2, 0, 0] }),
-  piece(box(0.16, H, depth), { bottom: "#2a1e44", top: "#4a3870", position: [width / 2, 0, 0] }),
-  piece(box(width, 1.0, 0.16), { bottom: "#2a1e44", top: "#4a3870", position: [0, 0, depth / 2] }),
-  piece(box(width, 0.5, 0.16), { color: "#4a3870", position: [0, H - 0.5, depth / 2] }),
-  ...[-1, 1].map((side) => piece(box(0.35, 1.1, 0.16), { color: "#4a3870", position: [side * (width / 2 - 0.17), 1.0, depth / 2] })),
-  piece(box(width + 0.5, 0.18, depth + 0.5), { color: "#1d1530", position: [0, H, 0] }),
-  piece(box(width - 0.3, 0.06, depth - 0.3), { color: "#3a2c58", position: [0, 0.02, 0] }),
- ];
- const lit = [piece(box(width + 0.52, 0.06, 0.06), { color: "#ff4fb0", position: [0, H + 0.06, (depth + 0.5) / 2] }), piece(box(width - 0.7, 0.04, 0.04), { color: "#ffd27a", position: [0, 2.06, depth / 2 + 0.09] })];
- return withLit(walls, lit);
+// La ventana del proyector en la trasera de la taquilla: hueco oscuro con marco de neón lima
+export function createProjectorWindow({ width, height }) {
+ const bar = (w, h, x, y) => piece(box(w, h, 0.08), { color: ENERGY, position: [x, y, 0.04] });
+ return withLit(
+  [piece(box(width, height, 0.04), { color: "#0c0718", position: [0, 0, 0.01] })],
+  [bar(width + 0.12, 0.06, 0, -0.06), bar(width + 0.12, 0.06, 0, height), ...[-1, 1].map((side) => bar(0.06, height, (side * (width + 0.06)) / 2, 0))],
+ );
 }
 
 export const DOOR_HEIGHT = 2.6;

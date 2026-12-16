@@ -1,28 +1,36 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { positionGeometry, sin, vec3 } from "three/tsl";
+import { hash, mix, normalView, positionGeometry, sin, smoothstep, step, texture, uv, vec2, vec3 } from "three/tsl";
 import { CINE } from "../../content/cine";
+import { noiseTexture } from "../../experience/environment/noise";
 import { Instances } from "../../experience/Instances";
 import { useInteractable } from "../../experience/interact";
 import { addWarmSource } from "../../experience/lightSources";
 import { unlit } from "../../experience/materials";
-import { events, player, rig, woody } from "../../experience/state";
+import { events, player, rig, view, woody } from "../../experience/state";
 import { uniforms } from "../../experience/theme";
-import { cinema, createScreenTexture, sitIn, standUp, step } from "./cinema";
-import { BOOTH, CARS, GRAVITY, POPCORN, SCREEN, ahead, ground } from "./layout";
+import { season } from "../../game/season";
+import { FONT, cinema, createScreenTexture, sitIn, standUp, step as nextFilm } from "./cinema";
+import { BOOTH, CARS, GRAVITY, POPCORN, QUEUE, SCREEN, ahead, ground } from "./layout";
 import { glassy, growing } from "./materials";
-import { CAR, createBooth, createBubbleCar, createScreenFrame, createSpeaker } from "./models";
+import { CAR, createBubbleCar, createProjectorWindow, createScreenFrame, createSpeaker } from "./models";
 import { preloadLabModel, useLabModel } from "./useLabModel";
 
 preloadLabModel("proyector");
 preloadLabModel("palomitas");
+preloadLabModel("taquilla");
+preloadLabModel("cordon");
 
 const base = (at) => ground(at.x, at.z);
 const SCREEN_MIDDLE = { x: SCREEN.x, y: base(SCREEN) + SCREEN.lift + SCREEN.height / 2, z: SCREEN.z };
-const LENS = { ...ahead(BOOTH, BOOTH.turn, BOOTH.depth / 2 - 0.55), y: base(BOOTH) + 1.95 };
+// Medidas sobre la taquilla a escala: la trasera queda a 1,24 m del centro y el rótulo de delante, a 1,15 m
+const WINDOW = { y: 1.45, z: 1.24, width: 0.95, height: 0.62 };
+const SIGN = { y: 2.75, z: 1.15, width: 1.7, height: 0.46 };
+const LENS = { ...ahead(BOOTH, BOOTH.turn, WINDOW.z + 0.6), y: base(BOOTH) + WINDOW.y + 0.32 };
 // Desde detrás de los asientos: la pantalla entera arriba y los cascos del astronauta y de Woody abajo
-const RIDE = { back: 1.5, height: 1.85, below: -0.2, seat: -0.33, dog: 0.36, drop: 0.12 };
+// En vertical la pantalla no cabe desde el asiento: la cámara sube y se aleja en la línea del coche, por encima de la taquilla
+const RIDE = { back: 1.5, height: 1.85, below: -0.2, seat: -0.33, dog: 0.36, drop: 0.12, tall: { far: 24, height: 7.5 } };
 const SCREEN_TOP = base(SCREEN) + SCREEN.lift + SCREEN.height + 0.9;
 const BUCKET = { size: 0.85, stand: 0.75 };
 const KERNELS = { count: 18, rest: 9, every: [1.2, 2.6], near: 12, bite: 0.8 };
@@ -31,11 +39,11 @@ function Screen() {
  const frame = useMemo(() => createScreenFrame(SCREEN), []);
  const frameMaterial = useMemo(() => growing({ gain: 1.6, cut: true }), []);
  const { texture, redraw } = useMemo(createScreenTexture, []);
- const picture = useMemo(() => new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }), [texture]);
+ const picture = useMemo(() => createScreenMaterial(texture), [texture]);
  useEffect(() => {
   events.addEventListener("cine", redraw);
   document.fonts?.ready.then(redraw);
-  const spill = addWarmSource({ ...ahead(SCREEN, SCREEN.turn, 4.5), y: SCREEN_MIDDLE.y - 1.5, color: "#a9d8ff", power: 1.4, reach: 15, flicker: 0.12 });
+  const spill = addWarmSource({ ...ahead(SCREEN, SCREEN.turn, 7), y: SCREEN_MIDDLE.y - 2, color: "#9fd4ff", power: 2.4, reach: 15, flicker: 0.04 });
   if (import.meta.env.DEV) window.__world.cinema = cinema;
   return () => {
    events.removeEventListener("cine", redraw);
@@ -46,7 +54,7 @@ function Screen() {
  const tap = (event) => {
   if (cinema.car === null || cinema.quiz) return;
   event.stopPropagation();
-  step(1);
+  nextFilm(1);
  };
  return (
   <group name="autocine" position={[SCREEN.x, base(SCREEN), SCREEN.z]} rotation-y={SCREEN.turn}>
@@ -58,32 +66,83 @@ function Screen() {
  );
 }
 
+// Sin película la pantalla sigue encendida: un cielo frío que se mueve despacio y estrellas que titilan, con el lienzo encima
+function createScreenMaterial(map) {
+ const material = unlit();
+ const at = uv(), time = uniforms.uTime;
+ const sweep = sin(at.x.mul(2.4).add(at.y.mul(1.4)).add(time.mul(0.22))).mul(0.5).add(0.5);
+ const sky = mix(vec3(0.012, 0.035, 0.11), vec3(0.05, 0.16, 0.34), sweep.mul(at.y.mul(0.5).add(0.5)));
+ const grid = at.mul(vec2(72, 40)), seed = hash(grid.x.floor().add(grid.y.floor().mul(131)));
+ const twinkle = sin(time.mul(seed.mul(2.5).add(0.6)).add(seed.mul(50))).mul(0.4).add(0.6);
+ const star = step(0.94, seed).mul(smoothstep(0.3, 0.05, grid.fract().sub(0.5).length())).mul(twinkle);
+ const picture = texture(map, at);
+ material.colorNode = mix(sky.add(vec3(0.85, 0.92, 1.0).mul(star)), picture.rgb, picture.a);
+ material.toneMapped = false;
+ return material;
+}
+
+// El haz es casi invisible por el centro y más todavía por los bordes; el polvo flota despacio dentro
 function createBeam() {
  const to = new THREE.Vector3(SCREEN_MIDDLE.x, SCREEN_MIDDLE.y, SCREEN_MIDDLE.z);
  const from = new THREE.Vector3(LENS.x, LENS.y, LENS.z);
  const length = from.distanceTo(to);
- const geometry = new THREE.CylinderGeometry(SCREEN.height * 0.42, 0.12, length, 20, 1, true);
+ const geometry = new THREE.CylinderGeometry(SCREEN.height * 0.42, 0.1, length, 24, 1, true);
  const material = unlit({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
  const toLens = positionGeometry.y.div(length).add(0.5);
- const flicker = sin(uniforms.uTime.mul(23)).mul(0.08).add(0.92);
- material.colorNode = vec3(0.55, 0.78, 1.0);
- material.opacityNode = toLens.mul(0.05).add(0.008).mul(flicker);
+ const facing = normalView.normalize().z.abs().pow(1.5);
+ const drift = vec2(uniforms.uTime.mul(0.006), uniforms.uTime.mul(-0.018));
+ const dust = texture(noiseTexture, uv().mul(vec2(3, 7)).add(drift)).r.smoothstep(0.45, 0.85);
+ material.colorNode = vec3(0.6, 0.8, 1.0);
+ material.opacityNode = toLens.mul(0.045).add(0.01).mul(facing).mul(dust.mul(1.4).add(0.5));
  const quaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), from.clone().sub(to).normalize());
  return { geometry, material, quaternion, middle: from.add(to).multiplyScalar(0.5) };
 }
 
+function useSign() {
+ return useMemo(() => {
+  const canvas = Object.assign(document.createElement("canvas"), { width: 512, height: 140 });
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const draw = () => {
+   const ctx = canvas.getContext("2d");
+   ctx.fillStyle = "#0c0718";
+   ctx.fillRect(0, 0, canvas.width, canvas.height);
+   ctx.textAlign = "center";
+   ctx.textBaseline = "middle";
+   ctx.font = `800 84px ${FONT}`;
+   ctx.shadowColor = "#3ff2dc";
+   ctx.shadowBlur = 24;
+   ctx.fillStyle = "#eaffb4";
+   ctx.fillText(CINE.sign.toUpperCase(), canvas.width / 2, canvas.height / 2 + 4, canvas.width - 40);
+   map.needsUpdate = true;
+  };
+  draw();
+  document.fonts?.ready.then(draw);
+  return { map, material: new THREE.MeshBasicMaterial({ map, toneMapped: false }) };
+ }, []);
+}
+
 function Booth() {
- const booth = useMemo(() => createBooth(BOOTH), []);
- const material = useMemo(() => growing({ gain: 1.4, cut: true }), []);
+ const booth = useLabModel("taquilla");
  const projector = useLabModel("proyector");
+ const rope = useLabModel("cordon", { lit: 0 });
+ const frame = useMemo(() => createProjectorWindow(WINDOW), []);
+ const material = useMemo(() => growing({ gain: 1.4, cut: true }), []);
+ const sign = useSign();
  const beam = useMemo(createBeam, []);
- useEffect(() => () => [booth, material, beam.geometry, beam.material].forEach((one) => one.dispose()), [booth, material, beam]);
+ useEffect(() => () => [frame, material, sign.map, sign.material, beam.geometry, beam.material].forEach((one) => one.dispose()), [frame, material, sign, beam]);
  return (
   <>
    <group name="caseta del proyector" position={[BOOTH.x, base(BOOTH), BOOTH.z]} rotation-y={BOOTH.turn}>
-    <mesh geometry={booth} material={material} castShadow receiveShadow />
-    <mesh name="proyector" geometry={projector} material={material} position={[0, 1.15, BOOTH.depth / 2 - 0.75]} scale={1.1} rotation-y={Math.PI / 2} castShadow />
+    <mesh name="taquilla" geometry={booth} material={material} scale={BOOTH.size} rotation-y={Math.PI} castShadow receiveShadow />
+    <mesh name="rótulo del autocine" material={sign.material} position={[0, SIGN.y, -SIGN.z - 0.01]} rotation-y={Math.PI}>
+     <planeGeometry args={[SIGN.width, SIGN.height]} />
+    </mesh>
+    <mesh name="ventana del proyector" geometry={frame} material={material} position={[0, WINDOW.y, WINDOW.z]} />
+    <mesh name="proyector" geometry={projector} material={material} position={[0, WINDOW.y - 0.05, WINDOW.z + 0.02]} scale={1.1} rotation-y={-Math.PI / 2} castShadow />
    </group>
+   {season?.id !== "estreno" &&
+    QUEUE.map((one, i) => <mesh key={i} name="cordón de la cola" geometry={rope} material={material} position={[one.x, base(one), one.z]} rotation-y={one.turn} scale={one.length} castShadow />)}
    <mesh name="haz del proyector" geometry={beam.geometry} material={beam.material} position={beam.middle} quaternion={beam.quaternion} renderOrder={5} />
   </>
  );
@@ -113,13 +172,14 @@ function createRide() {
   player.position.set(seat.x, floor, seat.z);
   const dog = ahead(car, car.turn, -0.05, RIDE.dog);
   woody.pin = { x: dog.x, y: floor + 0.04, z: dog.z, facing, clip: "Woody_SitIdle" };
-  const eye = { ...ahead(car, car.turn, -RIDE.back), y: base(car) + RIDE.height };
+  const tall = Math.max(1, 1.15 / (view.camera?.aspect ?? 1.6));
+  const eye = tall > 1 ? { ...ahead(SCREEN, Math.atan2(car.x - SCREEN.x, car.z - SCREEN.z), RIDE.tall.far), y: base(SCREEN) + RIDE.tall.height } : { ...ahead(car, car.turn, -RIDE.back), y: base(car) + RIDE.height };
   const across = Math.hypot(eye.x - SCREEN.x, eye.z - SCREEN.z);
   const pitch = (Math.atan2(SCREEN_TOP - eye.y, across) + RIDE.below) / 2;
-  const distance = across / (10.41 * rig.zoom);
+  const distance = across / (10.41 * rig.zoom * tall);
   const focus = { x: SCREEN.x, y: eye.y + Math.tan(pitch) * across, z: SCREEN.z };
   saved.current = { focus, busy: false, previous: { focus: rig.focus, distance: rig.distance, tilt: rig.tilt, yaw: rig.yaw, lift: rig.lift } };
-  Object.assign(rig, { focus, distance, tilt: 0, yaw: Math.atan2(eye.x - focus.x, eye.z - focus.z), lift: (eye.y - focus.y) / (8.43 * distance * rig.zoom) });
+  Object.assign(rig, { focus, distance, tilt: 0, yaw: Math.atan2(eye.x - focus.x, eye.z - focus.z), lift: (eye.y - focus.y) / (8.43 * distance * rig.zoom * tall) });
   sitIn(car.i);
   player.act?.("Astro_Sit", { fade: 0.18 });
  };

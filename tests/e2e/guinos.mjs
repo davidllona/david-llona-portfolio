@@ -108,7 +108,7 @@ if (run("despacho")) {
 }
 
 if (run("tunel")) {
- const poster = ahead(BOOTH, BOOTH.turn, -0.35, 0.9);
+ const poster = ahead(BOOTH, BOOTH.turn, -0.35, 2.0);
  await t.put(poster.x, poster.z, { withWoody: false, settle: 1200 });
  check((await t.hint()) === ESCAPE.poster, `en la caseta: «${await t.hint()}»`);
  await use();

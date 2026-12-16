@@ -124,19 +124,11 @@ function lines(ctx, text, x, y, width, height) {
  return row + 1;
 }
 
-function backdrop(ctx) {
- const { width, height } = SCREEN_SIZE;
- const glow = ctx.createLinearGradient(0, 0, width, height);
- glow.addColorStop(0, "#160c2c");
- glow.addColorStop(1, "#0b1a2e");
- ctx.fillStyle = glow;
- ctx.fillRect(0, 0, width, height);
-}
 
-const FONT = '"Bricolage Grotesque", system-ui, sans-serif';
+export const FONT = '"Bricolage Grotesque", system-ui, sans-serif';
 export function drawScreen(ctx) {
  const { width, height } = SCREEN_SIZE;
- backdrop(ctx);
+ ctx.clearRect(0, 0, width, height);
  ctx.textBaseline = "top";
  const quiz = cinema.quiz;
  if (quiz) return drawQuiz(ctx, quiz);

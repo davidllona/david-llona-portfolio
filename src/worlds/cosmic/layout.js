@@ -71,12 +71,15 @@ export const CARS = CAR_SPOTS.map(([front, side], i) => {
  const turn = SCREEN.turn + Math.PI + Math.atan2(side, front) * 0.6;
  return { i, ...spot, turn, speaker: ahead(spot, turn, 0.2, -1.75), use: ahead(spot, turn, -0.4, 1.7) };
 });
+// La caseta del proyector es la taquilla: las ventanillas miran a la plaza y el proyector asoma por detrás, hacia la pantalla
 export const BOOTH = (() => {
  const at = ahead(SCREEN, SCREEN.turn, 17.8);
- return { ...at, turn: SCREEN.turn + Math.PI, width: 3.2, depth: 2.6 };
+ return { ...at, turn: SCREEN.turn + Math.PI, width: 3.0, depth: 2.8, size: 3.0 };
 })();
+// El cordón de la cola, a los dos lados del camino que llega a las ventanillas
+export const QUEUE = [-1, 1].map((side) => ({ ...ahead(BOOTH, BOOTH.turn, -(BOOTH.depth / 2 + 1.15), side * 1.15), turn: BOOTH.turn + Math.PI / 2, length: 1.5 }));
 export const POPCORN = ahead(BOOTH, BOOTH.turn, 0.9, 2.4);
-// Noche de estreno: la alfombra va del cohete a la puerta de atrás de la caseta del autocine
+// Noche de estreno: la alfombra va del cohete a las ventanillas de la taquilla del autocine
 const CARPET_END = ahead(BOOTH, BOOTH.turn, -2.6);
 export const CARPET = [[SPAWN.x - 0.3, SPAWN.z - 1.3], [1.4, 2.2], [-3.6, -1.0], [CARPET_END.x, CARPET_END.z]];
 export const PREMIERE = {
@@ -220,8 +223,15 @@ const CLEAR = [
  { ...PREMIERE.statue, r: 2 },
  ...PREMIERE.spots.map((one) => ({ ...one, r: 1.8 })),
 ];
+// Lo que va de los coches a la pantalla, abriéndose un poco hacia atrás: ahí no crece nada alto
+function inCinema(x, z, margin) {
+ const dx = x - SCREEN.x, dz = z - SCREEN.z;
+ const along = dx * Math.sin(SCREEN.turn) + dz * Math.cos(SCREEN.turn), side = dx * Math.cos(SCREEN.turn) - dz * Math.sin(SCREEN.turn);
+ return along > -1.5 - margin && along < 19 + margin && Math.abs(side) < SCREEN.width / 2 + 1.2 + along * 0.12 + margin;
+}
 function open(x, z, margin = 0) {
  if (edge(x, z) < 2.4 + margin) return false;
+ if (inCinema(x, z, Math.max(0, margin))) return false;
  if (CLEAR.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + margin)) return false;
  return pathDistance(x, z) > 1.7 + margin && toPath(x, z, CARPET) > 2.4 + margin;
 }
@@ -325,7 +335,7 @@ export const colliders = [
  ...TERMINALS.map((one) => ({ x: one.x, z: one.z, r: 0.6 })),
  ...[-1, 1].map((side) => ({ ...ahead(SCREEN, SCREEN.turn, 0, (side * SCREEN.width) / 2.4), r: 0.4 })),
  ...CARS.flatMap((car) => [{ ...ahead(car, car.turn, 0.55), bx: ahead(car, car.turn, -0.55).x, bz: ahead(car, car.turn, -0.55).z, r: 0.95 }, { ...car.speaker, r: 0.2 }]),
- ...box({ ...BOOTH, turn: BOOTH.turn + Math.PI }, 1.1),
+ ...box(BOOTH),
  { ...POPCORN, r: 0.55 },
  ...ring(DOME, DOME.r, DOME.turn + halfDoor, DOME.turn + Math.PI - halfBack),
  ...ring(DOME, DOME.r, DOME.turn + Math.PI + halfBack, DOME.turn + Math.PI * 2 - halfDoor),
@@ -340,7 +350,7 @@ export const colliders = [
  ...PALMS.map((one) => ({ x: one.x, z: one.z, r: 0.4 * one.scale })),
  ...PLANTS.map((one) => ({ x: one.x, z: one.z, r: 0.42 * one.scale })),
  shipCollider,
- ...(season?.id === "estreno" ? premiereColliders() : []),
+ ...(season?.id === "estreno" ? premiereColliders() : QUEUE.flatMap((one) => [-1, 1].map((end) => ({ ...ahead(one, one.turn, 0, (end * one.length) / 2.9), r: 0.22 })))),
 ];
 
 const ALIEN = {
