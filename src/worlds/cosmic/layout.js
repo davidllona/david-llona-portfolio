@@ -235,12 +235,12 @@ function open(x, z, margin = 0) {
  if (CLEAR.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + margin)) return false;
  return pathDistance(x, z) > 1.7 + margin && toPath(x, z, CARPET) > 2.4 + margin;
 }
-function scatter(seed, count, { margin = 0, spacing = 0, others = [], pick } = {}) {
+function scatter(seed, count, { margin = 0, spacing = 0, others = [], pick, keep = () => true } = {}) {
  const random = createRandom(seed), out = [];
  for (let tries = 0; out.length < count && tries < count * 80; tries++) {
   const angle = random() * TAU, radius = Math.sqrt(random()) * 31;
   const x = CENTRE.x + Math.cos(angle) * radius, z = CENTRE.z + Math.sin(angle) * radius;
-  if (!open(x, z, margin)) continue;
+  if (!open(x, z, margin) || !keep(x, z)) continue;
   if (spacing && [...out, ...others].some((one) => Math.hypot(one.x - x, one.z - z) < spacing)) continue;
   out.push({ x, z, turn: random() * TAU, scale: 0.75 + random() * 0.5, ...pick?.(random) });
  }
@@ -253,7 +253,13 @@ export function zoneOf(x, z) {
  return near.reduce((best, one) => (one[1] < best[1] ? one : best))[0];
 }
 const tinted = (one) => ({ ...one, tint: TINTS[zoneOf(one.x, one.z)] });
-export const PALMS = scatter(20261401, 9, { margin: 1.2, spacing: 9, pick: (random) => ({ scale: 0.9 + random() * 0.5 }) });
+// Al bajar del cohete la cámara se aleja unos segundos: pantalla a la izquierda, neón a la derecha y núcleo al fondo.
+// En vertical, para que quepan las dos a lo ancho, se mira desde más lejos y más alto
+export const ARRIVAL_SHOT = { focus: { x: -3, y: 1.5, z: -10 }, from: { x: -3, y: 18, z: 28 }, tall: { x: -3, y: 64, z: 66 }, hold: 4.5 };
+// Las palmeras, lejos de los caminos y de los dos planos de llegada: así nunca quedan entre la cámara y el astronauta
+const offShot = (x, z) => [ARRIVAL_SHOT.from, ARRIVAL_SHOT.tall].every((from) => toSegment(x, z, [from.x, from.z], [ARRIVAL_SHOT.focus.x, ARRIVAL_SHOT.focus.z]) > 9);
+const offView = (x, z) => pathDistance(x, z) > 5.5 && offShot(x, z);
+export const PALMS = scatter(20261401, 9, { margin: 1.2, spacing: 9, keep: offView, pick: (random) => ({ scale: 0.9 + random() * 0.5 }) });
 // Las plantas crecen en matas: al borde de cada zona, a los lados de los caminos y al pie de las rocas
 const FRINGES = [{ ...PAD, r: PAD.padRadius + 2.2 }, { ...CORE, r: CORE.r + 2.6 }, { ...ANTENNA, r: 3.4 }, { ...DOME, r: DOME.r + 1.6 }, { x: OFFICE.x, z: OFFICE.z, r: 3.8 }, { ...BOOTH, r: 3 }, ...Object.values(MACHINES).map((machine) => ({ x: machine.x, z: machine.z, r: 3.2 }))];
 const ROCKS = [{ ...ARENA, r: ARENA.r + 1.4 }, ...POOLS.map((pool) => ({ ...pool, r: pool.r + 0.3 })), ...GEYSERS.map((one) => ({ ...one, r: 1.6 }))];
@@ -312,7 +318,7 @@ const dryLand = (spot) => spot.y > LIQUID_LEVEL + 0.5;
 const ANY_TINT = Object.values(TINTS);
 export const FAR = (() => {
  const domes = beyond(20261311, 12, (spot, list) => (dryLand(spot) && spot.y < 3.5 && !list.some((one) => apart(one, spot) < 16) ? { scale: 1.1 + spot.random() * 0.8 } : null));
- const palms = beyond(20261412, 60, (spot, list) => (dryLand(spot) && !domes.items.some((one) => apart(one, spot) < 5) && !list.some((one) => apart(one, spot) < 5) ? { scale: 1.1 + spot.random() * 0.9 } : null));
+ const palms = beyond(20261412, 60, (spot, list) => (dryLand(spot) && offShot(spot.x, spot.z) && !domes.items.some((one) => apart(one, spot) < 5) && !list.some((one) => apart(one, spot) < 5) ? { scale: 1.1 + spot.random() * 0.9 } : null));
  const plants = beyond(20261414, 140, (spot, list) => (dryLand(spot) && !domes.items.some((one) => apart(one, spot) < 3) && !list.some((one) => apart(one, spot) < 2.6) ? { scale: 1.2 + spot.random() * 1.2, tint: ANY_TINT[Math.floor(spot.random() * ANY_TINT.length)] } : null));
  const floaters = beyond(20261315, 34, (spot, list) => (!list.some((one) => apart(one, spot) < 9) ? { scale: 1 + spot.random() * 1.6, lift: 4 + spot.random() * 5, phase: spot.random() * TAU } : null));
  return { domes, palms, plants, floaters };
