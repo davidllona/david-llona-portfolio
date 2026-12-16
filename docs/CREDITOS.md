@@ -175,6 +175,18 @@ Descargados de Envato con la cuenta de David; ningún ZIP trae archivo de licenc
 | «Night Drive Synthwave» | autor: no figura en el ZIP | Música del mundo 3 (opción 1, por defecto) |
 | «Galactic Night Drive» (el archivo: «Space People») | autor: no figura en el ZIP | Música del mundo 3 (opción 2) |
 
+### Mundo 3 · Pulido (bloque I)
+
+Igual que los del bloque G: descargados de Envato con la cuenta de David, sin archivo de licencia en el ZIP, originales en `assets-externos/` (fuera de git). Detalle de la conversión en `docs/RECURSOS.md`.
+
+| Original | Autor | Para qué |
+|---|---|---|
+| «Cartoon box office ticket booth» | Krafted | La caseta del proyector del autocine, repintada con la paleta del mundo y sin el rótulo en inglés |
+| «Red carpet rope barrier» | Krafted | El cordón de la cola de la caseta |
+| «Rain and Rolling Thunders Loop» | autor: no figura en el ZIP | La tormenta del túnel |
+| «Old TV Switch On and Off with Hum and Buzz» | autor: no figura en el ZIP | La tele del sofá: al encenderse y su zumbido |
+| «Rustling leaves mimic walking through wheat» | autor: no figura en el ZIP | Cruzar el campo de trigo |
+
 ### Navidad · The Living World (bloque N)
 
 Descargados de Envato con la cuenta de David; ningún ZIP trae archivo de licencia. Originales en `assets-externos/navidad/` (fuera de git). Solo se usa la forma de los modelos, reducida y pintada con colores por vértice. El estado de cada uno, en `docs/RECURSOS.md`.

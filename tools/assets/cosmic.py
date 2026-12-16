@@ -20,9 +20,11 @@ MODELS = {
     "caseta": ("../modelos/doghouse-with-bone-sign/17.Kennel.glb", 2200),
     "yunque": ("../modelos/blacksmith-anvil-with-forging-hammer/Anvil.glb", 1600),
     "foco": ("../modelos/stage-spotlight-with-barn-doors/14.Spotlights.glb", 1600),
+    "taquilla": ("../modelos/cartoon-box-office-ticket-booth/10.Box Office.glb", 2600),
+    "cordon": ("../modelos/red-carpet-rope-barrier/13.Cinema Barrier.glb", 900),
 }
 TEXTURES = {}
-DROP = {"capsula": ("alien", "glass"), "antena": ("sphere_sphere.004",), "coral": ("cylinder",)}
+DROP = {"capsula": ("alien", "glass"), "antena": ("sphere_sphere.004",), "coral": ("cylinder",), "taquilla": ("plane", "curve")}
 GLASS = (1.0, 0.82, 0.5)
 RETAG = {}
 
@@ -39,7 +41,13 @@ SHELL_L, SHELL_M, SHELL_D = lin("#fffaf2"), lin("#e4dcf0"), lin("#b3a6c9")
 METAL_D, METAL_M, METAL_L = lin("#33285a"), lin("#55468a"), lin("#7a69b8")
 LIME, TURQ, MAGENTA = lin("#d8ff5c"), lin("#62f6e6"), lin("#ff4fb0")
 PANE, ROSE, PILLOW = lin("#7fc4cc"), lin("#c13fa6"), lin("#c98ae6")
-REPAINT = {}
+# La taquilla del autocine pasa del rojo de feria a los violetas del mundo, con los adornos en lima y el mostrador turquesa
+REPAINT = {
+    ("taquilla", "material"): METAL_L,
+    ("taquilla", "material.003"): METAL_D,
+    ("taquilla", "material.006"): LIME,
+    ("taquilla", "material.001"): TURQ,
+}
 
 
 def shell(polygon, top, foot=0.1):

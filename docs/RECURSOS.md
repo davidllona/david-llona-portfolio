@@ -164,6 +164,27 @@ Peso: modelos, 187 kB (seis GLB); sonido, 393 kB; música, 3.306 kB (solo se des
 
 Los guiños (G10 y bloque H) no añaden archivos: el despacho, el sofá, la tele, el trigo, la arena, el teseracto, el póster, el vaso y la luna donut se hacen con código; el alien del despacho y del sofá es el del mundo 3, y Woody y el astronauta usan clips que ya estaban en sus GLB. Sus siete sonidos (público, trueno, lluvia, tele, propulsor, libro y naranja) se sintetizan en `src/audio/engine.js`. Lo único que se descarga aparte es el teseracto, 7,1 kB de JavaScript (3,3 kB comprimido), y solo al entrar en él.
 
+## Mundo 3 · Pulido (bloque I)
+
+Originales en `assets-externos/modelos/` y `assets-externos/sonidos/` (fuera de git; copiados de Descargas el 16-12-2026, cada ZIP con su carpeta). Mismo canal que el bloque G.
+
+El conversor de modelos (`tools/assets/cosmic.py`) cambia en este bloque:
+
+- Antes etiquetaba cada material creando uno nuevo y vacío, así que todo modelo sin pintor propio salía del gris por defecto de Blender. Ahora etiqueta una copia y conserva el color.
+- La reducción de triángulos ya no se hace sobre la malla unida, sino pieza a pieza y por material, con el presupuesto repartido según la superficie de cada pieza. Así una caja grande queda entera y las rayas del cubo de palomitas no se funden con el rojo.
+- Se han vuelto a convertir los seis GLB del bloque G. `npm run colores` comprueba que cada GLB de `public/models/cosmic/` (menos el alien, que va con textura) tiene más de un tono.
+- `tools/assets/preview.py` pinta ahora con Workbench, porque en Blender 5 el material de vista previa salía gris.
+
+| Original | Archivo de partida | Triángulos | Sale | Uso | Estado |
+|---|---|---|---|---|---|
+| «Cartoon box office ticket booth» (Krafted) | `10.Box Office.glb` | 86.338 (65.958 sin el cristal ni las letras) | `public/models/cosmic/taquilla.glb` (2.598, 43 kB) | La caseta del proyector del autocine. Sin el cristal (un plano muy subdividido que se rompía al reducirlo) ni el rótulo «BOX OFFICE»; repintada: cuerpo violeta, base y marcos violeta oscuro, adornos lima y mostrador turquesa | **en uso** |
+| «Red carpet rope barrier» (Krafted) | `13.Cinema Barrier.glb` | 39.476 | `cordon.glb` (936, 16 kB) | El cordón de la cola de la caseta | **en uso** |
+| «Rain and Rolling Thunders Loop» | `21843 rain and rolling thunders loop-full.wav` (69 s) | — | `public/sounds/cosmic/tormenta.mp3` (el tramo de los truenos, de 14 a 34 s, en bucle de 20 s, mono, 167 kB) | La tormenta del túnel | **en uso** |
+| «Old TV Switch On and Off with Hum and Buzz» | `TELEVISION-SWITCH-ON_6EXT8-11296.wav` (20,8 s) | — | `tele-encender.mp3` (los primeros 2,6 s, 27 kB) y `tele-zumbido.mp3` (bucle de 8 s desde el segundo 6, 70 kB) | La tele del sofá | **en uso** |
+| «Rustling leaves mimic walking through wheat» | `Veg Bush Artificial Plant Shaking With Hand Rustling.wav` (5,5 s) | — | `trigo.mp3` (bucle de 2,6 s, 27 kB) | Cruzar el campo de trigo | **en uso** |
+
+Peso: modelos, 59 kB (dos GLB); sonido, 291 kB.
+
 ## Navidad · The Living World (bloque N)
 
 Originales en `assets-externos/navidad/` (fuera de git; descomprimidos desde Descargas el 14-12-2026, cada ZIP en su carpeta). Conversión de modelos: `tools/assets/navidad.py`; de sonido: `tools/assets/navidad_sonidos.py` (las dos con Blender 5.0; el importador de FBX de Blender 5 falla con las luces del archivo y el script lo sortea). Solo se descargan del 10 de diciembre al 6 de enero.

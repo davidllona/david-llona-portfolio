@@ -114,5 +114,37 @@
   "file": "sounds/cosmic/aplausos.mp3",
   "bytes": 70575,
   "duration": 7.0
+ },
+ "tormenta": {
+  "file": "sounds/cosmic/tormenta.mp3",
+  "bytes": 166599,
+  "duration": 20.75,
+  "loop": [
+   0.25,
+   20.25
+  ]
+ },
+ "tele-encender": {
+  "file": "sounds/cosmic/tele-encender.mp3",
+  "bytes": 26689,
+  "duration": 2.6
+ },
+ "tele-zumbido": {
+  "file": "sounds/cosmic/tele-zumbido.mp3",
+  "bytes": 70469,
+  "duration": 8.75,
+  "loop": [
+   0.25,
+   8.25
+  ]
+ },
+ "trigo": {
+  "file": "sounds/cosmic/trigo.mp3",
+  "bytes": 27419,
+  "duration": 3.35,
+  "loop": [
+   0.25,
+   2.85
+  ]
  }
 }
