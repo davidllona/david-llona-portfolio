@@ -185,6 +185,38 @@ El conversor de modelos (`tools/assets/cosmic.py`) cambia en este bloque:
 
 Peso: modelos, 59 kB (dos GLB); sonido, 291 kB.
 
+## Mundo 3 · Segunda vuelta (bloque J)
+
+Originales en `assets-externos/sonidos/` y `assets-externos/musica/` (fuera de git; copiados de Descargas el 16-12-2026, cada ZIP con su carpeta). Mismo canal que los bloques G e I: `tools/assets/cosmic_sounds.py` con Blender. La taquilla y el cordón de Krafted ya entraron en el bloque I y se reutilizan tal cual (el cordón pasa a ser también el de la alfombra roja).
+
+| Original | Archivo de partida | Sale | Uso | Estado |
+|---|---|---|---|---|
+| «Cute Cartoon Alien Talking Gibberish 2» | `Cartoon Cute Alien Conversation.wav` (8,8 s, estéreo) | `public/sounds/cosmic/alien-voz.mp3` (mono, 89 kB) y la lista de sus frases (de 0,35 a 1,3 s, cortadas por los valles de volumen) en `soundData.json` | La voz del alien al recibirte: frases sueltas al azar, cada una con otro tono | **en uso** |
+| «Silent Movie Piano» | `Silent Movie Piano [vintage].wav` (146 s; el ZIP trae también la versión limpia y los MP3) | `public/musica/piano-cine-mudo.mp3` (entera, mono, 64 kbps, 1.168 kB) | La música de los cortos del autocine; solo se descarga al acercarse a la pantalla | **en uso** |
+| «8-bit Retro Video Game Sound Effects Pack» (34 clips) | `Mountain Audio - 8-bit RVG Sfx (1…34).wav` | 15 clips en `public/sounds/arcade/` (mono, de 1,5 a 17 kB; 93 kB en total) | Los cuatro juegos de las recreativas; se descargan al abrir uno | **en uso** (15 de 34) |
+
+Los clips de 8 bits solo vienen numerados. Se han elegido midiendo su forma (duración, si el tono sube o baja, si es ruido o tono), no escuchándolos:
+
+| Clip | Forma | Archivo | Para qué |
+|---|---|---|---|
+| 2 | 0,21 s, barrido que sube | `salto.mp3` | Saltar |
+| 3 | 0,27 s, sube a saltos | `captura.mp3` | Woody se come un gato asustado |
+| 4 | 0,24 s, ruido | `patada.mp3` | Patada que entra; invasor destruido |
+| 5 | 0,14 s, ruido | `golpe.mp3` | Puñetazo que entra |
+| 6 | 0,06 s, dos notas que bajan | `come.mp3` | Woody se come un hueso pequeño |
+| 7 | 0,21 s, baja una octava y otra | `disparo.mp3` | Disparo del cohete |
+| 8 | 0,09 s, tono grave seco | `bloqueo.mp3` | Golpe parado con el bloqueo |
+| 9 | 0,19 s, notas sueltas | `escudo.mp3` | Un trozo de escudo que se rompe |
+| 11 | 0,25 s, tono agudo fijo | `moneda.mp3` | Empezar partida |
+| 21 | 1,1 s, ruido largo | `explosion.mp3` | El cohete alcanzado |
+| 22 | 0,9 s, barrido largo que sube | `especial.mp3` | Golpe especial |
+| 25 | 0,9 s, sube hasta muy agudo | `mejora.mp3` | Hueso grande |
+| 27 | 1,1 s, baja desde muy agudo | `fin.mp3` | Fin de partida |
+| 29 | 1 s, escalón que sube | `asalto.mp3` | Asalto ganado; oleada superada |
+| 32 | 1,5 s, dos notas que bajan | `vida.mp3` | Perder una vida |
+
+Peso: sonido, 182 kB; música, 1.168 kB.
+
 ## Navidad · The Living World (bloque N)
 
 Originales en `assets-externos/navidad/` (fuera de git; descomprimidos desde Descargas el 14-12-2026, cada ZIP en su carpeta). Conversión de modelos: `tools/assets/navidad.py`; de sonido: `tools/assets/navidad_sonidos.py` (las dos con Blender 5.0; el importador de FBX de Blender 5 falla con las luces del archivo y el script lo sortea). Solo se descargan del 10 de diciembre al 6 de enero.

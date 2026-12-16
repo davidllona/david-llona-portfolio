@@ -170,6 +170,51 @@ emit("tele-zumbido", to_rms(seamless(data[int(6 * RATE) :], 8.0, 1.5), 0.05), 64
 data = mono(read(find("rustling-leaves-mimic-walking-through-wheat/*.wav", SOUNDS)))
 emit("trigo", to_rms(seamless(data[int(1 * RATE) :], 2.6, 0.5), 0.07), 64, loop=[LEAD, LEAD + 2.6])
 
+
+
+# La voz del alien en frases cortas: se cortan por los valles de volumen y cada una se toca suelta, con otro tono cada vez
+def phrases(data, shortest=0.35, longest=1.3, quiet=0.18):
+    win = int(0.02 * RATE)
+    envelope = np.sqrt(np.convolve(data[:, 0] ** 2, np.ones(win) / win, mode="same"))[::win]
+    loud = envelope > envelope.max() * 0.04
+    out, start = [], None
+    for i, on in enumerate(loud):
+        t = i * 0.02
+        if on and start is None:
+            start = t
+        elif start is not None and ((not on and t - start >= shortest) or t - start >= longest or (t - start >= shortest and envelope[i] < envelope.max() * quiet and envelope[i] <= envelope[max(0, i - 1)] and envelope[i] <= envelope[min(len(envelope) - 1, i + 1)])):
+            out.append([round(start, 2), round(t, 2)])
+            start = None
+    return out
+
+
+data = mono(read(find("cute-cartoon-alien-talking-gibberish-2/**/*Conversation.wav", SOUNDS)))
+emit("alien-voz", fade(to_peak(data, 0.85), 0.004, 0.05), 80, phrases=phrases(data))
+data = mono(read(find("silent-movie-piano/*[[]vintage[]].wav", TRACKS)))
+emit("piano", fade(to_rms(data, 0.08), 0.01, 2.0), 64, file="musica/piano-cine-mudo.mp3")
+
+# Ocho bits para las recreativas: el pack solo numera los clips, así que se eligen por su forma (barrido que sube o baja, ruido o tono, duración)
+EIGHT_BIT = {
+    "8bit-disparo": 7,
+    "8bit-salto": 2,
+    "8bit-golpe": 5,
+    "8bit-patada": 4,
+    "8bit-bloqueo": 8,
+    "8bit-especial": 22,
+    "8bit-explosion": 21,
+    "8bit-come": 6,
+    "8bit-mejora": 25,
+    "8bit-captura": 3,
+    "8bit-vida": 32,
+    "8bit-moneda": 11,
+    "8bit-asalto": 29,
+    "8bit-fin": 27,
+    "8bit-escudo": 9,
+}
+for name, number in EIGHT_BIT.items():
+    data = mono(read(find(f"8-bit-retro-video-game-sound-effects-pack/*Sfx ({number}).wav", SOUNDS)))
+    emit(name, fade(to_peak(data, 0.7), 0.002, 0.03), 64, file=f"sounds/arcade/{name[5:]}.mp3")
+
 with open(DATA, "w") as file:
     json.dump(manifest, file, indent=1)
     file.write("\n")

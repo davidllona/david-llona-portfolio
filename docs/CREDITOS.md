@@ -187,6 +187,16 @@ Igual que los del bloque G: descargados de Envato con la cuenta de David, sin ar
 | «Old TV Switch On and Off with Hum and Buzz» | autor: no figura en el ZIP | La tele del sofá: al encenderse y su zumbido |
 | «Rustling leaves mimic walking through wheat» | autor: no figura en el ZIP | Cruzar el campo de trigo |
 
+### Mundo 3 · Segunda vuelta (bloque J)
+
+Igual que los anteriores: descargados de Envato con la cuenta de David, sin archivo de licencia en el ZIP, originales en `assets-externos/` (fuera de git). Detalle en `docs/RECURSOS.md`.
+
+| Original | Autor | Para qué |
+|---|---|---|
+| «Cute Cartoon Alien Talking Gibberish 2» | autor: no figura en el ZIP | La voz del alien que te recibe |
+| «Silent Movie Piano» | autor: no figura en el ZIP | La música de los cortos del autocine |
+| «8-bit Retro Video Game Sound Effects Pack» | Mountain Audio (según el nombre de los archivos) | Los sonidos de las cuatro recreativas |
+
 ### Navidad · The Living World (bloque N)
 
 Descargados de Envato con la cuenta de David; ningún ZIP trae archivo de licencia. Originales en `assets-externos/navidad/` (fuera de git). Solo se usa la forma de los modelos, reducida y pintada con colores por vértice. El estado de cada uno, en `docs/RECURSOS.md`.

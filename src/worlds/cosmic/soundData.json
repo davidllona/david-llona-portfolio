@@ -146,5 +146,160 @@
    0.25,
    2.85
   ]
+ },
+ "alien-voz": {
+  "file": "sounds/cosmic/alien-voz.mp3",
+  "bytes": 88860,
+  "duration": 8.816,
+  "phrases": [
+   [
+    0.02,
+    0.5
+   ],
+   [
+    0.52,
+    1.04
+   ],
+   [
+    1.22,
+    1.58
+   ],
+   [
+    1.6,
+    2.0
+   ],
+   [
+    2.02,
+    2.38
+   ],
+   [
+    2.5,
+    3.04
+   ],
+   [
+    3.06,
+    3.58
+   ],
+   [
+    3.64,
+    4.1
+   ],
+   [
+    4.14,
+    4.6
+   ],
+   [
+    4.62,
+    5.16
+   ],
+   [
+    5.18,
+    5.54
+   ],
+   [
+    5.56,
+    6.04
+   ],
+   [
+    6.08,
+    6.44
+   ],
+   [
+    6.46,
+    7.18
+   ],
+   [
+    7.22,
+    7.66
+   ],
+   [
+    7.7,
+    8.06
+   ],
+   [
+    8.08,
+    8.54
+   ]
+  ]
+ },
+ "piano": {
+  "file": "musica/piano-cine-mudo.mp3",
+  "bytes": 1168029,
+  "duration": 145.946
+ },
+ "8bit-disparo": {
+  "file": "sounds/arcade/disparo.mp3",
+  "bytes": 2550,
+  "duration": 0.25
+ },
+ "8bit-salto": {
+  "file": "sounds/arcade/salto.mp3",
+  "bytes": 3595,
+  "duration": 0.375
+ },
+ "8bit-golpe": {
+  "file": "sounds/arcade/golpe.mp3",
+  "bytes": 2550,
+  "duration": 0.25
+ },
+ "8bit-patada": {
+  "file": "sounds/arcade/patada.mp3",
+  "bytes": 3595,
+  "duration": 0.375
+ },
+ "8bit-bloqueo": {
+  "file": "sounds/arcade/bloqueo.mp3",
+  "bytes": 1505,
+  "duration": 0.125
+ },
+ "8bit-especial": {
+  "file": "sounds/arcade/especial.mp3",
+  "bytes": 8611,
+  "duration": 1.0
+ },
+ "8bit-explosion": {
+  "file": "sounds/arcade/explosion.mp3",
+  "bytes": 10492,
+  "duration": 1.25
+ },
+ "8bit-come": {
+  "file": "sounds/arcade/come.mp3",
+  "bytes": 2550,
+  "duration": 0.25
+ },
+ "8bit-mejora": {
+  "file": "sounds/arcade/mejora.mp3",
+  "bytes": 8611,
+  "duration": 1.0
+ },
+ "8bit-captura": {
+  "file": "sounds/arcade/captura.mp3",
+  "bytes": 3595,
+  "duration": 0.375
+ },
+ "8bit-vida": {
+  "file": "sounds/arcade/vida.mp3",
+  "bytes": 16552,
+  "duration": 2.0
+ },
+ "8bit-moneda": {
+  "file": "sounds/arcade/moneda.mp3",
+  "bytes": 4640,
+  "duration": 0.5
+ },
+ "8bit-asalto": {
+  "file": "sounds/arcade/asalto.mp3",
+  "bytes": 9656,
+  "duration": 1.125
+ },
+ "8bit-fin": {
+  "file": "sounds/arcade/fin.mp3",
+  "bytes": 10492,
+  "duration": 1.25
+ },
+ "8bit-escudo": {
+  "file": "sounds/arcade/escudo.mp3",
+  "bytes": 3595,
+  "duration": 0.375
  }
 }
