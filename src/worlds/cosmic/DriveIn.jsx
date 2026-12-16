@@ -13,8 +13,8 @@ import { uniforms } from "../../experience/theme";
 import { season } from "../../game/season";
 import { FONT, cinema, createScreenTexture, sitIn, standUp, step as nextFilm } from "./cinema";
 import { BOOTH, CARS, GRAVITY, POPCORN, QUEUE, SCREEN, ahead, ground } from "./layout";
-import { glassy, growing } from "./materials";
-import { CAR, createBubbleCar, createProjectorWindow, createScreenFrame, createSpeaker } from "./models";
+import { glassy, growing, solid } from "./materials";
+import { CAR, createBubbleCar, createProjectorWindow, createScreenFrame, createSnackTable, createSpeaker } from "./models";
 import { preloadLabModel, useLabModel } from "./useLabModel";
 
 preloadLabModel("proyector");
@@ -32,7 +32,8 @@ const LENS = { ...ahead(BOOTH, BOOTH.turn, WINDOW.z + 0.6), y: base(BOOTH) + WIN
 // En vertical la pantalla no cabe desde el asiento: la cámara sube y se aleja en la línea del coche, por encima de la taquilla
 const RIDE = { back: 1.5, height: 1.85, below: -0.2, seat: -0.33, dog: 0.36, drop: 0.12, tall: { far: 24, height: 7.5 } };
 const SCREEN_TOP = base(SCREEN) + SCREEN.lift + SCREEN.height + 0.9;
-const BUCKET = { size: 0.85, stand: 0.75 };
+// Un cubo de verdad, de unos 35 cm, sobre una mesita alta junto a la taquilla
+const BUCKET = { size: 0.34, stand: 0.82 };
 const KERNELS = { count: 18, rest: 9, every: [1.2, 2.6], near: 12, bite: 0.8 };
 
 function Screen() {
@@ -247,7 +248,9 @@ const between = ([low, high]) => low + Math.random() * (high - low);
 function Popcorn() {
  const bucket = useLabModel("palomitas", { lit: 0 });
  const material = useMemo(() => growing({ gain: 1.2, cut: true }), []);
- const kernel = useMemo(() => new THREE.IcosahedronGeometry(0.06, 0), []);
+ const table = useMemo(createSnackTable, []);
+ const tableMaterial = useMemo(() => solid(), []);
+ const kernel = useMemo(() => new THREE.IcosahedronGeometry(0.035, 0), []);
  const kernelMaterial = useMemo(() => new THREE.MeshLambertMaterial({ color: "#fff1c4", emissive: "#5a4a20" }), []);
  const mesh = useRef(null);
  const top = base(POPCORN) + BUCKET.stand + BUCKET.size * 0.9;
@@ -257,9 +260,9 @@ function Popcorn() {
   () => () => {
    if (woody.post?.popcorn) woody.post = null;
    if (woody.pin?.popcorn) woody.pin = null;
-   [material, kernel, kernelMaterial].forEach((one) => one.dispose());
+   [material, table, tableMaterial, kernel, kernelMaterial].forEach((one) => one.dispose());
   },
-  [material, kernel, kernelMaterial],
+  [material, table, tableMaterial, kernel, kernelMaterial],
  );
  useFrame((_, rawDelta) => {
   const dt = Math.min(rawDelta, 0.05), s = state.current, near = Math.hypot(player.position.x - POPCORN.x, player.position.z - POPCORN.z);
@@ -269,9 +272,9 @@ function Popcorn() {
    s.next = between(KERNELS.every);
    const free = s.kernels.find((one) => !one.live);
    if (free) {
-    const angle = Math.random() * Math.PI * 2, push = 0.5 + Math.random() * 0.7;
-    free.at.set(POPCORN.x + Math.cos(angle) * 0.2, top, POPCORN.z + Math.sin(angle) * 0.2);
-    free.speed.set(Math.cos(angle) * push, 1.6 + Math.random(), Math.sin(angle) * push);
+    const angle = Math.random() * Math.PI * 2, push = 0.4 + Math.random() * 0.5;
+    free.at.set(POPCORN.x + Math.cos(angle) * 0.08, top, POPCORN.z + Math.sin(angle) * 0.08);
+    free.speed.set(Math.cos(angle) * push, 1.3 + Math.random() * 0.7, Math.sin(angle) * push);
     Object.assign(free, { live: true, resting: false });
    }
   }
@@ -297,9 +300,7 @@ function Popcorn() {
  });
  return (
   <group name="palomitas">
-   <mesh position={[POPCORN.x, base(POPCORN), POPCORN.z]} material={material} castShadow>
-    <cylinderGeometry args={[0.32, 0.42, BUCKET.stand, 10]} />
-   </mesh>
+   <mesh name="mesita de las palomitas" geometry={table} material={tableMaterial} position={[POPCORN.x, base(POPCORN), POPCORN.z]} castShadow receiveShadow />
    <mesh name="cubo de palomitas" geometry={bucket} material={material} position={[POPCORN.x, base(POPCORN) + BUCKET.stand, POPCORN.z]} scale={BUCKET.size} castShadow />
    <instancedMesh ref={mesh} args={[kernel, kernelMaterial, KERNELS.count]} frustumCulled={false} />
   </group>

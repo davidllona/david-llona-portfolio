@@ -25,6 +25,9 @@ const ring = (r, thick, sides = 14) => new THREE.TorusGeometry(r, thick, 5, side
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0);
 const half = (r, up = true, around = 12, rows = 5) => new THREE.SphereGeometry(r, around, rows, 0, Math.PI * 2, up ? 0 : Math.PI / 2, Math.PI / 2);
 
+// La mesita alta de las palomitas: un pie fino y un tablero a la altura de la cintura
+export const createSnackTable = () => merge([piece(drum(0.26, 0.3, 0.04, 14), { color: METAL.dark }), piece(drum(0.05, 0.05, 0.78, 8), { color: METAL.mid }), piece(drum(0.38, 0.38, 0.04, 16), { color: METAL.light, position: [0, 0.78, 0] })]);
+
 export const createMachinePlinth = () =>
  withLit(
   [piece(drum(2.1, 2.3, 0.2, 16), { bottom: SHELL.dark, top: SHELL.mid, jitter: 0.03, vary: 0.06, seed: 61 })],

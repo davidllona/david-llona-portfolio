@@ -1,5 +1,4 @@
 import { Donut } from "./Donut";
-import { Escape } from "./Escape";
 import { Glasses } from "./Glasses";
 import { Office } from "./Office";
 import { Rift } from "./Rift";
@@ -13,7 +12,6 @@ export function Winks() {
    <Glasses />
    <Wheat />
    <Office />
-   <Escape />
    <Rift />
    <Sofa />
    <Donut />

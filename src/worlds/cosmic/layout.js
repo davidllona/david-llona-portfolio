@@ -374,7 +374,7 @@ export const colliders = [
  ...[-1, 1].map((side) => ({ ...ahead(SCREEN, SCREEN.turn, 0, (side * SCREEN.width) / 2.4), bx: ahead(SCREEN, SCREEN.turn, -1.6, (side * SCREEN.width) / 2.4).x, bz: ahead(SCREEN, SCREEN.turn, -1.6, (side * SCREEN.width) / 2.4).z, r: 0.4 })),
  ...CARS.flatMap((car) => [{ ...ahead(car, car.turn, 0.55), bx: ahead(car, car.turn, -0.55).x, bz: ahead(car, car.turn, -0.55).z, r: 0.95 }, { ...car.speaker, r: 0.2 }]),
  ...box(BOOTH),
- { ...POPCORN, r: 0.55 },
+ { ...POPCORN, r: 0.42 },
  ...ring(DOME, DOME.r, DOME.turn + halfDoor, DOME.turn + Math.PI - halfBack),
  ...ring(DOME, DOME.r, DOME.turn + Math.PI + halfBack, DOME.turn + Math.PI * 2 - halfDoor),
  ...box(OFFICE, 1.4),

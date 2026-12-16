@@ -161,9 +161,6 @@ emit("ganar", fade(to_peak(read(find("arcade-win/*.wav", SOUNDS)), 0.8), 0.004, 
 emit("perder", fade(to_peak(read(find("arcade-lose/*.wav", SOUNDS)), 0.8), 0.004, 0.3), 96)
 data = read(find("crowd-cheering-and-applauding/*.wav", SOUNDS))
 emit("aplausos", fade(to_peak(data[int(1 * RATE) : int(8 * RATE)], 0.75), 0.3, 2.0), 80)
-# La tormenta del túnel: el tramo de los truenos, en bucle
-data = mono(read(find("rain-and-rolling-thunders-loop/*.wav", SOUNDS)))
-emit("tormenta", to_rms(seamless(data[int(14 * RATE) :], 20.0, 2), 0.09), 64, loop=[LEAD, LEAD + 20.0])
 data = mono(read(find("old-tv-switch-on-and-off-with-hum-and-buzz/*.wav", SOUNDS)))
 emit("tele-encender", fade(to_peak(data[: int(2.6 * RATE)], 0.7), 0.004, 0.4), 80)
 emit("tele-zumbido", to_rms(seamless(data[int(6 * RATE) :], 8.0, 1.5), 0.05), 64, loop=[LEAD, LEAD + 8.0])

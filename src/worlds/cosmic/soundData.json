@@ -115,15 +115,6 @@
   "bytes": 70575,
   "duration": 7.0
  },
- "tormenta": {
-  "file": "sounds/cosmic/tormenta.mp3",
-  "bytes": 166599,
-  "duration": 20.75,
-  "loop": [
-   0.25,
-   20.25
-  ]
- },
  "tele-encender": {
   "file": "sounds/cosmic/tele-encender.mp3",
   "bytes": 26689,

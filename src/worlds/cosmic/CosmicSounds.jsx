@@ -15,18 +15,17 @@ const BEAM_AT = 900;
 // El proyector se oye alrededor del autocine y se apaga con la distancia; los recreativos, solo dentro de la cúpula
 const PROJECTOR = { volume: 0.2, reach: 16 };
 const ARCADE = { volume: 0.2, edge: 1.2 };
-// La tormenta, la tele y el trigo suenan solo mientras hacen falta, y se apagan con la distancia
-const STORM = { volume: 0.3, reach: 14 };
+// La tele y el trigo suenan solo mientras hacen falta, y se apagan con la distancia
 const TV_HUM = { volume: 0.12, reach: 9 };
 const WHEAT = { volume: 0.22, walk: 0.4, full: 2.5 };
 const LOOPS = [MUSIC, "ambiente", "zumbido", "proyector", "recreativos"];
-const NEAR_LOOPS = ["tormenta", "tele-zumbido", "trigo"];
+const NEAR_LOOPS = ["tele-zumbido", "trigo"];
 const fade = (distance, reach) => Math.max(0, 1 - distance / reach) ** 2;
 
 export function CosmicSounds() {
  useEffect(() => {
   let live = true, started = false, humming = false, loaded = false;
-  const pending = [], playing = {}, storm = { level: 0, x: 0, z: 0 }, tv = { on: false };
+  const pending = [], playing = {}, tv = { on: false };
   const follow = (name, volume) => {
    if (volume > 0.002) {
     if (!playing[name]) playing[name] = startExtraLoop(name, volume, 0.6);
@@ -70,7 +69,6 @@ export function CosmicSounds() {
    else if (type === "finale") playSample("encendido", { x: CORE.x, z: CORE.z, gain: 0.7, rate: 0.72 });
    else if (type === "lit") playSample("antena", { gain: 0.28 });
   };
-  const onStorm = (event) => Object.assign(storm, event.detail);
   const onTv = (event) => {
    tv.on = event.detail.on;
    if (tv.on) playSample("tele-encender", { x: TV.x, z: TV.z, gain: 0.5 });
@@ -82,7 +80,6 @@ export function CosmicSounds() {
   events.addEventListener("huesos", onBones);
   events.addEventListener("aplausos", onApplause);
   events.addEventListener("musica", onMusic);
-  events.addEventListener("tormenta", onStorm);
   events.addEventListener("tele", onTv);
   const timer = window.setInterval(() => {
    if (!isReady()) return;
@@ -97,7 +94,6 @@ export function CosmicSounds() {
    const { x, z } = player.position, away = player.hidden ? 1 : 0;
    setExtraVolume("proyector", PROJECTOR.volume * fade(Math.hypot(x - BOOTH.x, z - BOOTH.z), PROJECTOR.reach) * (1 - away), 0.4);
    setExtraVolume("recreativos", Math.hypot(x - DOME.x, z - DOME.z) < DOME.r - ARCADE.edge && !away ? ARCADE.volume : 0, 0.6);
-   follow("tormenta", STORM.volume * storm.level * fade(Math.hypot(x - storm.x, z - storm.z), STORM.reach));
    follow("tele-zumbido", tv.on ? TV_HUM.volume * fade(Math.hypot(x - TV.x, z - TV.z), TV_HUM.reach) : 0);
    const speed = Math.hypot(player.velocity.x, player.velocity.z);
    follow("trigo", inField(x, z) && !away && speed > WHEAT.walk ? WHEAT.volume * Math.min(1, speed / WHEAT.full) : 0);
@@ -113,7 +109,6 @@ export function CosmicSounds() {
    events.removeEventListener("huesos", onBones);
    events.removeEventListener("aplausos", onApplause);
    events.removeEventListener("musica", onMusic);
-   events.removeEventListener("tormenta", onStorm);
    events.removeEventListener("tele", onTv);
    for (const name of [...LOOPS, ...NEAR_LOOPS]) stopExtraLoop(name, 1);
   };

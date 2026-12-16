@@ -40,7 +40,6 @@ export const ACHIEVEMENTS = [
  { id: "encuentro-cercano", name: "Encuentro cercano", description: "Saluda al alien de The Cosmic Lab y deja que te haga volar.", group: "Secretos", secret: true, hint: "En el laboratorio vive alguien que no es de este planeta." },
  // Guiños: en el panel solo se cuentan; cada uno se enseña cuando se consigue
  { id: "mas-alla-del-tiempo", name: "Más allá del tiempo", description: "Escribe un nombre en el polvo desde detrás de las estanterías.", group: "Guiños", secret: true, wink: true },
- { id: "libre", name: "Libre", description: "Sal por el túnel de la caseta del proyector y deja que te llueva encima.", group: "Guiños", secret: true, wink: true },
  { id: "un-trato-justo", name: "Un trato justo", description: "Acepta el trato del despacho y juega la partida.", group: "Guiños", secret: true, wink: true },
  { id: "campo-de-trigo", name: "Campo de trigo", description: "Llega al centro de la arena en ruinas.", group: "Guiños", secret: true, wink: true },
  { id: "algo-se-acerca", name: "Algo se acerca", description: "Mira temblar el vaso de agua desde dentro del coche.", group: "Guiños", secret: true, wink: true },

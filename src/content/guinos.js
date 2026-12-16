@@ -9,13 +9,6 @@ export const RIFT_TEXT = {
  back: "¿Dónde estabas? Para mí han sido años.",
 };
 
-export const ESCAPE = {
- poster: "Mirar el póster",
- crawl: "Meterse en el agujero",
- title: "The Twisted Moon",
- tagline: "Una luna torcida donde siempre es de noche",
-};
-
 export const OFFICE_TEXT = {
  talk: "Hablar con el alien",
  bowl: "Tocar el frutero",

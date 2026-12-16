@@ -7,7 +7,6 @@ import { signalCard } from "../../content/contact";
 import { LAB, MACHINES as TEXT, MACHINE_ORDER, WOODY_LAB } from "../../content/cosmic";
 import { TOOLBOX, TOOLBOX_TITLE } from "../../content/tools";
 import { useInteractable } from "../../experience/interact";
-import { Label } from "../../experience/Label";
 import { addWarmSource } from "../../experience/lightSources";
 import { lambert } from "../../experience/materials";
 import { isSpeaking, say } from "../../experience/speech";
@@ -16,7 +15,8 @@ import { darkness, uniforms } from "../../experience/theme";
 import { lab } from "../../game/labQuest";
 import { ANTENNA, CORE, MACHINES, MACHINE_KINDS, MACHINE_LAMP, SPAWN, TUBES, footing, ground } from "./layout";
 import { filling, flowing, glassy, night, powered, solid } from "./materials";
-import { ENERGY, createBarbell, createCore, createCoreLamp, createDispenser, createMachinePlinth, createMachineSign, createPipe, createRadar, createShowcase, createStatusPost } from "./models";
+import { createBarbell, createCore, createCoreLamp, createDispenser, createMachinePlinth, createMachineSign, createPipe, createRadar, createShowcase, createStatusPost } from "./models";
+import { nameplate } from "./canvas";
 import { Signal } from "./Signal";
 import { preloadLabModel, useLabModel } from "./useLabModel";
 
@@ -398,10 +398,7 @@ export function LabScene() {
       <mesh geometry={models.plinth} material={material.machines[id]} castShadow receiveShadow />
       <Device power={power[id]} material={material.machines[id]} />
       <group rotation-y={machine.sign - machine.turn}>
-       <group name={`rótulo de ${TEXT[id].name}`} position={[0, 0.36, 2.2]} rotation-x={-0.3}>
-        <mesh geometry={models.sign} material={material.machines[id]} position-z={-0.08} castShadow />
-        <Label text={TEXT[id].name} color={ENERGY} width={2.25} title />
-       </group>
+       <NamePlate name={TEXT[id].name} geometry={models.sign} material={material.machines[id]} />
       </group>
       <mesh geometry={models.post} material={material.solid} position={[MACHINE_LAMP[0], 0.15, MACHINE_LAMP[2]]} />
       <mesh name={`luz de estado de ${id}: ${status}`} geometry={models.bulb} material={material.status[status]} position={MACHINE_LAMP} />
@@ -421,6 +418,22 @@ export function LabScene() {
     <meshBasicMaterial color={[0.85, 1.25, 0.42]} transparent opacity={0} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} fog={false} side={THREE.DoubleSide} />
    </mesh>
   </>
+ );
+}
+
+// La placa mira a la plaza y se levanta un poco hacia la cámara; el texto va pintado en una cara opaca justo delante
+const PLATE = { y: 0.62, z: 2.2, tilt: -0.16, width: 2.3, ratio: 3.6 };
+function NamePlate({ name, geometry, material }) {
+ const plate = useMemo(() => nameplate(name, { ratio: PLATE.ratio }), [name]);
+ const face = useMemo(() => new THREE.MeshBasicMaterial({ map: plate.texture, toneMapped: false }), [plate]);
+ useEffect(() => () => [plate.texture, face].forEach((one) => one.dispose()), [plate, face]);
+ return (
+  <group name={`rótulo de ${name}`} position={[0, PLATE.y, PLATE.z]} rotation-x={PLATE.tilt}>
+   <mesh geometry={geometry} material={material} position-z={-0.08} castShadow />
+   <mesh name={`nombre de ${name}`} material={face} position-z={0.005}>
+    <planeGeometry args={[PLATE.width, PLATE.width / PLATE.ratio]} />
+   </mesh>
+  </group>
  );
 }
 

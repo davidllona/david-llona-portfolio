@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { emit, player, woody } from "../experience/state";
-import { reach } from "./bones";
+import { aim, reach } from "./bones";
 import eventData from "./data/anim_events.json";
 import clipData from "./data/astronauta_clips.json";
 import { GAITS, createGaitClip, gaitEvents } from "./gait";
@@ -27,6 +27,13 @@ const petTarget = new THREE.Vector3(), wrist = new THREE.Vector3(), fingers = ne
 const GAIT_EVENTS = [...eventData.events.filter((event) => event.clip !== GAITS.run.name), ...gaitEvents(GAITS.jog), ...gaitEvents(GAITS.run)];
 
 const DRIBBLE_HAND = { above: 0.21, low: 0.6 };
+// Sentado, las manos descansan abiertas sobre las rodillas; el número es el punto del clip a partir del cual ya está sentado
+const SEATED = { Astro_Sit: 0.55, Astro_SitIdle: 0, Astro_SofaSitDown: 0.5, Astro_SofaIdle: 0, Astro_RocketSeated: 0 };
+const LAP = { toHip: 0.28, above: 0.32, ease: 0.35 };
+// Dedos rectos y pulgar en su sitio: la postura de reposo del modelo
+const OPEN = { fingers: new THREE.Quaternion(), L: new THREE.Quaternion(-0.2057, 0, -0.1285, 0.9701), R: new THREE.Quaternion(-0.2057, 0, 0.1285, 0.9701) };
+const knee = new THREE.Vector3(), hip = new THREE.Vector3(), otherKnee = new THREE.Vector3(), along = new THREE.Vector3(), inward = new THREE.Vector3(), thumbAt = new THREE.Vector3();
+const turn = new THREE.Quaternion(), still = new THREE.Quaternion(), handWorld = new THREE.Quaternion(), parentWorld = new THREE.Quaternion();
 const DOZE = { head: 0.38, neck: 0.12, breath: 0.05, fall: 0.5, rise: 0.9 };
 
 export function Astronaut() {
@@ -83,18 +90,21 @@ export function Astronaut() {
    controller.play(pose.name, { fade: 0.05, speed: 0, loop: true });
    controller.current.action.time = pose.at * controller.current.action.getClip().duration;
    controller.update(delta);
+   restHands();
    return;
   }
   // Una pose sostenida que pide la escena: en bucle o quieta en su último fotograma
   if (player.pose && !player.gesture) {
    if (controller.name !== player.pose.name) controller.play(player.pose.name, { fade: player.pose.fade ?? 0.2, loop: player.pose.loop ?? true });
    controller.update(delta);
+   restHands();
    return;
   }
   if (player.seated && !player.gesture) {
    controller.play("Astro_SitIdle", { fade: 0.2 });
    wasGrounded.current = true;
    controller.update(delta);
+   restHands();
    doze(delta);
    return;
   }
@@ -130,6 +140,7 @@ export function Astronaut() {
   }
   wasGrounded.current = player.grounded;
   controller.update(delta);
+  restHands();
   if (controller.name === PET.clip && woody.petAt) petHand();
   else if (player.dribble && !player.gesture) dribbleHand();
  });
@@ -141,6 +152,48 @@ export function Astronaut() {
   petTarget.set(ball.x, Math.max(ball.y + DRIBBLE_HAND.above, low), ball.z);
   reach(upper, lower, palm, petTarget);
   if (import.meta.env.DEV) window.__world.dribbleHand = { palm: palm.getWorldPosition(fingers).toArray(), ball: ball.toArray() };
+ }
+
+ const lap = useRef(null);
+ function restHands() {
+  const from = SEATED[controller.name];
+  if (from === undefined) return;
+  const action = controller.current.action;
+  const weight = from ? smooth(from, Math.min(1, from + LAP.ease), action.time / action.getClip().duration) : 1;
+  if (weight <= 0) return;
+  lap.current ??= ["L", "R"].map((side, i, both) => {
+   const bone = (name) => scene.getObjectByName(`${name}_${side}`);
+   return { upper: bone("UpperArm"), lower: bone("Forearm"), hand: bone("Hand"), fingers: bone("Fingers"), thumb: bone("Thumb"), thigh: bone("Thigh"), shin: bone("Shin"), otherShin: scene.getObjectByName(`Shin_${both[1 - i]}`), thumbOpen: OPEN[side] };
+  });
+  for (const arm of lap.current) layOnKnee(arm, weight);
+ }
+
+ // La palma va sobre el muslo, justo antes de la rodilla, con los dedos hacia delante y el pulgar hacia dentro
+ function layOnKnee(arm, weight) {
+  arm.shin.getWorldPosition(knee);
+  arm.thigh.getWorldPosition(hip);
+  arm.otherShin.getWorldPosition(otherKnee);
+  const thigh = knee.distanceTo(hip);
+  along.copy(knee).sub(hip).normalize();
+  arm.fingers.getWorldPosition(start);
+  petTarget.copy(knee).lerp(hip, LAP.toHip);
+  petTarget.y += thigh * LAP.above;
+  reach(arm.upper, arm.lower, arm.fingers, start.lerp(petTarget, weight));
+  aim(arm.hand, arm.fingers, along, weight);
+  arm.hand.getWorldPosition(wrist);
+  arm.thumb.getWorldPosition(thumbAt).sub(wrist);
+  inward.copy(otherKnee).sub(knee);
+  thumbAt.addScaledVector(along, -thumbAt.dot(along));
+  inward.addScaledVector(along, -inward.dot(along));
+  if (thumbAt.lengthSq() > 1e-10 && inward.lengthSq() > 1e-10) {
+   turn.setFromUnitVectors(thumbAt.normalize(), inward.normalize()).slerp(still, 1 - weight);
+   arm.hand.getWorldQuaternion(handWorld);
+   arm.hand.parent.getWorldQuaternion(parentWorld);
+   arm.hand.quaternion.copy(parentWorld.invert().multiply(turn.multiply(handWorld)));
+  }
+  arm.fingers.quaternion.slerp(OPEN.fingers, weight);
+  arm.thumb.quaternion.slerp(arm.thumbOpen, weight);
+  arm.hand.updateMatrixWorld(true);
  }
 
  const drowsy = useRef(0);

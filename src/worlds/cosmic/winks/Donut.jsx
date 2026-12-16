@@ -8,10 +8,10 @@ import { say } from "../../../experience/speech";
 import { emit, player, rig } from "../../../experience/state";
 import { createDonut } from "./models";
 
-// Un poco a la derecha del planeta de los anillos y algo más bajo: se ve desde el sofá y desde la antena
-const TOWARDS = new THREE.Vector3(0.05, 0.21, -0.976).normalize();
+// Alta y pequeña, a la derecha y por encima del planeta de los anillos: se ve desde el sofá y desde el mirador de la antena
+const TOWARDS = new THREE.Vector3(0.14, 0.36, -0.92).normalize();
 const FAR = 2400;
-const SIZE = 130;
+const SIZE = 72;
 // Cuánto tiene que quedarse en pantalla, y cerca del centro, para que cuente como mirarlo
 const STARE = { seconds: 3, x: 0.7, y: 0.8 };
 const seen = new THREE.Vector3();

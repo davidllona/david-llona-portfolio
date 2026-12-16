@@ -330,10 +330,6 @@ const SOUNDS = {
   hiss(out, t + 0.3, { filter: "bandpass", from: 1400, to: 1900, q: 0.9, peak: 0.08, attack: 1.0, decay: 2.2 });
   for (let i = 0; i < 9; i++) tone(out, t + 0.4 + i * 0.13, { from: vary(260, 0.3), to: vary(320, 0.3), type: "sawtooth", peak: 0.012, attack: 0.5, decay: 1.4 });
  },
- trueno: (out, t, s) => {
-  hiss(out, t, { filter: "lowpass", from: 260, to: 70, peak: 0.45 * s, attack: 0.05, decay: 2.2 });
-  hiss(out, t + 0.08, { filter: "lowpass", from: 900, to: 120, peak: 0.18 * s, attack: 0.01, decay: 0.6 });
- },
  propulsor: (out, t) => {
   hiss(out, t, { filter: "lowpass", from: 300, to: 1600, peak: 0.3, attack: 0.3, decay: 2.4 });
   tone(out, t, { from: 70, to: 140, type: "sawtooth", peak: 0.08, attack: 0.3, decay: 2.2 });
@@ -347,7 +343,7 @@ const SOUNDS = {
 };
 
 const GROUP = { "ui-open": "ui", "ui-close": "ui", "ui-toggle": "ui", "ui-pop": "ui" };
-const COOLDOWN = { default: 0.05, ui: 0.09, splash: 0.4, "ball-grass": 0.12, "ball-woodwork": 0.15, "ball-crossbar": 0.15, "ball-wall": 0.15, "ball-save": 0.15, "ball-goalnet": 0.8, "football-goal": 1.5, "ball-floor": 0.07, "ball-rim": 0.06, "ball-fence": 0.1, "ball-block": 0.2, crate: 0.12, chirp: 0.5, flutter: 1.5, gust: 3, geyser: 0.8, multitud: 4, trueno: 1.2, propulsor: 2, naranja: 0.04 };
+const COOLDOWN = { default: 0.05, ui: 0.09, splash: 0.4, "ball-grass": 0.12, "ball-woodwork": 0.15, "ball-crossbar": 0.15, "ball-wall": 0.15, "ball-save": 0.15, "ball-goalnet": 0.8, "football-goal": 1.5, "ball-floor": 0.07, "ball-rim": 0.06, "ball-fence": 0.1, "ball-block": 0.2, crate: 0.12, chirp: 0.5, flutter: 1.5, gust: 3, geyser: 0.8, multitud: 4, propulsor: 2, naranja: 0.04 };
 
 export function play(id, { x, z, strength = 1 } = {}) {
  stats.played[id] = (stats.played[id] ?? 0) + 1;
