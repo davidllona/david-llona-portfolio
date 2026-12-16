@@ -31,10 +31,9 @@ const SCREEN_VIEW = { ...SCREEN_MIDDLE, radius: SCREEN.width / 2 + 1 };
 const WINDOW = { y: 1.45, z: 1.24, width: 0.95, height: 0.62 };
 const SIGN = { y: 2.75, z: 1.15, width: 1.7, height: 0.46 };
 const LENS = { ...ahead(BOOTH, BOOTH.turn, WINDOW.z + 0.6), y: base(BOOTH) + WINDOW.y + 0.32 };
-// Desde detrás de los asientos: la pantalla entera arriba y los cascos del astronauta y de Woody abajo
+// Por encima del hombro del conductor y algo más alto que el casco, para que no tape la parte de abajo de la pantalla.
 // En vertical la pantalla no cabe desde el asiento: la cámara sube y se aleja en la línea del coche, por encima de la taquilla
-const RIDE = { back: 1.5, height: 1.85, below: -0.2, seat: -0.33, dog: 0.36, drop: 0.12, tall: { far: 24, height: 7.5 } };
-const SCREEN_TOP = base(SCREEN) + SCREEN.lift + SCREEN.height + 0.9;
+const RIDE = { seat: -0.33, dog: 0.36, drop: 0.12, shoulder: { back: 0.95, side: -0.62, height: 1.75 }, tall: { far: 24, height: 7.5 } };
 // Un cubo de verdad, de unos 35 cm, sobre una mesita alta junto a la taquilla
 const BUCKET = { size: 0.34, stand: 0.82 };
 const KERNELS = { count: 18, rest: 9, every: [1.2, 2.6], near: 12, bite: 0.8 };
@@ -67,15 +66,18 @@ function Screen() {
  );
 }
 
-// Cine mudo: el corto en un solo tono con algo de su color, grano, parpadeo, alguna raya y el iris que abre y cierra cada corto
+// Cine mudo: el corto en un solo tono con algo de su color, grano fino, parpadeo, alguna raya y el iris que abre y cierra cada corto.
+// La exposición sube con hombro suave para que desde los coches se vea a los personajes sin quemar los blancos.
 // El render target sale con la vertical al revés respecto a una textura normal
+const FILM = { exposure: 2.2, shoulder: 0.45, grain: 0.008 };
 function createFilmMaterial(map, look) {
  const material = unlit();
  const at = uv();
  const picture = texture(map, vec2(at.x, at.y.oneMinus())).rgb;
- const toned = mix(look.tint.mul(picture.dot(vec3(0.3, 0.59, 0.11)).mul(1.5)), picture.mul(1.2), 0.3);
- const cell = at.mul(vec2(384, 216)).floor();
- const grain = hash(cell.x.add(cell.y.mul(389)).add(look.frame.mul(7919))).sub(0.5).mul(0.025);
+ const mono = mix(look.tint.mul(picture.dot(vec3(0.3, 0.59, 0.11)).mul(1.5)), picture.mul(1.2), 0.3).mul(FILM.exposure);
+ const toned = mono.div(mono.mul(FILM.shoulder).add(1));
+ const cell = at.mul(vec2(map.image.width, map.image.height)).floor();
+ const grain = hash(cell.x.add(cell.y.mul(389)).add(look.frame.mul(7919))).sub(0.5).mul(FILM.grain);
  const flicker = hash(look.frame.add(0.5)).sub(0.5).mul(0.07).add(1);
  const centered = at.sub(0.5).mul(vec2(16 / 9, 1)).length();
  const vignette = smoothstep(1.05, 0.45, centered);
@@ -178,11 +180,11 @@ function createRide() {
   const dog = ahead(car, car.turn, -0.05, RIDE.dog);
   woody.pin = { x: dog.x, y: floor + 0.04, z: dog.z, facing, clip: "Woody_SitIdle" };
   const tall = Math.max(1, 1.15 / (view.camera?.aspect ?? 1.6));
-  const eye = tall > 1 ? { ...ahead(SCREEN, Math.atan2(car.x - SCREEN.x, car.z - SCREEN.z), RIDE.tall.far), y: base(SCREEN) + RIDE.tall.height } : { ...ahead(car, car.turn, -RIDE.back), y: base(car) + RIDE.height };
+  const { shoulder } = RIDE;
+  const eye = tall > 1 ? { ...ahead(SCREEN, Math.atan2(car.x - SCREEN.x, car.z - SCREEN.z), RIDE.tall.far), y: base(SCREEN) + RIDE.tall.height } : { ...ahead(car, car.turn, -shoulder.back, shoulder.side), y: base(car) + shoulder.height };
   const across = Math.hypot(eye.x - SCREEN.x, eye.z - SCREEN.z);
-  const pitch = (Math.atan2(SCREEN_TOP - eye.y, across) + RIDE.below) / 2;
   const distance = across / (10.41 * rig.zoom * tall);
-  const focus = { x: SCREEN.x, y: eye.y + Math.tan(pitch) * across, z: SCREEN.z };
+  const focus = { ...SCREEN_MIDDLE };
   saved.current = { focus, busy: false, previous: { focus: rig.focus, distance: rig.distance, tilt: rig.tilt, yaw: rig.yaw, lift: rig.lift } };
   Object.assign(rig, { focus, distance, tilt: 0, yaw: Math.atan2(eye.x - focus.x, eye.z - focus.z), lift: (eye.y - focus.y) / (8.43 * distance * rig.zoom * tall) });
   sitIn(car.i);

@@ -14,7 +14,7 @@ import { createRainShort } from "./rain";
 import { alienActor, createStage, puppet, smooth } from "./stage";
 import { createWheat } from "./wheat";
 
-const SIZE = { width: 384, height: 216 };
+const SIZE = { width: 512, height: 288 };
 // Cine mudo a 18 fotogramas: además de parecerlo, cuesta menos
 const RATE = 1 / 18;
 const IRIS = { open: 0.9, close: 1.1 };

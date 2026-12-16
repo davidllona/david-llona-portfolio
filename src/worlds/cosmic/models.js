@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { blade, merge, piece, randomFrom, tube } from "../living/kit/geometry";
 
@@ -277,20 +278,56 @@ export function createTerminal(color) {
  return withLit(solid, lit);
 }
 
-// Coche burbuja del autocine: carrocería morada, dos asientos y la cúpula de cristal aparte
-export const CAR = { seat: 0.55, width: 1.6, long: 2.5 };
+// Coche del autocine: un descapotable de los 50 a lo alienígena, con aletas, cromados, ruedas gordas con tapacubos y la cúpula solo sobre los asientos
+export const CAR = { seat: 0.55, width: 1.6, long: 2.8 };
+const PAINT = { low: "#3a1a66", high: "#8a4ad8", cream: "#f1e6ff", chrome: "#dfe3ee", tyre: "#16121f", seat: "#d0c4e8" };
+const rounded = (w, h, d, r) => new RoundedBoxGeometry(w, h, d, 2, r);
+
+function createFin(side) {
+ const shape = new THREE.Shape();
+ shape.moveTo(0, 0.6);
+ shape.lineTo(0, 0.74);
+ shape.lineTo(0.95, 1.06);
+ shape.lineTo(1.08, 1.04);
+ shape.lineTo(1.05, 0.58);
+ const fin = new THREE.ExtrudeGeometry(shape, { depth: 0.07, bevelEnabled: false }).rotateY(Math.PI / 2);
+ return piece(fin, { bottom: PAINT.high, top: PAINT.cream, position: [side * 0.62 - 0.035, 0, -0.35] });
+}
+
+function createWheel(x, z) {
+ const disc = (r, width, color) => piece(new THREE.CylinderGeometry(r, r, width, 14).rotateZ(Math.PI / 2), { color, position: [x, 0.3, z] });
+ return [disc(0.3, 0.28, PAINT.tyre), disc(0.24, 0.29, "#f4f0ff"), disc(0.18, 0.3, PAINT.tyre), disc(0.15, 0.31, PAINT.chrome)];
+}
+
 export function createBubbleCar() {
+ const corners = [-1, 1].flatMap((x) => [-1, 1].map((z) => [x, z]));
  const body = withLit(
   [
-   piece(new THREE.CapsuleGeometry(0.78, 1.1, 4, 12).rotateX(Math.PI / 2), { bottom: "#3a1a66", top: "#8a4ad8", vary: 0.04, seed: 7, position: [0, 0.62, 0], scale: [1.02, 0.55, 1] }),
-   ...[[-0.72, 0.72], [0.72, 0.72], [-0.72, -0.72], [0.72, -0.72]].map(([x, z]) => piece(new THREE.CylinderGeometry(0.26, 0.26, 0.2, 10).rotateZ(Math.PI / 2), { color: "#1a1428", position: [x, 0.26, z] })),
-   ...[-0.32, 0.32].flatMap((x) => [piece(box(0.5, 0.14, 0.5), { color: "#d0c4e8", position: [x, CAR.seat - 0.14, -0.15] }), piece(box(0.5, 0.55, 0.12), { color: "#d0c4e8", position: [x, CAR.seat - 0.05, -0.45], rotation: [-0.15, 0, 0] })]),
-   piece(box(1.2, 0.16, 0.3), { color: "#2a1a48", position: [0, 0.72, 0.62] }),
+   piece(rounded(1.36, 0.22, 2.8, 0.1), { bottom: PAINT.low, top: PAINT.high, position: [0, 0.39, 0] }),
+   piece(rounded(1.36, 0.3, 1.05, 0.12), { bottom: PAINT.high, top: PAINT.cream, position: [0, 0.6, 0.88] }),
+   piece(rounded(1.36, 0.3, 0.85, 0.12), { bottom: PAINT.high, top: PAINT.cream, position: [0, 0.6, -0.98] }),
+   ...[-1, 1].map((x) => piece(rounded(0.1, 0.32, 1.2, 0.04), { bottom: PAINT.low, top: PAINT.high, position: [x * 0.63, 0.6, -0.1] })),
+   ...corners.map(([x, z]) => piece(new THREE.CapsuleGeometry(0.33, 0.5, 3, 10).rotateX(Math.PI / 2), { bottom: PAINT.low, top: PAINT.high, position: [x * 0.6, 0.5, z * 0.86], scale: [0.62, 0.95, 1] })),
+   ...corners.flatMap(([x, z]) => createWheel(x * 0.68, z * 0.86)),
+   ...[-1, 1].map(createFin),
+   ...[-1, 1].map((z) => piece(new THREE.CapsuleGeometry(0.07, 1.3, 3, 8).rotateZ(Math.PI / 2), { color: PAINT.chrome, position: [0, 0.34, z * 1.45] })),
+   piece(rounded(0.7, 0.16, 0.06, 0.03), { color: "#1c1630", position: [0, 0.55, 1.41] }),
+   ...[-0.21, -0.07, 0.07, 0.21].map((x) => piece(box(0.025, 0.14, 0.03), { color: PAINT.chrome, position: [x, 0.48, 1.44] })),
+   ...[-0.33, 0.33].flatMap((x) => [piece(box(0.48, 0.12, 0.46), { color: PAINT.seat, position: [x, 0.43, -0.2] }), piece(box(0.48, 0.5, 0.1), { color: PAINT.seat, position: [x, 0.5, -0.47], rotation: [-0.15, 0, 0] })]),
+   piece(rounded(1.2, 0.1, 0.16, 0.04), { color: "#2a1a48", position: [0, 0.78, 0.35] }),
+   piece(new THREE.TorusGeometry(0.13, 0.02, 4, 12), { color: PAINT.chrome, position: [-0.33, 0.86, 0.28], rotation: [-0.5, 0, 0] }),
+   ...[-1, 1].map((x) => piece(new THREE.TorusGeometry(0.1, 0.025, 4, 12), { color: PAINT.chrome, position: [x * 0.6, 0.6, 1.3] })),
+   piece(drum(0.012, 0.012, 0.5, 4), { color: PAINT.chrome, position: [0.5, 0.78, -0.9] }),
   ],
-  [...[-0.5, 0.5].map((x) => piece(ball(0.11, 1), { color: "#fff4c8", position: [x, 0.66, 1.3], scale: [1, 0.8, 0.5] })), ...[-0.5, 0.5].map((x) => piece(ball(0.08, 1), { color: "#ff3a6a", position: [x, 0.66, -1.3], scale: [1, 0.8, 0.5] }))],
+  [
+   ...[-1, 1].map((x) => piece(ball(0.09, 1), { color: "#fff4c8", position: [x * 0.6, 0.6, 1.31], scale: [1, 1, 0.5] })),
+   ...[-1, 1].map((x) => piece(ball(0.06, 1), { color: "#ff3a6a", position: [x * 0.62, 1.0, -1.42] })),
+   ...[-1, 1].map((x) => piece(box(0.04, 0.03, 2.2), { color: LIQUID, position: [x * 0.66, 0.26, 0] })),
+   piece(ball(0.05, 1), { color: ENERGY, position: [0.5, 1.28, -0.9] }),
+  ],
   1,
  );
- const glass = merge([piece(half(0.82, true, 16, 6), { color: "#ffffff", position: [0, 0.86, -0.05], scale: [0.95, 0.85, 1.25] })]);
+ const glass = merge([piece(half(0.62, true, 16, 6), { color: "#ffffff", position: [0, 0.74, -0.15], scale: [1.0, 0.95, 0.9] })]);
  return { body, glass };
 }
 

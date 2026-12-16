@@ -66,10 +66,11 @@ export const SCREEN = (() => {
  const at = { x: -23, z: -15.5 };
  return { ...at, turn: facing(at, { x: -6, z: -1 }), width: 11, height: 6.2, lift: 2.8 };
 })();
-const CAR_SPOTS = [[11, -3.7], [11, 0], [11, 3.7], [14.4, -1.9], [14.4, 1.9]];
+// Dos filas al tresbolillo, cada coche con el morro hacia el centro de la pantalla
+const CAR_SPOTS = [[11, -3.7], [11, 0], [11, 3.7], [14.6, -1.9], [14.6, 1.9]];
 export const CARS = CAR_SPOTS.map(([front, side], i) => {
  const spot = ahead(SCREEN, SCREEN.turn, front, side);
- const turn = SCREEN.turn + Math.PI + Math.atan2(side, front) * 0.6;
+ const turn = facing(spot, SCREEN);
  return { i, ...spot, turn, speaker: ahead(spot, turn, 0.2, -1.75), use: ahead(spot, turn, -0.4, 1.7) };
 });
 // La caseta del proyector es la taquilla: las ventanillas miran a la plaza y el proyector asoma por detrás, hacia la pantalla

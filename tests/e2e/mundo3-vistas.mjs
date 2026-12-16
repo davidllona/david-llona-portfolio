@@ -1,7 +1,7 @@
 // Capturas del mundo 3 para revisar a ojo: node tests/e2e/mundo3-vistas.mjs [movil] [amanecer] [carpeta/] [vista…]
 // Con «amanecer» se encienden las cuatro máquinas antes de las capturas
 import { open, wait } from "./common.mjs";
-import { ANTENNA, BOOTH, CARS, CORE, DOME, MACHINES, OFFICE, OFFICE_PROPS, POPCORN, ahead, ground } from "../../src/worlds/cosmic/layout.js";
+import { ANTENNA, BOOTH, CARS, CORE, DOME, MACHINES, OFFICE, OFFICE_PROPS, POPCORN, SCREEN, ahead, ground } from "../../src/worlds/cosmic/layout.js";
 
 const mobile = process.argv.includes("movil");
 const dawn = process.argv.includes("amanecer");
@@ -13,6 +13,8 @@ const inside = ahead(DOME, DOME.turn, 1.6);
 const desk = OFFICE_PROPS.desk;
 const guest = ahead(OFFICE, OFFICE.turn, 0.8);
 const lookFrom = (eye, at) => Math.atan2(eye.x - at.x, eye.z - at.z);
+const rows = ahead(SCREEN, SCREEN.turn, 12.7);
+const rowsFrom = ahead(rows, SCREEN.turn + 1.1, 7);
 // De cerca y desde el lado de la plaza
 function close(at, height, distance) {
  const toward = Math.atan2(-at.x, -6 - at.z);
@@ -23,6 +25,7 @@ const VIEWS = {
  llegada: { arrival: true },
  arriba: { at: [0, -12], focus: [-2, 0, -14], distance: 5.6, lift: 3.4 },
  autocine: { car: 1 },
+ coches: { at: [rowsFrom.x, rowsFrom.z], focus: [rows.x, ground(rows.x, rows.z) + 0.6, rows.z], distance: 1.25, yaw: lookFrom(rowsFrom, rows) },
  recreativos: { at: [9, -7.6], focus: [15, 2, -9], distance: 1.5 },
  "recreativos-dentro": { at: [inside.x, inside.z], focus: [middle.x, ground(middle.x, middle.z) + 1.2, middle.z], distance: 0.75, yaw: lookFrom(inside, middle) },
  oficina: { at: [guest.x, guest.z], focus: [desk.x, ground(desk.x, desk.z) + 1, desk.z], distance: 0.6, yaw: lookFrom(DOME, desk) },
