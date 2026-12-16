@@ -1,4 +1,4 @@
-import bpy, os, sys
+import bpy, bmesh, os, sys
 import numpy as np
 from mathutils import Vector
 
@@ -24,7 +24,6 @@ MODELS = {
 TEXTURES = {}
 DROP = {"capsula": ("alien", "glass"), "antena": ("sphere_sphere.004",), "coral": ("cylinder",)}
 GLASS = (1.0, 0.82, 0.5)
-REPAINT = {}
 RETAG = {}
 
 
@@ -40,6 +39,7 @@ SHELL_L, SHELL_M, SHELL_D = lin("#fffaf2"), lin("#e4dcf0"), lin("#b3a6c9")
 METAL_D, METAL_M, METAL_L = lin("#33285a"), lin("#55468a"), lin("#7a69b8")
 LIME, TURQ, MAGENTA = lin("#d8ff5c"), lin("#62f6e6"), lin("#ff4fb0")
 PANE, ROSE, PILLOW = lin("#7fc4cc"), lin("#c13fa6"), lin("#c98ae6")
+REPAINT = {}
 
 
 def shell(polygon, top, foot=0.1):
@@ -132,6 +132,61 @@ def triangles(mesh):
     return sum(len(p.vertices) - 2 for p in mesh.polygons)
 
 
+def area(thing):
+    soup = bmesh.new()
+    soup.from_mesh(thing.data)
+    soup.transform(thing.matrix_world)
+    total = sum(face.calc_area() for face in soup.faces)
+    soup.free()
+    return total
+
+
+# El presupuesto se reparte por superficie: una caja grande y sencilla queda entera, y unas letras o unas palomitas con miles de triángulos se simplifican
+def shares(things, budget):
+    count = {t.name: triangles(t.data) for t in things}
+    size = {t.name: area(t) for t in things}
+    left, waiting, out = budget, list(things), {}
+    while waiting:
+        total = sum(size[t.name] for t in waiting) or 1
+        whole = [t for t in waiting if left * size[t.name] / total >= count[t.name]]
+        if not whole:
+            out.update({t.name: max(12, left * size[t.name] / total) for t in waiting})
+            break
+        for t in whole:
+            out[t.name] = count[t.name]
+            left -= count[t.name]
+            waiting.remove(t)
+    return out
+
+
+# Cada material en su pieza: al reducir, las rayas de un cubo o el borde de un cartel no se funden con lo de al lado
+def by_material(thing):
+    if len(thing.material_slots) < 2:
+        return [thing]
+    bpy.ops.object.select_all(action="DESELECT")
+    thing.select_set(True)
+    bpy.context.view_layer.objects.active = thing
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.separate(type="MATERIAL")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return list(bpy.context.selected_objects)
+
+
+def reduce(thing, target):
+    soup = bmesh.new()
+    soup.from_mesh(thing.data)
+    bmesh.ops.remove_doubles(soup, verts=soup.verts, dist=0.0005)
+    bmesh.ops.dissolve_limit(soup, angle_limit=0.02, verts=soup.verts, edges=soup.edges)
+    bmesh.ops.triangulate(soup, faces=soup.faces)
+    soup.to_mesh(thing.data)
+    soup.free()
+    bpy.context.view_layer.objects.active = thing
+    modifier = thing.modifiers.new("reducir", "DECIMATE")
+    modifier.ratio = min(1, target / max(1, triangles(thing.data)))
+    bpy.ops.object.modifier_apply(modifier=modifier.name)
+
+
 pixels_of = {}
 
 
@@ -154,8 +209,9 @@ def image_pixels(image):
 def material_source(material):
     if material is None:
         return ("color", (0.6, 0.6, 0.6))
-    if (current, material.name) in REPAINT:
-        return ("color", REPAINT[(current, material.name)])
+    original = material.name.split("@")[0]
+    if (current, original) in REPAINT:
+        return ("color", REPAINT[(current, original)])
     if material.use_nodes and material.node_tree:
         for node in material.node_tree.nodes:
             if node.type == "BSDF_PRINCIPLED":
@@ -196,8 +252,11 @@ for name in wanted:
     for thing in things:
         if thing.data.users > 1:
             thing.data = thing.data.copy()
+        # La etiqueta va en una copia: un material nuevo saldría con el gris por defecto y se perdería el color del original
         for slot in thing.material_slots:
-            tagged = bpy.data.materials.new(f"{slot.material.name if slot.material else 'nada'}@{thing.name}".lower())
+            tag = f"{slot.material.name if slot.material else 'nada'}@{thing.name}".lower()
+            tagged = slot.material.copy() if slot.material else bpy.data.materials.new(tag)
+            tagged.name = tag
             slot.material = tagged
         if not thing.material_slots:
             thing.data.materials.append(bpy.data.materials.new(f"nada@{thing.name}".lower()))
@@ -219,6 +278,13 @@ for name in wanted:
                 bpy.ops.object.modifier_apply(modifier=modifier.name)
             except RuntimeError:
                 thing.modifiers.remove(modifier)
+    before = sum(triangles(thing.data) for thing in things)
+    if before > budget:
+        things = [piece for thing in things for piece in by_material(thing)]
+        targets = shares(things, budget)
+        for thing in things:
+            if targets[thing.name] < triangles(thing.data):
+                reduce(thing, targets[thing.name])
     bpy.ops.object.select_all(action="DESELECT")
     for thing in things:
         thing.select_set(True)
@@ -229,7 +295,6 @@ for name in wanted:
     whole.name = name
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     mesh = whole.data
-    before = triangles(mesh)
 
     sources = [material_source(slot.material) for slot in whole.material_slots] or [("color", (0.6, 0.6, 0.6))]
     uv = mesh.uv_layers.active
@@ -254,20 +319,6 @@ for name in wanted:
         for loop in polygon.loop_indices:
             layer.data[loop].color = (*tone, 1)
     mesh.materials.clear()
-
-    if before > budget:
-        import bmesh
-        soup = bmesh.new()
-        soup.from_mesh(mesh)
-        bmesh.ops.remove_doubles(soup, verts=soup.verts, dist=0.0005)
-        soup.to_mesh(mesh)
-        soup.free()
-        tri = whole.modifiers.new("triangular", "TRIANGULATE")
-        bpy.ops.object.modifier_apply(modifier=tri.name)
-        middle = triangles(mesh)
-        modifier = whole.modifiers.new("reducir", "DECIMATE")
-        modifier.ratio = budget / middle
-        bpy.ops.object.modifier_apply(modifier=modifier.name)
 
     points = np.array([v.co[:] for v in whole.data.vertices])
     low, high = points.min(axis=0), points.max(axis=0)

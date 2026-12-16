@@ -17,7 +17,6 @@ import { preloadLabModel, useLabModel } from "./useLabModel";
 preloadLabModel("recreativa");
 
 const SIZE = { small: 1.9, big: 2.5 };
-const TINTS = { assassins: "#d9d2ff", resident: "#ffc2d6", "red-dead": "#ffd9b0", huesos: "#bff7ff" };
 // Medidas sobre el modelo de la recreativa, que mide 1,29 de alto con el frente hacia +z
 const CELLS = [
  { column: 0, width: 0.92, height: 0.22, y: 1.38, z: 0.18 },
@@ -115,9 +114,9 @@ function Cabinet({ machine }) {
 export function Arcade() {
  const dome = useMemo(() => createArcadeDome({ r: DOME.r, door: DOME.door, back: 1.1 }), []);
  const material = useMemo(() => ({ frame: growing({ gain: 1.8, cut: true }), glass: glassy("#ffb8ec", { body: 0.02, rim: 0.18 }), floor: createFloor(), cabinet: growing({ gain: 1.2, cut: true }) }), []);
- const cabinet = useLabModel("recreativa");
+ const cabinet = useLabModel("recreativa", { lit: 0 });
  const signs = useSigns();
- const items = useMemo(() => MACHINES.map((one) => ({ position: [one.x, base, one.z], rotation: [0, one.turn, 0], scale: one.size, color: TINTS[one.id] })), []);
+ const items = useMemo(() => MACHINES.map((one) => ({ position: [one.x, base, one.z], rotation: [0, one.turn, 0], scale: one.size })), []);
  useEffect(() => {
   const onBones = (event) => event.detail?.type === "end" && signs.redraw();
   events.addEventListener("huesos", onBones);
@@ -137,7 +136,7 @@ export function Arcade() {
      <circleGeometry args={[DOME.r - 0.1, 48]} />
     </mesh>
    </group>
-   <Instances name="recreativas" geometry={cabinet} material={material.cabinet} items={items} colored castShadow receiveShadow />
+   <Instances name="recreativas" geometry={cabinet} material={material.cabinet} items={items} castShadow receiveShadow />
    <mesh name="marquesinas y pantallas" geometry={signs.geometry} material={signs.material} />
    {MACHINES.map((machine) => (
     <Cabinet key={machine.id} machine={machine} />

@@ -8,17 +8,8 @@ for path in files:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=path)
     things = [o for o in bpy.context.scene.objects if o.type == "MESH"]
-    material = bpy.data.materials.new("color")
-    material.use_nodes = True
-    nodes, links = material.node_tree.nodes, material.node_tree.links
-    shader = nodes["Principled BSDF"]
-    shader.inputs["Roughness"].default_value = 1
-    colour = nodes.new("ShaderNodeVertexColor")
-    links.new(colour.outputs["Color"], shader.inputs["Base Color"])
     low = Vector((1e9, 1e9, 1e9)); high = Vector((-1e9, -1e9, -1e9))
     for thing in things:
-        thing.data.materials.clear()
-        thing.data.materials.append(material)
         for polygon in thing.data.polygons:
             polygon.use_smooth = False
         for corner in thing.bound_box:
@@ -36,21 +27,11 @@ for path in files:
     direction = centre - camera.location
     camera.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
     scene.camera = camera
-    sun = bpy.data.objects.new("sol", bpy.data.lights.new("sol", "SUN"))
-    sun.data.energy = 3.2
-    sun.rotation_euler = (math.radians(50), 0, math.radians(-35))
-    scene.collection.objects.link(sun)
-    world = bpy.data.worlds.new("cielo")
-    world.use_nodes = True
-    world.node_tree.nodes["Background"].inputs[0].default_value = (0.62, 0.72, 0.85, 1)
-    world.node_tree.nodes["Background"].inputs[1].default_value = 0.9
-    scene.world = world
-    for engine in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"):
-        try:
-            scene.render.engine = engine
-            break
-        except TypeError:
-            continue
+    # Workbench pinta el color por vértice tal cual; con EEVEE de Blender 5 el nodo de color salía gris
+    scene.render.engine = "BLENDER_WORKBENCH"
+    scene.display.shading.light = "STUDIO"
+    scene.display.shading.color_type = "VERTEX"
+    scene.display.shading.show_shadows = True
     scene.render.resolution_x = scene.render.resolution_y = 640
     scene.render.image_settings.file_format = "JPEG"
     scene.render.filepath = os.path.join(out, os.path.splitext(os.path.basename(path))[0] + ".jpg")

@@ -185,7 +185,7 @@ function Cars() {
 
 const between = ([low, high]) => low + Math.random() * (high - low);
 function Popcorn() {
- const bucket = useLabModel("palomitas");
+ const bucket = useLabModel("palomitas", { lit: 0 });
  const material = useMemo(() => growing({ gain: 1.2, cut: true }), []);
  const kernel = useMemo(() => new THREE.IcosahedronGeometry(0.06, 0), []);
  const kernelMaterial = useMemo(() => new THREE.MeshLambertMaterial({ color: "#fff1c4", emissive: "#5a4a20" }), []);
