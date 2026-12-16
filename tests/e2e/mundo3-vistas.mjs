@@ -29,7 +29,7 @@ const VIEWS = {
  "recreativos-puerta": { at: [DOME.entry.x, DOME.entry.z], focus: [DOME.x, 2.4, DOME.z], distance: 1.5, yaw: lookFrom(ahead(DOME, DOME.turn, 10), DOME) },
  laboratorio: { at: [0, -15], focus: [CORE.x, 1.5, CORE.z - 1], distance: 2.2 },
  antena: { at: [0, -29.5], focus: [ANTENNA.x, 3, ANTENNA.z + 0.5], distance: 1.8 },
- palomitas: close(POPCORN, 1.4, 0.4),
+ palomitas: { at: [ahead(POPCORN, lookFrom(POPCORN, BOOTH), 2.2).x, ahead(POPCORN, lookFrom(POPCORN, BOOTH), 2.2).z], focus: [POPCORN.x, ground(POPCORN.x, POPCORN.z) + 0.9, POPCORN.z], distance: 0.4, yaw: lookFrom(POPCORN, BOOTH) },
  taquilla: close(BOOTH, 1.6, 0.9),
  yunque: close(MACHINES.epidos, 1.4, 0.75),
  caseta: close(MACHINES.chuchometro, 1.8, 0.75),

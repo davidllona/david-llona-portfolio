@@ -1,6 +1,6 @@
 # Estado del universo de tres planetas
 
-Actualizado: 15 de diciembre de 2026 · rama `estacion-espacial`.
+Actualizado: 16 de diciembre de 2026 · rama `estacion-espacial`.
 
 Encargo completo: `Porfolio_3D_David_Llona/01_PROMPTS/03_CLAUDE_CODE_PORFOLIO_3D_COMPLETO.txt` (carpeta fuera de git). Texto íntegro del objetivo 16: `docs/OBJETIVO-16.md`.
 **Objetivo 29 — varios cambios (pantalla de entrada y mundo 1)** (`docs/OBJETIVO-29.md`): **hecho** (30-11 y 1-12-2026), los doce puntos. Pendiente de que David lo revise. Ver «Objetivo 29» abajo.
@@ -23,7 +23,46 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 ## Encargo por bloques A–G (2-12-2026)
 
-Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G y H hechos (abajo), parados hasta que David los revise.
+Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H e I hechos (abajo), parados hasta que David los revise.
+
+- **Bloque I — Pulido del mundo 3** (16-12-2026; un commit por bloque, de `8de88c8` a este; parado hasta que David lo revise):
+  - *I0–I1, modelos y sonidos*: el conversor (`tools/assets/cosmic.py`) perdía los colores, porque al etiquetar cada material creaba uno vacío. Ahora copia el original y reduce triángulos pieza a pieza y por superficie, antes de unir. Se vuelven a convertir recreativa, palomitas, proyector, caseta, yunque y foco. Hay dos modelos nuevos, taquilla y cordón, y tres sonidos nuevos: tormenta, tele (encender y zumbido) y trigo. `npm run colores` comprueba que cada modelo sin textura tiene más de un tono. `tools/assets/preview.py` renderiza con Workbench. Todo apuntado en `docs/RECURSOS.md` y `docs/CREDITOS.md`.
+  - *I2, autocine*: la taquilla repintada sustituye al cubo negro y es la caseta del proyector. El proyector asoma por una ventana, con un haz suave y polvoriento. La pantalla tiene un cielo frío que se mueve, estrellas y «Próximamente», y alumbra los coches. El cono entre los coches y la pantalla queda libre de plantas. Las palomitas salen con sus colores. En móvil vertical, la vista desde el coche sube y se aleja en la línea del coche para que quepa la pantalla.
+  - *I3, recreativos*: la cúpula es de cristal magenta oscuro, que se aclara al entrar. Tiene un anillo de neón en la base con halo, una puerta en arco iluminada mirando a la plaza y el rótulo «RECREATIVOS», que parpadea de vez en cuando. Dentro están las tres máquinas de la saga y Huesos en fila, con marquesinas encendidas y pantallas animadas. El despacho es bajo, de ladrillo oscuro, con puerta de madera y ventanas con la persiana a medias y luz cálida. El póster del guiño «Libre» pasa a la pared exterior derecha de la taquilla.
+  - *I4, luz y paleta*: al amanecer hay menos niebla y menos ambiente, se ven las sombras, el suelo es rosa más oscuro y apagado y el cielo va de lima arriba a rosa en el horizonte. El núcleo brilla menos. La plaza y los caminos son de piedra gris violácea, con el borde marcado y liso: la distancia al camino va por vértice. De noche la bruma es violeta y el ambiente más bajo, así que cada zona se lee por su luz.
+  - *I5, suelo, plantas y caminos*: se quitan el salpicado de triángulos claros y las vetas turquesa. Las plantas tubulares crecen en matas al borde de las zonas, a los lados de los caminos y al pie de las rocas, y los brotes alrededor de ellas. Las balizas del camino son pequeñas y van sobre el borde de la piedra.
+  - *I6, cámara*: las palmeras quedan a más de 5,5 m de los caminos y fuera de los dos planos de llegada. La llegada (`ARRIVAL_SHOT` en `layout.js`) deja la pantalla a la izquierda, el neón a la derecha y el núcleo al fondo. En vertical se mira desde más lejos y más alto.
+  - *I7*: el haz de la antena es una línea lima fina que se apaga hacia arriba, con pulsos que suben, y solo sale con las cuatro apps encendidas. Cada máquina tiene su nombre grande en una placa en el borde que mira a la plaza.
+  - *I8, sonido*: la tormenta del túnel usa el bucle grabado, apagada a gatas y entera al salir; los truenos sintetizados siguen con los relámpagos. La tele del sofá suena al encenderse y zumba. El trigo cruje mientras se anda por él. Los tres bucles se apagan con la distancia y pasan por la salida general, así que respetan el silencio. Se quitan los sonidos sintetizados de tele y lluvia.
+  - *I9, cierre*:
+    - E2E en verde: `cosmic`, `contacto`, `caricia`, `arreglos-c1`, `mundo3-c7`, `guinos ancho` y `guinos movil` (ahora comprueban también trigo, tormenta, tele y silencio), `apoyo cosmic` y `collisions` del mundo 3 (`E2E_WORLD=cosmic`), con 0 puntos dentro de algo.
+    - Para dejarlas en verde:
+      - colisiones nuevas para las placas de las máquinas, las recreativas (cajas), los puntales de la pantalla y el anillo de la cúpula (más fino de paso y abierto detrás);
+      - antena 3,0 m, máquinas 2,35 m y palmeras algo más anchas;
+      - suelo llano bajo el sofá y la tele;
+      - `mundo3-c7` pedía la música de antes del bloque G;
+      - `apoyo` excluye lo que va encima de otra cosa (cúpulas y vasos de los coches, póster, agujero del cielo) y el alien, que vuela;
+      - `collisions` deja pasar el haz del proyector y el campo de trigo.
+    - ESLint con los 3 avisos de siempre. Build sin avisos.
+    - Fps sin límite en Chrome sin ventana (antes → después, escritorio | móvil), llamadas de dibujo entre paréntesis:
+
+      | Punto | Escritorio | Móvil |
+      |---|---|---|
+      | Llegada | 374 → 347 (193 → 206) | 346 → 320 |
+      | Plaza | 300 → 326 (209 → 223) | 356 → 320 |
+      | Izquierda | 346 → 305 | 365 → 324 |
+      | Derecha | 311 → 292 | 366 → 331 |
+      | Fondo | 319 → 298 | 371 → 349 |
+      | Antena | 305 → 278 | 389 → 367 |
+  - *Capturas*: `tests/e2e/mundo3-vistas.mjs [movil] [amanecer] [carpeta/] [vistas…]`. Hace antes y después de noche y al amanecer, en escritorio y en móvil, de la llegada, desde arriba, el autocine desde un coche, los recreativos por fuera y por dentro, el despacho, el laboratorio y la antena; y una vista de cada modelo de Envato en el juego.
+  - *Lo que no se ha hecho o queda a medias*:
+    - La taquilla pierde el cristal y las letras «BOX OFFICE»: al reducirla se rompían.
+    - Por la ventana del despacho se ve luz cálida, no el interior. El interior se ve en penumbra cuando las paredes se desvanecen al tapar al astronauta.
+    - La vista desde arriba al amanecer en móvil sigue velada, porque la cámara queda a cientos de metros.
+    - En la llegada en vertical la pantalla entra solo por el borde.
+    - Las placas de las máquinas tiran a turquesa de lejos al amanecer, por la bruma del suelo.
+    - «Una sola familia de plantas» se ha leído como solo plantas tubulares (en dos tamaños); las palmeras se quedan como árboles.
+    - `tests/e2e/lab.mjs` guarda sus capturas en `capturas/30-mundo3/B/` y las sobrescribió; esa carpeta no está en git.
 
 - **Bloque G — The Cosmic Lab pasa a ser «Lo que me apasiona»** (15-12-2026; un commit por bloque, de `99fc061` a `0d012d3`; parado hasta que David lo revise):
   - *G0–G1*: seis modelos, cinco sonidos y dos pistas synthwave nuevas (`docs/RECURSOS.md`). En la casa del árbol queda una consola desenchufada; el engranaje de G1 sigue en la consola.

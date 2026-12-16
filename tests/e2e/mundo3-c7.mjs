@@ -22,7 +22,8 @@ const unlocked = (id) => t.evaluate((id) => Boolean(JSON.parse(localStorage.getI
 
 await t.page.waitForFunction(() => performance.getEntriesByType("resource").some((entry) => /\/musica\//.test(entry.name)), { timeout: 20000 }).catch(() => {});
 const music = await t.evaluate(() => ({ track: window.__world.cosmicSounds.track, files: performance.getEntriesByType("resource").map((entry) => entry.name).filter((name) => /\/musica\//.test(name)).map((name) => name.split("/").pop()) }));
-check(music.track === 3 && music.files.join() === "ambiente-espacial.mp3", `de fondo suena «Space Ambient» de alexshulgin (${music.files.join(", ")})`);
+const COSMIC_MUSIC = ["conduccion-nocturna.mp3", "noche-galactica.mp3"];
+check(music.files.join() === COSMIC_MUSIC[music.track - 1], `de fondo suena su pista synthwave, solo esa (${music.files.join(", ")})`);
 
 const alien = await t.evaluate(() => {
  let meshes = 0;

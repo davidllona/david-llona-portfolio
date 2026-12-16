@@ -44,13 +44,14 @@ export const MACHINE_KINDS = {
  viajes: { foot: 1.9 },
 };
 export const MACHINE_LAMP = [-1.9, 1.05, 1.3];
+// Cada máquina mira al núcleo, pero su rótulo va en el borde que da a la plaza, que es desde donde se llega
 export const MACHINES = Object.fromEntries(
  Object.entries(MACHINE_SPOTS).map(([id, [x, z]]) => {
   const turn = facing({ x, z }, CORE);
-  return [id, { id, x, z, turn, use: ahead({ x, z }, turn, 3.1) }];
+  return [id, { id, x, z, turn, use: ahead({ x, z }, turn, 3.1), sign: facing({ x, z }, PLAZA) }];
  }),
 );
-export const ANTENNA = { x: 0, z: -37.5, solid: 1.9, hill: 2.6 };
+export const ANTENNA = { x: 0, z: -37.5, solid: 3.0, hill: 2.6 };
 export const TERMINALS = [
  { id: "LinkedIn", color: "#62f6e6" },
  { id: "GitHub", color: "#ff4fb0" },
@@ -176,6 +177,7 @@ const FLATS = [
  { x: OFFICE.x, z: OFFICE.z, r: 3.4, soft: 1.5 },
  { ...ahead(SCREEN, SCREEN.turn, 9.5), r: 11, soft: 3 },
  { ...ARENA, r: ARENA.r + 0.4, soft: 1.5 },
+ { x: (SOFA.x + TV.x) / 2, z: (SOFA.z + TV.z) / 2, r: 2.6, soft: 1.5 },
 ];
 function plain(x, z) {
  let h = (noise2(x * 0.18 + 3.3, z * 0.18 - 1.1) - 0.5) * 0.16;
@@ -328,11 +330,11 @@ export const FAR = (() => {
  return { domes, palms, plants, floaters };
 })();
 
-const ring = (at, r, from, to, step = 0.7) => {
+const ring = (at, r, from, to, step = 0.35) => {
  const out = [];
  for (let a = from; a < to - 1e-6; a += step) {
   const b = Math.min(to, a + step);
-  out.push({ x: at.x + Math.sin(a) * r, z: at.z + Math.cos(a) * r, bx: at.x + Math.sin(b) * r, bz: at.z + Math.cos(b) * r, r: 0.28 });
+  out.push({ x: at.x + Math.sin(a) * r, z: at.z + Math.cos(a) * r, bx: at.x + Math.sin(b) * r, bz: at.z + Math.cos(b) * r, r: 0.32 });
  }
  return out;
 };
@@ -365,11 +367,11 @@ const premiereColliders = () => [
 export const shipCollider = { x: PAD.x, z: PAD.z, r: 2.3, active: true };
 export const colliders = [
  { x: CORE.x, z: CORE.z, r: CORE.solid },
- ...Object.values(MACHINES).map((machine) => ({ x: machine.x, z: machine.z, r: 2.0 })),
+ ...Object.values(MACHINES).flatMap((machine) => [{ x: machine.x, z: machine.z, r: 2.35 }, { ...ahead(machine, machine.sign, 2.25, -1.1), bx: ahead(machine, machine.sign, 2.25, 1.1).x, bz: ahead(machine, machine.sign, 2.25, 1.1).z, r: 0.25 }]),
  { x: ANTENNA.x, z: ANTENNA.z, r: ANTENNA.solid },
  { x: VISITOR.x, z: VISITOR.z, r: VISITOR.solid },
  ...TERMINALS.map((one) => ({ x: one.x, z: one.z, r: 0.6 })),
- ...[-1, 1].map((side) => ({ ...ahead(SCREEN, SCREEN.turn, 0, (side * SCREEN.width) / 2.4), r: 0.4 })),
+ ...[-1, 1].map((side) => ({ ...ahead(SCREEN, SCREEN.turn, 0, (side * SCREEN.width) / 2.4), bx: ahead(SCREEN, SCREEN.turn, -1.6, (side * SCREEN.width) / 2.4).x, bz: ahead(SCREEN, SCREEN.turn, -1.6, (side * SCREEN.width) / 2.4).z, r: 0.4 })),
  ...CARS.flatMap((car) => [{ ...ahead(car, car.turn, 0.55), bx: ahead(car, car.turn, -0.55).x, bz: ahead(car, car.turn, -0.55).z, r: 0.95 }, { ...car.speaker, r: 0.2 }]),
  ...box(BOOTH),
  { ...POPCORN, r: 0.55 },
@@ -382,8 +384,8 @@ export const colliders = [
  ...ARENA_STONES.map((one) => ({ x: one.x, z: one.z, r: 0.38 })),
  { ...ahead(SOFA, SOFA.turn, -0.1, -SOFA.width / 2 + 0.4), bx: ahead(SOFA, SOFA.turn, -0.1, SOFA.width / 2 - 0.4).x, bz: ahead(SOFA, SOFA.turn, -0.1, SOFA.width / 2 - 0.4).z, r: 0.55 },
  { ...TV, r: 0.5 },
- ...CABINETS.map((one) => ({ ...one, r: one.big ? 0.75 : 0.6 })),
- ...PALMS.map((one) => ({ x: one.x, z: one.z, r: 0.4 * one.scale })),
+ ...CABINETS.flatMap((one) => box({ ...one, width: one.big ? 1.5 : 1.3, depth: one.big ? 1.6 : 1.4 })),
+ ...PALMS.map((one) => ({ x: one.x, z: one.z, r: 0.5 * one.scale })),
  ...PLANTS.map((one) => ({ x: one.x, z: one.z, r: 0.42 * one.scale })),
  shipCollider,
  ...(season?.id === "estreno" ? premiereColliders() : QUEUE.flatMap((one) => [-1, 1].map((end) => ({ ...ahead(one, one.turn, 0, (end * one.length) / 2.9), r: 0.22 })))),

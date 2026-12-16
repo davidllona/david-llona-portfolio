@@ -14,7 +14,7 @@ import { isSpeaking, say } from "../../experience/speech";
 import { emit, events, player, rig, ui, voyage, woody } from "../../experience/state";
 import { darkness, uniforms } from "../../experience/theme";
 import { lab } from "../../game/labQuest";
-import { ANTENNA, CORE, MACHINES, MACHINE_KINDS, MACHINE_LAMP, PLAZA, SPAWN, TUBES, footing, ground } from "./layout";
+import { ANTENNA, CORE, MACHINES, MACHINE_KINDS, MACHINE_LAMP, SPAWN, TUBES, footing, ground } from "./layout";
 import { filling, flowing, glassy, night, powered, solid } from "./materials";
 import { ENERGY, createBarbell, createCore, createCoreLamp, createDispenser, createMachinePlinth, createMachineSign, createPipe, createRadar, createShowcase, createStatusPost } from "./models";
 import { Signal } from "./Signal";
@@ -31,8 +31,6 @@ const smooth = (a, b, x) => {
  return t * t * (3 - 2 * t);
 };
 const coreLevel = (count) => (count ? 0.22 + (0.78 * (count - 1)) / (MACHINE_ORDER.length - 1) : 0);
-// El rótulo de cada máquina va en el borde que mira a la plaza, que es desde donde se llega
-const toPlaza = (machine) => Math.atan2(PLAZA.x - machine.x, PLAZA.z - machine.z) - machine.turn;
 const pipeLength = (points) => new THREE.CatmullRomCurve3(points.map(([x, z]) => new THREE.Vector3(x, 0, z))).getLength();
 
 function Dosia({ power }) {
@@ -399,7 +397,7 @@ export function LabScene() {
      <group key={id} name={`máquina de ${TEXT[id].name}`} position={[machine.x, base[id], machine.z]} rotation-y={machine.turn}>
       <mesh geometry={models.plinth} material={material.machines[id]} castShadow receiveShadow />
       <Device power={power[id]} material={material.machines[id]} />
-      <group rotation-y={toPlaza(machine)}>
+      <group rotation-y={machine.sign - machine.turn}>
        <group name={`rótulo de ${TEXT[id].name}`} position={[0, 0.36, 2.2]} rotation-x={-0.3}>
         <mesh geometry={models.sign} material={material.machines[id]} position-z={-0.08} castShadow />
         <Label text={TEXT[id].name} color={ENERGY} width={2.25} title />
