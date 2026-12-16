@@ -154,8 +154,8 @@ Originales en `assets-externos/modelos/`, `assets-externos/sonidos/` y `assets-e
 | «Stage spotlight with barn doors» (Krafted) | `14.Spotlights.glb` | 53.934 | `foco.glb` (1.600, 26 kB) | Los dos focos de la noche de estreno | **en uso** (solo en la temporada) |
 | «Film Projector Running» | `Old Retro Movie Projector 2.wav` (56 s) | — | `public/sounds/cosmic/proyector.mp3` (bucle de 10 s, mono, 87 kB) | Junto a la caseta del autocine, con atenuación por distancia | **en uso** |
 | «Arcade Ambience» | `Arcade Game Room Ambience.wav` (70 s) | — | `recreativos.mp3` (bucle de 18 s, mono, 151 kB) | Dentro de la cúpula de los recreativos | **en uso** |
-| «Arcade Win» | `Arcade Win.wav` (2 s) | — | `ganar.mp3` (25 kB) | Final de «Huesos en órbita» con puntos y acierto en «Adivina la peli» | **en uso** |
-| «Arcade Lose» | `Arcade Lose.wav` (2,8 s) | — | `perder.mp3` (35 kB) | Choque con un meteorito y fallo en «Adivina la peli» | **en uso** |
+| «Arcade Win» | `Arcade Win.wav` (2 s) | — | `ganar.mp3` (25 kB) | Récord nuevo al acabar una partida en los recreativos | **en uso** |
+| «Arcade Lose» | `Arcade Lose.wav` (2,8 s) | — | — | Ya no se usa: el final de partida suena con el pack de 8 bits (bloque J) | sin uso |
 | «Crowd Cheering and Applauding» | `Crowd Cheering and Applauding.wav` (43 s) | — | `aplausos.mp3` (7 s, 71 kB) | Final de la alfombra roja (noche de estreno) | **en uso** (solo en la temporada) |
 | «Night Drive Synthwave» | `night-drive-synthwave_main-full.wav` (168 s; trae además bucles, cortes y pistas sueltas) | — | `public/musica/conduccion-nocturna.mp3` (bucle de 138 s, 1.653 kB) | Música del mundo 3, `?musica=1` (por defecto) | **en uso** |
 | «Galactic Night Drive» | `Space People.wav` (235 s) | — | `public/musica/noche-galactica.mp3` (los primeros 140 s, en bucle; 1.653 kB) | Música del mundo 3, `?musica=2` | **en uso** |

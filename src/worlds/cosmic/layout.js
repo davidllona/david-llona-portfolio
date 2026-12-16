@@ -97,7 +97,7 @@ export const DOME = { x: 16, z: -9, r: 5.6, door: 1.5 };
 DOME.turn = facing(DOME, PLAZA);
 DOME.entry = ahead(DOME, DOME.turn, DOME.r + 1.2);
 // En fila de cara a la puerta, con un pasillo en medio hacia la puerta de atrás del despacho
-const CABINET_SPOTS = [["assassins", -3.0], ["resident", -1.35], ["red-dead", 1.35], ["huesos", 3.05]];
+const CABINET_SPOTS = [["palo", -3.0], ["invasores", -1.35], ["comehuesos", 1.35], ["huesos", 3.05]];
 export const CABINETS = CABINET_SPOTS.map(([id, side]) => {
  const spot = ahead(DOME, DOME.turn, -2.0, side);
  return { id, ...spot, turn: DOME.turn, big: id === "huesos", use: ahead(spot, DOME.turn, 1.3) };

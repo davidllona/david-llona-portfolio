@@ -2,23 +2,25 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { mix, normalView, positionLocal, sin, smoothstep, step, texture, uniform, uv, vec3 } from "three/tsl";
-import { ARCADE, HUESOS } from "../../content/recreativos";
+import { ARCADE, MACHINE } from "../../content/recreativos";
 import { Instances } from "../../experience/Instances";
 import { useInteractable } from "../../experience/interact";
 import { addWarmSource } from "../../experience/lightSources";
 import { unlit } from "../../experience/materials";
 import { emit, events, player } from "../../experience/state";
 import { uniforms } from "../../experience/theme";
-import { huesosBoard } from "../../game/scores";
+import { GAMES } from "../../game/arcade";
 import { FONT } from "./canvas";
-import { CABINETS, DOME, ground } from "./layout";
+import { CABINETS, DOME, ahead, ground } from "./layout";
 import { growing } from "./materials";
 import { ARCH, createArcadeDome, createArcadeSigns } from "./models";
 import { preloadLabModel, useLabModel } from "./useLabModel";
+import { shot, wait } from "./winks/shared";
 
 preloadLabModel("recreativa");
 
 const SIZE = { small: 1.6, big: 2.0 };
+const ZOOM = 0.6;
 // Medidas sobre el modelo de la recreativa, que mide 1,29 de alto con el frente hacia +z
 const CELLS = [
  { column: 0, width: 0.92, height: 0.22, y: 1.38, z: 0.18 },
@@ -28,19 +30,9 @@ const CELLS = [
 const STRETCH = CELLS.map((cell) => cell.width / cell.height / 2);
 const SIGN = { width: 4.2, height: 0.92, y: ARCH.spring + DOME.door + 0.85, tilt: -0.35 };
 const base = ground(DOME.x, DOME.z);
-const MACHINES = CABINETS.map((cabinet) => ({ ...cabinet, base, size: cabinet.big ? SIZE.big : SIZE.small, saga: ARCADE.sagas.find((one) => one.id === cabinet.id) }));
-
-function wrap(ctx, text, x, y, width, line) {
- let row = "", rows = 0;
- for (const word of text.split(" ")) {
-  const next = row ? `${row} ${word}` : word;
-  if (ctx.measureText(next).width > width && row) {
-   ctx.fillText(row, x, y + rows++ * line);
-   row = word;
-  } else row = next;
- }
- if (row) ctx.fillText(row, x, y + rows * line);
-}
+const MACHINES = CABINETS.map((cabinet) => ({ ...cabinet, base, size: cabinet.big ? SIZE.big : SIZE.small, game: GAMES[cabinet.id] }));
+// Las pantallas se juegan solas mientras estás dentro, a pocos fotogramas: es un reclamo, no la partida
+const ATTRACT = { rate: 1 / 8, step: 1 / 30 };
 
 // Dibuja con la x encogida por «stretch», para que al estirarse en la celda quede con sus proporciones
 function squeezed(ctx, stretch, x, draw) {
@@ -51,43 +43,59 @@ function squeezed(ctx, stretch, x, draw) {
  ctx.restore();
 }
 
+function drawMarquee(ctx, machine, top, cell) {
+ const glow = ctx.createLinearGradient(0, top, 0, top + cell.height);
+ glow.addColorStop(0, machine.big ? "#ff4fc8" : "#3a1a6a");
+ glow.addColorStop(1, machine.big ? "#7a1a8a" : "#140a2c");
+ ctx.fillStyle = glow;
+ ctx.fillRect(0, top, cell.width, cell.height);
+ squeezed(ctx, STRETCH[0], cell.width / 2, () => {
+  // Tan grande como quepa: tiene que leerse desde la puerta de la cúpula
+  const title = machine.game.GAME.title.toUpperCase(), room = cell.width * STRETCH[0] - 70;
+  let size = 190;
+  ctx.font = `800 ${size}px ${FONT}`;
+  while (ctx.measureText(title).width > room && size > 60) ctx.font = `800 ${(size -= 6)}px ${FONT}`;
+  ctx.fillStyle = "#ffe27a";
+  ctx.shadowColor = "#ff4fc8";
+  ctx.shadowBlur = 20;
+  ctx.fillText(title, 0, top + cell.height / 2 + 8);
+  ctx.shadowBlur = 0;
+ });
+}
+
+// La partida de demostración ocupa la pantalla y abajo queda el récord
+function drawScreen(ctx, machine, state, top, cell, time) {
+ const { field } = machine.game.GAME;
+ const unit = Math.min(cell.height / field.height, (cell.width * STRETCH[1]) / field.width);
+ ctx.save();
+ ctx.beginPath();
+ ctx.rect(cell.width, top, cell.width, cell.height);
+ ctx.clip();
+ ctx.fillStyle = "#000000";
+ ctx.fillRect(cell.width, top, cell.width, cell.height);
+ ctx.translate(cell.width * 1.5, top + cell.height / 2);
+ ctx.scale(unit / STRETCH[1], unit);
+ ctx.translate(-field.width / 2, -field.height / 2);
+ machine.game.draw(ctx, state, time);
+ ctx.restore();
+ const best = Math.max(machine.game.board.peekTop()?.rows[0]?.score ?? 0, machine.game.board.myBest()?.score ?? 0);
+ squeezed(ctx, STRETCH[1], cell.width * 1.5, () => {
+  ctx.fillStyle = "rgba(6, 3, 18, 0.75)";
+  ctx.fillRect(-cell.width * STRETCH[1] * 0.5, top + cell.height - 46, cell.width * STRETCH[1], 46);
+  ctx.fillStyle = "#3ff2dc";
+  ctx.font = `700 30px ${FONT}`;
+  ctx.fillText(best ? MACHINE.record(best) : MACHINE.press, 0, top + cell.height - 22);
+ });
+}
+
 // Una fila por máquina: a la izquierda la marquesina, a la derecha la pantalla
-function drawSigns(ctx, best) {
+function drawSigns(ctx, states, time) {
  const cell = { width: 512, height: 256 };
- ctx.fillStyle = "#0a0618";
- ctx.fillRect(0, 0, 1024, 1024);
  ctx.textAlign = "center";
  ctx.textBaseline = "middle";
  MACHINES.forEach((machine, i) => {
-  const top = i * cell.height, name = machine.saga?.name ?? HUESOS.title;
-  const glow = ctx.createLinearGradient(0, top, 0, top + cell.height);
-  glow.addColorStop(0, machine.big ? "#ff4fc8" : "#3a1a6a");
-  glow.addColorStop(1, machine.big ? "#7a1a8a" : "#140a2c");
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, top, cell.width, cell.height);
-  squeezed(ctx, STRETCH[0], cell.width / 2, () => {
-   ctx.fillStyle = "#ffe27a";
-   ctx.font = `800 150px ${FONT}`;
-   ctx.shadowColor = "#ff4fc8";
-   ctx.shadowBlur = 20;
-   ctx.fillText(name.toUpperCase(), 0, top + cell.height / 2 + 8, cell.width * STRETCH[0] - 60);
-   ctx.shadowBlur = 0;
-  });
-  ctx.fillStyle = "#120a30";
-  ctx.fillRect(cell.width, top, cell.width, cell.height);
-  squeezed(ctx, STRETCH[1], cell.width * 1.5, () => {
-   ctx.fillStyle = "#f4eeff";
-   if (machine.big) {
-    ctx.font = `700 52px ${FONT}`;
-    ctx.fillText(HUESOS.title, 0, top + 84, cell.width * STRETCH[1] - 40);
-    ctx.font = `600 40px ${FONT}`;
-    ctx.fillStyle = "#3ff2dc";
-    ctx.fillText(best ? `Récord: ${best}` : HUESOS.play, 0, top + 168);
-   } else {
-    ctx.font = `500 30px ${FONT}`;
-    wrap(ctx, machine.saga.why[0] ?? ARCADE.intro, 0, top + 70, cell.width * STRETCH[1] - 60, 38);
-   }
-  });
+  drawMarquee(ctx, machine, i * cell.height, cell);
+  drawScreen(ctx, machine, states[i], i * cell.height, cell, time);
  });
 }
 
@@ -111,13 +119,21 @@ function useSigns() {
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
-  const redraw = () => {
-   drawSigns(canvas.getContext("2d"), huesosBoard.myBest()?.score ?? 0);
+  const states = MACHINES.map((machine) => machine.game.createGame());
+  const redraw = (time = 0) => {
+   drawSigns(canvas.getContext("2d"), states, time);
    map.needsUpdate = true;
   };
+  const play = (dt, time) => {
+   states.forEach((state, i) => {
+    const { game } = MACHINES[i];
+    if (state.over) states[i] = game.createGame();
+    for (let left = dt; left > 0; left -= ATTRACT.step) game.step(states[i], Math.min(left, ATTRACT.step), game.autoplay(states[i], time));
+   });
+  };
   redraw();
-  document.fonts?.ready.then(redraw);
-  return { map, redraw, geometry: createArcadeSigns(MACHINES, CELLS), material: createSignMaterial(map) };
+  document.fonts?.ready.then(() => redraw());
+  return { map, redraw, play, geometry: createArcadeSigns(MACHINES, CELLS), material: createSignMaterial(map) };
  }, []);
 }
 
@@ -180,18 +196,35 @@ function useNeonSign() {
  }, []);
 }
 
-function Cabinet({ machine }) {
+// La cámara se acerca a la pantalla y entonces la partida ocupa la ventana
+function Cabinet({ machine, zoom }) {
  useInteractable({
   position: machine.use,
   radius: 1.4,
   height: 2.6,
-  hint: machine.big ? HUESOS.hint : `${ARCADE.look} ${machine.saga.name}`,
-  action: () =>
-   machine.big
-    ? emit("huesos", { type: "open" })
-    : emit("open", { kind: "arcade", eyebrow: ARCADE.title, title: machine.saga.name, paragraphs: [ARCADE.intro, ...machine.saga.why], at: { x: machine.x, y: base + 1.6, z: machine.z, distance: 0.7 } }),
+  hint: MACHINE.hint(machine.game.GAME.title),
+  action: () => zoom(machine),
  });
  return null;
+}
+
+function useZoom() {
+ const restore = useRef(null);
+ useEffect(() => {
+  const onArcade = (event) => {
+   if (event.detail?.type !== "close") return;
+   restore.current?.();
+   restore.current = null;
+  };
+  events.addEventListener("arcade", onArcade);
+  return () => events.removeEventListener("arcade", onArcade);
+ }, []);
+ return (machine) => {
+  if (restore.current) return;
+  const front = CELLS[1].z * machine.size, y = base + CELLS[1].y * machine.size;
+  restore.current = shot({ ...ahead(machine, machine.turn, front + 0.85), y: y + 0.12 }, { ...ahead(machine, machine.turn, front), y });
+  wait(ZOOM).then(() => emit("arcade", { type: "open", id: machine.id }));
+ };
 }
 
 export function Arcade() {
@@ -202,13 +235,15 @@ export function Arcade() {
  const signs = useSigns();
  const neon = useNeonSign();
  const flicker = useRef({ until: 0, next: 4 });
+ const attract = useRef(0);
+ const zoom = useZoom();
  const items = useMemo(() => MACHINES.map((one) => ({ position: [one.x, base, one.z], rotation: [0, one.turn, 0], scale: one.size })), []);
  useEffect(() => {
-  const onBones = (event) => event.detail?.type === "end" && signs.redraw();
-  events.addEventListener("huesos", onBones);
+  const onArcade = (event) => event.detail?.type === "end" && signs.redraw();
+  events.addEventListener("arcade", onArcade);
   const lights = [addWarmSource({ x: DOME.x, y: base + 3.2, z: DOME.z, color: "#ff4fc8", power: 0.9, reach: 9, flicker: 0.05 })];
   return () => {
-   events.removeEventListener("huesos", onBones);
+   events.removeEventListener("arcade", onArcade);
    lights.forEach((stop) => stop());
    [dome.glass, dome.frame, ...Object.values(material), signs.map, signs.geometry, signs.material, neon.map, neon.material].forEach((one) => one.dispose());
   };
@@ -221,6 +256,12 @@ export function Arcade() {
   neon.material.color.setScalar(1.8 * on);
   const inside = Math.hypot(player.position.x - DOME.x, player.position.z - DOME.z) < DOME.r + 0.6 ? 1 : 0;
   clear.value += (inside - clear.value) * Math.min(1, delta * 4);
+  if (!inside || player.hidden) return;
+  signs.play(Math.min(delta, 0.1), t);
+  attract.current -= delta;
+  if (attract.current > 0) return;
+  attract.current = ATTRACT.rate;
+  signs.redraw(t);
  });
  return (
   <group name="recreativos">
@@ -240,7 +281,7 @@ export function Arcade() {
    <Instances name="recreativas" geometry={cabinet} material={material.cabinet} items={items} castShadow receiveShadow />
    <mesh name="marquesinas y pantallas" geometry={signs.geometry} material={signs.material} />
    {MACHINES.map((machine) => (
-    <Cabinet key={machine.id} machine={machine} />
+    <Cabinet key={machine.id} machine={machine} zoom={zoom} />
    ))}
   </group>
  );

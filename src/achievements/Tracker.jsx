@@ -5,6 +5,7 @@ import { lab } from "../game/labQuest";
 import { GEARS, quest } from "../game/moonQuest";
 import { TRIPLES } from "../game/triples";
 import { world } from "../worlds";
+import { ARCADE_FINISH } from "./list";
 import { collect, count, isUnlocked, itemsOf, reach, unlock } from "./store";
 
 // Las misiones y los logros se guardan por separado; al arrancar se igualan para que el contador y el logro digan lo mismo
@@ -40,7 +41,11 @@ export function Tracker({ active }) {
    milestone: (event) => collect("viaje-en-el-tiempo", event.detail.index),
    triples: (event) => event.detail?.type === "end" && event.detail.score >= TRIPLES.goal && unlock("francotirador"),
    sofa: (event) => collect("gag-de-sofa", event.detail.gag),
-   huesos: (event) => event.detail?.type === "saved" && event.detail.place >= 0 && unlock("record-en-orbita"),
+   arcade: (event) => {
+    const { type, id, place } = event.detail ?? {};
+    if (type === "end" && ARCADE_FINISH[id]) unlock(ARCADE_FINISH[id]);
+    else if (type === "saved" && place >= 0) unlock("record-en-orbita");
+   },
    pet: () => {
     count("mejor-amigo");
     collect("companeros-de-aventura", world.id);

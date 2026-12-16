@@ -9,6 +9,7 @@ const GROUP_COLORS = {
  Navidad: "#c8323c",
  "Noche de estreno": "#c8323c",
  Guiños: "#7a5cff",
+ Recreativos: "#ff4fc8",
 };
 
 const GLYPHS = {
@@ -278,13 +279,6 @@ const GLYPHS = {
    <path d="M8 8h8v8H8zM4 4l4 4M20 4l-4 4M4 20l4-4M20 20l-4-4" fill="none" strokeWidth="1.1" />
   </>
  ),
- libre: (
-  <>
-   <path d="M12 9v7M12 11l-5-4M12 11l5-4M12 16l-3 5M12 16l3 5" fill="none" />
-   <circle cx="12" cy="6" r="1.8" />
-   <path d="M4 2l-1 3M9 1l-1 3M16 1l-1 3M21 2l-1 3" fill="none" strokeWidth="1" />
-  </>
- ),
  "un-trato-justo": (
   <>
    <circle cx="9" cy="14" r="4" />
@@ -313,6 +307,54 @@ const GLYPHS = {
   <>
    <path d="M3 11h18v6H3z" />
    <path d="M5 11V7h14v4M4 17v3M20 17v3" fill="none" />
+  </>
+ ),
+ "sesion-completa": (
+  <>
+   <circle cx="12" cy="12" r="8.5" fill="none" />
+   <circle cx="12" cy="12" r="1.4" />
+   <circle cx="12" cy="7" r="1.8" />
+   <circle cx="12" cy="17" r="1.8" />
+   <circle cx="7" cy="12" r="1.8" />
+   <circle cx="17" cy="12" r="1.8" />
+  </>
+ ),
+ "record-en-orbita": (
+  <>
+   <path d="M8 4h8v5a4 4 0 0 1-8 0z" />
+   <path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8" fill="none" />
+  </>
+ ),
+ "palo-a-palo": (
+  <>
+   <circle cx="7" cy="5" r="1.8" />
+   <path d="M7 7v6M7 9l4 2M7 9l-3 2M7 13l-2 6M7 13l2 6" fill="none" />
+   <circle cx="17" cy="5" r="1.8" />
+   <path d="M17 7v6M17 9l-3-2M17 9l3 2M17 13l-3 3M17 13l2 6" fill="none" />
+  </>
+ ),
+ invasores: (
+  <>
+   <path d="M6 8h12v6H6z" />
+   <path d="M8 5l2 3M16 5l-2 3M6 14l-2 4M18 14l2 4M10 14v3M14 14v3" fill="none" />
+   <circle cx="10" cy="11" r="1" fill="var(--badge)" stroke="none" />
+   <circle cx="14" cy="11" r="1" fill="var(--badge)" stroke="none" />
+  </>
+ ),
+ comehuesos: (
+  <>
+   <path d="M12 12L20 7.5A9 9 0 1 0 20 16.5z" />
+   <path d="M5 21h3M10 21h3M15 21h3" fill="none" />
+  </>
+ ),
+ "huesos-en-orbita": (
+  <>
+   <ellipse cx="12" cy="12" rx="10" ry="4" fill="none" strokeWidth="1" transform="rotate(-20 12 12)" />
+   <path d="M8.5 12h7" fill="none" strokeWidth="2.4" />
+   <circle cx="8" cy="10.8" r="1.3" />
+   <circle cx="8" cy="13.2" r="1.3" />
+   <circle cx="16" cy="10.8" r="1.3" />
+   <circle cx="16" cy="13.2" r="1.3" />
   </>
  ),
  "mmm-donut": (

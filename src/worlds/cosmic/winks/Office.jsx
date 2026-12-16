@@ -118,7 +118,7 @@ function offer() {
       label: OFFICE_TEXT.deal,
       run: () => {
        deal.pending = true;
-       emit("huesos", { type: "open" });
+       emit("arcade", { type: "open", id: "huesos" });
       },
      },
   at: { ...OFFICE_PROPS.boss, y: base + 1.4, distance: 0.7 },
@@ -150,16 +150,16 @@ export function Office() {
   // La luz de la lámpara sale por las dos ventanas y se ve desde fuera
   const spill = [-1, 1].map((side) => addWarmSource({ ...local(OFFICE_ROOM.window.at, side * (OFFICE.width / 2 + 0.9), 1.1), color: "#ffb15a", power: 0.5, reach: 3.6, flicker: 0.03 }));
   const onBones = (event) => {
-   if (event.detail?.type !== "end" || !deal.pending) return;
+   if (event.detail?.type !== "end" || event.detail.id !== "huesos" || !deal.pending) return;
    deal.pending = false;
    emit("secret", { id: "un-trato-justo" });
    emit("toast", { text: OFFICE_TEXT.paid, at: { ...OFFICE_PROPS.guest, y: base + 2.2 } });
   };
-  events.addEventListener("huesos", onBones);
+  events.addEventListener("arcade", onBones);
   return () => {
    lamp();
    spill.forEach((stop) => stop());
-   events.removeEventListener("huesos", onBones);
+   events.removeEventListener("arcade", onBones);
    [walls, trim, furniture, ...Object.values(material)].forEach((one) => one.dispose());
   };
  }, [walls, trim, furniture, material]);

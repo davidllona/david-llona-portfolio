@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { addDoc, collection, getDocs, getFirestore, limit, orderBy, query, serverTimestamp } from "firebase/firestore/lite";
+import { addDoc, collection, getDocs, getFirestore, limit, orderBy, query, serverTimestamp, where } from "firebase/firestore/lite";
 
 async function protect(app, siteKey) {
  const { ReCaptchaEnterpriseProvider, initializeAppCheck } = await import("firebase/app-check");
@@ -11,11 +11,13 @@ export async function connect(config, appCheckKey) {
  // App Check tiene que estar listo antes de crear Firestore, o las primeras peticiones salen sin token
  if (appCheckKey) await protect(app, appCheckKey);
  const store = getFirestore(app);
- return (name) => {
+ // Con «game», la colección es compartida (la de los recreativos) y cada puntuación lleva su juego
+ return (name, game) => {
   const scores = collection(store, name);
+  const only = game ? [where("juego", "==", game)] : [];
   return {
-   top: async (count) => (await getDocs(query(scores, orderBy("score", "desc"), limit(count)))).docs.map((doc) => ({ name: doc.get("name"), score: doc.get("score") })),
-   add: (player, score) => addDoc(scores, { name: player, score, createdAt: serverTimestamp() }),
+   top: async (count) => (await getDocs(query(scores, ...only, orderBy("score", "desc"), limit(count)))).docs.map((doc) => ({ name: doc.get("name"), score: doc.get("score") })),
+   add: (player, score) => addDoc(scores, { ...(game && { juego: game }), name: player, score, createdAt: serverTimestamp() }),
   };
  };
 }

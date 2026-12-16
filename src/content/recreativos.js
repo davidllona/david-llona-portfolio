@@ -9,23 +9,19 @@ export const ARCADE = {
  ],
  door: "Entrar en los recreativos",
  sign: "Recreativos",
- look: "Mirar",
 };
 
-export const HUESOS = {
- title: "Huesos en órbita",
- hint: "Jugar a Huesos en órbita",
- intro: "Woody flota con su casco entre meteoritos. Recoge todos los huesos que puedas en 60 segundos sin que te den tres veces.",
- keys: "Flechas o WASD para moverte.",
- touch: "Mantén el dedo en la pantalla y Woody irá hacia él.",
- play: "Jugar",
+// El marco de las cuatro máquinas jugables
+export const MACHINE = {
+ hint: (title) => `Jugar a ${title}`,
+ press: "Pulsa E para empezar",
+ start: "Empezar",
  again: "Otra vez",
  top: "Récords",
  back: "Volver",
  leave: "Salir",
- time: "Tiempo",
- bones: "Huesos",
- lives: "Vidas",
- idle: "Aún no has jugado: la máquina grande empieza la partida.",
- result: (score) => (score === 1 ? "1 hueso" : `${score} huesos`),
+ record: (score) => `Récord: ${score}`,
+ result: (score) => (score === 1 ? "1 punto" : `${score} puntos`),
+ idle: "Aún no has jugado a esta máquina.",
+ pad: "Cruceta",
 };

@@ -13,15 +13,21 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       allow update, delete: if false;
     }
-    match /huesos/{scoreId} {
+    // Las cuatro máquinas de los recreativos: una colección con el juego en cada puntuación y el máximo de cada uno
+    function arcadeMax() {
+      return { 'palo': 9999, 'invasores': 99999, 'comehuesos': 99999, 'huesos': 99 };
+    }
+    match /arcade/{scoreId} {
       allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly(['name', 'score', 'createdAt'])
-        && request.resource.data.keys().hasAll(['name', 'score', 'createdAt'])
+      allow create: if request.resource.data.keys().hasOnly(['juego', 'name', 'score', 'createdAt'])
+        && request.resource.data.keys().hasAll(['juego', 'name', 'score', 'createdAt'])
+        && request.resource.data.juego is string
+        && request.resource.data.juego in arcadeMax()
         && request.resource.data.name is string
         && request.resource.data.name.matches('^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ ]{3,12}$')
         && request.resource.data.score is int
         && request.resource.data.score >= 0
-        && request.resource.data.score <= 99
+        && request.resource.data.score <= arcadeMax()[request.resource.data.juego]
         && request.resource.data.createdAt == request.time;
       allow update, delete: if false;
     }

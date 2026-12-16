@@ -42,7 +42,7 @@ export function CosmicSounds() {
    }
   };
   const later = (ms, work) => pending.push(window.setTimeout(work, ms));
-  const files = Object.fromEntries([...LOOPS, ...NEAR_LOOPS, "tele-encender", "encendido", "rayo", "salto", "antena", "ganar", "perder", "aplausos", "alien-voz"].map((name) => [name, soundData[name]]));
+  const files = Object.fromEntries([...LOOPS, ...NEAR_LOOPS, "tele-encender", "encendido", "rayo", "salto", "antena", "ganar", "aplausos", "alien-voz"].map((name) => [name, soundData[name]]));
   const begin = () => {
    started = true;
    loadExtra(files).then(() => {
@@ -61,7 +61,7 @@ export function CosmicSounds() {
    humming = false;
    loaded = false;
   };
-  const onBones = (event) => event.detail?.type === "end" && playSample(event.detail.record ? "ganar" : "perder", { gain: 0.5 });
+  const onArcade = (event) => event.detail?.type === "end" && event.detail.record && playSample("ganar", { gain: 0.5 });
   const onApplause = () => playSample("aplausos", { gain: 0.45 });
   // Algunos guiños bajan la música un rato
   const onMusic = (event) => loaded && setExtraVolume(MUSIC, MUSIC_VOLUME * event.detail.level, 1.5);
@@ -95,7 +95,7 @@ export function CosmicSounds() {
   events.addEventListener("voyage", onVoyage);
   events.addEventListener("lab", onLab);
   events.addEventListener("sound", onSound);
-  events.addEventListener("huesos", onBones);
+  events.addEventListener("arcade", onArcade);
   events.addEventListener("aplausos", onApplause);
   events.addEventListener("musica", onMusic);
   events.addEventListener("tele", onTv);
@@ -131,7 +131,7 @@ export function CosmicSounds() {
    events.removeEventListener("voyage", onVoyage);
    events.removeEventListener("lab", onLab);
    events.removeEventListener("sound", onSound);
-   events.removeEventListener("huesos", onBones);
+   events.removeEventListener("arcade", onArcade);
    events.removeEventListener("aplausos", onApplause);
    events.removeEventListener("musica", onMusic);
    events.removeEventListener("tele", onTv);

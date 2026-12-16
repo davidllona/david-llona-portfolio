@@ -37,7 +37,7 @@ export function ScoreForm({ score, game, board = triplesBoard }) {
   const done = { phase: "saved", message, error: false, mode: result.mode };
   sent.set(`${board.id}:${game}`, done);
   setState(done);
-  emit(board.id, { type: "saved", mode: result.mode, place });
+  emit(board.channel, { type: "saved", mode: result.mode, place, game: board.id });
  };
 
  return (

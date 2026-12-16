@@ -1,6 +1,4 @@
-import { huesosBoard } from "./scores";
-
-export const BONES = { seconds: 60, lives: 3, field: { width: 16, height: 9 }, speed: 7.5, reach: 0.85, bones: 3, meteors: [2, 7], shield: 1.4 };
+export const BONES = { seconds: 60, max: 99, lives: 3, field: { width: 16, height: 9 }, speed: 7.5, reach: 0.85, bones: 3, meteors: [2, 7], shield: 1.4 };
 
 const spot = (random, margin) => ({ x: margin + random() * (BONES.field.width - margin * 2), y: margin + random() * (BONES.field.height - margin * 2) });
 
@@ -33,7 +31,7 @@ export function advance(round, dt, move) {
  for (const bone of round.bones) {
   bone.spin += dt * 1.5;
   if (Math.hypot(bone.x - round.woody.x, bone.y - round.woody.y) > BONES.reach) continue;
-  round.score = huesosBoard.cleanScore(round.score + 1);
+  round.score = Math.min(BONES.max, round.score + 1);
   Object.assign(bone, spot(round.random, 1));
   happened.push("hueso");
  }

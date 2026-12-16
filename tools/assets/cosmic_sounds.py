@@ -158,7 +158,6 @@ emit("proyector", to_rms(seamless(data[int(2 * RATE) :], 10.0, 1.5), 0.09), 64, 
 data = mono(read(find("arcade-ambience/**/*Ambience.wav", SOUNDS)))
 emit("recreativos", to_rms(seamless(data[int(3 * RATE) :], 18.0, 2), 0.08), 64, loop=[LEAD, LEAD + 18.0])
 emit("ganar", fade(to_peak(read(find("arcade-win/*.wav", SOUNDS)), 0.8), 0.004, 0.2), 96)
-emit("perder", fade(to_peak(read(find("arcade-lose/*.wav", SOUNDS)), 0.8), 0.004, 0.3), 96)
 data = read(find("crowd-cheering-and-applauding/*.wav", SOUNDS))
 emit("aplausos", fade(to_peak(data[int(1 * RATE) : int(8 * RATE)], 0.75), 0.3, 2.0), 80)
 data = mono(read(find("old-tv-switch-on-and-off-with-hum-and-buzz/*.wav", SOUNDS)))

@@ -23,7 +23,11 @@ export const ACHIEVEMENTS = [
  { id: "relojero", name: "Relojero", description: "Arranca el reloj de la torre.", group: "Eventos" },
  { id: "mente-inquieta", name: "Mente inquieta", description: "Activa un experimento en The Cosmic Lab.", group: "Eventos" },
  { id: "energia-cosmica", name: "Energía cósmica", description: "Enciende las cuatro máquinas de The Cosmic Lab.", group: "Eventos" },
- { id: "record-en-orbita", name: "Récord en órbita", description: "Entra en el top 10 de «Huesos en órbita» en los recreativos de The Cosmic Lab.", group: "Eventos" },
+ { id: "record-en-orbita", name: "Récord en los recreativos", description: "Entra en el top 10 de cualquier máquina de los recreativos de The Cosmic Lab.", group: "Recreativos" },
+ { id: "palo-a-palo", name: "Palo a palo", description: "Termina un combate de «Palo a palo».", group: "Recreativos" },
+ { id: "invasores", name: "Invasores", description: "Termina una partida de «Invasores».", group: "Recreativos" },
+ { id: "comehuesos", name: "Comehuesos", description: "Termina una partida de «Comehuesos».", group: "Recreativos" },
+ { id: "huesos-en-orbita", name: "Huesos en órbita", description: "Termina una partida de «Huesos en órbita».", group: "Recreativos" },
  { id: "sesion-completa", name: "Sesión completa", description: "Ve desde un coche los cuatro cortos del autocine de The Cosmic Lab.", group: "Eventos" },
  { id: "noche-de-tanabata", name: "Noche de Tanabata", description: "Enciende de noche los faroles del jardín japonés y deja que las dos estrellas se encuentren.", group: "Secretos", secret: true, hint: "Dicen que una noche al año se cruza un puente en el cielo." },
  { id: "paciencia-de-estanque", name: "Paciencia de estanque", description: "Quédate quieto en el puente del jardín japonés.", group: "Secretos", secret: true, hint: "En el estanque, quien espera ve más." },
@@ -50,5 +54,8 @@ export const SEASONAL = [
  { id: "alfombra-roja", name: "Alfombra roja", description: "Recorre la alfombra roja de The Cosmic Lab hasta el autocine en la noche de estreno.", group: "Noche de estreno", season: "estreno" },
  { id: "doce-uvas", name: "Las doce uvas", description: "Tómate las uvas con las campanadas de la torre de Twisted Moon. Solo el 31 de diciembre.", group: "Navidad", season: "navidad" },
 ];
+
+// Acabar una partida en cada máquina tiene su logro
+export const ARCADE_FINISH = { palo: "palo-a-palo", invasores: "invasores", comehuesos: "comehuesos", huesos: "huesos-en-orbita" };
 
 export const BY_ID = Object.fromEntries([...ACHIEVEMENTS, ...SEASONAL].map((achievement) => [achievement.id, achievement]));

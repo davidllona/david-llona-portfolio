@@ -52,8 +52,8 @@ let remote = null;
 const loadRemote = () => (remote ??= import("./scoresRemote.js").then((module) => module.connect(CONFIG, APP_CHECK_KEY)));
 const forget = () => (remote = null);
 
-// Cada juego guarda en su colección y en sus claves del navegador; nombre, límites y reglas son los mismos
-export function createBoard({ id, max, prefix }) {
+// Cada juego guarda en su colección (o en una compartida, con «game») y en sus claves del navegador; nombre, límites y reglas son los mismos
+export function createBoard({ id, max, prefix, collection = id, game = null, channel = id }) {
  const cleanScore = (score) => Math.min(max, Math.max(0, Math.round(Number(score) || 0)));
  const KEYS = { local: `${prefix}-local`, best: `${prefix}-mejor`, sent: `${prefix}-ultimo-envio`, name: "triples-nombre" };
  const memory = { local: null };
@@ -95,7 +95,7 @@ export function createBoard({ id, max, prefix }) {
  async function loadTop() {
   if (!isRemote()) return settle(localRows(), "local");
   try {
-   const api = (await loadRemote())(id);
+   const api = (await loadRemote())(collection, game);
    return settle(tidy(await patient(api.top(TOP), PATIENCE.read)), "remote");
   } catch (error) {
    forget();
@@ -117,7 +117,7 @@ export function createBoard({ id, max, prefix }) {
   noteResult(score, name);
   if (isRemote()) {
    try {
-    const api = (await loadRemote())(id);
+    const api = (await loadRemote())(collection, game);
     await patient(api.add(name, score), PATIENCE.write);
     const rows = await patient(api.top(TOP), PATIENCE.read).then(tidy, () => tidy([...(known.top?.rows ?? []), { name, score }]));
     return { ok: true, ...settle(rows, "remote"), name, score };
@@ -131,10 +131,11 @@ export function createBoard({ id, max, prefix }) {
   saveLocal(name, score);
   return { ok: true, ...settle(localRows(), "local"), name, score };
  }
- return { id, max, cleanScore, known, myBest, lastName, noteResult, peekTop, loadTop, waitToSend, saveScore };
+ return { id, max, channel, cleanScore, known, myBest, lastName, noteResult, peekTop, loadTop, waitToSend, saveScore };
 }
 
 export const MAX_SCORE = 30;
 export const triplesBoard = createBoard({ id: "triples", max: MAX_SCORE, prefix: "triples" });
-export const huesosBoard = createBoard({ id: "huesos", max: 99, prefix: "huesos" });
+// Las cuatro máquinas comparten la colección «arcade»; las claves locales de Huesos en órbita siguen siendo las de antes
+export const arcadeBoard = (game, max) => createBoard({ id: game, max, prefix: game === "huesos" ? "huesos" : `arcade-${game}`, collection: "arcade", game, channel: "arcade" });
 export const { cleanScore, known, myBest, lastName, noteResult, peekTop, loadTop, waitToSend, saveScore } = triplesBoard;

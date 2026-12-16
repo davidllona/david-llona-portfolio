@@ -14,7 +14,6 @@ import { Modal } from "./ui/Modal";
 import { FootballHud } from "./ui/FootballHud";
 import { TriplesHud } from "./ui/TriplesHud";
 import { GrapesHud } from "./ui/GrapesHud";
-import { BonesGame } from "./ui/BonesGame";
 import { WinkHud } from "./ui/WinkHud";
 import { newYearsEve } from "./game/season";
 import { QuickMenu } from "./ui/QuickMenu";
@@ -31,8 +30,9 @@ import { WoodyPointer } from "./ui/WoodyPointer";
 import { hasWebGL } from "./ui/webgl";
 import { world } from "./worlds";
 
-// El autocine solo existe en el mundo 3: su interfaz se descarga al llegar allí
+// El autocine y los recreativos solo existen en el mundo 3: su interfaz se descarga al llegar allí
 const CinemaHud = lazy(() => import("./ui/CinemaHud").then((module) => ({ default: module.CinemaHud })));
+const ArcadeGame = lazy(() => import("./ui/ArcadeGame").then((module) => ({ default: module.ArcadeGame })));
 
 const prefersTouch = () => window.matchMedia("(pointer: coarse)").matches;
 
@@ -127,9 +127,9 @@ function App() {
     {playing && place === "cosmic" && (
      <Suspense fallback={null}>
       <CinemaHud touch={touch} />
+      <ArcadeGame touch={touch} />
      </Suspense>
     )}
-    {playing && <BonesGame touch={touch} />}
     {playing && <WinkHud />}
     {playing && newYearsEve && <GrapesHud />}
     <Sounds active={active} />

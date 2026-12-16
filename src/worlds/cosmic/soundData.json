@@ -105,11 +105,6 @@
   "bytes": 24808,
   "duration": 2.008
  },
- "perder": {
-  "file": "sounds/cosmic/perder.mp3",
-  "bytes": 34839,
-  "duration": 2.831
- },
  "aplausos": {
   "file": "sounds/cosmic/aplausos.mp3",
   "bytes": 70575,
