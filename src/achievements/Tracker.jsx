@@ -5,7 +5,7 @@ import { lab } from "../game/labQuest";
 import { GEARS, quest } from "../game/moonQuest";
 import { TRIPLES } from "../game/triples";
 import { world } from "../worlds";
-import { ARCADE_FINISH } from "./list";
+import { ARCADE_FINISH, CIRCUIT_TARGET } from "./list";
 import { collect, count, isUnlocked, itemsOf, reach, unlock } from "./store";
 
 // Las misiones y los logros se guardan por separado; al arrancar se igualan para que el contador y el logro digan lo mismo
@@ -45,6 +45,13 @@ export function Tracker({ active }) {
     const { type, id, place } = event.detail ?? {};
     if (type === "end" && ARCADE_FINISH[id]) unlock(ARCADE_FINISH[id]);
     else if (type === "saved" && place >= 0) unlock("record-en-orbita");
+   },
+   circuit: (event) => {
+    const { type, time } = event.detail ?? {};
+    if (type === "drift") unlock("derrape-de-cinco");
+    if (type !== "lap") return;
+    unlock("primera-vuelta");
+    if (time < CIRCUIT_TARGET) unlock("por-debajo-de-27");
    },
    pet: () => {
     count("mejor-amigo");

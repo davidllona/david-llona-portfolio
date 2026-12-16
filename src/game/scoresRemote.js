@@ -11,12 +11,12 @@ export async function connect(config, appCheckKey) {
  // App Check tiene que estar listo antes de crear Firestore, o las primeras peticiones salen sin token
  if (appCheckKey) await protect(app, appCheckKey);
  const store = getFirestore(app);
- // Con «game», la colección es compartida (la de los recreativos) y cada puntuación lleva su juego
- return (name, game) => {
+ // Con «game», la colección es compartida (la de los recreativos) y cada puntuación lleva su juego; con «lower», gana el más bajo
+ return (name, game, lower = false) => {
   const scores = collection(store, name);
   const only = game ? [where("juego", "==", game)] : [];
   return {
-   top: async (count) => (await getDocs(query(scores, ...only, orderBy("score", "desc"), limit(count)))).docs.map((doc) => ({ name: doc.get("name"), score: doc.get("score") })),
+   top: async (count) => (await getDocs(query(scores, ...only, orderBy("score", lower ? "asc" : "desc"), limit(count)))).docs.map((doc) => ({ name: doc.get("name"), score: doc.get("score") })),
    add: (player, score) => addDoc(scores, { ...(game && { juego: game }), name: player, score, createdAt: serverTimestamp() }),
   };
  };

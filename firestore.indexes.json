@@ -7,6 +7,14 @@
     { "fieldPath": "juego", "order": "ASCENDING" },
     { "fieldPath": "score", "order": "DESCENDING" }
    ]
+  },
+  {
+   "collectionGroup": "arcade",
+   "queryScope": "COLLECTION",
+   "fields": [
+    { "fieldPath": "juego", "order": "ASCENDING" },
+    { "fieldPath": "score", "order": "ASCENDING" }
+   ]
   }
  ],
  "fieldOverrides": []

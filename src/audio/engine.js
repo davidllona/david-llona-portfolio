@@ -525,6 +525,13 @@ export function setExtraVolume(name, volume, fade = 1) {
  loop.gain.gain.linearRampToValueAtTime(Math.max(0.0001, volume), time + fade);
 }
 
+// El tono de un bucle que ya suena: el motor del coche sube con las revoluciones
+export function setExtraRate(name, rate, glide = 0.08) {
+ const loop = extraLoops[name];
+ if (!loop) return;
+ loop.source.playbackRate.setTargetAtTime(rate, context.currentTime, glide);
+}
+
 // Para audios que pueden no estar todavía: sin aviso si falta (el servidor devuelve la página en su lugar)
 export async function loadClip(name, file) {
  if (!context) return false;

@@ -62,7 +62,12 @@ function bound(c) {
 export const distanceTo = (c, px, pz) => separation(c, px, pz);
 
 const SETTLED = 1e-4;
-const far = (c, position, reach) => !c.poly && c.bx === undefined && (Math.abs(position.x - c.x) >= reach || Math.abs(position.z - c.z) >= reach);
+// Descarta por la caja antes de medir: el circuito suma cientos de tramos de muro y valla
+function far(c, position, reach) {
+ if (c.poly) return false;
+ if (c.bx === undefined) return Math.abs(position.x - c.x) >= reach || Math.abs(position.z - c.z) >= reach;
+ return position.x <= Math.min(c.x, c.bx) - reach || position.x >= Math.max(c.x, c.bx) + reach || position.z <= Math.min(c.z, c.bz) - reach || position.z >= Math.max(c.z, c.bz) + reach;
+}
 
 export function pushOut(world, position, radius) {
  let touched = false;

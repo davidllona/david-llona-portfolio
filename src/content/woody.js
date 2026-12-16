@@ -21,6 +21,7 @@ export const ZONE_LINES = {
  "lab-recreativos": "Los recreativos. Aquí están sus juegos… y uno mío.",
  "lab-nucleo": "El núcleo. Cada máquina encendida le manda su energía.",
  "lab-antena": "La antena del laboratorio: desde aquí se le envía una señal. LinkedIn, GitHub o un correo.",
+ "lab-circuito": "El garaje del circuito. Entra con la E y saca el deportivo: tres vueltas contra el reloj.",
 };
 
 export const MENU = [
@@ -40,6 +41,7 @@ export const MENU = [
  { place: "lab-recreativos", ask: "A los recreativos" },
  { place: "lab-nucleo", ask: "Llévame al laboratorio" },
  { place: "lab-dosia", ask: "A la máquina de Dosia" },
+ { place: "lab-circuito", ask: "Al circuito" },
 ];
 export const MENU_BUTTON = "Ir a…";
 export const MENU_TITLE = "Woody te lleva";
@@ -70,6 +72,7 @@ export const GUIDE = {
   "lab-autocine": "El autocine. Sube a un coche con la E.",
   "lab-recreativos": "Los recreativos. Entra, que hay sitio.",
   "lab-antena": "La antena. Envía una señal desde cualquiera de los tres terminales.",
+  "lab-circuito": "El garaje. Dentro está el deportivo; yo te espero en la meta.",
  },
 };
 

@@ -52,16 +52,19 @@ let remote = null;
 const loadRemote = () => (remote ??= import("./scoresRemote.js").then((module) => module.connect(CONFIG, APP_CHECK_KEY)));
 const forget = () => (remote = null);
 
-// Cada juego guarda en su colección (o en una compartida, con «game») y en sus claves del navegador; nombre, límites y reglas son los mismos
-export function createBoard({ id, max, prefix, collection = id, game = null, channel = id }) {
- const cleanScore = (score) => Math.min(max, Math.max(0, Math.round(Number(score) || 0)));
+// Cada juego guarda en su colección (o en una compartida, con «game») y en sus claves del navegador; nombre, límites y reglas son los mismos.
+// Con «lower», gana el número más bajo: los tiempos del circuito
+const points = (score) => (score === 1 ? "1 punto" : `${score} puntos`);
+export function createBoard({ id, max, min = 0, lower = false, format = points, prefix, collection = id, game = null, channel = id }) {
+ const cleanScore = (score) => Math.min(max, Math.max(min, Math.round(Number(score) || 0)));
+ const beats = (a, b) => (lower ? a < b : a > b);
  const KEYS = { local: `${prefix}-local`, best: `${prefix}-mejor`, sent: `${prefix}-ultimo-envio`, name: "triples-nombre" };
  const memory = { local: null };
  const tidy = (rows) =>
   (Array.isArray(rows) ? rows : [])
-   .filter((row) => row && typeof row.name === "string" && NAME_PATTERN.test(row.name) && Number.isInteger(row.score) && row.score >= 0 && row.score <= max)
+   .filter((row) => row && typeof row.name === "string" && NAME_PATTERN.test(row.name) && Number.isInteger(row.score) && row.score >= min && row.score <= max)
    .map((row) => ({ name: isClean(row.name) ? row.name : "***", score: row.score }))
-   .sort((a, b) => b.score - a.score)
+   .sort((a, b) => (lower ? a.score - b.score : b.score - a.score))
    .slice(0, TOP);
  const localRows = () => (memory.local ??= tidy(read(KEYS.local, [])));
  function saveLocal(name, score) {
@@ -80,7 +83,7 @@ export function createBoard({ id, max, prefix, collection = id, game = null, cha
  function noteResult(score, name = null) {
   const best = myBest();
   const points = cleanScore(score);
-  if (!best || points > best.score || (name && points === best.score)) write(KEYS.best, { score: points, name: name ?? best?.name ?? null });
+  if (!best || beats(points, best.score) || (name && points === best.score)) write(KEYS.best, { score: points, name: name ?? best?.name ?? null });
  }
 
 
@@ -95,7 +98,7 @@ export function createBoard({ id, max, prefix, collection = id, game = null, cha
  async function loadTop() {
   if (!isRemote()) return settle(localRows(), "local");
   try {
-   const api = (await loadRemote())(collection, game);
+   const api = (await loadRemote())(collection, game, lower);
    return settle(tidy(await patient(api.top(TOP), PATIENCE.read)), "remote");
   } catch (error) {
    forget();
@@ -117,7 +120,7 @@ export function createBoard({ id, max, prefix, collection = id, game = null, cha
   noteResult(score, name);
   if (isRemote()) {
    try {
-    const api = (await loadRemote())(collection, game);
+    const api = (await loadRemote())(collection, game, lower);
     await patient(api.add(name, score), PATIENCE.write);
     const rows = await patient(api.top(TOP), PATIENCE.read).then(tidy, () => tidy([...(known.top?.rows ?? []), { name, score }]));
     return { ok: true, ...settle(rows, "remote"), name, score };
@@ -131,11 +134,17 @@ export function createBoard({ id, max, prefix, collection = id, game = null, cha
   saveLocal(name, score);
   return { ok: true, ...settle(localRows(), "local"), name, score };
  }
- return { id, max, channel, cleanScore, known, myBest, lastName, noteResult, peekTop, loadTop, waitToSend, saveScore };
+ return { id, max, lower, format, channel, cleanScore, known, myBest, lastName, noteResult, peekTop, loadTop, waitToSend, saveScore };
 }
 
 export const MAX_SCORE = 30;
 export const triplesBoard = createBoard({ id: "triples", max: MAX_SCORE, prefix: "triples" });
 // Las cuatro máquinas comparten la colección «arcade»; las claves locales de Huesos en órbita siguen siendo las de antes
 export const arcadeBoard = (game, max) => createBoard({ id: game, max, prefix: game === "huesos" ? "huesos" : `arcade-${game}`, collection: "arcade", game, channel: "arcade" });
+// El circuito del mundo 3 guarda la mejor vuelta en milisegundos, en la misma colección que los recreativos
+export const lapTime = (ms) => {
+ const minutes = Math.floor(ms / 60000), seconds = (ms % 60000) / 1000;
+ return `${minutes}:${seconds.toFixed(2).padStart(5, "0")}`;
+};
+export const circuitBoard = createBoard({ id: "circuito", min: 10000, max: 600000, lower: true, format: lapTime, prefix: "circuito", collection: "arcade", game: "circuito", channel: "circuito" });
 export const { cleanScore, known, myBest, lastName, noteResult, peekTop, loadTop, waitToSend, saveScore } = triplesBoard;

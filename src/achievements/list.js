@@ -28,6 +28,9 @@ export const ACHIEVEMENTS = [
  { id: "invasores", name: "Invasores", description: "Termina una partida de «Invasores».", group: "Recreativos" },
  { id: "comehuesos", name: "Comehuesos", description: "Termina una partida de «Comehuesos».", group: "Recreativos" },
  { id: "huesos-en-orbita", name: "Huesos en órbita", description: "Termina una partida de «Huesos en órbita».", group: "Recreativos" },
+ { id: "primera-vuelta", name: "Primera vuelta", description: "Completa una vuelta al circuito de The Cosmic Lab.", group: "Circuito" },
+ { id: "derrape-de-cinco", name: "Derrape de 5 segundos", description: "Aguanta un derrape cinco segundos seguidos en el circuito.", group: "Circuito" },
+ { id: "por-debajo-de-27", name: "Por debajo de 27", description: "Da una vuelta al circuito en menos de 27 segundos.", group: "Circuito" },
  { id: "sesion-completa", name: "Sesión completa", description: "Ve desde un coche los cuatro cortos del autocine de The Cosmic Lab.", group: "Eventos" },
  { id: "noche-de-tanabata", name: "Noche de Tanabata", description: "Enciende de noche los faroles del jardín japonés y deja que las dos estrellas se encuentren.", group: "Secretos", secret: true, hint: "Dicen que una noche al año se cruza un puente en el cielo." },
  { id: "paciencia-de-estanque", name: "Paciencia de estanque", description: "Quédate quieto en el puente del jardín japonés.", group: "Secretos", secret: true, hint: "En el estanque, quien espera ve más." },
@@ -56,5 +59,8 @@ export const SEASONAL = [
 
 // Acabar una partida en cada máquina tiene su logro
 export const ARCADE_FINISH = { palo: "palo-a-palo", invasores: "invasores", comehuesos: "comehuesos", huesos: "huesos-en-orbita" };
+
+// La vuelta rápida del circuito, en segundos
+export const CIRCUIT_TARGET = 27;
 
 export const BY_ID = Object.fromEntries([...ACHIEVEMENTS, ...SEASONAL].map((achievement) => [achievement.id, achievement]));

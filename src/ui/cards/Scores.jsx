@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { emit } from "../../experience/state";
 import { checkName, triplesBoard } from "../../game/scores";
 
-const points = (score) => (score === 1 ? "1 punto" : `${score} puntos`);
 const sent = new Map();
 
 export function ScoreForm({ score, game, board = triplesBoard }) {
@@ -42,7 +41,7 @@ export function ScoreForm({ score, game, board = triplesBoard }) {
 
  return (
   <form className="score-form" onSubmit={submit} noValidate>
-   {best && best.score > score && <p className="modal__text">Tu mejor marca en este dispositivo: {points(best.score)}.</p>}
+   {best && (board.lower ? best.score < score : best.score > score) && <p className="modal__text">Tu mejor marca en este dispositivo: {board.format(best.score)}.</p>}
    <label className="score-form__label" htmlFor="score-name">
     Tu nombre para el tablón <span>(opcional)</span>
    </label>
@@ -66,7 +65,7 @@ export function ScoreForm({ score, game, board = triplesBoard }) {
      }}
     />
     <button type="submit" className="modal__link score-form__save" disabled={state.phase !== "idle"}>
-     {state.phase === "saved" ? "Guardada" : state.phase === "saving" ? "Guardando…" : "Guardar puntuación"}
+     {state.phase === "saved" ? "Guardada" : state.phase === "saving" ? "Guardando…" : board.lower ? "Guardar tiempo" : "Guardar puntuación"}
     </button>
    </div>
    <p id="score-status" className={`score-form__status${state.error ? " is-error" : ""}`} role="status" aria-live="polite">
@@ -99,7 +98,7 @@ export function TopTen({ board = triplesBoard, idle = "Aún no has jugado: el ca
       <li key={`${i}-${row.name}`} className={best && best.name === row.name && best.score === row.score ? "card__mine" : undefined}>
        <b>{i + 1}</b>
        <span>{row.name}</span>
-       <em>{row.score}</em>
+       <em>{board.format(row.score)}</em>
       </li>
      ))}
     </ol>
@@ -114,7 +113,7 @@ export function TopTen({ board = triplesBoard, idle = "Aún no has jugado: el ca
    <p className="modal__text score-top__best">
     {best ? (
      <>
-      <b>Tu mejor resultado:</b> {points(best.score)}
+      <b>Tu mejor resultado:</b> {board.format(best.score)}
      </>
     ) : (
      idle

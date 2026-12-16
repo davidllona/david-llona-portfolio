@@ -33,6 +33,7 @@ import { world } from "./worlds";
 // El autocine y los recreativos solo existen en el mundo 3: su interfaz se descarga al llegar allí
 const CinemaHud = lazy(() => import("./ui/CinemaHud").then((module) => ({ default: module.CinemaHud })));
 const ArcadeGame = lazy(() => import("./ui/ArcadeGame").then((module) => ({ default: module.ArcadeGame })));
+const CircuitHud = lazy(() => import("./ui/CircuitHud").then((module) => ({ default: module.CircuitHud })));
 
 const prefersTouch = () => window.matchMedia("(pointer: coarse)").matches;
 
@@ -66,14 +67,19 @@ function App() {
   events.addEventListener("world", onWorld);
   return () => events.removeEventListener("world", onWorld);
  }, []);
- const [football, setFootball] = useState(false);
+ // El fútbol y el circuito traen sus propios mandos táctiles
+ const [ownControls, setOwnControls] = useState(false);
  useEffect(() => {
-  const onFootball = (event) => {
-   if (event.detail?.type === "enter") setFootball(true);
-   else if (event.detail?.type === "exit") setFootball(false);
+  const onGame = (event) => {
+   if (event.detail?.type === "enter") setOwnControls(true);
+   else if (event.detail?.type === "exit") setOwnControls(false);
   };
-  events.addEventListener("football", onFootball);
-  return () => events.removeEventListener("football", onFootball);
+  events.addEventListener("football", onGame);
+  events.addEventListener("circuit", onGame);
+  return () => {
+   events.removeEventListener("football", onGame);
+   events.removeEventListener("circuit", onGame);
+  };
  }, []);
  const lastPointerType = useRef("mouse");
  const onReady = useCallback(() => setReady(true), []);
@@ -121,13 +127,14 @@ function App() {
      }}
      onEnter={enter}
     />
-    {playing && touch && !football && <TouchControls onPause={() => setActive(false)} />}
+    {playing && touch && !ownControls && <TouchControls onPause={() => setActive(false)} />}
     {playing && <FootballHud touch={touch} />}
     {playing && <TriplesHud />}
     {playing && place === "cosmic" && (
      <Suspense fallback={null}>
       <CinemaHud touch={touch} />
       <ArcadeGame touch={touch} />
+      <CircuitHud touch={touch} />
      </Suspense>
     )}
     {playing && <WinkHud />}

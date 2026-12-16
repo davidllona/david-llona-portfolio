@@ -10,6 +10,7 @@ const GROUP_COLORS = {
  "Noche de estreno": "#c8323c",
  Guiños: "#7a5cff",
  Recreativos: "#ff4fc8",
+ Circuito: "#3ff2dc",
 };
 
 const GLYPHS = {
@@ -347,6 +348,27 @@ const GLYPHS = {
    <circle cx="8" cy="13.2" r="1.3" />
    <circle cx="16" cy="10.8" r="1.3" />
    <circle cx="16" cy="13.2" r="1.3" />
+  </>
+ ),
+ "primera-vuelta": (
+  <>
+   <path d="M6 21V4" fill="none" />
+   <path d="M6 4h13v9H6z" fill="none" />
+   <path d="M6 4h4.3v3H6zM14.6 4H19v3h-4.4zM10.3 7h4.3v3h-4.3zM6 10h4.3v3H6zM14.6 10H19v3h-4.4z" stroke="none" />
+  </>
+ ),
+ "derrape-de-cinco": (
+  <>
+   <path d="M3 19c4-1 7-4 9-8s5-6 9-6" fill="none" strokeDasharray="2 2" />
+   <rect x="13" y="12" width="8" height="5" rx="1.5" transform="rotate(-30 17 14.5)" />
+   <circle cx="5" cy="9" r="1.6" fill="none" />
+   <circle cx="8.5" cy="6" r="1.1" fill="none" />
+  </>
+ ),
+ "por-debajo-de-27": (
+  <>
+   <circle cx="12" cy="13.5" r="7.5" fill="none" />
+   <path d="M12 13.5V9M12 13.5l3 2M10 3h4M12 3v3" fill="none" />
   </>
  ),
  "mmm-donut": (

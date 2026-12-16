@@ -1,4 +1,6 @@
 import { season } from "../../game/season.js";
+import { race } from "./circuit/state.js";
+import { CONES, FENCES, FLOODLIGHTS, GARAGE, TYRE_STACKS, TYRE_WALLS, across, boundary, fieldEdge, fieldHeight, sampleAt } from "./circuit/track.js";
 import { TAU, createRandom, noiseAt, onSphere, smooth } from "./globe.js";
 
 export const LIQUID_LEVEL = -0.3;
@@ -19,10 +21,12 @@ function noise2(x, z) {
 
 export const CENTRE = { x: 0, z: -14 };
 const reach = (angle) => 30 + 2.4 * Math.sin(3 * angle + 0.7) + 1.6 * Math.sin(5 * angle + 2);
-export function edge(x, z) {
+function islandEdge(x, z) {
  const dx = x - CENTRE.x, dz = z - CENTRE.z;
  return reach(Math.atan2(dz, dx)) - Math.hypot(dx, dz);
 }
+// Lo que se pisa es la isla más la explanada del circuito
+export const edge = (x, z) => Math.max(islandEdge(x, z), fieldEdge(x, z));
 
 export const COLORS = { nave: "#ff9a3c" };
 const facing = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
@@ -154,8 +158,11 @@ export const pocket = { on: false };
 // Los gags que se llevan el sofá a otro mundo pasan aquí, lejos del mapa y cada uno en su rincón
 export const AWAY = { court: { x: 150, y: 60, z: 0 }, house: { x: -150, y: 60, z: 0 } };
 
+// La puerta de atrás del garaje, por donde se llega andando al circuito
+export const GARAGE_DOOR = ahead(GARAGE, GARAGE.turn, -GARAGE.depth / 2 - 0.9);
 export const PATHS = [
  [[SPAWN.x, SPAWN.z - 0.6], [1.6, 2], [PLAZA.x + 0.6, PLAZA.z + PLAZA.r - 0.4]],
+ [[1.6, 2], [-6, 7.6], [GARAGE_DOOR.x, GARAGE_DOOR.z]],
  [[PLAZA.x - PLAZA.r + 0.4, PLAZA.z + 0.6], [-6.4, -4.4], [ahead(BOOTH, BOOTH.turn, -2.3).x, ahead(BOOTH, BOOTH.turn, -2.3).z]],
  [[PLAZA.x + PLAZA.r - 0.4, PLAZA.z - 0.6], [9.5, -7.4], [DOME.entry.x, DOME.entry.z]],
  [[PLAZA.x, PLAZA.z - PLAZA.r + 0.4], [0.3, -15], [CORE.x, CORE.z + CORE.r + 1.6]],
@@ -197,11 +204,19 @@ function hills(x, z) {
  const p = onSphere(x, z, P);
  return Math.max(-1.5, (noiseAt(p, 0.045) * 0.6 + noiseAt(p, 0.11, 5) * 0.4 - 0.4) * 15);
 }
-export function ground(x, z) {
- const e = edge(x, z);
+function island(x, z) {
+ const e = islandEdge(x, z);
  if (e > 1.5) return plain(x, z);
  const k = smooth(1.5, -5, e), rim = 2.1 * Math.exp(-(((e + 3.2) / 2.6) ** 2));
  return plain(x, z) * (1 - k) + hills(x, z) * k + rim;
+}
+// La explanada es llana salvo el peralte, y se funde con las colinas a unos metros del muro
+export function ground(x, z) {
+ const field = fieldEdge(x, z);
+ if (field < -8) return island(x, z);
+ if (field > 0.5) return fieldHeight(x, z);
+ const k = smooth(-8, 0.5, field);
+ return island(x, z) * (1 - k) + fieldHeight(x, z) * k;
 }
 // Una base redonda se apoya en su punto más bajo: con el centro, en cuesta queda en el aire por un lado
 export const footing = (x, z, r) => Array.from({ length: 8 }, (_, i) => ground(x + Math.cos((i * Math.PI) / 4) * r, z + Math.sin((i * Math.PI) / 4) * r)).reduce((low, y) => Math.min(low, y), ground(x, z));
@@ -209,6 +224,7 @@ const insideDome = (x, z) => Math.hypot(x - DOME.x, z - DOME.z) < DOME.r;
 function surface(x, z) {
  if (Math.hypot(x - PAD.x, z - PAD.z) < PAD.padRadius) return "metal";
  if (insideDome(x, z)) return "metal";
+ if (fieldEdge(x, z) > 0) return "stone";
  if (pathDistance(x, z) < 1.1) return "stone";
  return "moss";
 }
@@ -235,6 +251,7 @@ const CLEAR = [
  ...GEYSERS.map((one) => ({ ...one, r: 1.6 })),
  { ...PREMIERE.statue, r: 2 },
  ...PREMIERE.spots.map((one) => ({ ...one, r: 1.8 })),
+ { x: GARAGE.x, z: GARAGE.z, r: GARAGE.width / 2 + 2.6 },
 ];
 // Lo que va de los coches a la pantalla, abriéndose un poco hacia atrás: ahí no crece nada alto
 function inCinema(x, z, margin) {
@@ -243,7 +260,7 @@ function inCinema(x, z, margin) {
  return along > -1.5 - margin && along < 19 + margin && Math.abs(side) < SCREEN.width / 2 + 1.2 + along * 0.12 + margin;
 }
 function open(x, z, margin = 0) {
- if (edge(x, z) < 2.4 + margin) return false;
+ if (islandEdge(x, z) < 2.4 + margin || fieldEdge(x, z) > -3 - margin) return false;
  if (inCinema(x, z, Math.max(0, margin))) return false;
  if (CLEAR.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + margin)) return false;
  return pathDistance(x, z) > 1.7 + margin && toPath(x, z, CARPET) > 2.4 + margin;
@@ -371,6 +388,40 @@ const premiereColliders = () => [
  ...PREMIERE.spots.map((one) => ({ ...one, r: 0.6 })),
  { ...PREMIERE.mic, r: 0.2 },
 ];
+const inGarage = (p, margin) => {
+ const dx = p.x - GARAGE.x, dz = p.z - GARAGE.z, c = Math.cos(GARAGE.turn), s = Math.sin(GARAGE.turn);
+ return Math.abs(dx * c - dz * s) < GARAGE.width / 2 + margin && Math.abs(dx * s + dz * c) < GARAGE.depth / 2 + margin;
+};
+const segment = (a, b, r) => ({ x: a.x, z: a.z, bx: b.x, bz: b.z, r });
+// El garaje se abre entero hacia la pista y tiene una puerta estrecha detrás, por la que cabe el astronauta y no el coche
+export function garageWalls() {
+ const at = (front, side) => ahead(GARAGE, GARAGE.turn, (front * GARAGE.depth) / 2, side);
+ const half = GARAGE.width / 2, door = GARAGE.door / 2;
+ return [[at(-1, -half), at(1, -half)], [at(-1, half), at(1, half)], [at(-1, -half), at(-1, -door)], [at(-1, door), at(-1, half)]];
+}
+// Las vallas de la recta en tramos de cuatro metros, sin el hueco que ocupa el garaje
+export function fenceRuns() {
+ return FENCES.flatMap(({ side, from, to }) => {
+  const out = [];
+  for (let s = from; s < to; s += 4) {
+   const a = across(sampleAt(s), side), b = across(sampleAt(Math.min(to, s + 4)), side);
+   if (!inGarage(a, 0.3) && !inGarage(b, 0.3)) out.push([a, b]);
+  }
+  return out;
+ });
+}
+export const circuitWalls = () => boundary((x, z) => islandEdge(x, z) < -0.5);
+const circuitColliders = () => [
+ ...circuitWalls().flatMap((line) => line.slice(1).map((p, i) => segment({ x: line[i][0], z: line[i][1] }, { x: p[0], z: p[1] }, 0.3))),
+ ...fenceRuns().map(([a, b]) => segment(a, b, 0.12)),
+ ...garageWalls().map(([a, b]) => segment(a, b, 0.2)),
+ // Mientras se conduce, el deportivo no está en el garaje
+ { ...segment(ahead(GARAGE, GARAGE.turn, 1.2), ahead(GARAGE, GARAGE.turn, -1.2), 0.85), get active() { return !race.driving; } },
+ ...TYRE_WALLS.flatMap((run) => run.slice(1).map((p, i) => segment(run[i], p, 0.55))),
+ ...TYRE_STACKS.map((one) => ({ x: one.x, z: one.z, r: 0.5 })),
+ ...CONES.map((one) => ({ x: one.x, z: one.z, r: 0.25 })),
+ ...FLOODLIGHTS.map((one) => ({ x: one.x, z: one.z, r: 0.35 })),
+];
 export const shipCollider = { x: PAD.x, z: PAD.z, r: 2.3, active: true };
 // El alien sale a recibir: su choque se mueve con él
 export const visitorCollider = { x: VISITOR.x, z: VISITOR.z, r: VISITOR.solid };
@@ -402,6 +453,7 @@ export const colliders = [
  ...PALMS.map((one) => ({ x: one.x, z: one.z, r: 0.5 * one.scale })),
  ...PLANTS.map((one) => ({ x: one.x, z: one.z, r: 0.42 * one.scale })),
  shipCollider,
+ ...circuitColliders(),
  ...(season?.id === "estreno" ? premiereColliders() : QUEUE.flatMap((one) => [-1, 1].map((end) => ({ ...ahead(one, one.turn, 0, (end * one.length) / 2.9), r: 0.22 })))),
 ];
 
@@ -472,6 +524,7 @@ const cosmic = {
   { id: "lab-autocine", ...ahead(SCREEN, SCREEN.turn, 10), r: 8.5 },
   { id: "lab-recreativos", x: DOME.x, z: DOME.z, r: DOME.r + 1 },
   { id: "lab-antena", x: ANTENNA.x, z: ANTENNA.z + 4, r: 4.6 },
+  { id: "lab-circuito", x: GARAGE.x, z: GARAGE.z, r: GARAGE.width / 2 + 3 },
   { id: "lab-nucleo", x: CORE.x, z: CORE.z, r: CORE.r + 2.2 },
  ],
  areas: [],
@@ -495,6 +548,8 @@ const cosmic = {
    "lab-este": [CORE.x + 5.8, CORE.z + 1.2],
    "lab-norte": [CORE.x, CORE.z - 5.8],
    "lab-antena": [ANTENNA.x, ANTENNA.z + 6.4],
+   "lab-circuito-paso": [-6, 7.6],
+   "lab-circuito": [GARAGE_DOOR.x, GARAGE_DOOR.z],
    ...Object.fromEntries(Object.values(MACHINES).map((machine) => [`lab-${machine.id}`, [machine.use.x, machine.use.z]])),
   },
   links: [
@@ -519,8 +574,10 @@ const cosmic = {
    ["lab-este", "lab-chuchometro"],
    ["lab-este", "lab-viajes"],
    ["lab-norte", "lab-antena"],
+   ["lab-sendero", "lab-circuito-paso"],
+   ["lab-circuito-paso", "lab-circuito"],
   ],
-  places: [{ id: "cohete" }, { id: "lab-autocine" }, { id: "lab-recreativos" }, { id: "lab-nucleo" }, { id: "lab-dosia" }, { id: "lab-epidos" }, { id: "lab-chuchometro" }, { id: "lab-viajes" }, { id: "lab-antena" }],
+  places: [{ id: "cohete" }, { id: "lab-autocine" }, { id: "lab-recreativos" }, { id: "lab-nucleo" }, { id: "lab-dosia" }, { id: "lab-epidos" }, { id: "lab-chuchometro" }, { id: "lab-viajes" }, { id: "lab-antena" }, { id: "lab-circuito" }],
  },
  themes: { day: ALIEN, dusk: ALIEN, night: ALIEN },
  unlit: ALIEN_UNLIT,

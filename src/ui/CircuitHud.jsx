@@ -1,0 +1,176 @@
+import { useEffect, useRef, useState } from "react";
+import { CIRCUIT } from "../content/circuito";
+import { events } from "../experience/state";
+import { circuitBoard, lapTime } from "../game/scores";
+import { race } from "../worlds/cosmic/circuit/state";
+import { ScoreForm, TopTen } from "./cards/Scores";
+
+const clock = (seconds) => lapTime(Math.max(0, Math.round(seconds * 1000)));
+const STEER_REACH = 70;
+
+// El volante deslizante: se arrastra a los lados desde donde se apoyó el dedo
+function Wheel() {
+ const start = useRef(null), knob = useRef(null);
+ const set = (value) => {
+  race.touch.steer = value;
+  if (knob.current) knob.current.style.transform = `translateX(${value * STEER_REACH}px) rotate(${value * 90}deg)`;
+ };
+ return (
+  <div
+   className="circuit__wheel"
+   onPointerDown={(event) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    start.current = event.clientX;
+   }}
+   onPointerMove={(event) => start.current !== null && set(Math.max(-1, Math.min(1, (event.clientX - start.current) / STEER_REACH)))}
+   onPointerUp={() => {
+    start.current = null;
+    set(0);
+   }}
+   onPointerCancel={() => {
+    start.current = null;
+    set(0);
+   }}
+  >
+   <span ref={knob} className="circuit__knob" />
+  </div>
+ );
+}
+
+function Pedal({ name, label, wide }) {
+ const press = (on) => () => (race.touch[name] = on);
+ return (
+  <button type="button" className={`circuit__pedal circuit__pedal--${name}${wide ? " circuit__pedal--wide" : ""}`} onPointerDown={press(true)} onPointerUp={press(false)} onPointerCancel={press(false)} onPointerLeave={press(false)}>
+   {label}
+  </button>
+ );
+}
+
+function useLive(stage) {
+ const fields = useRef({});
+ useEffect(() => {
+  if (stage === "off") return;
+  let frame = 0;
+  const tick = () => {
+   const hud = race.hud, put = (key, text) => fields.current[key] && fields.current[key].textContent !== text && (fields.current[key].textContent = text);
+   put("lap", CIRCUIT.lap(Math.min(hud.lap, hud.laps), hud.laps));
+   put("time", clock(hud.time));
+   put("lapTime", clock(hud.lapTime));
+   put("best", hud.best === null ? "—" : clock(hud.best));
+   put("speed", String(Math.round(hud.speed)));
+   put("drift", String(hud.drift + hud.chain));
+   put("combo", hud.chain ? `×${hud.combo}` : "");
+   if (fields.current.lights) fields.current.lights.dataset.lights = hud.lights;
+   frame = requestAnimationFrame(tick);
+  };
+  tick();
+  return () => cancelAnimationFrame(frame);
+ }, [stage]);
+ return (key) => (node) => (fields.current[key] = node);
+}
+
+export function CircuitHud({ touch }) {
+ const [stage, setStage] = useState("off");
+ const [laps, setLaps] = useState([]);
+ const [toast, setToast] = useState(null);
+ const field = useLive(stage);
+ useEffect(() => {
+  let timer = 0;
+  const say = (text) => {
+   setToast(text);
+   clearTimeout(timer);
+   timer = setTimeout(() => setToast(null), 1800);
+  };
+  const onCircuit = (event) => {
+   const { type, time, best } = event.detail ?? {};
+   if (type === "enter" || type === "lights") {
+    setStage("lights");
+    setLaps([]);
+   } else if (type === "go") {
+    setStage("racing");
+    say(CIRCUIT.go);
+   } else if (type === "lap") {
+    setLaps((list) => [...list, time]);
+    if (event.detail.finish !== null) setStage("done");
+    say(best ? `${CIRCUIT.newBest} ${clock(time)}` : clock(time));
+   } else if (type === "exit") setStage("off");
+  };
+  events.addEventListener("circuit", onCircuit);
+  return () => {
+   clearTimeout(timer);
+   events.removeEventListener("circuit", onCircuit);
+  };
+ }, []);
+
+ if (stage === "off") return null;
+ const best = laps.length ? Math.min(...laps) : null;
+ return (
+  <div className={`circuit${touch ? " circuit--touch" : ""}`} role="group" aria-label={CIRCUIT.title}>
+   <div className="circuit__board">
+    <b ref={field("lap")} />
+    <span>
+     {CIRCUIT.time} <em ref={field("time")} />
+    </span>
+    <span>
+     {CIRCUIT.best} <em ref={field("best")} />
+    </span>
+   </div>
+   <div className="circuit__gauge">
+    <b ref={field("speed")} />
+    <small>{CIRCUIT.speed}</small>
+    <span className="circuit__drift">
+     {CIRCUIT.drift} <em ref={field("drift")} /> <i ref={field("combo")} />
+    </span>
+   </div>
+   {stage === "lights" && <div ref={field("lights")} className="circuit__lights" aria-hidden="true"><i /><i /><i /><i /></div>}
+   {toast && (
+    <p className="circuit__toast" role="status">
+     {toast}
+    </p>
+   )}
+   {stage === "done" && (
+    <div className="circuit__result">
+     <h2>{CIRCUIT.finish}</h2>
+     <p>{CIRCUIT.total(clock(laps.reduce((sum, one) => sum + one, 0)))}</p>
+     <ol className="circuit__laps">
+      {laps.map((one, i) => (
+       <li key={i} className={one === best ? "is-best" : undefined}>
+        {clock(one)}
+       </li>
+      ))}
+     </ol>
+     {best !== null && <ScoreForm score={Math.round(best * 1000)} game="circuito" board={circuitBoard} />}
+     <TopTen board={circuitBoard} idle="" />
+     <div className="circuit__actions">
+      <button type="button" className="cinema__button" onClick={() => race.restart?.()}>
+       {CIRCUIT.again}
+      </button>
+      <button type="button" className="cinema__button cinema__button--leave" onClick={() => race.exit?.()}>
+       {CIRCUIT.leave}
+       {!touch && <kbd>Esc</kbd>}
+      </button>
+     </div>
+    </div>
+   )}
+   {!touch && stage !== "done" && <p className="circuit__help">{CIRCUIT.help}</p>}
+   {touch && stage !== "done" && (
+    <>
+     <div className="circuit__top">
+      <button type="button" className="cinema__button" onClick={() => race.respawn?.()}>
+       {CIRCUIT.touch.reset}
+      </button>
+      <button type="button" className="cinema__button cinema__button--leave" onClick={() => race.exit?.()}>
+       {CIRCUIT.touch.exit}
+      </button>
+     </div>
+     <Wheel />
+     <div className="circuit__pedals">
+      <Pedal name="handbrake" label={CIRCUIT.touch.handbrake} />
+      <Pedal name="brake" label={CIRCUIT.touch.brake} />
+      <Pedal name="throttle" label={CIRCUIT.touch.throttle} wide />
+     </div>
+    </>
+   )}
+  </div>
+ );
+}

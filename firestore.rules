@@ -13,9 +13,13 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       allow update, delete: if false;
     }
-    // Las cuatro máquinas de los recreativos: una colección con el juego en cada puntuación y el máximo de cada uno
+    // Las cuatro máquinas de los recreativos y el circuito: una colección con el juego en cada puntuación y los límites de cada uno.
+    // El circuito guarda la mejor vuelta en milisegundos: por debajo de diez segundos no se puede dar
     function arcadeMax() {
-      return { 'palo': 9999, 'invasores': 99999, 'comehuesos': 99999, 'huesos': 99 };
+      return { 'palo': 9999, 'invasores': 99999, 'comehuesos': 99999, 'huesos': 99, 'circuito': 600000 };
+    }
+    function arcadeMin() {
+      return { 'palo': 0, 'invasores': 0, 'comehuesos': 0, 'huesos': 0, 'circuito': 10000 };
     }
     match /arcade/{scoreId} {
       allow read: if true;
@@ -26,7 +30,7 @@ service cloud.firestore {
         && request.resource.data.name is string
         && request.resource.data.name.matches('^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ ]{3,12}$')
         && request.resource.data.score is int
-        && request.resource.data.score >= 0
+        && request.resource.data.score >= arcadeMin()[request.resource.data.juego]
         && request.resource.data.score <= arcadeMax()[request.resource.data.juego]
         && request.resource.data.createdAt == request.time;
       allow update, delete: if false;
