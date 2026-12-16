@@ -13,7 +13,7 @@ const inside = ahead(DOME, DOME.turn, 1.6);
 const desk = OFFICE_PROPS.desk;
 const guest = ahead(OFFICE, OFFICE.turn, 0.8);
 const lookFrom = (eye, at) => Math.atan2(eye.x - at.x, eye.z - at.z);
-const rows = ahead(SCREEN, SCREEN.turn, 12.7);
+const rows = ahead(SCREEN, SCREEN.turn, 11.3);
 const rowsFrom = ahead(rows, SCREEN.turn + 1.1, 7);
 // De cerca y desde el lado de la plaza
 function close(at, height, distance) {

@@ -66,8 +66,8 @@ export const SCREEN = (() => {
  const at = { x: -23, z: -15.5 };
  return { ...at, turn: facing(at, { x: -6, z: -1 }), width: 11, height: 6.2, lift: 2.8 };
 })();
-// Dos filas al tresbolillo, cada coche con el morro hacia el centro de la pantalla
-const CAR_SPOTS = [[11, -3.7], [11, 0], [11, 3.7], [14.6, -1.9], [14.6, 1.9]];
+// Dos filas al tresbolillo, cada coche con el morro hacia el centro de la pantalla; más atrás, la segunda fila pisaría el géiser del autocine
+const CAR_SPOTS = [[9.6, -3.7], [9.6, 0], [9.6, 3.7], [13, -1.9], [13, 1.9]];
 export const CARS = CAR_SPOTS.map(([front, side], i) => {
  const spot = ahead(SCREEN, SCREEN.turn, front, side);
  const turn = facing(spot, SCREEN);
@@ -149,7 +149,7 @@ export const SOFA = { x: -15.5, z: -30, turn: 0.25, width: 2.3 };
 export const TV = { ...ahead(SOFA, SOFA.turn, 3.0, 0.95), turn: SOFA.turn + Math.PI };
 export const OFFICE_PROPS = { desk: ahead(OFFICE, OFFICE.turn, -0.35), chair: ahead(OFFICE, OFFICE.turn, -1.2), cat: ahead(OFFICE, OFFICE.turn, -1.45, 1.75) };
 // El teseracto queda lejos del mapa y por encima: mientras se está dentro el suelo, la gravedad y el paso son los suyos
-export const POCKET = { x: 0, y: 60, z: -150, half: 5 };
+export const POCKET = { x: 0, y: 60, z: -150, half: 5, sofa: -2 };
 export const pocket = { on: false };
 // Los gags que se llevan el sofá a otro mundo pasan aquí, lejos del mapa y cada uno en su rincón
 export const AWAY = { court: { x: 150, y: 60, z: 0 }, house: { x: -150, y: 60, z: 0 } };
@@ -381,7 +381,7 @@ export const colliders = [
  visitorCollider,
  ...TERMINALS.map((one) => ({ x: one.x, z: one.z, r: 0.6 })),
  ...[-1, 1].map((side) => ({ ...ahead(SCREEN, SCREEN.turn, 0, (side * SCREEN.width) / 2.4), bx: ahead(SCREEN, SCREEN.turn, -1.6, (side * SCREEN.width) / 2.4).x, bz: ahead(SCREEN, SCREEN.turn, -1.6, (side * SCREEN.width) / 2.4).z, r: 0.4 })),
- ...CARS.flatMap((car) => [{ ...ahead(car, car.turn, 0.55), bx: ahead(car, car.turn, -0.55).x, bz: ahead(car, car.turn, -0.55).z, r: 0.95 }, { ...car.speaker, r: 0.2 }]),
+ ...CARS.flatMap((car) => [...box({ ...car, width: 1.3, depth: 2.6 }), { ...ahead(car, car.turn, 0.5), bx: ahead(car, car.turn, -0.5).x, bz: ahead(car, car.turn, -0.5).z, r: 0.6 }, { ...car.speaker, r: 0.2 }]),
  ...box(BOOTH),
  { ...POPCORN, r: 0.42 },
  ...ring(DOME, DOME.r, DOME.turn + halfDoor, DOME.turn + Math.PI - halfBack),
@@ -392,6 +392,8 @@ export const colliders = [
  { ...OFFICE_PROPS.cat, r: 0.4 },
  ...ARENA_STONES.map((one) => ({ x: one.x, z: one.z, r: 0.38 })),
  { ...ahead(SOFA, SOFA.turn, -0.1, -SOFA.width / 2 + 0.4), bx: ahead(SOFA, SOFA.turn, -0.1, SOFA.width / 2 - 0.4).x, bz: ahead(SOFA, SOFA.turn, -0.1, SOFA.width / 2 - 0.4).z, r: 0.55 },
+ // El sofá viaja también al teseracto, sin girar: allí choca solo mientras se está dentro
+ { x: POCKET.x - SOFA.width / 2 + 0.4, z: POCKET.z + POCKET.sofa - 0.1, bx: POCKET.x + SOFA.width / 2 - 0.4, bz: POCKET.z + POCKET.sofa - 0.1, r: 0.55, get active() { return pocket.on; } },
  { ...TV, r: 0.5 },
  { ...CORNER_PROPS.tv, r: 0.55 },
  { ...CORNER_PROPS.shelf, r: 0.45 },

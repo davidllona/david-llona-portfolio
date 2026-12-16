@@ -37,6 +37,9 @@ const RIDE = { seat: -0.33, dog: 0.36, drop: 0.12, shoulder: { back: 0.95, side:
 // Un cubo de verdad, de unos 35 cm, sobre una mesita alta junto a la taquilla
 const BUCKET = { size: 0.34, stand: 0.82 };
 const KERNELS = { count: 18, rest: 9, every: [1.2, 2.6], near: 12, bite: 0.8 };
+// La pared de la caseta queda a medio metro de la mesita y la trasera de un coche a menos de uno: las palomitas saltan hacia el otro lado de la caseta
+// y caen justo pasado el tablero, o se meterían en la pared o bajo el coche
+const AWAY_FROM_BOOTH = Math.atan2(POPCORN.z - BOOTH.z, POPCORN.x - BOOTH.x);
 
 const SPILL = 2.6;
 
@@ -278,7 +281,7 @@ function Popcorn() {
    s.next = between(KERNELS.every);
    const free = s.kernels.find((one) => !one.live);
    if (free) {
-    const angle = Math.random() * Math.PI * 2, push = 0.4 + Math.random() * 0.5;
+    const angle = AWAY_FROM_BOOTH + (Math.random() - 0.5) * Math.PI, push = 0.3 + Math.random() * 0.15;
     free.at.set(POPCORN.x + Math.cos(angle) * 0.08, top, POPCORN.z + Math.sin(angle) * 0.08);
     free.speed.set(Math.cos(angle) * push, 1.3 + Math.random() * 0.7, Math.sin(angle) * push);
     Object.assign(free, { live: true, resting: false });
@@ -308,7 +311,7 @@ function Popcorn() {
   <group name="palomitas">
    <mesh name="mesita de las palomitas" geometry={table} material={tableMaterial} position={[POPCORN.x, base(POPCORN), POPCORN.z]} castShadow receiveShadow />
    <mesh name="cubo de palomitas" geometry={bucket} material={material} position={[POPCORN.x, base(POPCORN) + BUCKET.stand, POPCORN.z]} scale={BUCKET.size} castShadow />
-   <instancedMesh ref={mesh} args={[kernel, kernelMaterial, KERNELS.count]} frustumCulled={false} />
+   <instancedMesh ref={mesh} name="palomitas sueltas" args={[kernel, kernelMaterial, KERNELS.count]} frustumCulled={false} />
   </group>
  );
 }

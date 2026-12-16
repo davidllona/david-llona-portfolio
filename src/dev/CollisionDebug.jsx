@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { woody } from "../experience/state";
+import { player, woody } from "../experience/state";
 import { BODY, WOODY_RADIUS } from "../characters/WoodyBrain";
 import { world } from "../worlds";
+import { PLAYER_RADIUS } from "../worlds/collision";
 
 const SIDES = 20;
 const LIFT = 0.06;
-const COLOURS = { collider: "#ff3b30", inactive: "#8e8e93", woody: "#00e5ff", tip: "#00e5ff", post: "#ffd60a", route: "#ff2d95" };
+const COLOURS = { collider: "#ff3b30", inactive: "#8e8e93", woody: "#00e5ff", tip: "#00e5ff", post: "#ffd60a", route: "#ff2d95", player: "#7cff4f" };
 
 // Las líneas miden un píxel: cada aro se pinta tres veces para que se vea en las capturas
 const WIDTH = [-0.015, 0, 0.015];
@@ -61,7 +62,7 @@ function Lines({ points, colour, lines }) {
 export function CollisionDebug({ brain }) {
  const [shown, setShown] = useState(null);
  const fixed = useMemo(() => ({ on: shown?.colliders.flatMap((c) => (c.active === false ? [] : outline(c))), off: shown?.colliders.flatMap((c) => (c.active === false ? outline(c) : [])) }), [shown]);
- const live = { woody: useRef(null), spots: useRef(null), route: useRef(null) };
+ const live = { woody: useRef(null), spots: useRef(null), route: useRef(null), player: useRef(null) };
  useFrame(() => {
   if (shown !== world) setShown(world);
   const p = woody.position, y = p.y + LIFT;
@@ -72,9 +73,11 @@ export function CollisionDebug({ brain }) {
   const spots = [];
   for (const spot of [woody.post && brain.postSpot, brain.restSpot]) if (spot) ring(spots, spot.x, spot.z, WOODY_RADIUS);
   if (!brain.moving) ring(spots, p.x, p.z, 0.08, y);
+  const astronaut = [];
+  ring(astronaut, player.position.x, player.position.z, PLAYER_RADIUS, player.position.y + LIFT);
   const route = [];
   for (const node of [...(brain.route ?? []), ...(brain.detour ?? [])]) ring(route, node.x, node.z, WOODY_RADIUS);
-  for (const [lines, points] of [[live.woody, around], [live.spots, spots], [live.route, route]]) {
+  for (const [lines, points] of [[live.woody, around], [live.spots, spots], [live.route, route], [live.player, astronaut]]) {
    lines.current.geometry.setAttribute("position", new THREE.Float32BufferAttribute(points, 3));
   }
  });
@@ -85,6 +88,7 @@ export function CollisionDebug({ brain }) {
    <Lines lines={live.woody} colour={COLOURS.woody} />
    <Lines lines={live.spots} colour={COLOURS.post} />
    <Lines lines={live.route} colour={COLOURS.route} />
+   <Lines lines={live.player} colour={COLOURS.player} />
   </>
  );
 }

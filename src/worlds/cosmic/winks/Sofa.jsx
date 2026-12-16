@@ -35,7 +35,7 @@ const INSIDE = { distance: 0.62, music: 0.25 };
 const TRIPS = {
  pista: { place: "court", sofa: [0, 0, 0], from: [1.6, 1.5, 5.4], to: [0, 1.0, -1.2], stay: 3.2 },
  casa: { place: "house", sofa: [0, 0, 0], from: [1.3, 2.5, 6.4], to: [-0.4, 1.9, -3], stay: 3.4 },
- teseracto: { place: "pocket", sofa: [0, 0, -2], from: [1.2, 1.4, 2.6], to: [0, 0.9, -2], stay: 2.8 },
+ teseracto: { place: "pocket", sofa: [0, 0, POCKET.sofa], from: [1.2, 1.4, 2.6], to: [0, 0.9, POCKET.sofa], stay: 2.8 },
 };
 const point = new THREE.Vector3(), mark = new THREE.Vector3();
 

@@ -61,22 +61,31 @@ function bound(c) {
 }
 export const distanceTo = (c, px, pz) => separation(c, px, pz);
 
+const SETTLED = 1e-4;
+const far = (c, position, reach) => !c.poly && c.bx === undefined && (Math.abs(position.x - c.x) >= reach || Math.abs(position.z - c.z) >= reach);
+
 export function pushOut(world, position, radius) {
  let touched = false;
  for (const c of world.colliders) {
-  if (c.active === false) continue;
-  if (!c.poly && c.bx === undefined) {
-   const reach = c.r + radius;
-   if (Math.abs(position.x - c.x) >= reach || Math.abs(position.z - c.z) >= reach) continue;
-  }
-  const d = separation(c, position.x, position.z);
   const reach = c.r + radius;
-  if (d >= reach) continue;
+  if (c.active === false || far(c, position, reach)) continue;
+  const d = separation(c, position.x, position.z);
+  if (d >= reach - SETTLED) continue;
   position.x += normal.x * (reach - d);
   position.z += normal.z * (reach - d);
   touched = true;
  }
  return touched;
+}
+
+function overlap(world, position, radius) {
+ let most = 0;
+ for (const c of world.colliders) {
+  const reach = c.r + radius;
+  if (c.active === false || far(c, position, reach)) continue;
+  most = Math.max(most, reach - separation(c, position.x, position.z));
+ }
+ return most;
 }
 
 export function moveAgent(world, position, dx, dz, radius = PLAYER_RADIUS, agent) {
@@ -99,9 +108,10 @@ export function moveAgent(world, position, dx, dz, radius = PLAYER_RADIUS, agent
    moved |= 2;
   }
  }
- pushOut(world, position, radius);
- pushOut(world, position, radius);
- if (!free(position.x, position.z)) {
+ for (let pass = 0; pass < 4 && pushOut(world, position, radius); pass++);
+ // Entre dos obstáculos más juntos que el cuerpo los empujones se pisan y no hay sitio: se queda en la entrada en vez de temblar dentro
+ const stuck = overlap(world, position, radius);
+ if (!free(position.x, position.z) || (stuck > 0.002 && stuck > overlap(world, { x: fromX, z: fromZ }, radius))) {
   position.x = fromX;
   position.z = fromZ;
   return 0;
