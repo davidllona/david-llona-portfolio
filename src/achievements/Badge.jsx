@@ -21,7 +21,7 @@ const GLYPHS = {
    <circle cx="22" cy="9" r="0.9" />
   </>
  ),
- "cuatro-engranajes": (
+ "tres-engranajes": (
   <>
    <circle cx="12" cy="12" r="5.2" fill="none" />
    <circle cx="12" cy="12" r="1.6" />

@@ -21,12 +21,6 @@ export function projectCard(project, index, total) {
 export const TALE_CARDS = {
  historia: { drawing: "home", subtitle: null, photos: [null, null], captions: [null, null] },
  alquimista: { drawing: "gear", subtitle: null, photos: [null, null], captions: [null, null] },
- "casa-arbol": {
-  drawing: "pad",
-  subtitle: null,
-  photos: [null, null],
-  captions: [null, null],
- },
  casita: {
   drawing: "dog",
   subtitle: "el guía de esta isla",

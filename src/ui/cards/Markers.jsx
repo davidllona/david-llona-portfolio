@@ -47,15 +47,6 @@ const SHAPES = {
    </g>
   </g>
  ),
- pad: (
-  <g transform="translate(51,40)">
-   <rect x="0" y="6" width="128" height="62" rx="31" />
-   <rect x="22" y="33" width="26" height="8" rx="3" fill="#dcd3c0" />
-   <rect x="31" y="24" width="8" height="26" rx="3" fill="#dcd3c0" />
-   <circle className="marker__blink" cx="88" cy="30" r="6" fill="#dcd3c0" />
-   <circle className="marker__blink marker__blink--late" cx="104" cy="44" r="6" fill="#dcd3c0" />
-  </g>
- ),
  map: (
   <g transform="translate(55,28)">
    <path d="M0 14l40-14 40 14 40-14v84l-40 14-40-14-40 14z" />

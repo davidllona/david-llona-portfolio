@@ -10,8 +10,8 @@ import { collect, count, isUnlocked, itemsOf, reach, unlock } from "./store";
 
 // Las misiones y los logros se guardan por separado; al arrancar se igualan para que el contador y el logro digan lo mismo
 function reconcile() {
- itemsOf("cuatro-engranajes").forEach((id) => quest.collect(id));
- GEARS.filter(quest.has).forEach((id) => collect("cuatro-engranajes", id));
+ itemsOf("tres-engranajes").forEach((id) => quest.collect(id));
+ GEARS.filter(quest.has).forEach((id) => collect("tres-engranajes", id));
  if (isUnlocked("relojero")) quest.start();
  if (quest.running()) unlock("relojero");
  itemsOf("mente-inquieta").forEach((id) => lab.switchOn(id));
@@ -52,7 +52,7 @@ export function Tracker({ active }) {
    },
    ship: (event) => event.detail?.phase === "launch" && unlock("viajero-espacial"),
    quest: (event) => {
-    if (event.detail?.type === "gear") collect("cuatro-engranajes", event.detail.id);
+    if (event.detail?.type === "gear") collect("tres-engranajes", event.detail.id);
     else if (event.detail?.type === "start") unlock("relojero");
    },
    lab: (event) => {

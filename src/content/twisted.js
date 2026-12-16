@@ -16,15 +16,6 @@ export const STOPS = {
    ["Pruebo", "pruebas y WCAG"],
   ],
  },
- "casa-arbol": {
-  place: "Casa del árbol",
-  title: "Una consola desenchufada",
-  hint: "Usar la consola",
-  paragraphs: ["Aquí jugaba David. Los juegos se han mudado a los recreativos de The Cosmic Lab."],
-  woody: "¡Está desenchufada! Los juegos se han ido a otro planeta: a The Cosmic Lab. ¿Vamos?",
-  go: "Viajar a The Cosmic Lab",
-  goTo: "cosmic",
- },
  casita: {
   place: "Casita de cuento",
   title: "Woody",
@@ -42,7 +33,7 @@ export const STOPS = {
   ],
  },
 };
-export const STOP_ORDER = ["alquimista", "casa-arbol", "casita", "invernadero"];
+export const STOP_ORDER = ["alquimista", "casita", "invernadero"];
 
 export const TIMELINE = {
  place: "Torre del reloj",
@@ -96,15 +87,14 @@ export const CLOCK = {
 };
 
 export const WOODY_CLOCK = {
- arrival: ["Esto es The Twisted Moon. Aquí siempre es de noche… pero yo llevo farol.", "¿Ves la torre? Su reloj está parado: le faltan cuatro engranajes.", "Hay uno en cada parada de la isla. Ven, te llevo al primero."],
+ arrival: ["Esto es The Twisted Moon. Aquí siempre es de noche… pero yo llevo farol.", "¿Ves la torre? Su reloj está parado: le faltan tres engranajes.", "Hay uno en cada parada de la isla. Ven, te llevo al primero."],
  next: {
   alquimista: "El siguiente está en la casa del alquimista, la de las ventanas moradas.",
-  "casa-arbol": "El siguiente está en la casa del árbol, cruzando el puente colgante. Hay una consola.",
   casita: "El siguiente está en la casita de cuento, junto al río.",
   invernadero: "El siguiente está en el invernadero, el de cristal.",
  },
- allGears: "¡Los cuatro! A la torre: vamos a arrancar ese reloj.",
- doorMissing: "Sin los cuatro engranajes no anda. Yo te llevo a por el que falta.",
+ allGears: "¡Los tres! A la torre: vamos a arrancar ese reloj.",
+ doorMissing: "Sin los tres engranajes no anda. Yo te llevo a por el que falta.",
  started: "¡Guau! Ya marca tu hora, la de verdad.",
  afterClock: "Queda una cosa: el observatorio. Desde allí se ve lo que viene.",
 };

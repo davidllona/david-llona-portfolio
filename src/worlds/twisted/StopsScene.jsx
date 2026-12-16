@@ -11,7 +11,7 @@ import { Glows } from "./Details";
 import { GLASSHOUSE } from "./glasshouse";
 import { GREENHOUSE, LEVELS, PORCH, PORCH_DECK, QUEST_STOPS, STOP_PROPS, height } from "./layout";
 import { pool, solid } from "./materials";
-import { PAPER_LANTERN, PHOTO, createBoard, createConsole, createDogBed, createHollow, createExplorerPorch, createMapTable, createNote, createPaperLantern, createPortraitStand, createShelf, createSketchTable, createSuitcase, noteLayout, scopeStars } from "./stops";
+import { PAPER_LANTERN, PHOTO, createBoard, createDogBed, createHollow, createExplorerPorch, createMapTable, createNote, createPaperLantern, createPortraitStand, createShelf, createSketchTable, createSuitcase, noteLayout, scopeStars } from "./stops";
 
 const PHOTO_URL = "/images/woody/woody-ahora.webp";
 
@@ -22,7 +22,7 @@ const NOTES_TIME = 1.25;
 const SCOPE = { away: 0.9, scale: 0.15 };
 
 export function Stops() {
- const models = useMemo(() => ({ board: createBoard(), note: createNote(), table: createSketchTable(), shelf: createShelf(), console: createConsole(), bed: createDogBed(), hollow: createHollow(), stand: createPortraitStand(), map: createMapTable(), suitcase: createSuitcase(), porch: createExplorerPorch(PORCH, PORCH_DECK, GLASSHOUSE.eave), lantern: createPaperLantern(), planet: createAlienWorld(), plane: new THREE.PlaneGeometry(1, 1), disc: new THREE.CircleGeometry(1, 40), floor: new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2) }), []);
+ const models = useMemo(() => ({ board: createBoard(), note: createNote(), table: createSketchTable(), shelf: createShelf(), bed: createDogBed(), hollow: createHollow(), stand: createPortraitStand(), map: createMapTable(), suitcase: createSuitcase(), porch: createExplorerPorch(PORCH, PORCH_DECK, GLASSHOUSE.eave), lantern: createPaperLantern(), planet: createAlienWorld(), plane: new THREE.PlaneGeometry(1, 1), disc: new THREE.CircleGeometry(1, 40), floor: new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2) }), []);
  const live = useMemo(() => ({ lantern: uniform(quest.flag("lantern") ? 1 : 0), scope: uniform(0), lanternGlow: [{ value: 0 }] }), []);
  const material = useMemo(() => {
   const paper = unlit({ toneMapped: false });
@@ -101,8 +101,8 @@ export function Stops() {
  }, [overlay, notes, lanternHead]);
  useEffect(
   () => () => {
-   const { lantern, console: consoleModel, ...rest } = models;
-   [...Object.values(rest), lantern.post, lantern.shade, consoleModel.solid].forEach((one) => one.dispose());
+   const { lantern, ...rest } = models;
+   [...Object.values(rest), lantern.post, lantern.shade].forEach((one) => one.dispose());
    Object.values(material).forEach((one) => one.dispose());
    photo.texture.dispose();
    photo.material.dispose();
@@ -159,7 +159,6 @@ export function Stops() {
    </group>
    <mesh name="mesa de bocetos" userData={{ rests: 0 }} geometry={models.table} material={material.solid} {...placed(P.table)} castShadow receiveShadow />
    <mesh name="estantería" userData={{ rests: 0 }} geometry={models.shelf} material={material.flat} {...placed(P.shelf)} castShadow receiveShadow />
-   <mesh name="consola desenchufada" userData={{ rests: 0 }} geometry={models.console.solid} material={material.solid} {...placed(P.console)} castShadow receiveShadow />
    <mesh name="cama de Woody" userData={{ rests: 0 }} geometry={models.bed} material={material.solid} {...placed(P.bed)} castShadow receiveShadow />
    <mesh name="hueco de Woody" geometry={models.hollow} material={material.flat} position={seat(P.hollow, 0.01)} receiveShadow />
    <group name="retrato de Woody" userData={{ rests: 0 }} {...placed(P.portrait)}>

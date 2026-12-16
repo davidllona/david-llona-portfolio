@@ -127,7 +127,7 @@ export function createTower() {
   shine("warm", 0, 0, base + h + 0.2, out + 0.16, 1.7);
  }
 
- const MACHINE = { fixed: [[0, 6.9, 0.34, 9, 1], [0.02, 6.26, 0.2, 7, -1]], slots: [[-0.6, 7.38, 0.3, 9, -1], [0.6, 7.38, 0.3, 9, -1], [0.68, 6.6, 0.27, 9, -1], [-0.68, 6.6, 0.27, 9, -1]] };
+ const MACHINE = { fixed: [[0, 6.9, 0.34, 9, 1], [0.02, 6.26, 0.2, 7, -1]], slots: [[-0.6, 7.38, 0.3, 9, -1], [0.6, 7.38, 0.3, 9, -1], [0, 6.6, 0.27, 9, -1]] };
  {
   const { half, y0, y1, deep } = NICHE, tall = y1 - y0, mid = (y0 + y1) / 2, out = shaft(mid);
   body.push(

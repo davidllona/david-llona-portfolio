@@ -17,7 +17,7 @@ export const ACHIEVEMENTS = [
  { id: "viajero-espacial", name: "Viajero espacial", description: "Despega por primera vez en el cohete.", group: "Espacio" },
  { id: "explorador-galactico", name: "Explorador galáctico", description: "Pisa los tres mundos.", group: "Espacio", goal: 3 },
  { id: "astronomo", name: "Astrónomo", description: "Encuentra por el telescopio la luna, los otros dos mundos y la Osa Mayor.", group: "Exploración", goal: 4 },
- { id: "cuatro-engranajes", name: "Cuatro engranajes", description: "Reúne los cuatro engranajes de The Twisted Moon.", group: "Exploración", goal: 4 },
+ { id: "tres-engranajes", name: "Tres engranajes", description: "Reúne los tres engranajes de The Twisted Moon.", group: "Exploración", goal: 3 },
  { id: "cruzapuentes", name: "Cruzapuentes", description: "Cruza los cinco puentes de The Twisted Moon.", group: "Exploración", goal: 5 },
  { id: "viaje-en-el-tiempo", name: "Viaje en el tiempo", description: "Recorre en la torre del reloj todas las paradas de «Mi recorrido».", group: "Exploración", goal: TIMELINE.milestones.length },
  { id: "relojero", name: "Relojero", description: "Arranca el reloj de la torre.", group: "Eventos" },

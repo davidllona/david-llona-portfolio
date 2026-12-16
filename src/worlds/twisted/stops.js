@@ -101,26 +101,6 @@ export function createShelf() {
  }
  return merge(parts);
 }
-export function createConsole() {
- const solid = merge([
-  piece(box(1.0, 0.5, 0.7), { bottom: TIMBER.dark, top: TIMBER.mid, jitter: 0.01, position: [0, 0.25, 0], rotation: [0, 0.06, 0] }),
-  piece(box(0.82, 0.62, 0.56), { bottom: "#2b2a3a", top: "#474560", position: [-0.04, 0.82, -0.04], rotation: [0, 0.06, 0] }),
-  piece(box(0.07, 0.3, 0.02), { color: IRON, position: [0.2, 1.28, -0.08], rotation: [0, 0, -0.45] }),
-  piece(box(0.07, 0.3, 0.02), { color: IRON, position: [-0.22, 1.28, -0.08], rotation: [0, 0, 0.4] }),
-  piece(box(0.46, 0.09, 0.32), { bottom: "#2b2a3a", top: "#55526e", position: [0.86, 0.045, 0.3], rotation: [0, -0.3, 0] }),
-  piece(box(0.1, 0.02, 0.1), { color: "#b9f24a", position: [0.95, 0.1, 0.3], rotation: [0, -0.3, 0] }),
-  piece(box(0.26, 0.05, 0.13), { color: "#3d3b52", position: [0.42, 0.03, 0.72], rotation: [0, 0.5, 0] }),
-  piece(new THREE.SphereGeometry(0.022, 5, 4), { color: "#e0568f", position: [0.48, 0.065, 0.7] }),
-  piece(new THREE.SphereGeometry(0.022, 5, 4), { color: "#3fe0ff", position: [0.36, 0.065, 0.74] }),
-  piece(tube([[0.7, 0.04, 0.34], [0.6, 0.02, 0.5], [0.5, 0.03, 0.66]], () => 0.012, { sides: 4, segments: 6 }), { color: INK }),
-  piece(tube([[-0.4, 0.5, -0.3], [-0.62, 0.04, -0.2], [-0.9, 0.02, 0.15], [-1.05, 0.03, 0.5]], () => 0.018, { sides: 4, segments: 8 }), { color: INK }),
-  piece(box(0.12, 0.07, 0.09), { color: "#d9d4c4", position: [-1.08, 0.04, 0.56], rotation: [0, 0.4, 0] }),
-  piece(box(0.012, 0.012, 0.06), { color: IRON, position: [-1.1, 0.05, 0.63], rotation: [0, 0.4, 0] }),
-  piece(box(0.012, 0.012, 0.06), { color: IRON, position: [-1.06, 0.05, 0.64], rotation: [0, 0.4, 0] }),
-  piece(new THREE.PlaneGeometry(0.62, 0.44), { color: "#14141f", position: [-0.04, 0.84, 0.245], rotation: [0, 0.06, 0] }),
- ]);
- return { solid };
-}
 
 export function createDogBed() {
  return merge([

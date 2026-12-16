@@ -1,4 +1,4 @@
-// Lo que estaba en la casa del árbol de The Twisted Moon («A qué juego»). Las frases de cada saga, vacías, no se enseñan
+// El rincón de la consola junto a los recreativos. Mientras una saga no tenga su texto, su caja no se puede abrir
 export const ARCADE = {
  title: "A qué juego",
  intro: "Juego un poco a todo, pero lo que más me gusta son los juegos con historia.",
@@ -7,6 +7,9 @@ export const ARCADE = {
   { id: "resident", name: "Resident Evil", why: [] },
   { id: "red-dead", name: "Red Dead Redemption", why: [] },
  ],
+ on: "Encender la consola",
+ off: "Apagar la consola",
+ look: (name) => `Mirar ${name}`,
  door: "Entrar en los recreativos",
  sign: "Recreativos",
 };

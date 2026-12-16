@@ -262,7 +262,6 @@ export const STOP_PROPS = {
  board: { x: -14.2, z: -14.6, turn: -0.3, long: 1.0 },
  table: { x: -13.4, z: -16.2, turn: 0.25, solid: 0.75 },
  shelf: { x: 15.2, z: -29.4, turn: -0.2, solid: 0.75 },
- console: { x: 13.8, z: -29.2, turn: 0.3, solid: 0.6 },
  bed: { x: -11.7, z: -8.5, turn: 0.3, solid: 0.55 },
  hollow: { x: -12.6, z: -7.4 },
  portrait: { x: -10.7, z: -8.9, turn: -0.35, solid: 0.35 },
@@ -282,7 +281,6 @@ const clearOfProps = (one) => !Object.values(STOP_PROPS).some((prop) => Math.hyp
 
 export const QUEST_STOPS = {
  alquimista: { x: HOUSE_DOOR.x + 0.5, z: HOUSE_DOOR.z + 0.1, gear: [HOUSE_DOOR.x - 0.5, HOUSE_DOOR.z + 0.9], focus: [STOP_PROPS.board.x, 1.6, STOP_PROPS.board.z], node: "luna-alquimista", distance: 0.6, show: 1700 },
- "casa-arbol": { x: 14.3, z: -26.2, gear: [13.4, -25.1], focus: [14.6, 1.1, -29.2], node: "luna-casa-arbol", distance: 0.55 },
  casita: { x: -13.6, z: -9.3, gear: [-14.6, -10.4], focus: [-11.9, 0.7, -8.2], node: "luna-casita", distance: 0.55 },
  invernadero: { ...beside(-3.1, 2.75), gear: [beside(-1.75, 3.6).x, beside(-1.75, 3.6).z], focus: [beside(-3.1, 1.0).x, 0.95, beside(-3.1, 1.0).z], node: "luna-invernadero", distance: 0.6, show: 1100 },
 };
@@ -673,7 +671,7 @@ const twisted = {
    "luna-observatorio": [TELESCOPE.x, TELESCOPE.z],
    "puente-este-a": [6.7, -29.4],
    "puente-este-b": [12.4, -27.8],
-   "luna-casa-arbol": [QUEST_STOPS["casa-arbol"].x, QUEST_STOPS["casa-arbol"].z],
+   "luna-casa-arbol": [14.3, -26.2],
   },
   links: [
    ["cohete", "cruce-oeste"],

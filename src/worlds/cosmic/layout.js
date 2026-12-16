@@ -102,6 +102,11 @@ export const CABINETS = CABINET_SPOTS.map(([id, side]) => {
  const spot = ahead(DOME, DOME.turn, -2.0, side);
  return { id, ...spot, turn: DOME.turn, big: id === "huesos", use: ahead(spot, DOME.turn, 1.3) };
 });
+// El rincón de la consola, a un lado de la cúpula: alfombra, puf, tele de tubo y la estantería con tres juegos
+export const CORNER = { ...ahead(DOME, DOME.turn, -1.5, -8.6), turn: DOME.turn };
+// [lado, fondo] de cada pieza dentro del rincón
+export const CORNER_SPOTS = { tv: [0, -1.0], console: [0.8, -0.55], shelf: [-1.35, -0.85], pouf: [0, 0.75] };
+export const CORNER_PROPS = Object.fromEntries(Object.entries(CORNER_SPOTS).map(([name, [side, front]]) => [name, ahead(CORNER, CORNER.turn, front, side)]));
 export const OFFICE = (() => {
  const at = ahead(DOME, DOME.turn, -(DOME.r + 2.4));
  return { ...at, turn: DOME.turn, width: 4.6, depth: 4.0, door: ahead(DOME, DOME.turn, -(DOME.r - 0.5)) };
@@ -221,6 +226,7 @@ const CLEAR = [
  { ...ARENA, r: ARENA.r + 1.4 },
  { x: FIELD.x, z: FIELD.z, r: 4.8 },
  { ...SOFA, r: 4.6 },
+ { ...CORNER, r: 3.2 },
  { ...TV, r: 1.6 },
  ...TERMINALS.map((one) => ({ x: one.x, z: one.z, r: 2 })),
  ...Object.values(MACHINES).flatMap((machine) => [{ x: machine.x, z: machine.z, r: 3.2 }, { ...machine.use, r: 2.2 }]),
@@ -386,6 +392,9 @@ export const colliders = [
  ...ARENA_STONES.map((one) => ({ x: one.x, z: one.z, r: 0.38 })),
  { ...ahead(SOFA, SOFA.turn, -0.1, -SOFA.width / 2 + 0.4), bx: ahead(SOFA, SOFA.turn, -0.1, SOFA.width / 2 - 0.4).x, bz: ahead(SOFA, SOFA.turn, -0.1, SOFA.width / 2 - 0.4).z, r: 0.55 },
  { ...TV, r: 0.5 },
+ { ...CORNER_PROPS.tv, r: 0.55 },
+ { ...CORNER_PROPS.shelf, r: 0.45 },
+ { ...CORNER_PROPS.pouf, r: 0.32 },
  ...CABINETS.flatMap((one) => box({ ...one, width: one.big ? 1.5 : 1.3, depth: one.big ? 1.6 : 1.4 })),
  ...PALMS.map((one) => ({ x: one.x, z: one.z, r: 0.5 * one.scale })),
  ...PLANTS.map((one) => ({ x: one.x, z: one.z, r: 0.42 * one.scale })),

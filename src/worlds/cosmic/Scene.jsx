@@ -4,6 +4,7 @@ import { Staged } from "../Staged";
 import { AlienSky } from "./AlienSky";
 import { Arcade } from "./Arcade";
 import { Arrival } from "./Arrival";
+import { ConsoleCorner } from "./ConsoleCorner";
 import { CosmicSounds } from "./CosmicSounds";
 import { DriveIn } from "./DriveIn";
 import { Geysers } from "./Geysers";
@@ -33,6 +34,7 @@ export default function CosmicScene({ onBuilt }) {
    <LabScene />
    <DriveIn />
    <Arcade />
+   <ConsoleCorner />
    <Growth />
    <Geysers />
    <Visitor />
