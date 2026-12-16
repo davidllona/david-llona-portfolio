@@ -167,6 +167,17 @@ data = mono(read(find("rustling-leaves-mimic-walking-through-wheat/*.wav", SOUND
 emit("trigo", to_rms(seamless(data[int(1 * RATE) :], 2.6, 0.5), 0.07), 64, loop=[LEAD, LEAD + 2.6])
 
 
+# El coche del circuito: el motor y el chirrido son bucles que se tocan con el tono y el volumen del momento
+data = mono(read(find("car-engine-loop/*.wav", SOUNDS)))
+emit("motor", to_rms(seamless(data, 4.0, 0.8), 0.1), 64, loop=[LEAD, LEAD + 4.0])
+data = mono(read(find("tires-screeching/**/*Sound (3).wav", SOUNDS)))
+emit("chirrido", to_rms(seamless(data[int(0.3 * RATE) :], 1.4, 0.4), 0.09), 64, loop=[LEAD, LEAD + 1.4])
+for number in (1, 2):
+    data = mono(read(find(f"tires-screeching/**/*Sound ({number}).wav", SOUNDS)))
+    emit(f"frenazo-{number}", fade(to_peak(data, 0.75), 0.004, 0.4), 64)
+data = mono(read(find("car-crash-and-spin-with-tire-screech/*.wav", SOUNDS)))
+emit("choque", fade(to_peak(data, 0.85), 0.002, 0.3), 80)
+
 
 # La voz del alien en frases cortas: se cortan por los valles de volumen y cada una se toca suelta, con otro tono cada vez
 def phrases(data, shortest=0.35, longest=1.3, quiet=0.18):

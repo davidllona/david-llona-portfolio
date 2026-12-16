@@ -133,6 +133,39 @@
    2.85
   ]
  },
+ "motor": {
+  "file": "sounds/cosmic/motor.mp3",
+  "bytes": 38495,
+  "duration": 4.75,
+  "loop": [
+   0.25,
+   4.25
+  ]
+ },
+ "chirrido": {
+  "file": "sounds/cosmic/chirrido.mp3",
+  "bytes": 17806,
+  "duration": 2.15,
+  "loop": [
+   0.25,
+   1.65
+  ]
+ },
+ "frenazo-1": {
+  "file": "sounds/cosmic/frenazo-1.mp3",
+  "bytes": 16552,
+  "duration": 1.997
+ },
+ "frenazo-2": {
+  "file": "sounds/cosmic/frenazo-2.mp3",
+  "bytes": 15925,
+  "duration": 1.911
+ },
+ "choque": {
+  "file": "sounds/cosmic/choque.mp3",
+  "bytes": 18069,
+  "duration": 1.73
+ },
  "alien-voz": {
   "file": "sounds/cosmic/alien-voz.mp3",
   "bytes": 88860,

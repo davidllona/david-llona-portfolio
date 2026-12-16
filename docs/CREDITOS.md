@@ -197,6 +197,18 @@ Igual que los anteriores: descargados de Envato con la cuenta de David, sin arch
 | «Silent Movie Piano» | autor: no figura en el ZIP | La música de los cortos del autocine |
 | «8-bit Retro Video Game Sound Effects Pack» | Mountain Audio (según el nombre de los archivos) | Los sonidos de las cuatro recreativas |
 
+### Mundo 3 · Circuito (bloque K)
+
+Igual que los anteriores: descargados de Envato con la cuenta de David, sin archivo de licencia en el ZIP, originales en `assets-externos/` (fuera de git). Detalle en `docs/RECURSOS.md`.
+
+| Original | Autor | Para qué |
+|---|---|---|
+| «Red racecar with white stripes» | Unerispace | El coche del circuito |
+| «Orange traffic cone with black stripes» | slabdsgn | Los conos de la chicane |
+| «Car Engine Loop» | TibaSFX | El motor del coche |
+| «Tires Screeching» | Mountain Audio | El chirrido de las ruedas y los frenazos |
+| «Car Crash and Spin with Tire Screech» | Sound-Ideas | Los choques |
+
 ### Navidad · The Living World (bloque N)
 
 Descargados de Envato con la cuenta de David; ningún ZIP trae archivo de licencia. Originales en `assets-externos/navidad/` (fuera de git). Solo se usa la forma de los modelos, reducida y pintada con colores por vértice. El estado de cada uno, en `docs/RECURSOS.md`.

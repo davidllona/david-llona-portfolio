@@ -22,9 +22,11 @@ MODELS = {
     "foco": ("../modelos/stage-spotlight-with-barn-doors/14.Spotlights.glb", 1600),
     "taquilla": ("../modelos/cartoon-box-office-ticket-booth/10.Box Office.glb", 2600),
     "cordon": ("../modelos/red-carpet-rope-barrier/13.Cinema Barrier.glb", 900),
+    "cono": ("../modelos/orange-traffic-cone-with-black-stripes/12.gltf", 900),
+    "deportivo": ("../modelos/red-racecar-with-white-stripes/Racing Car.glb", 14000),
 }
 TEXTURES = {}
-DROP = {"capsula": ("alien", "glass"), "antena": ("sphere_sphere.004",), "coral": ("cylinder",), "taquilla": ("plane", "curve")}
+DROP = {"cono": ("sphere", "cylinder.002", "cube.001", "cylinder.003"), "capsula": ("alien", "glass"), "antena": ("sphere_sphere.004",), "coral": ("cylinder",), "taquilla": ("plane", "curve")}
 GLASS = (1.0, 0.82, 0.5)
 RETAG = {}
 
