@@ -63,17 +63,18 @@ export const distanceTo = (c, px, pz) => separation(c, px, pz);
 
 const SETTLED = 1e-4;
 // Descarta por la caja antes de medir: el circuito suma cientos de tramos de muro y valla
-function far(c, position, reach) {
+function far(c, x, z, reach) {
  if (c.poly) return false;
- if (c.bx === undefined) return Math.abs(position.x - c.x) >= reach || Math.abs(position.z - c.z) >= reach;
- return position.x <= Math.min(c.x, c.bx) - reach || position.x >= Math.max(c.x, c.bx) + reach || position.z <= Math.min(c.z, c.bz) - reach || position.z >= Math.max(c.z, c.bz) + reach;
+ if (c.bx === undefined) return Math.abs(x - c.x) >= reach || Math.abs(z - c.z) >= reach;
+ return x <= Math.min(c.x, c.bx) - reach || x >= Math.max(c.x, c.bx) + reach || z <= Math.min(c.z, c.bz) - reach || z >= Math.max(c.z, c.bz) + reach;
 }
+export const within = (c, x, z, reach) => !far(c, x, z, reach) && separation(c, x, z) < reach;
 
 export function pushOut(world, position, radius) {
  let touched = false;
  for (const c of world.colliders) {
   const reach = c.r + radius;
-  if (c.active === false || far(c, position, reach)) continue;
+  if (c.active === false || far(c, position.x, position.z, reach)) continue;
   const d = separation(c, position.x, position.z);
   if (d >= reach - SETTLED) continue;
   position.x += normal.x * (reach - d);
@@ -87,7 +88,7 @@ function overlap(world, position, radius) {
  let most = 0;
  for (const c of world.colliders) {
   const reach = c.r + radius;
-  if (c.active === false || far(c, position, reach)) continue;
+  if (c.active === false || far(c, position.x, position.z, reach)) continue;
   most = Math.max(most, reach - separation(c, position.x, position.z));
  }
  return most;

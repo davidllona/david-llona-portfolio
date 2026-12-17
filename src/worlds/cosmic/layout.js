@@ -411,13 +411,39 @@ export function fenceRuns() {
  });
 }
 export const circuitWalls = () => boundary((x, z) => islandEdge(x, z) < -0.5);
+
+const gapToLine = (p, a, b) => {
+ const ex = b.x - a.x, ez = b.z - a.z, t = Math.max(0, Math.min(1, ((p.x - a.x) * ex + (p.z - a.z) * ez) / (ex * ex + ez * ez || 1)));
+ return Math.hypot(p.x - a.x - ex * t, p.z - a.z - ez * t);
+};
+// Douglas-Peucker: el astronauta y Woody recorren todos los choques en cada paso, y los muros del circuito salen a trozos de un metro
+function simplify(points, tolerance = 0.1) {
+ let worst = 0, at = 0;
+ for (let i = 1; i < points.length - 1; i++) {
+  const gap = gapToLine(points[i], points[0], points.at(-1));
+  if (gap > worst) [worst, at] = [gap, i];
+ }
+ if (worst <= tolerance) return [points[0], points.at(-1)];
+ return [...simplify(points.slice(0, at + 1), tolerance).slice(0, -1), ...simplify(points.slice(at), tolerance)];
+}
+const segments = (points, r) => {
+ const line = simplify(points);
+ return line.slice(1).map((p, i) => segment(line[i], p, r));
+};
+// Los tramos de valla seguidos forman una sola línea hasta el hueco del garaje
+const fenceLines = () => fenceRuns().reduce((lines, [a, b]) => {
+ const last = lines.at(-1)?.at(-1);
+ if (last && Math.hypot(last.x - a.x, last.z - a.z) < 1e-6) lines.at(-1).push(b);
+ else lines.push([a, b]);
+ return lines;
+}, []);
 const circuitColliders = () => [
- ...circuitWalls().flatMap((line) => line.slice(1).map((p, i) => segment({ x: line[i][0], z: line[i][1] }, { x: p[0], z: p[1] }, 0.3))),
- ...fenceRuns().map(([a, b]) => segment(a, b, 0.12)),
+ ...circuitWalls().flatMap((line) => segments(line.map(([x, z]) => ({ x, z })), 0.3)),
+ ...fenceLines().flatMap((line) => segments(line, 0.12)),
  ...garageWalls().map(([a, b]) => segment(a, b, 0.2)),
  // Mientras se conduce, el deportivo no está en el garaje
  { ...segment(ahead(GARAGE, GARAGE.turn, 1.2), ahead(GARAGE, GARAGE.turn, -1.2), 0.85), get active() { return !race.driving; } },
- ...TYRE_WALLS.flatMap((run) => run.slice(1).map((p, i) => segment(run[i], p, 0.55))),
+ ...TYRE_WALLS.flatMap((run) => segments(run, 0.55)),
  ...TYRE_STACKS.map((one) => ({ x: one.x, z: one.z, r: 0.5 })),
  ...CONES.map((one) => ({ x: one.x, z: one.z, r: 0.25 })),
  ...FLOODLIGHTS.map((one) => ({ x: one.x, z: one.z, r: 0.35 })),

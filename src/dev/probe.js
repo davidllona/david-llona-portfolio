@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { distanceTo } from "../worlds/collision";
+import { within } from "../worlds/collision";
 
 const w = window.__world;
 const ray = new THREE.Raycaster();
@@ -43,8 +43,7 @@ w.probe = {
   const at = (i) => -extent + i * step;
   const free = (x, z) => {
    for (const c of world.colliders) {
-    if (c.active === false) continue;
-    if (distanceTo(c, x, z) < c.r + radius - 0.02) return false;
+    if (c.active !== false && within(c, x, z, c.r + radius - 0.02)) return false;
    }
    return true;
   };

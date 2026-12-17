@@ -1,4 +1,4 @@
-import { distanceTo, moveAgent, pushOut } from "../worlds/collision";
+import { distanceTo, moveAgent, pushOut, within } from "../worlds/collision";
 
 export const WOODY_RADIUS = 0.36;
 const AGENT = { dog: true };
@@ -139,7 +139,7 @@ function clearLine(world, a, b) {
   const x = a.x + ((b.x - a.x) * i) / steps, z = a.z + ((b.z - a.z) * i) / steps;
   if (world.blocked(x, z, y, AGENT)) return false;
   for (const c of world.colliders) {
-   if (c.active !== false && distanceTo(c, x, z) < c.r + WOODY_RADIUS * 0.8) return false;
+   if (c.active !== false && within(c, x, z, c.r + WOODY_RADIUS * 0.8)) return false;
   }
   y = world.height(x, z);
  }
@@ -184,7 +184,7 @@ function spotIsClear(world, colliders, x, z, look, eye, need = LEVELS[0]) {
  return true;
 }
 
-const nearby = (world, spot, reach) => world.colliders.filter((c) => c.active !== false && distanceTo(c, spot.x, spot.z) < c.r + reach);
+const nearby = (world, spot, reach) => world.colliders.filter((c) => c.active !== false && within(c, spot.x, spot.z, c.r + reach));
 
 export function isFreeSpot(world, spot, look, eye) {
  return spotIsClear(world, nearby(world, spot, BODY.tail + SIGHT + 0.5), spot.x, spot.z, look, eye);
@@ -215,7 +215,7 @@ function noseIsClear(world, position, facing) {
  const ax = -Math.sin(facing), az = -Math.cos(facing);
  return REACH.every((k) => {
   const x = position.x + ax * BODY.nose * k, z = position.z + az * BODY.nose * k;
-  return !world.colliders.some((c) => c.active !== false && distanceTo(c, x, z) < c.r + TIP_RADIUS);
+  return !world.colliders.some((c) => c.active !== false && within(c, x, z, c.r + TIP_RADIUS));
  });
 }
 
@@ -230,13 +230,13 @@ const ESCAPE = 0.45;
 
 function crossesSolid(world, a, b) {
  const solid = world.colliders.filter((c) => c.active !== false);
- const touching = new Set(solid.filter((c) => distanceTo(c, a.x, a.z) < c.r + 0.05));
+ const touching = new Set(solid.filter((c) => within(c, a.x, a.z, c.r + 0.05)));
  const length = Math.hypot(b.x - a.x, b.z - a.z);
  const steps = Math.max(1, Math.ceil(length / 0.2));
  for (let i = 1; i <= steps; i++) {
   const away = (length * i) / steps;
   const x = a.x + ((b.x - a.x) * i) / steps, z = a.z + ((b.z - a.z) * i) / steps;
-  if (solid.some((c) => (away >= ESCAPE || !touching.has(c)) && distanceTo(c, x, z) < c.r)) return true;
+  if (solid.some((c) => (away >= ESCAPE || !touching.has(c)) && within(c, x, z, c.r))) return true;
  }
  return false;
 }
@@ -251,7 +251,7 @@ function findSpotNear(world, player, visible) {
    const spot = { x: player.x + Math.cos(angle) * radius, y: 0, z: player.z + Math.sin(angle) * radius };
    if (visible(spot.x, spot.z)) continue;
    if (world.blocked(spot.x, spot.z, world.height(spot.x, spot.z), AGENT)) continue;
-   if (world.colliders.some((c) => c.active !== false && distanceTo(c, spot.x, spot.z) < c.r + WOODY_RADIUS + 0.2)) continue;
+   if (world.colliders.some((c) => c.active !== false && within(c, spot.x, spot.z, c.r + WOODY_RADIUS + 0.2))) continue;
    if (!clearLine(world, spot, player)) continue;
    return spot;
   }

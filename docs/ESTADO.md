@@ -1,6 +1,6 @@
 # Estado del universo de tres planetas
 
-Actualizado: 16 de diciembre de 2026 · rama `estacion-espacial`.
+Actualizado: 17 de diciembre de 2026 · rama `estacion-espacial`.
 
 Encargo completo: `Porfolio_3D_David_Llona/01_PROMPTS/03_CLAUDE_CODE_PORFOLIO_3D_COMPLETO.txt` (carpeta fuera de git). Texto íntegro del objetivo 16: `docs/OBJETIVO-16.md`.
 **Objetivo 29 — varios cambios (pantalla de entrada y mundo 1)** (`docs/OBJETIVO-29.md`): **hecho** (30-11 y 1-12-2026), los doce puntos. Pendiente de que David lo revise. Ver «Objetivo 29» abajo.
@@ -23,7 +23,65 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 ## Encargo por bloques A–G (2-12-2026)
 
-Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H, I y J hechos (abajo), parados hasta que David los revise.
+Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H, I, J y K hechos (abajo), parados hasta que David los revise.
+
+- **Bloque K — Autocine, física y circuito del mundo 3** (17-12-2026; K0 `86e3c1c`, K1 `c56c5da`, K2 `e981d1e`, el K3 entró con `b5b9dc1` («Cambios», hecho por David) y el K4 es este commit; parado hasta que David lo revise):
+  - *K0, recursos*: deportivo con las ruedas sueltas y su pivote en el eje, cono, sonido de motor en bucle, dos chirridos y un choque. Todo en `docs/RECURSOS.md` y `docs/CREDITOS.md`.
+  - *K1, autocine*: coches de los cincuenta, vista por encima del hombro al sentarse y cortos más luminosos.
+  - *K2, física*: nadie se queda encajado temblando entre dos obstáculos. Los coches chocan por su forma y no pisan el géiser, el sofá del teseracto es sólido y las palomitas no caen dentro de la caseta.
+  - *K3, circuito* (`worlds/cosmic/circuit/`, `ui/CircuitHud.jsx`, `content/circuito.js`):
+    - *Explanada*: un camino sale de la plaza hasta el garaje del cartel «CIRCUITO».
+    - *Pista*: 378 m con una recta larga, una curva peraltada, una horquilla, una curva rápida y una chicane. Lleva pianos, líneas de borde, meta a cuadros, muros de neumáticos, vallas en la recta, conos, pilas de neumáticos y torres de luz.
+    - *Física*: Rapier (`@dimforge/rapier3d-compat` 0.21) solo se descarga a 15 m del garaje. Paso fijo de 60 Hz con interpolación. El coche es un `DynamicRayCastVehicleController` de tracción trasera y su dirección se endurece con la velocidad.
+    - *Derrape*: freno de mano y contravolante, que sostiene el derrape mientras se acelera. Suma puntos con multiplicador.
+    - *Choques*: muros, vallas y garaje son fijos; los conos pesan poco y las pilas mucho, y todo vuelve a su sitio en cada vuelta. Cada choque tiene sonido, sacudida de cámara, chispas y abolladura.
+    - *Sensaciones*: marcas de frenada, humo, ruedas que giran y viran, carrocería que se inclina, y motor y chirrido que siguen al coche.
+    - *Cámara*: va detrás, se abre con la velocidad y no queda al otro lado de un muro.
+    - *Juego*: la E en el garaje enciende el semáforo para una contrarreloj de 3 vueltas, con fantasma local. Volcado más de 2 s, o con la R, vuelve al último punto de control. Al acabar, Woody mueve la cola junto a la meta. Esc sale.
+    - *Récords y logros*: récord en `arcade` con `juego: "circuito"`. Tres logros nuevos (grupo «Circuito»): «Primera vuelta», «Derrape de 5 segundos» y «Por debajo de 27».
+    - *Móvil*: volante deslizante a la izquierda; gas, freno y freno de mano a la derecha.
+  - *K4, cierre*:
+    - Pruebas:
+      - `tests/e2e/circuito.mjs [movil]`: Rapier sin cargar lejos del garaje; entrar, semáforo, vuelta entera, fantasma, «Primera vuelta», derrape con puntos, cono despedido, vuelco y vuelta a la pista, R, Esc. Verde en escritorio y móvil, a 60 fps conduciendo.
+      - El piloto de pruebas pasa a `tests/e2e/piloto.mjs`. `tests/e2e/circuito-video.mjs` graba el vídeo.
+    - Arreglos del cierre:
+      - La cámara quedaba al otro lado del muro bajo tras un choque, porque el rayo pasaba por encima. Ahora va a ras del techo y, pegada al muro, la cámara sube.
+      - El paseo por el mundo 3 bajaba de unos 195 a 77 fps en la antena. Woody recorre todos los choques en cada paso, y el circuito añadía 376.
+        - Los muros, vallas y neumáticos se simplifican para andar (Douglas-Peucker a 0,1 m): de 545 choques a 380. Rapier conserva los suyos enteros.
+        - Las comprobaciones de Woody descartan primero por la caja (`within` en `collision.js`). La antena vuelve a unos 170 fps.
+      - `collisions.mjs` no acababa en el mundo 3: la explanada triplica los puntos alcanzables y la pista y los muros son mallas enteras. La pintura de la pista pasa a no sólida. Muros, vallas y neumáticos se comprueban por su choque, que sale de las mismas líneas, y por `fisica-mundo3.mjs`. La sonda usa la misma caja. Tarda 88 s.
+      - Mundo 1 horneado otra vez (`solids.js`): el tablón de logros creció a 46.
+    - En verde:
+      - `circuito` (escritorio y móvil) y `cosmic`;
+      - `fisica-mundo3 woody` y `objetos`;
+      - `fisica-mundo3 embestidas` en el garaje y en todos los huecos estrechos (153, 0 con problemas);
+      - `collisions` del mundo 1 (0 puntos dentro de algo).
+    - `collisions` del mundo 3: 61 808 puntos, y a veces 1 dentro del alien en (0,4, −7,7). Pasa igual con el commit del bloque J (`ec1ddfd`), porque el alien se mueve al saludar.
+    - ESLint con los 3 avisos de siempre.
+    - Fps sin límite (`tests/perf/mundo3.mjs`, que ahora mide también conduciendo):
+
+      | Punto | Escritorio (1440 × 900) | Móvil (844 × 390 ×2) |
+      |---|---|---|
+      | Llegada | 238 | 260 |
+      | Plaza | 265 | 282 |
+      | Izquierda | 253 | 284 |
+      | Derecha | 222 | 260 |
+      | Fondo | 246 | 276 |
+      | Antena | 169 | 185 |
+      | Conduciendo | 400 | 695 |
+
+      El circuito suma unos 100 k triángulos en todas las vistas (497–547 k frente a 392–426 k del bloque J).
+    - Peso: el trozo `Drive` (Rapier con su WASM en base64, más la conducción) pesa 4,36 MB, 1,65 MB con gzip. Solo se pide al acercarse al garaje. El trozo principal se queda en 400 kB (143 kB con gzip).
+  - *Capturas*: `capturas/57-circuito-K/antes/` y `despues/` (autocine); `circuito/` (garaje, semáforo, recta, derrape, cono, vuelco y salida, en escritorio y móvil); vídeo de 27 s en `capturas/57-circuito-K/circuito.mp4` (salida, derrape en la horquilla, conos y muro, vuelco).
+  - *Para publicar en Firebase*: `firebase deploy --only firestore:rules,firestore:indexes`.
+    - Las reglas aceptan `juego: "circuito"` con `score` entre 10 000 y 600 000 (milisegundos).
+    - El índice nuevo es `arcade (juego ASC, score ASC)`: en el circuito gana el tiempo más bajo.
+  - *Lo que no se ha hecho o queda a medias*:
+    - La pista mide 378 m, no más: el planeta no da para más sin tocar el resto del mundo.
+    - El derrape es una ayuda arcade: con el rozamiento de Rapier el coche se paraba al cruzarse. Se fija el giro y se conserva la velocidad mientras dura.
+    - La vuelta de la prueba la da un piloto que sigue la línea media, no un recorrido grabado. El vídeo junta cuatro tomas con cortes.
+    - Tras un choque de refilón contra el muro, el neón de encima cruza la imagen por delante del coche: es el muro, visto desde este lado.
+    - Las cajas del rincón de la consola siguen sin texto (bloque J).
 
 - **Bloque J — Segunda vuelta del mundo 3** (16-12-2026; sustituye al I donde se pisan; un commit por bloque, de `8a646f6` a este; parado hasta que David lo revise):
   - *J0, recursos*: voz del alien (entera y en frases sueltas), piano de cine mudo para los cortos y 15 de los 34 clips de 8 bits para las recreativas. Todo en `docs/RECURSOS.md` y `docs/CREDITOS.md`.

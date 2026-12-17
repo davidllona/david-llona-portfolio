@@ -127,6 +127,7 @@ export default function Drive() {
    dent: new THREE.Euler(),
    lean: { roll: 0, pitch: 0, last: 0, side: 0 },
    eye: null,
+   arm: 1,
    saved: null,
    record: [],
    best: read(),
@@ -320,7 +321,7 @@ export default function Drive() {
   race.hud.time = run.time - run.laps.run.start;
  }
 
- const local = useMemo(() => ({ eye: new THREE.Vector3(), look: new THREE.Vector3(), wanted: new THREE.Vector3(), forward: new THREE.Vector3(), velocity: new THREE.Vector3(), turn: new THREE.Quaternion(), at: new THREE.Vector3() }), []);
+ const local = useMemo(() => ({ eye: new THREE.Vector3(), look: new THREE.Vector3(), wanted: new THREE.Vector3(), forward: new THREE.Vector3(), velocity: new THREE.Vector3(), turn: new THREE.Quaternion(), at: new THREE.Vector3(), origin: new THREE.Vector3(), level: new THREE.Vector3() }), []);
 
  // La cámara va detrás, mirando por delante del coche; se aleja con la velocidad y nunca queda al otro lado de un muro
  function chase(at, delta, speed) {
@@ -334,8 +335,12 @@ export default function Drive() {
   wanted.copy(at).addScaledVector(forward, -back).setY(at.y + high);
   if (!run.eye) run.eye = wanted.clone();
   run.eye.lerp(wanted, 1 - Math.exp(-CHASE.spring * delta));
-  const free = sim.current.reach({ x: at.x, y: at.y + 1.2, z: at.z }, run.eye);
-  eye.copy(at).setY(at.y + 1.2).lerp(run.eye, Math.max(0.25, free - 0.05));
+  // El rayo va a ras del techo, que por arriba pasaría sobre el muro bajo. Pegada a un muro se queda a este lado y sube para mirar por encima;
+  // al despegarse vuelve atrás sin saltos
+  const origin = local.origin.copy(at).setY(at.y + 1.2), level = local.level.copy(run.eye).setY(origin.y), length = origin.distanceTo(level) || 1;
+  run.arm = Math.min(Math.max(0, sim.current.reach(origin, level) * length - 0.4) / length, run.arm + delta * 1.5);
+  eye.copy(origin).lerp(run.eye, run.arm);
+  eye.y += (1 - run.arm) * 2;
   const tall = Math.max(1, 1.15 / (view.camera?.aspect ?? 1.6)), across = Math.hypot(eye.x - look.x, eye.z - look.z);
   const distance = across / (10.41 * rig.zoom * tall);
   Object.assign(rig, { focus: { x: look.x, y: look.y, z: look.z }, distance, tilt: 0, yaw: Math.atan2(eye.x - look.x, eye.z - look.z), lift: (eye.y - look.y) / (8.43 * distance * rig.zoom * tall), cut: true });

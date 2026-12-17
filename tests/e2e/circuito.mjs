@@ -2,6 +2,7 @@
 // derrape, un cono que sale despedido, vuelco y vuelta a la pista, R a mano y Esc para salir. Con «movil», el volante y los pedales táctiles
 // node tests/e2e/circuito.mjs [movil] [carpeta/]
 import { check, open, wait } from "./common.mjs";
+import { installPilot, placeCar, pressFor, steerPilot } from "./piloto.mjs";
 import { GARAGE_DOOR } from "../../src/worlds/cosmic/layout.js";
 import { CONES, across, nearest, sampleAt } from "../../src/worlds/cosmic/circuit/track.js";
 
@@ -30,45 +31,8 @@ const fps = () => t.evaluate(() => new Promise((resolve) => {
  const tick = () => (++frames, performance.now() - start < 3000 ? requestAnimationFrame(tick) : resolve(Math.round((frames / (performance.now() - start)) * 1000)));
  requestAnimationFrame(tick);
 }));
-// Deja el coche en un punto y rumbo, parado
-const place = (spot) => t.evaluate((spot) => {
- const { sim, run } = window.__world.circuit;
- sim.place(spot);
- const at = sim.car.body.translation();
- run.pose.from.set(at.x, at.y, at.z);
- run.pose.to.copy(run.pose.from);
- run.eye = null;
-}, spot);
-
-// El piloto de pruebas sigue la línea media, frena antes de las curvas cerradas y escribe en los mandos táctiles, que son analógicos
-await t.evaluate(async () => {
- const T = await import("/src/worlds/cosmic/circuit/track.js");
- const { race } = await import("/src/worlds/cosmic/circuit/state.js");
- const { events } = await import("/src/experience/state.js");
- const pilot = { on: false, grip: 11, laps: [] };
- events.addEventListener("circuit", (event) => event.detail?.type === "lap" && pilot.laps.push(event.detail.time));
- let hint = null;
- const tick = () => {
-  if (pilot.on && race.car) {
-   const p = race.car.position, q = race.car.quaternion, near = T.nearest(p.x, p.z, hint), speed = race.hud.speed / 3.6;
-   hint = near.s;
-   const aim = T.sampleAt(near.s + 4 + speed * 0.35);
-   const heading = Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y));
-   const error = Math.atan2(Math.sin(Math.atan2(aim.x - p.x, aim.z - p.z) - heading), Math.cos(Math.atan2(aim.x - p.x, aim.z - p.z) - heading));
-   let bend = 0;
-   for (let k = 4; k < 30; k += 2) bend = Math.max(bend, Math.abs(T.sampleAt(near.s + k + speed * 0.4).curve));
-   const limit = Math.min(34, Math.sqrt(pilot.grip / Math.max(bend, 1e-3)));
-   Object.assign(race.touch, { steer: Math.max(-1, Math.min(1, error * 2.2)), throttle: speed < limit, brake: speed > limit + 2, handbrake: false });
-  }
-  requestAnimationFrame(tick);
- };
- tick();
- window.__piloto = pilot;
-});
-const pilot = (on) => t.evaluate(async (on) => {
- window.__piloto.on = on;
- if (!on) Object.assign((await import("/src/worlds/cosmic/circuit/state.js")).race.touch, { steer: 0, throttle: false, brake: false, handbrake: false });
-}, on);
+await installPilot(t);
+const pilot = (on) => steerPilot(t, on);
 
 await wait(5500);
 check(!(await rapier()), "lejos del garaje Rapier no se ha descargado");
@@ -98,7 +62,7 @@ if (mobile) {
  await wait(2000);
  await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
  check((await car()).speed > 6, `el pedal de gas acelera (${(await car()).speed.toFixed(1)} m/s)`);
- await place({ x: -16.9, z: 22, heading: Math.PI / 2 });
+ await placeCar(t, { x: -16.9, z: 22, heading: Math.PI / 2 });
 }
 
 await pilot(true);
@@ -118,23 +82,18 @@ check(Boolean(logros["primera-vuelta"]), "se gana «Primera vuelta»");
 await pilot(false);
 
 // Derrape en la recta: freno de mano con el volante girado y luego gas y volante suelto
-await place({ x: -40, z: 22, heading: Math.PI / 2 });
+await placeCar(t, { x: -40, z: 22, heading: Math.PI / 2 });
 await wait(400);
-const drive = (keys, ms) => t.evaluate(async ({ keys, ms }) => {
- const { race } = await import("/src/worlds/cosmic/circuit/state.js");
- Object.assign(race.touch, keys);
- await new Promise((resolve) => setTimeout(resolve, ms));
-}, { keys, ms });
-await drive({ throttle: true }, 2400);
+await pressFor(t, { throttle: true }, 2400);
 let most = 0;
-await drive({ handbrake: true, steer: -1 }, 450);
-await drive({ handbrake: false, steer: 0 }, 0);
+await pressFor(t, { handbrake: true, steer: -1 }, 450);
+await pressFor(t, { handbrake: false, steer: 0 }, 0);
 for (let i = 0; i < 8; i++) {
  most = Math.max(most, Math.abs((await car()).slip));
  if (i === 2) await shot("3-derrape");
  await wait(100);
 }
-await drive({ throttle: false, steer: 0 }, 1200);
+await pressFor(t, { throttle: false, steer: 0 }, 1200);
 const points = await hud();
 check(most > 0.3, `el freno de mano cruza el coche (${((most * 180) / Math.PI).toFixed(0)}°)`);
 check(points.drift + points.chain > 0, `el derrape suma puntos (${points.drift + points.chain})`);
@@ -142,13 +101,13 @@ check(points.drift + points.chain > 0, `el derrape suma puntos (${points.drift +
 // Contra el primer cono de la chicane, de frente
 const cone = CONES[0];
 const near = nearest(cone.x, cone.z), from = across(sampleAt(near.s - 14), near.side);
-await place({ ...from, heading: Math.atan2(cone.x - from.x, cone.z - from.z) });
+await placeCar(t, { ...from, heading: Math.atan2(cone.x - from.x, cone.z - from.z) });
 await t.evaluate(() => window.__world.circuit.sim.resetLoose());
 await wait(300);
-await drive({ throttle: true }, 1900);
+await pressFor(t, { throttle: true }, 1900);
 await shot("4-cono");
-await drive({ throttle: false, brake: true }, 900);
-await drive({ brake: false }, 0);
+await pressFor(t, { throttle: false, brake: true }, 900);
+await pressFor(t, { brake: false }, 0);
 const coneNow = await t.evaluate(() => {
  const m = window.__world.circuit.sim.loose.cones[0].body.translation();
  return { x: m.x, z: m.z };
@@ -170,7 +129,7 @@ const back = await car();
 check(back.up > 0.9, `a los dos segundos vuelve derecho a la pista (arriba ${back.up.toFixed(2)})`);
 
 // R lo devuelve a mano desde donde sea
-await place({ x: -50, z: 12, heading: 0 });
+await placeCar(t, { x: -50, z: 12, heading: 0 });
 await wait(300);
 if (mobile) await t.evaluate(async () => (await import("/src/worlds/cosmic/circuit/state.js")).race.respawn());
 else await t.page.keyboard.press("KeyR");
