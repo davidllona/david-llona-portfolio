@@ -2,15 +2,16 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { merge, piece } from "../../living/kit/geometry";
 import { METAL, withLit } from "../models";
-import { CURVES, FLOODLIGHTS, HALF, KERB, LIFT, RAIL, RAILS, SAMPLES, STRAIGHT, across, bankHeight, sampleAt, surfaceAt } from "./track";
+import { CURVES, FLOODLIGHTS, HALF, KERB, LIFT, RAIL, RAILS, SAMPLES, STRAIGHT, TUNNEL, TURBOS, across, roadHeight, sampleAt, surfaceAt } from "./track";
 
 const ASPHALT = ["#2b2733", "#322d3b"];
 const KERB_COLORS = ["#e8303f", "#f2eef6"];
 const LINE = "#ece8f4";
 const TYRE = "#1d1a22";
-const NEON = { wall: "#62f6e6", fence: "#ff4fb0", garage: "#d8ff5c", sign: "#ffd84a" };
+const NEON = { wall: "#62f6e6", fence: "#ff4fb0", pit: "#d8ff5c", sign: "#ffd84a" };
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0);
 const drum = (top, bottom, tall, sides = 12) => new THREE.CylinderGeometry(top, bottom, tall, sides, 1).translate(0, tall / 2, 0);
+const hoop = (r, thick, sides = 48) => new THREE.TorusGeometry(r, thick, 6, sides).rotateX(Math.PI / 2);
 const smooth = (a, b, x) => {
  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
  return t * t * (3 - 2 * t);
@@ -26,7 +27,7 @@ function band(samples, from, to, { columns = 1, lift = 0, color, closed = false 
  const rows = samples.map((one) =>
   Array.from({ length: columns + 1 }, (_, k) => {
    const side = from + ((to - from) * k) / columns, p = across(one, side);
-   return [p.x, bankHeight(one, side) + LIFT + lift, p.z];
+   return [p.x, roadHeight(one, side) + LIFT + lift, p.z];
   }),
  );
  const count = closed ? rows.length : rows.length - 1;
@@ -145,30 +146,103 @@ export function createFloodlight() {
  );
 }
 
-// Paredes y tejado del garaje, abierto hacia la pista; un marco de neón alrededor de la boca
-export function createGarage({ width, depth, height, door }) {
- const half = width / 2, wall = 0.2, solid = [], lit = [];
- const dark = { bottom: "#211a36", top: "#3d3260" };
- solid.push(piece(box(wall, height, depth), { ...dark, position: [-half, 0, 0] }), piece(box(wall, height, depth), { ...dark, position: [half, 0, 0] }));
- const side = (width - door) / 2;
- for (const sign of [-1, 1]) solid.push(piece(box(side, height, wall), { ...dark, position: [sign * (door / 2 + side / 2), 0, -depth / 2] }));
- solid.push(piece(box(door, height - 2.3, wall), { ...dark, position: [0, 2.3, -depth / 2] }));
- solid.push(piece(box(width + 0.5, 0.25, depth + 0.6), { color: "#2a2244", position: [0, height, 0.1] }));
- solid.push(piece(box(width - 0.2, 0.04, depth - 0.2), { color: "#3a3446", position: [0, 0.02, 0] }));
- for (const sign of [-1, 1]) lit.push(piece(box(0.12, height - 0.2, 0.12), { color: NEON.garage, position: [sign * (half - 0.05), 0, depth / 2] }));
- lit.push(piece(box(width, 0.12, 0.12), { color: NEON.garage, position: [0, height - 0.2, depth / 2] }));
- lit.push(piece(box(door + 0.2, 0.08, 0.08), { color: NEON.garage, position: [0, 2.3, -depth / 2 - 0.12] }));
+// El foso: la base, tres postes y un aro de neón encima. La plataforma que gira va aparte, con el coche
+export function createPit({ radius, roof, posts }) {
+ const solid = [piece(drum(radius + 0.25, radius + 0.35, 0.06, 48), { color: "#2a2244" })], lit = [piece(hoop(radius + 0.3, 0.035), { color: NEON.pit, position: [0, 0.07, 0] })];
+ for (let k = 0; k < posts; k++) {
+  const angle = (k * Math.PI * 2) / posts, x = Math.sin(angle) * (radius + 0.3), z = Math.cos(angle) * (radius + 0.3);
+  solid.push(piece(drum(0.08, 0.11, roof, 8), { bottom: "#211a36", top: "#4a4068", position: [x, 0, z] }));
+  lit.push(piece(box(0.04, roof - 0.6, 0.04), { color: NEON.wall, position: [x - Math.sin(angle) * 0.1, 0.3, z - Math.cos(angle) * 0.1] }));
+ }
+ solid.push(piece(hoop(radius + 0.3, 0.14), { color: "#2a2244", position: [0, roof, 0] }));
+ lit.push(piece(hoop(radius + 0.3, 0.06), { color: NEON.pit, position: [0, roof - 0.16, 0] }), piece(hoop(radius - 0.4, 0.04), { color: NEON.fence, position: [0, roof + 0.05, 0] }));
  return withLit(solid, lit, 1.2);
 }
 
-// El tablón de las vueltas: dos postes, el panel y un marco de neón; la cara con los tiempos va aparte, en un lienzo
-export function createLapBoard({ width, height, y }) {
- const dark = { bottom: "#211a36", top: "#3d3260" }, span = width / 2 - 0.16, solid = [], lit = [];
- for (const x of [-span, span]) solid.push(piece(drum(0.07, 0.09, y + height / 2, 8), { ...dark, position: [x, 0, -0.08] }));
- solid.push(piece(box(width, height, 0.12), { color: "#120c24", position: [0, y - height / 2, 0] }));
- for (const x of [-1, 1]) lit.push(piece(box(0.07, height + 0.07, 0.07), { color: NEON.fence, position: [(x * (width + 0.07)) / 2, y - height / 2 - 0.035, 0.04] }));
- for (const top of [0, 1]) lit.push(piece(box(width + 0.14, 0.07, 0.07), { color: NEON.fence, position: [0, y - height / 2 + top * height - 0.035, 0.04] }));
+// La plataforma giratoria: un disco con rayas encendidas para que se vea que da vueltas
+export function createTurntable(radius) {
+ const solid = [piece(drum(radius, radius, 0.03, 48), { color: "#3a3446" })], lit = [];
+ for (let k = 0; k < 6; k++) lit.push(piece(box(0.06, 0.01, radius - 0.5), { color: NEON.pit, position: [0, 0.03, 0], rotation: [0, (k * Math.PI) / 3, 0] }));
+ return withLit(solid, lit, 0.8);
+}
+
+// La torre de tiempos: un pilar oscuro con cantos de neón; las caras con los tiempos van aparte, en un lienzo
+export function createTimingTower({ width, height, depth }) {
+ const solid = [piece(box(width + 0.3, 0.3, depth + 0.3), { color: "#2a2244" }), piece(box(width, height, depth), { bottom: "#120c24", top: "#211a36", position: [0, 0.3, 0] })], lit = [];
+ for (const x of [-1, 1]) for (const z of [-1, 1]) lit.push(piece(box(0.06, height, 0.06), { color: NEON.fence, position: [(x * width) / 2, 0.3, (z * depth) / 2] }));
+ lit.push(piece(box(width + 0.12, 0.1, depth + 0.12), { color: NEON.pit, position: [0, height + 0.3, 0] }));
  return withLit(solid, lit, 1.2);
+}
+
+// El perfil del túnel, de muro a muro y en el sentido de las agujas visto desde la entrada: paredes rectas y bóveda
+function tunnelProfile(wide, high) {
+ const wall = 1.6, out = [[-wide, 0]];
+ for (let k = 0; k <= 12; k++) {
+  const a = Math.PI - (k * Math.PI) / 12;
+  out.push([Math.cos(a) * wide, wall + Math.sin(a) * (high - wall)]);
+ }
+ out.push([wide, 0]);
+ return out;
+}
+// Una piel que sigue la pista por el perfil; «inward» la gira para verla desde dentro
+function skin(samples, profile, inward) {
+ const positions = [], rows = samples.map((one) => profile.map(([side, y]) => {
+  const p = across(one, side);
+  return [p.x, roadHeight(one, 0) + y, p.z];
+ }));
+ for (let i = 1; i < rows.length; i++) {
+  for (let k = 1; k < profile.length; k++) {
+   const a = rows[i - 1][k - 1], b = rows[i][k - 1], c = rows[i - 1][k], d = rows[i][k];
+   positions.push(...(inward ? [...a, ...c, ...b, ...b, ...c, ...d] : [...a, ...b, ...c, ...c, ...b, ...d]));
+  }
+ }
+ const geometry = new THREE.BufferGeometry();
+ geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+ return geometry;
+}
+// Un hilo de neón que recorre el perfil en el metro «s», un poco hacia dentro
+function ring(one, profile, color) {
+ return profile.slice(1, -1).map(([side, y], k, list) => {
+  const next = list[k + 1];
+  if (!next) return null;
+  const a = across(one, side), b = across(one, next[0]), base = roadHeight(one, 0);
+  const length = Math.hypot(b.x - a.x, next[1] - y, b.z - a.z), tilt = Math.atan2(next[1] - y, next[0] - side);
+  return piece(new THREE.BoxGeometry(length, 0.07, 0.07), { color, position: [(a.x + b.x) / 2, base + (y + next[1]) / 2, (a.z + b.z) / 2], rotation: [0, one.heading, tilt] });
+ }).filter(Boolean);
+}
+
+export function createTunnel() {
+ const samples = [];
+ for (let s = TUNNEL.from; s <= TUNNEL.to; s++) samples.push(sampleAt(s));
+ const wide = RAIL + 0.35, inner = tunnelProfile(wide, TUNNEL.high), outer = tunnelProfile(wide + 0.35, TUNNEL.high + 0.35);
+ const solid = [piece(skin(samples, inner, true), { bottom: "#1a1330", top: "#2a2244" }), piece(skin(samples, outer, false), { bottom: "#2a2244", top: "#3d3260" })];
+ const lit = [];
+ for (const one of [samples[0], samples.at(-1)]) lit.push(...ring(one, outer, NEON.fence));
+ for (let k = 2; k < samples.length - 1; k += 3) lit.push(...ring(samples[k], tunnelProfile(wide - 0.08, TUNNEL.high - 0.08), k % 2 ? NEON.wall : NEON.fence));
+ for (const side of [-1, 1]) {
+  for (let k = 1; k < samples.length; k++) {
+   const { position, rotation, length } = along(across(samples[k - 1], side * (wide - 0.1)), across(samples[k], side * (wide - 0.1)), roadHeight(samples[k], 0) + 1.05);
+   lit.push(piece(box(0.06, 0.06, length + 0.02), { color: NEON.pit, position, rotation }));
+  }
+ }
+ return withLit(solid, lit, 1.4);
+}
+
+// Las placas de turbo: una chapa oscura con tres flechas encendidas que apuntan hacia delante
+export function createTurboPads() {
+ const solid = [], lit = [];
+ for (const s of TURBOS) {
+  for (let k = 0; k < 6; k++) {
+   const one = sampleAt(s + k), y = roadHeight(one, 0) + LIFT + 0.015;
+   solid.push(piece(box(4.2, 0.012, 1.02), { color: "#141020", position: [one.x, y, one.z], rotation: [0, one.heading, 0] }));
+   if (k % 2) continue;
+   for (const side of [-1, 1]) {
+    const p = across(one, side * 0.7);
+    lit.push(piece(box(0.22, 0.014, 1.5), { color: NEON.pit, position: [p.x, y + 0.005, p.z], rotation: [0, one.heading - side * 0.65, 0] }));
+   }
+  }
+ }
+ return withLit(solid, lit, 1.6);
 }
 
 // Lo que pasa cerca de la pista y hace notar la velocidad: balizas sobre los guardarraíles, flechas por fuera de las curvas cerradas,
@@ -190,7 +264,7 @@ function markerPosts(heightAt, solid, lit) {
 // Una tabla con una flecha de neón que señala hacia dónde gira la curva, de cara a quien llega
 function chevrons(heightAt, solid, lit) {
  CURVES.forEach((one, i) => {
-  if (i % TRACKSIDE.chevron) return;
+  if (i % TRACKSIDE.chevron || inTunnel(one.s, 4)) return;
   const p = across(one, outside(one) * (RAIL + 0.45)), y = heightAt(p.x, p.z), turn = one.heading + Math.PI, point = Math.sign(one.curve);
   for (const side of [-0.4, 0.4]) solid.push(piece(box(0.06, 0.9, 0.06), { color: METAL.dark, position: [p.x + Math.cos(turn) * side, y, p.z - Math.sin(turn) * side] }));
   solid.push(piece(box(1.1, 0.62, 0.05), { color: "#1a1330", position: [p.x, y + 0.85, p.z], rotation: [0, turn, 0] }));
@@ -204,7 +278,7 @@ function chevrons(heightAt, solid, lit) {
 function lamps(heightAt, solid, lit) {
  for (let s = 12, k = 0; s < SAMPLES.length; s += TRACKSIDE.lamp, k++) {
   const one = sampleAt(s), side = k % 2 ? 1 : -1, p = across(one, side * (RAIL + 0.6));
-  if (!clearOfTrack(p, RAIL + 0.3)) continue;
+  if (!clearOfTrack(p, RAIL + 0.3) || inTunnel(s, 3)) continue;
   const y = heightAt(p.x, p.z), arm = across(one, side * (RAIL - 0.5));
   solid.push(piece(drum(0.06, 0.09, 4.6, 6), { color: METAL.mid, position: [p.x, y, p.z] }));
   solid.push(piece(box(0.06, 0.06, 1.2), { color: METAL.mid, position: [(p.x + arm.x) / 2, y + 4.55, (p.z + arm.z) / 2], rotation: [0, Math.atan2(arm.x - p.x, arm.z - p.z), 0] }));
@@ -223,6 +297,7 @@ function gantries(heightAt, solid, lit) {
  }
 }
 
+const inTunnel = (s, margin) => s > TUNNEL.from - margin && s < TUNNEL.to + margin;
 const clearOfTrack = (p, reach) => SAMPLES.every((one) => Math.hypot(one.x - p.x, one.z - p.z) > reach);
 
 export function createTrackside(heightAt) {

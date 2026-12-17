@@ -78,6 +78,8 @@ export function CircuitHud({ touch }) {
  const [laps, setLaps] = useState([]);
  const [toast, setToast] = useState(null);
  const [dip, setDip] = useState(0);
+ const [heat, setHeat] = useState(0);
+ const [flash, setFlash] = useState(0);
  const field = useLive(stage);
  useEffect(() => {
   let timer = 0;
@@ -87,20 +89,22 @@ export function CircuitHud({ touch }) {
    timer = setTimeout(() => setToast(null), 1800);
   };
   const onCircuit = (event) => {
-   const { type, time, best } = event.detail ?? {};
+   const { type, time, record, finish } = event.detail ?? {};
    // Subir al coche, volver a empezar o reaparecer cambian de plano de golpe: se abre desde negro
    if (["enter", "lights", "respawn"].includes(type)) setDip((count) => count + 1);
    if (type === "enter" || type === "lights") {
     setStage("lights");
     setLaps([]);
+    setHeat((count) => count + 1);
    } else if (type === "go") {
     setStage("racing");
     say(CIRCUIT.go);
    } else if (type === "lap") {
     setLaps((list) => [...list, time]);
-    if (event.detail.finish !== null) setStage("done");
-    say(best ? `${CIRCUIT.newBest} ${clock(time)}` : clock(time));
-   } else if (type === "exit") setStage("off");
+    if (finish !== null) setStage("done");
+    say(record ? `${CIRCUIT.newBest} ${clock(finish)}` : clock(time));
+   } else if (type === "turbo") setFlash((count) => count + 1);
+   else if (type === "exit") setStage("off");
   };
   events.addEventListener("circuit", onCircuit);
   return () => {
@@ -110,7 +114,7 @@ export function CircuitHud({ touch }) {
  }, []);
 
  if (stage === "off") return null;
- const best = laps.length ? Math.min(...laps) : null;
+ const best = laps.length ? Math.min(...laps) : null, total = laps.reduce((sum, one) => sum + one, 0);
  return (
   <div className={`circuit${touch ? " circuit--touch" : ""}`} role="group" aria-label={CIRCUIT.title}>
    <i ref={field("lines")} className="circuit__lines" aria-hidden="true" />
@@ -120,6 +124,7 @@ export function CircuitHud({ touch }) {
     </Suspense>
    )}
    {dip > 0 && <i key={dip} className="circuit__dip" aria-hidden="true" />}
+   {flash > 0 && <i key={`turbo-${flash}`} className="circuit__flash" aria-hidden="true" />}
    <div className="circuit__board">
     <b ref={field("lap")} />
     <span>
@@ -145,7 +150,7 @@ export function CircuitHud({ touch }) {
    {stage === "done" && (
     <div className="circuit__result">
      <h2>{CIRCUIT.finish}</h2>
-     <p>{CIRCUIT.total(clock(laps.reduce((sum, one) => sum + one, 0)))}</p>
+     <p>{CIRCUIT.total(clock(total))}</p>
      <ol className="circuit__laps">
       {laps.map((one, i) => (
        <li key={i} className={one === best ? "is-best" : undefined}>
@@ -153,7 +158,7 @@ export function CircuitHud({ touch }) {
        </li>
       ))}
      </ol>
-     {best !== null && <ScoreForm score={Math.round(best * 1000)} game="circuito" board={circuitBoard} />}
+     {best !== null && <ScoreForm score={Math.round(total * 1000)} game={`carrera-${heat}`} board={circuitBoard} />}
      <TopTen board={circuitBoard} idle="" />
      <div className="circuit__actions">
       <button type="button" className="cinema__button" onClick={() => race.restart?.()}>

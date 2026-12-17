@@ -4,6 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { attribute, mix, smoothstep, vec3 } from "three/tsl";
 import { lambert } from "../../experience/materials";
 import { rig } from "../../experience/state";
+import { GRID, RAISED, raisedAt } from "./circuit/track";
 import { REACH, noiseAt, onSphere } from "./globe";
 import { LIQUID_LEVEL, NEAR, PLAZA, edge, ground, pathDistance } from "./layout";
 import { liquid, night } from "./materials";
@@ -38,8 +39,20 @@ function createLand() {
  for (let j = 0; j < rings.length - 1; j++) {
   for (let i = 0; i < AROUND; i++) {
    const a = nodes[j][i], b = nodes[j][(i + 1) % AROUND], c = nodes[j + 1][i], d = nodes[j + 1][(i + 1) % AROUND];
+   if ([a, b, c, d].every((p) => raisedAt(RAISED.skip, p[0], p[2]))) continue;
    const into = edge((a[0] + d[0]) / 2, (a[2] + d[2]) / 2) > -NEAR ? near : far;
    for (const tri of (i + j) % 2 ? [[a, c, b], [b, c, d]] : [[a, c, d], [a, d, b]]) for (const point of tri) into.push(point[0], point[1], point[2]);
+  }
+ }
+ for (let j = 0; j < GRID.rows - 1; j++) {
+  for (let i = 0; i < GRID.cols - 1; i++) {
+   if (!RAISED.fill[j * GRID.cols + i]) continue;
+   const corner = (di, dj) => {
+    const x = GRID.minX + i + di, z = GRID.minZ + j + dj;
+    return [x, ground(x, z), z];
+   };
+   const a = corner(0, 0), b = corner(1, 0), c = corner(0, 1), d = corner(1, 1);
+   for (const tri of [[a, c, b], [b, c, d]]) for (const point of tri) near.push(point[0], point[1], point[2]);
   }
  }
  return { near: paint(near), far: paint(far) };

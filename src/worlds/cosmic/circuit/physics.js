@@ -1,7 +1,7 @@
 import RAPIER from "@dimforge/rapier3d-compat";
-import { circuitWalls, fenceRuns, garageWalls, ground } from "../layout.js";
+import { TOWER, circuitWalls, fenceRuns, ground, pitPosts } from "../layout.js";
 import { CONE, HOME, STACK } from "./loose.js";
-import { FLOODLIGHTS, GRID, GRID_SPOT, LIFT, RAILS, TYRE_WALLS, nearest, surfaceAt } from "./track.js";
+import { FLOODLIGHTS, GRID, GRID_SPOT, HALF, LENGTH, LIFT, RAILS, TURBOS, TYRE_WALLS, nearest, surfaceAt } from "./track.js";
 
 export const STEP = 1 / 60;
 // El coche pesa más que el astronauta: con la gravedad baja del planeta volaría en cada piano
@@ -41,6 +41,8 @@ export const CAR = {
  // El volante a tope pide algo más de lo que dan las ruedas («grip», en m/s² de lado): con teclado no hay que dosificar.
  // La tecla entra en un quinto de segundo y vuelve antes
  steer: { low: 0.55, grip: 12, extra: 1.25, rate: 5, back: 8 },
+ // La placa de turbo empuja («push», m/s²) durante «time» segundos sin pasar de «top» m/s; no vuelve a servir hasta alejarse «rearm» metros
+ turbo: { length: 6, time: 1.3, push: 13, top: 56, rearm: 80 },
 };
 const WHEELBASE = CAR.wheels[0][1] - CAR.wheels[2][1];
 const yaw = (angle) => ({ x: 0, y: Math.sin(angle / 2), z: 0, w: Math.cos(angle / 2) });
@@ -63,10 +65,12 @@ function addSegment(world, a, b, { thick, tall, friction = 0.4 }) {
 function addScenery(world) {
  for (const line of circuitWalls()) for (let i = 1; i < line.length; i++) addSegment(world, { x: line[i - 1][0], z: line[i - 1][1] }, { x: line[i][0], z: line[i][1] }, { thick: 0.3, tall: 2.4 });
  for (const [a, b] of fenceRuns()) addSegment(world, a, b, { thick: 0.1, tall: 2.6 });
- for (const [a, b] of garageWalls()) addSegment(world, a, b, { thick: 0.12, tall: 3.4 });
+ for (const one of pitPosts()) world.createCollider(RAPIER.ColliderDesc.cylinder(1.7, 0.12).setTranslation(one.x, ground(one.x, one.z) + 1.7, one.z));
+ world.createCollider(RAPIER.ColliderDesc.cuboid(TOWER.width / 2, 2.5, 0.3).setTranslation(TOWER.x, ground(TOWER.x, TOWER.z) + 2.5, TOWER.z).setRotation(yaw(TOWER.turn)));
  // Poco rozamiento: rozar el guardarraíl frena algo, pero no hace girar el coche
  for (const run of RAILS) for (let i = 1; i < run.length; i++) addSegment(world, run[i - 1], run[i], { thick: 0.15, tall: 1.4, friction: 0.1 });
- for (const run of TYRE_WALLS) for (let i = 1; i < run.length; i++) addSegment(world, run[i - 1], run[i], { thick: 0.38, tall: 0.75, friction: 0.9 });
+ // El muro de neumáticos hace de guardarraíl por fuera de las curvas: más alto que las ruedas, para no subirse a él, y algo más pegajoso que el metal
+ for (const run of TYRE_WALLS) for (let i = 1; i < run.length; i++) addSegment(world, run[i - 1], run[i], { thick: 0.38, tall: 1.4, friction: 0.25 });
  for (const one of FLOODLIGHTS) world.createCollider(RAPIER.ColliderDesc.cylinder(3, 0.18).setTranslation(one.x, ground(one.x, one.z) + 3, one.z));
 }
 
@@ -125,7 +129,8 @@ export async function createPhysics() {
  const loose = addLoose(world);
  const car = addCar(world);
  const events = new RAPIER.EventQueue(true);
- const state = { input: 0, steer: 0, slip: 0, speed: 0, grounded: 0, handbrake: false, drift: 0, side: 0, keep: 0, gear: 0, shifting: 0, kerb: 0, sand: 0, air: 0, fall: 0, landed: 0, hint: null };
+ const state = { input: 0, steer: 0, slip: 0, speed: 0, grounded: 0, handbrake: false, drift: 0, side: 0, keep: 0, gear: 0, shifting: 0, kerb: 0, sand: 0, air: 0, fall: 0, landed: 0, turbo: 0, boosted: 0, hint: null };
+ const armed = TURBOS.map(() => true);
  const forward = { x: 0, y: 0, z: 0 };
  const under = ["road", "road", "road", "road"];
 
@@ -178,6 +183,7 @@ export async function createPhysics() {
   }
   if (state.side && loose > 0.05) hold(steer, throttle, loose);
   else steady();
+  boost();
   // Resistencia del aire, que marca la punta, y la de la tierra bajo las ruedas que van fuera
   const v = body.linvel(), drag = CAR.drag * Math.hypot(v.x, v.y, v.z) + state.sand * CAR.sand.drag;
   body.addForce({ x: -v.x * drag, y: -v.y * drag, z: -v.z * drag }, true);
@@ -210,6 +216,27 @@ export async function createPhysics() {
   if (Math.sign(w.y) === Math.sign(state.slip)) car.body.setAngvel({ x: w.x, y: w.y * (1 - assist.damp * k * STEP), z: w.z }, true);
  }
 
+ function boost() {
+  if (state.turbo <= 0) return;
+  state.turbo -= STEP;
+  const v = car.body.linvel(), flat = Math.hypot(v.x, v.z), { turbo } = CAR;
+  if (flat < turbo.top) car.body.addForce({ x: forward.x * CAR.mass * turbo.push, y: 0, z: forward.z * CAR.mass * turbo.push }, true);
+ }
+
+ // Una placa se enciende al pisarla por el asfalto, y se rearma lejos de ella: no se puede volver atrás a por otro empujón
+ function pads(at) {
+  state.boosted = 0;
+  const near = nearest(at.x, at.z, state.hint), { turbo } = CAR;
+  TURBOS.forEach((s, k) => {
+   const ahead = (near.s - s + LENGTH) % LENGTH, away = Math.min(ahead, LENGTH - ahead);
+   if (away > turbo.rearm) armed[k] = true;
+   if (!armed[k] || ahead > turbo.length || Math.abs(near.side) > HALF || !state.grounded) return;
+   armed[k] = false;
+   state.turbo = turbo.time;
+   state.boosted = 1;
+  });
+ }
+
  // Gira la marcha «bend» radianes hacia el morro, con la rapidez que se pida (por defecto, la que lleva)
  function bendPath(bend, speed) {
   const v = car.body.linvel(), flat = Math.hypot(v.x, v.z);
@@ -239,6 +266,7 @@ export async function createPhysics() {
   state.slip = flat > 2 ? Math.asin(Math.max(-1, Math.min(1, (forward.x * v.z - forward.z * v.x) / (flat * (Math.hypot(forward.x, forward.z) || 1))))) : 0;
   state.grounded = [0, 1, 2, 3].filter((i) => vehicle.wheelIsInContact(i)).length;
   feel(vehicle, v);
+  pads(body.translation());
   return hits;
  }
 
@@ -272,7 +300,8 @@ export async function createPhysics() {
   body.setRotation(yaw(heading), true);
   body.setLinvel({ x: 0, y: 0, z: 0 }, true);
   body.setAngvel({ x: 0, y: 0, z: 0 }, true);
-  Object.assign(state, { input: 0, steer: 0, hint: null, gear: 0, shifting: 0, air: 0 });
+  Object.assign(state, { input: 0, steer: 0, hint: null, gear: 0, shifting: 0, air: 0, turbo: 0 });
+  armed.fill(true);
  }
  place(GRID_SPOT);
  for (let i = 0; i < 90; i++) step({ throttle: 0, brake: 0, right: 0, handbrake: false });

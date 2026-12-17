@@ -5,7 +5,8 @@ import { loadExtra, playSample, setExtraRate, setExtraVolume, startExtraLoop, st
 import { unlit } from "../../../experience/materials";
 import { emit, input, player, rig, view, woody } from "../../../experience/state";
 import soundData from "../soundData.json";
-import { GARAGE_DOOR, ground } from "../layout";
+import { circuitBoard } from "../../../game/scores";
+import { PIT_GATE, ground } from "../layout";
 import { createParticles, createSkids } from "./effects";
 import { createLaps } from "./laps";
 import { CAR, STEP, createPhysics } from "./physics";
@@ -14,7 +15,7 @@ import { CAR_SCALE, useSportsCar } from "./car";
 import { race } from "./state";
 import { FINISH_SEAT, GRID_SPOT } from "./track";
 
-const SOUNDS = ["motor", "chirrido", "frenazo-1", "frenazo-2", "choque"];
+const SOUNDS = ["motor", "chirrido", "frenazo-1", "frenazo-2", "choque", "rayo"];
 // Tres luces rojas, una por segundo, y verde
 const LIGHTS = { each: 1, go: 3.6 };
 const FLIP = { up: 0.3, wait: 2 };
@@ -26,7 +27,12 @@ const SCRAPE = { force: 4000, speed: 4, every: 0.06 };
 const BODY = { pitch: 0.007, roll: 0.006, most: 0.09, spring: 95, damp: 9 };
 const JOLT = { kerb: 0.2, rumble: 0.11, land: 0.08, most: 0.6 };
 const INTRO_TIME = 3;
-const GHOST = { key: "circuito-fantasma", every: 3 };
+const BOOST_FADE = 0.4;
+const GHOST = { key: "circuito-fantasma-2", every: 3 };
+const bestRace = () => {
+ const best = circuitBoard.myBest();
+ return best ? best.score / 1000 : null;
+};
 const SEAT = { x: FINISH_SEAT.x, y: ground(FINISH_SEAT.x, FINISH_SEAT.z), z: FINISH_SEAT.z, facing: FINISH_SEAT.facing, clip: "Woody_SitIdle" };
 
 const scratch = new THREE.Matrix4(), spot = new THREE.Vector3(), spin = new THREE.Quaternion(), size = new THREE.Vector3();
@@ -139,6 +145,7 @@ export default function Drive() {
    heading: 0,
    arm: 1,
    fov: 40,
+   boost: 0,
    kerb: 0,
    scrape: 0,
    saved: null,
@@ -194,7 +201,7 @@ export default function Drive() {
   effects.skids.clear();
   Object.assign(run, { stage: "lights", clock: 0, record: [] });
   Object.assign(run.chain, { time: 0, points: 0, combo: 1, calm: 0 });
-  Object.assign(race.hud, { stage: "lights", lap: 1, time: 0, lapTime: 0, lights: 0, drift: 0, combo: 1, chain: 0, best: run.best?.time ?? null });
+  Object.assign(race.hud, { stage: "lights", lap: 1, time: 0, lapTime: 0, lights: 0, drift: 0, combo: 1, chain: 0, best: bestRace() });
   emit("circuit", { type: "lights" });
  }
 
@@ -224,8 +231,8 @@ export default function Drive() {
   home();
   effects.skids.clear();
   woody.pin = null;
-  player.position.set(GARAGE_DOOR.x, ground(GARAGE_DOOR.x, GARAGE_DOOR.z), GARAGE_DOOR.z);
-  player.facing = 0;
+  player.position.set(PIT_GATE.x, ground(PIT_GATE.x, PIT_GATE.z), PIT_GATE.z);
+  player.facing = Math.PI;
   Object.assign(player, { frozen: false, hidden: false });
   input.jumpQueued = false;
   if (run.saved) Object.assign(rig, run.saved, { cut: true });
@@ -271,7 +278,7 @@ export default function Drive() {
   }
  }
 
- // Pianos y aterrizajes se notan en la cámara: un golpe seco al entrar y un temblor mientras se va encima
+ // Pianos, aterrizajes y turbo se notan en la cámara: un golpe seco al entrar y un temblor mientras se va encima
  function jolts(state) {
   if (state.kerb && Math.abs(state.speed) > 5) rig.shake = Math.max(rig.shake, run.kerb ? JOLT.rumble : JOLT.kerb);
   run.kerb = state.kerb;
@@ -279,6 +286,14 @@ export default function Drive() {
    rig.shake = Math.max(rig.shake, Math.min(JOLT.most, state.landed * JOLT.land));
    emit("circuit", { type: "land", fall: state.landed });
   }
+  if (state.boosted) {
+   playSample("rayo", { gain: 0.45, rate: 1.4 });
+   rig.shake = Math.max(rig.shake, JOLT.kerb);
+   emit("circuit", { type: "turbo" });
+  }
+  // El ángulo se abre de golpe con el turbo y se cierra al apagarse
+  const boost = Math.min(1, state.turbo / BOOST_FADE);
+  run.boost += (boost - run.boost) * (boost > run.boost ? 0.5 : 0.05);
  }
 
  function drifting(state) {
@@ -311,9 +326,13 @@ export default function Drive() {
    write(run.best);
   }
   run.record = [];
-  race.hud.best = run.best.time;
-  emit("circuit", { type: "lap", time: result.lap, best, finish: result.finish ?? null });
-  if (result.finish === undefined) return;
+  const finish = result.finish ?? null, mine = bestRace();
+  // El récord es el de la carrera entera: una vuelta rápida suelta no cuenta
+  const record = finish !== null && (mine === null || finish < mine);
+  if (record) circuitBoard.noteResult(finish * 1000);
+  race.hud.best = bestRace();
+  emit("circuit", { type: "lap", time: result.lap, record, finish });
+  if (finish === null) return;
   run.stage = "done";
   race.hud.stage = "done";
  }
@@ -437,7 +456,7 @@ export default function Drive() {
   const at = draw(run.left / STEP, delta);
   syncLoose(machine.loose, false);
   const speed = machine.state.speed;
-  chase(run, { at, turn: local.turn, linvel: machine.car.body.linvel(), speed, delta, intro: run.stage === "lights" ? 1 - THREE.MathUtils.smootherstep(run.clock + run.left, 0, INTRO_TIME) : 0, reach: machine.reach, boost: 0, sand: machine.state.sand, time: run.time + run.left });
+  chase(run, { at, turn: local.turn, linvel: machine.car.body.linvel(), speed, delta, intro: run.stage === "lights" ? 1 - THREE.MathUtils.smootherstep(run.clock + run.left, 0, INTRO_TIME) : 0, reach: machine.reach, boost: run.boost, sand: machine.state.sand, time: run.time + run.left });
   sound(speed, pad, machine.state);
   showGhost();
   Object.assign(race.hud, { speed: Math.abs(speed) * 3.6, chain: Math.round(run.chain.points), combo: run.chain.combo });

@@ -10,25 +10,26 @@ import { addWarmSource } from "../../../experience/lightSources";
 import { lambert } from "../../../experience/materials";
 import { emit, player } from "../../../experience/state";
 import { nameplate } from "../canvas";
-import { ahead, circuitWalls, fenceRuns, ground } from "../layout";
+import { circuitWalls, fenceRuns, ground } from "../layout";
 import { growing, night } from "../materials";
 import { preloadLabModel, useLabModel } from "../useLabModel";
-import { FLOOD, createBoundaryWalls, createFences, createFloodlight, createGarage, createTrackSurface, createTrackside, createTyre, createTyreWalls } from "./models";
-import { LapBoard } from "./LapBoard";
+import { FLOOD, createBoundaryWalls, createFences, createFloodlight, createPit, createTrackSurface, createTrackside, createTunnel, createTurboPads, createTurntable, createTyre, createTyreWalls } from "./models";
+import { TimingTower } from "./TimingTower";
 import { SportsCar } from "./SportsCar";
 import { CONE, HOME } from "./loose";
 import { race } from "./state";
-import { FLOODLIGHTS, GARAGE, RAILS, TYRE_WALLS } from "./track";
+import { FLOODLIGHTS, PIT, RAILS, TYRE_WALLS } from "./track";
 
 const Drive = lazy(() => import("./Drive"));
 preloadLabModel("cono");
 
-// Rapier solo se descarga al acercarse al garaje: desde el cohete quedan unos veinte metros
+// Rapier solo se descarga al acercarse al foso: desde el cohete quedan unos veinte metros
 const LOAD_NEAR = 15;
 const SIGN = { width: 4.4, height: 1.2 };
-const PARKED = { position: [GARAGE.x, ground(GARAGE.x, GARAGE.z), GARAGE.z], turn: GARAGE.turn };
-// La E sale a los dos lados de la puerta de atrás del garaje, que es por donde se llega andando
-const DOOR = ahead(GARAGE, GARAGE.turn, -GARAGE.depth / 2);
+const BASE = ground(PIT.x, PIT.z);
+// La plataforma da una vuelta cada medio minuto, con el coche encima
+const SPIN = 0.2;
+const TABLE = 0.08;
 
 // El asfalto apenas devuelve luz: los charcos de los focos se suman encima, más blancos que el color de la pista
 function asphalt() {
@@ -48,18 +49,22 @@ function useScenery() {
    tyreWalls: createTyreWalls(TYRE_WALLS, ground),
    trackside: createTrackside(ground),
    flood: createFloodlight(),
-   garage: createGarage(GARAGE),
+   pit: createPit(PIT),
+   turntable: createTurntable(PIT.radius),
+   tunnel: createTunnel(),
+   turbos: createTurboPads(),
    tyre: createTyre(),
   }),
   [],
  );
- const material = useMemo(() => ({ track: asphalt(), neon: growing({ gain: 2.2 }), garage: growing({ gain: 2.2, cut: true }), plain: lambert() }), []);
+ const material = useMemo(() => ({ track: asphalt(), neon: growing({ gain: 2.2 }), plain: lambert() }), []);
  const sign = useMemo(() => {
   const plate = nameplate(CIRCUIT.sign, { color: "#ffe0f4", glow: "#ff4fb0", ratio: SIGN.width / SIGN.height });
   return { ...plate, material: new THREE.MeshBasicMaterial({ map: plate.texture, toneMapped: false }) };
  }, []);
  useEffect(() => {
   const lights = FLOODLIGHTS.map((one) => addWarmSource({ x: one.x + Math.sin(one.toward) * 2, y: ground(one.x, one.z) + FLOOD.height - 0.4, z: one.z + Math.cos(one.toward) * 2, color: "#dfe8ff", power: 0.7, reach: 14, flicker: 0.01 }));
+  lights.push(addWarmSource({ x: PIT.x, y: BASE + PIT.roof - 0.3, z: PIT.z, color: "#e8ffd0", power: 0.6, reach: 7, flicker: 0 }));
   return () => {
    lights.forEach((stop) => stop());
    [...Object.values(geometry), ...Object.values(material), sign.texture, sign.material].forEach((one) => one.dispose());
@@ -106,10 +111,11 @@ function Loose({ tyre, material }) {
  );
 }
 
+// Al coche se sube por cualquier lado de la plataforma
 function Entrance() {
  useInteractable({
-  position: DOOR,
-  radius: 1.6,
+  position: PIT,
+  radius: PIT.radius + 1.6,
   height: 2.4,
   hint: CIRCUIT.hint,
   enabled: () => Boolean(race.enter) && !race.driving,
@@ -121,13 +127,14 @@ function Entrance() {
 export function Circuit() {
  const { geometry, material, sign } = useScenery();
  const [near, setNear] = useState(false);
- const car = useRef(null);
+ const car = useRef(null), table = useRef(null);
  const floods = useMemo(() => FLOODLIGHTS.map((one) => ({ position: [one.x, ground(one.x, one.z), one.z], rotation: [0, one.toward, 0] })), []);
- useFrame(() => {
-  if (!near && Math.hypot(player.position.x - GARAGE.x, player.position.z - GARAGE.z) < LOAD_NEAR) setNear(true);
+ useFrame((_, delta) => {
+  if (!near && Math.hypot(player.position.x - PIT.x, player.position.z - PIT.z) < LOAD_NEAR) setNear(true);
+  if (table.current) table.current.rotation.y += SPIN * delta;
   if (race.driving || !car.current) return;
-  car.current.position.set(...PARKED.position);
-  car.current.rotation.set(0, PARKED.turn, 0);
+  car.current.position.set(PIT.x, BASE + TABLE, PIT.z);
+  car.current.rotation.set(0, PIT.turn + (table.current?.rotation.y ?? 0), 0);
  });
  const onCar = (group) => {
   if (car.current === group) return;
@@ -144,10 +151,13 @@ export function Circuit() {
    <mesh name="muros de neumáticos" geometry={geometry.tyreWalls} material={material.plain} receiveShadow />
    <mesh name="balizas, flechas, farolas y pórticos" geometry={geometry.trackside} material={material.neon} />
    <Instances name="torres de luz" geometry={geometry.flood} material={material.neon} items={floods} />
-   <group name="garaje" position={PARKED.position} rotation-y={GARAGE.turn}>
-    <mesh geometry={geometry.garage} material={material.garage} receiveShadow castShadow />
+   <mesh name="túnel" geometry={geometry.tunnel} material={material.neon} receiveShadow />
+   <mesh name="placas de turbo" geometry={geometry.turbos} material={material.neon} receiveShadow />
+   <group name="foso" position={[PIT.x, BASE, PIT.z]} rotation-y={PIT.turn}>
+    <mesh geometry={geometry.pit} material={material.neon} receiveShadow castShadow />
+    <mesh ref={table} name="plataforma giratoria" geometry={geometry.turntable} material={material.neon} position-y={0.05} receiveShadow />
     {[-1, 1].map((face) => (
-     <mesh key={face} name="rótulo del circuito" material={sign.material} position={[0, GARAGE.height + 0.85, face * 0.05]} rotation-y={face < 0 ? Math.PI : 0}>
+     <mesh key={face} name="rótulo del circuito" material={sign.material} position={[0, PIT.roof + 0.9, face * 0.03]} rotation-y={face < 0 ? Math.PI : 0}>
       <planeGeometry args={[SIGN.width, SIGN.height]} />
      </mesh>
     ))}
@@ -155,7 +165,7 @@ export function Circuit() {
    <SportsCar onReady={onCar} />
    <Loose tyre={geometry.tyre} material={material.plain} />
    <Entrance />
-   <LapBoard material={material.neon} />
+   <TimingTower material={material.neon} />
    {near && (
     <Suspense fallback={null}>
      <Drive />

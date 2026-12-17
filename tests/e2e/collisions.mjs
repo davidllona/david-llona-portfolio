@@ -4,7 +4,7 @@ import { open, check } from "./common.mjs";
 const SOFT = /^(diente de león|vilanos|estrella de mar|adoquín|espiga|flor|trébol|helecho|arbusto|junco|seta|sombrero de seta|guijarro|nenúfar|Scene\/|\()/;
 // La pintura de la pista no es sólida; muros, vallas y neumáticos del circuito tienen su choque hecho con las mismas líneas,
 // y un rayo por celda contra esas mallas enteras, que cubren toda la explanada, no acaba nunca
-const PASSABLE = /^(bulbo|tentáculos|pie de seta|engranaje|suelo|mar|fondo del mar|río|pozas|manantial|cascadas|tierra lejana|líquido|escaleras|puentes|piedras del agua|losa|tubo de|rayo de|onda de|sol|segundo sol|luna|halo|planeta|brote|matojo|enredadera|charco|islote|baliza|géiseres|haz del proyector|guiños\/campo de trigo)|lejan|^circuito\/(pista|muro del circuito|muros de neumáticos|vallas de la recta|guardarraíles)/;
+const PASSABLE = /^(bulbo|tentáculos|pie de seta|engranaje|suelo|mar|fondo del mar|río|pozas|manantial|cascadas|tierra lejana|líquido|escaleras|puentes|piedras del agua|losa|tubo de|rayo de|onda de|sol|segundo sol|luna|halo|planeta|brote|matojo|enredadera|charco|islote|baliza|géiseres|haz del proyector|guiños\/campo de trigo)|lejan|^circuito\/(pista|muro del circuito|muros de neumáticos|vallas de la recta|guardarraíles|placas de turbo|foso\/plataforma giratoria)/;
 const MOVING = /^(cofre|velero|escafandra|farolillo de Woody|cohete|caja|balón|pájaros|puerta de la pista|barrera de la pista|koi|emblema de|marcador de fútbol)|esfera armilar/;
 const BY_HAND = /^(puente|valla)/;
 const mode = process.argv[2];

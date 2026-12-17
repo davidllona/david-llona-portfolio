@@ -2,24 +2,24 @@ import fs from "node:fs";
 import path from "node:path";
 import { open, wait } from "./common.mjs";
 import { installPilot, placeCar, pressFor, steerPilot } from "./piloto.mjs";
-import { GARAGE_DOOR } from "../../src/worlds/cosmic/layout.js";
-import { sampleAt } from "../../src/worlds/cosmic/circuit/track.js";
+import { PIT_GATE } from "../../src/worlds/cosmic/layout.js";
+import { CONES, sampleAt } from "../../src/worlds/cosmic/circuit/track.js";
 
 // Graba en fotogramas una conducción corta: salida con semáforo, derrape en la horquilla, conos y muro de la chicane y vuelco.
 // node tests/e2e/circuito-video.mjs carpeta; luego tools/video.py los junta en un mp4
 const [folder] = process.argv.slice(2);
 const FPS = 25;
-// La horquilla gira a la derecha entre los metros 171 y 203 de la pista: se entra lanzado a 17 m/s
-const HAIRPIN = { from: 150, speed: 17, kick: { at: 170, ms: 450, speed: 17 }, out: 206 };
-// Una recta libre de focos, pilas y neumáticos que se lleva los dos últimos conos de la chicane y acaba en el muro de fuera
-const RAM = { from: { x: -24, z: 69.2 }, wall: { x: -59.3, z: 68.9 } };
+// La horquilla gira a la derecha entre los metros 330 y 350 de la pista: se entra lanzado a 15 m/s
+const HAIRPIN = { from: 318, speed: 15, kick: { at: 332, ms: 450, speed: 15 }, out: 356 };
+// Desde la entrada de la chicane, recto contra uno de sus conos y el muro de detrás
+const RAM = { from: { x: sampleAt(396).x, z: sampleAt(396).z }, wall: CONES[6] };
 
 const prepare = (page) => page.evaluateOnNewDocument(() => localStorage.setItem("planeta-logros", JSON.stringify({ version: 1, unlocked: { "primeros-pasos": 1 }, counts: {}, sets: {} })));
 const t = await open({ query: "?world=cosmic", prepare });
 await t.enter();
 await installPilot(t);
 await wait(5500);
-await t.put(GARAGE_DOOR.x, GARAGE_DOOR.z, { settle: 1200 });
+await t.put(PIT_GATE.x, PIT_GATE.z, { settle: 1200 });
 await t.page.waitForFunction(async () => Boolean((await import("/src/worlds/cosmic/circuit/state.js")).race.enter), { timeout: 30000 });
 
 const cdp = await t.page.createCDPSession();
@@ -63,7 +63,7 @@ await pressFor(t, { throttle: false }, 1600);
 const coneTo = await t.evaluate(() => window.__world.circuit.sim.loose.cones.map((one) => one.body.translation()));
 const knocked = coneTo.filter((one, i) => Math.hypot(one.x - coneFrom[i].x, one.z - coneFrom[i].z) > 0.5).length;
 
-const straight = sampleAt(300);
+const straight = sampleAt(170);
 await placeCar(t, { x: straight.x, z: straight.z, heading: straight.heading });
 await pressFor(t, { throttle: true }, 1500);
 // Con el centro de masas tan bajo se endereza solo de cualquier vuelta: se lanza ya medio tumbado para que caiga de techo

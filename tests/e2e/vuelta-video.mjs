@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { open, wait } from "./common.mjs";
 import { installPilot, steerPilot } from "./piloto.mjs";
-import { GARAGE_DOOR } from "../../src/worlds/cosmic/layout.js";
+import { PIT_GATE } from "../../src/worlds/cosmic/layout.js";
 
 // Graba en fotogramas una vuelta entera con el piloto de pruebas, desde el semáforo hasta cruzar la meta.
 // node tests/e2e/vuelta-video.mjs carpeta; luego tools/video.py los junta en un mp4
@@ -15,7 +15,7 @@ const t = await open({ query: "?world=cosmic", prepare });
 await t.enter();
 await installPilot(t);
 await wait(5500);
-await t.put(GARAGE_DOOR.x, GARAGE_DOOR.z, { settle: 1200 });
+await t.put(PIT_GATE.x, PIT_GATE.z, { settle: 1200 });
 await t.page.waitForFunction(async (state) => Boolean((await import(state)).race.enter), { timeout: 30000 }, state);
 
 const cdp = await t.page.createCDPSession();

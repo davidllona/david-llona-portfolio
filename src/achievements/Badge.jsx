@@ -365,7 +365,7 @@ const GLYPHS = {
    <circle cx="8.5" cy="6" r="1.1" fill="none" />
   </>
  ),
- "por-debajo-de-27": (
+ "por-debajo-de-40": (
   <>
    <circle cx="12" cy="13.5" r="7.5" fill="none" />
    <path d="M12 13.5V9M12 13.5l3 2M10 3h4M12 3v3" fill="none" />

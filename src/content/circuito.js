@@ -1,4 +1,4 @@
-// El circuito del mundo 3: rótulo, garaje y marcador
+// El circuito del mundo 3: rótulo, foso y marcador
 export const CIRCUIT = {
  sign: "CIRCUITO",
  hint: "Sacar el deportivo",
@@ -11,18 +11,20 @@ export const CIRCUIT = {
  go: "¡Ya!",
  finish: "¡Meta!",
  total: (time) => `Tiempo total ${time}`,
- newBest: "¡Vuelta récord!",
+ newBest: "¡Récord!",
  help: "W/S o flechas: acelerar y frenar · A/D: girar · Espacio: freno de mano · R: volver a la pista · Esc: salir",
  touch: { brake: "Freno", throttle: "Gas", handbrake: "Mano", reset: "Pista", exit: "Salir" },
  leave: "Salir",
  again: "Otra vez",
  board: {
   hint: "Ver el top 10",
-  title: "TOP 10 · VUELTA RÁPIDA",
-  card: "Top 10 · Vuelta rápida",
+  title: "TOP 10",
+  subtitle: "3 VUELTAS",
+  card: "Top 10 · Tres vueltas",
+  you: "Tú",
   waiting: ["Pulsa E para ver", "la clasificación"],
   empty: ["Aún no hay tiempos.", "¡Estrena el tablón!"],
   local: "Solo en este dispositivo",
-  idle: "Aún no has corrido: el deportivo está en el garaje de al lado.",
+  idle: "Aún no has corrido: el deportivo está en el foso de al lado.",
  },
 };

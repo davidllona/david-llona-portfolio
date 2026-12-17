@@ -141,10 +141,11 @@ export const MAX_SCORE = 30;
 export const triplesBoard = createBoard({ id: "triples", max: MAX_SCORE, prefix: "triples" });
 // Las cuatro máquinas comparten la colección «arcade»; las claves locales de Huesos en órbita siguen siendo las de antes
 export const arcadeBoard = (game, max) => createBoard({ id: game, max, prefix: game === "huesos" ? "huesos" : `arcade-${game}`, collection: "arcade", game, channel: "arcade" });
-// El circuito del mundo 3 guarda la mejor vuelta en milisegundos, en la misma colección que los recreativos
+// El circuito del mundo 3 guarda el tiempo de las tres vueltas en milisegundos, en la misma colección que los recreativos.
+// Antes guardaba la mejor vuelta suelta («circuito»): esos tiempos no se comparan con una carrera entera
 export const lapTime = (ms) => {
  const minutes = Math.floor(ms / 60000), seconds = (ms % 60000) / 1000;
  return `${minutes}:${seconds.toFixed(2).padStart(5, "0")}`;
 };
-export const circuitBoard = createBoard({ id: "circuito", min: 10000, max: 600000, lower: true, format: lapTime, prefix: "circuito", collection: "arcade", game: "circuito", channel: "circuito" });
+export const circuitBoard = createBoard({ id: "carrera", min: 90000, max: 900000, lower: true, format: lapTime, prefix: "circuito-carrera", collection: "arcade", game: "carrera", channel: "circuito" });
 export const { cleanScore, known, myBest, lastName, noteResult, peekTop, loadTop, waitToSend, saveScore } = triplesBoard;

@@ -14,12 +14,13 @@ service cloud.firestore {
       allow update, delete: if false;
     }
     // Las cuatro máquinas de los recreativos y el circuito: una colección con el juego en cada puntuación y los límites de cada uno.
-    // El circuito guarda la mejor vuelta en milisegundos: por debajo de diez segundos no se puede dar
+    // El circuito guarda el tiempo de las tres vueltas en milisegundos («carrera»): por debajo de minuto y medio no se puede dar.
+    // «circuito» era la vuelta suelta del trazado anterior; se deja para no romper lo que ya hay guardado
     function arcadeMax() {
-      return { 'palo': 9999, 'invasores': 99999, 'comehuesos': 99999, 'huesos': 99, 'circuito': 600000 };
+      return { 'palo': 9999, 'invasores': 99999, 'comehuesos': 99999, 'huesos': 99, 'circuito': 600000, 'carrera': 900000 };
     }
     function arcadeMin() {
-      return { 'palo': 0, 'invasores': 0, 'comehuesos': 0, 'huesos': 0, 'circuito': 10000 };
+      return { 'palo': 0, 'invasores': 0, 'comehuesos': 0, 'huesos': 0, 'circuito': 10000, 'carrera': 90000 };
     }
     match /arcade/{scoreId} {
       allow read: if true;

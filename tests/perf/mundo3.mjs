@@ -2,7 +2,7 @@
 // node tests/perf/mundo3.mjs [movil]
 import { open } from "../e2e/common.mjs";
 import { installPilot, steerPilot } from "../e2e/piloto.mjs";
-import { GARAGE_DOOR } from "../../src/worlds/cosmic/layout.js";
+import { PIT_GATE } from "../../src/worlds/cosmic/layout.js";
 
 const POINTS = [["llegada", 0, 6.5], ["plaza", 0, -9], ["izquierda", -13, -10], ["derecha", 13, -10], ["fondo", 0, -24], ["antena", 0, -33]];
 const mobile = process.argv.includes("movil");
@@ -23,7 +23,7 @@ for (const [name, x, z] of POINTS) {
 }
 // En el circuito, ya con Rapier, el coche y el piloto de pruebas dando la vuelta
 await installPilot(r);
-await r.put(GARAGE_DOOR.x, GARAGE_DOOR.z, { settle: 1200 });
+await r.put(PIT_GATE.x, PIT_GATE.z, { settle: 1200 });
 await r.page.waitForFunction(async () => Boolean((await import("/src/worlds/cosmic/circuit/state.js")).race.enter), { timeout: 30000 });
 await r.evaluate(async () => (await import("/src/worlds/cosmic/circuit/state.js")).race.enter());
 await r.page.waitForFunction(async () => (await import("/src/worlds/cosmic/circuit/state.js")).race.hud.stage === "racing", { timeout: 8000 });

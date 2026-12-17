@@ -51,7 +51,7 @@ export function Tracker({ active }) {
     if (type === "drift") unlock("derrape-de-cinco");
     if (type !== "lap") return;
     unlock("primera-vuelta");
-    if (time < CIRCUIT_TARGET) unlock("por-debajo-de-27");
+    if (time < CIRCUIT_TARGET) unlock("por-debajo-de-40");
    },
    pet: () => {
     count("mejor-amigo");

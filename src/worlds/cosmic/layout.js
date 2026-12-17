@@ -1,6 +1,6 @@
 import { season } from "../../game/season.js";
 import { race } from "./circuit/state.js";
-import { CONES, FENCES, FLOODLIGHTS, GARAGE, RAILS, TYRE_STACKS, TYRE_WALLS, across, boundary, fieldEdge, fieldHeight, sampleAt } from "./circuit/track.js";
+import { CONES, FENCES, FLOODLIGHTS, PIT, RAIL, RAILS, TUNNEL, TYRE_STACKS, TYRE_WALLS, across, boundary, fieldEdge, fieldHeight, sampleAt } from "./circuit/track.js";
 import { TAU, createRandom, noiseAt, onSphere, smooth } from "./globe.js";
 
 export const LIQUID_LEVEL = -0.3;
@@ -158,13 +158,16 @@ export const pocket = { on: false };
 // Los gags que se llevan el sofá a otro mundo pasan aquí, lejos del mapa y cada uno en su rincón
 export const AWAY = { court: { x: 150, y: 60, z: 0 }, house: { x: -150, y: 60, z: 0 } };
 
-// La puerta de atrás del garaje, por donde se llega andando al circuito
-export const GARAGE_DOOR = ahead(GARAGE, GARAGE.turn, -GARAGE.depth / 2 - 0.9);
-// El tablón de las vueltas, junto al camino que llega al garaje y de cara a quien se acerca; la poza queda detrás
-export const LAP_BOARD = { x: GARAGE_DOOR.x + 5.6, z: GARAGE_DOOR.z - 1.7, turn: 0, width: 2.7 };
+// Donde acaba el camino del foso, por el lado de la isla: ahí se deja al astronauta al bajar del coche
+export const PIT_GATE = ahead(PIT, PIT.turn, -PIT.radius - 1.3);
+const PIT_PATH = { x: -6, z: 7.6 };
+// La torre de tiempos, al otro lado del foso según se llega por el camino: queda de fondo y no tapa el coche
+const TOWER_SPOT = ahead(PIT, PIT.turn, -PIT.radius - 1, -PIT.radius - 2.8);
+export const TOWER = { ...TOWER_SPOT, turn: facing(TOWER_SPOT, PIT_PATH), width: 1.5 };
+export const pitPosts = () => Array.from({ length: PIT.posts }, (_, k) => ahead(PIT, PIT.turn + (k * Math.PI * 2) / PIT.posts, PIT.radius + 0.3));
 export const PATHS = [
  [[SPAWN.x, SPAWN.z - 0.6], [1.6, 2], [PLAZA.x + 0.6, PLAZA.z + PLAZA.r - 0.4]],
- [[1.6, 2], [-6, 7.6], [GARAGE_DOOR.x, GARAGE_DOOR.z]],
+ [[1.6, 2], [PIT_PATH.x, PIT_PATH.z], [PIT_GATE.x, PIT_GATE.z]],
  [[PLAZA.x - PLAZA.r + 0.4, PLAZA.z + 0.6], [-6.4, -4.4], [ahead(BOOTH, BOOTH.turn, -2.3).x, ahead(BOOTH, BOOTH.turn, -2.3).z]],
  [[PLAZA.x + PLAZA.r - 0.4, PLAZA.z - 0.6], [9.5, -7.4], [DOME.entry.x, DOME.entry.z]],
  [[PLAZA.x, PLAZA.z - PLAZA.r + 0.4], [0.3, -15], [CORE.x, CORE.z + CORE.r + 1.6]],
@@ -253,7 +256,8 @@ const CLEAR = [
  ...GEYSERS.map((one) => ({ ...one, r: 1.6 })),
  { ...PREMIERE.statue, r: 2 },
  ...PREMIERE.spots.map((one) => ({ ...one, r: 1.8 })),
- { x: GARAGE.x, z: GARAGE.z, r: GARAGE.width / 2 + 2.6 },
+ { x: PIT.x, z: PIT.z, r: PIT.radius + 2.6 },
+ { x: TOWER.x, z: TOWER.z, r: 2 },
 ];
 // Lo que va de los coches a la pantalla, abriéndose un poco hacia atrás: ahí no crece nada alto
 function inCinema(x, z, margin) {
@@ -390,24 +394,14 @@ const premiereColliders = () => [
  ...PREMIERE.spots.map((one) => ({ ...one, r: 0.6 })),
  { ...PREMIERE.mic, r: 0.2 },
 ];
-const inGarage = (p, margin) => {
- const dx = p.x - GARAGE.x, dz = p.z - GARAGE.z, c = Math.cos(GARAGE.turn), s = Math.sin(GARAGE.turn);
- return Math.abs(dx * c - dz * s) < GARAGE.width / 2 + margin && Math.abs(dx * s + dz * c) < GARAGE.depth / 2 + margin;
-};
 const segment = (a, b, r) => ({ x: a.x, z: a.z, bx: b.x, bz: b.z, r });
-// El garaje se abre entero hacia la pista y tiene una puerta estrecha detrás, por la que cabe el astronauta y no el coche
-export function garageWalls() {
- const at = (front, side) => ahead(GARAGE, GARAGE.turn, (front * GARAGE.depth) / 2, side);
- const half = GARAGE.width / 2, door = GARAGE.door / 2;
- return [[at(-1, -half), at(1, -half)], [at(-1, half), at(1, half)], [at(-1, -half), at(-1, -door)], [at(-1, door), at(-1, half)]];
-}
-// Las vallas de la recta en tramos de cuatro metros, sin el hueco que ocupa el garaje
+// Las vallas de la recta en tramos de cuatro metros. Delante del foso siguen cerradas: el coche sale a la parrilla con un fundido
 export function fenceRuns() {
  return FENCES.flatMap(({ side, from, to }) => {
   const out = [];
   for (let s = from; s < to; s += 4) {
    const a = across(sampleAt(s), side), b = across(sampleAt(Math.min(to, s + 4)), side);
-   if (!inGarage(a, 0.3) && !inGarage(b, 0.3)) out.push([a, b]);
+   out.push([a, b]);
   }
   return out;
  });
@@ -432,7 +426,7 @@ const segments = (points, r, tolerance) => {
  const line = simplify(points, tolerance);
  return line.slice(1).map((p, i) => segment(line[i], p, r));
 };
-// Los tramos de valla seguidos forman una sola línea hasta el hueco del garaje
+// Los tramos de valla seguidos forman una sola línea
 const fenceLines = () => fenceRuns().reduce((lines, [a, b]) => {
  const last = lines.at(-1)?.at(-1);
  if (last && Math.hypot(last.x - a.x, last.z - a.z) < 1e-6) lines.at(-1).push(b);
@@ -443,14 +437,16 @@ const circuitColliders = () => [
  ...circuitWalls().flatMap((line) => segments(line.map(([x, z]) => ({ x, z })), 0.3)),
  ...fenceLines().flatMap((line) => segments(line, 0.12)),
  ...RAILS.flatMap((run) => segments(run, 0.15, 0.3)),
- ...garageWalls().map(([a, b]) => segment(a, b, 0.2)),
- // Mientras se conduce, el deportivo no está en el garaje
- { ...segment(ahead(GARAGE, GARAGE.turn, 1.2), ahead(GARAGE, GARAGE.turn, -1.2), 0.85), get active() { return !race.driving; } },
+ // Por fuera del túnel, que andando no se atraviesa
+ ...[-1, 1].map((side) => segment(across(sampleAt(TUNNEL.from), side * (RAIL + 0.55)), across(sampleAt(TUNNEL.to), side * (RAIL + 0.55)), 0.3)),
+ ...pitPosts().map((p) => ({ ...p, r: 0.15 })),
+ // Mientras se conduce, el deportivo no está en el foso
+ { x: PIT.x, z: PIT.z, r: 1.9, get active() { return !race.driving; } },
  ...TYRE_WALLS.flatMap((run) => segments(run, 0.55)),
  ...TYRE_STACKS.map((one) => ({ x: one.x, z: one.z, r: 0.5 })),
  ...CONES.map((one) => ({ x: one.x, z: one.z, r: 0.25 })),
  ...FLOODLIGHTS.map((one) => ({ x: one.x, z: one.z, r: 0.35 })),
- segment(ahead(LAP_BOARD, LAP_BOARD.turn, 0, -LAP_BOARD.width / 2 + 0.15), ahead(LAP_BOARD, LAP_BOARD.turn, 0, LAP_BOARD.width / 2 - 0.15), 0.2),
+ segment(ahead(TOWER, TOWER.turn, 0, -TOWER.width / 2 + 0.2), ahead(TOWER, TOWER.turn, 0, TOWER.width / 2 - 0.2), 0.3),
 ];
 export const shipCollider = { x: PAD.x, z: PAD.z, r: 2.3, active: true };
 // El alien sale a recibir: su choque se mueve con él
@@ -589,7 +585,7 @@ const cosmic = {
   { id: "lab-autocine", ...ahead(SCREEN, SCREEN.turn, 10), r: 8.5 },
   { id: "lab-recreativos", x: DOME.x, z: DOME.z, r: DOME.r + 1 },
   { id: "lab-antena", x: ANTENNA.x, z: ANTENNA.z + 4, r: 4.6 },
-  { id: "lab-circuito", x: GARAGE.x, z: GARAGE.z, r: GARAGE.width / 2 + 3 },
+  { id: "lab-circuito", x: PIT.x, z: PIT.z, r: PIT.radius + 3 },
   { id: "lab-nucleo", x: CORE.x, z: CORE.z, r: CORE.r + 2.2 },
  ],
  areas: [],
@@ -613,8 +609,8 @@ const cosmic = {
    "lab-este": [CORE.x + 5.8, CORE.z + 1.2],
    "lab-norte": [CORE.x, CORE.z - 5.8],
    "lab-antena": [ANTENNA.x, ANTENNA.z + 6.4],
-   "lab-circuito-paso": [-6, 7.6],
-   "lab-circuito": [GARAGE_DOOR.x, GARAGE_DOOR.z],
+   "lab-circuito-paso": [PIT_PATH.x, PIT_PATH.z],
+   "lab-circuito": [PIT_GATE.x, PIT_GATE.z],
    ...Object.fromEntries(Object.values(MACHINES).map((machine) => [`lab-${machine.id}`, [machine.use.x, machine.use.z]])),
   },
   links: [
