@@ -1,7 +1,7 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import { circuitWalls, fenceRuns, garageWalls, ground } from "../layout.js";
 import { CONE, HOME, STACK } from "./loose.js";
-import { FLOODLIGHTS, GRID, LIFT, RAILS, TYRE_WALLS } from "./track.js";
+import { FLOODLIGHTS, GRID, GRID_SPOT, LIFT, RAILS, TYRE_WALLS } from "./track.js";
 
 export const STEP = 1 / 60;
 // El coche pesa más que el astronauta: con la gravedad baja del planeta volaría en cada piano
@@ -18,10 +18,11 @@ export const CAR = {
  suspension: { stiffness: 34, compression: 3.2, relaxation: 2.6, travel: 0.22, force: 90000 },
  // Agarre de coche de calle; detrás algo más, para que al pasarse de velocidad se vaya de morro y no haga un trompo
  grip: { front: 1.05, rear: 1.3 },
- side: { front: 1.25, rear: 1.05 },
- // El derrape: mientras se pisa el freno de mano la trasera va suelta; al soltarlo agarra otra vez en un par de décimas.
+ // Las ruedas no anulan de un paso a otro todo lo que el coche se va de lado: así gira y se endereza con algo de inercia, no como sobre raíles
+ side: { front: 0.4, rear: 0.35 },
+ // El derrape: mientras se pisa el freno de mano la trasera va suelta; al soltarlo se endereza y agarra en menos de medio segundo.
  // Mientras dura, el ángulo lo lleva el volante: hacia la curva se abre, suelto se queda y contravolante lo cierra
- drift: { grip: 0.25, side: 0.05, front: 0.1, nose: 0.4, rise: 6, fade: 6, open: 0.55, still: 0.38, close: 0.05, pull: 5, calm: 9, follow: 2.6, keep: 0.94, wear: 0.08, push: 6 },
+ drift: { grip: 0.25, side: 0.05, front: 0.1, nose: 0.4, rise: 4.5, fade: 2.2, open: 0.55, still: 0.38, close: 0.05, pull: 4, calm: 6, follow: 2.6, catch: 6, settle: 4, keep: 0.94, wear: 0.08, push: 6 },
  engine: 3300,
  reverse: 1200,
  brake: 38,
@@ -152,14 +153,16 @@ export async function createPhysics() {
  function hold(steer, throttle, loose) {
   const { drift } = CAR, { body } = car;
   const wanted = Math.sign(steer) === state.side ? drift.open : steer === 0 ? drift.still : drift.close;
+  // Al soltar, la marcha alcanza al morro más deprisa de lo que el ángulo se cierra: el coche sigue girando hacia la curva y no da un bandazo al otro lado
+  const free = state.handbrake, follow = free ? drift.follow : drift.catch;
   // El giro del coche es el de la marcha más lo que falte para llegar al ángulo que se pide
-  const aim = state.side * wanted, w = body.angvel();
-  const spin = state.slip * drift.follow + drift.pull * (aim - state.slip);
+  const aim = free ? state.side * wanted : 0, w = body.angvel();
+  const spin = state.slip * follow + (free ? drift.pull : drift.settle) * (aim - state.slip);
   body.setAngvel({ x: w.x, y: w.y + (spin - w.y) * Math.min(1, drift.calm * STEP) * loose, z: w.z }, true);
   // La trasera casi no agarra: la marcha va girando hacia el morro poco a poco, sin frenar de lado como haría el neumático
   const v = body.linvel(), flat = Math.hypot(v.x, v.z);
   if (flat < 1) return;
-  const bend = state.slip * drift.follow * STEP * loose, c = Math.cos(bend), s = Math.sin(bend);
+  const bend = state.slip * follow * STEP * loose, c = Math.cos(bend), s = Math.sin(bend);
   // Con gas conserva casi toda la velocidad con la que entró, y la va perdiendo despacio
   state.keep *= 1 - drift.wear * STEP;
   const speed = throttle ? flat + Math.max(0, Math.min(drift.push * STEP, state.keep - flat)) * throttle * loose : flat;
@@ -190,15 +193,19 @@ export async function createPhysics() {
   return hits;
  }
 
- // Deja el coche quieto en un punto de la pista, mirando hacia «heading»
+ // Deja el coche quieto en un punto de la pista, mirando hacia «heading», a la altura a la que se apoya: así no cae ni bota al aparecer
+ let rest = 0.25;
  function place({ x, z, heading }) {
   const { body } = car;
-  body.setTranslation({ x, y: ground(x, z) + LIFT + 0.25, z }, true);
+  body.setTranslation({ x, y: ground(x, z) + LIFT + rest, z }, true);
   body.setRotation(yaw(heading), true);
   body.setLinvel({ x: 0, y: 0, z: 0 }, true);
   body.setAngvel({ x: 0, y: 0, z: 0 }, true);
   state.input = state.steer = 0;
  }
+ place(GRID_SPOT);
+ for (let i = 0; i < 90; i++) step({ throttle: 0, brake: 0, right: 0, handbrake: false });
+ rest = car.body.translation().y - ground(GRID_SPOT.x, GRID_SPOT.z) - LIFT;
 
  function resetLoose() {
   for (const one of [...loose.stacks, ...loose.cones]) {

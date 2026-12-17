@@ -20,6 +20,8 @@ const FLIP = { up: 0.3, wait: 2 };
 const DRIFT = { slip: 0.22, speed: 6, rest: 0.5, combo: 1.2, most: 5, rate: 10, award: 5 };
 const CRASH = { sound: 25000, loud: 400000, spark: 140000, every: 0.25 };
 const CHASE = { back: 5.6, high: 2.1, open: 0.06, rise: 0.025, ahead: 3, lead: 0.12, spring: 9, turn: 3.2, fov: 40, wide: 0.28 };
+// En el semáforo la cámara empieza delante del coche y le da la vuelta por el lado de la pista (el garaje queda a la izquierda) hasta quedarse detrás
+const INTRO = { turn: 2.35, time: 3, close: 0.15, low: 0.2 };
 const GHOST = { key: "circuito-fantasma", every: 3 };
 const SEAT = { x: FINISH_SEAT.x, y: ground(FINISH_SEAT.x, FINISH_SEAT.z), z: FINISH_SEAT.z, facing: FINISH_SEAT.facing, clip: "Woody_SitIdle" };
 const GEARS = [0, 8, 15, 22, 29, 40];
@@ -125,7 +127,7 @@ export default function Drive() {
    flip: 0,
    crash: 0,
    dent: new THREE.Euler(),
-   lean: { roll: 0, pitch: 0, last: 0, side: 0 },
+   lean: { roll: 0, pitch: 0, last: 0, push: 0 },
    eye: null,
    heading: 0,
    arm: 1,
@@ -297,6 +299,9 @@ export default function Drive() {
   run.pose.turnFrom.copy(run.pose.turnTo);
   run.pose.to.set(at.x, at.y, at.z);
   run.pose.turnTo.set(turn.x, turn.y, turn.z, turn.w);
+  // La aceleración se mide en el paso fijo: por fotograma, con pantallas de 120 Hz, saldría a saltos
+  run.lean.push = (machine.state.speed - run.lean.last) / STEP;
+  run.lean.last = machine.state.speed;
   if (run.stage === "lights") {
    run.clock += STEP;
    race.hud.lights = Math.min(4, Math.floor(run.clock / LIGHTS.each) + (run.clock >= LIGHTS.go ? 1 : 0));
@@ -335,9 +340,10 @@ export default function Drive() {
   const heading = Math.atan2(forward.x, forward.z), turn = Math.atan2(Math.sin(heading - run.heading), Math.cos(heading - run.heading));
   run.heading = run.eye ? run.heading + turn * (1 - Math.exp(-CHASE.turn * delta)) : heading;
   forward.set(Math.sin(run.heading), 0, Math.cos(run.heading));
-  const back = CHASE.back + Math.abs(speed) * CHASE.open, high = CHASE.high + Math.abs(speed) * CHASE.rise;
-  look.copy(at).addScaledVector(forward, CHASE.ahead + Math.abs(speed) * CHASE.lead).setY(at.y + 0.9);
-  wanted.copy(at).addScaledVector(forward, -back).setY(at.y + high);
+  const intro = run.stage === "lights" ? 1 - THREE.MathUtils.smootherstep(run.clock + run.left, 0, INTRO.time) : 0, around = run.heading + INTRO.turn * intro;
+  const back = (CHASE.back + Math.abs(speed) * CHASE.open) * (1 - INTRO.close * intro), high = (CHASE.high + Math.abs(speed) * CHASE.rise) * (1 - INTRO.low * intro);
+  look.copy(at).addScaledVector(forward, (CHASE.ahead + Math.abs(speed) * CHASE.lead) * (1 - intro)).setY(at.y + 0.9);
+  wanted.set(at.x - Math.sin(around) * back, at.y + high, at.z - Math.cos(around) * back);
   if (!run.eye) run.eye = wanted.clone();
   run.eye.lerp(wanted, 1 - Math.exp(-CHASE.spring * delta));
   // El rayo va a ras del techo, que por arriba pasaría sobre el muro bajo. Pegada a un muro se queda a este lado y sube para mirar por encima;
@@ -396,8 +402,7 @@ export default function Drive() {
   });
   // La carrocería se inclina hacia fuera en las curvas y cabecea al frenar y acelerar
   const lean = run.lean, w = sim.current.car.body.angvel();
-  const side = THREE.MathUtils.clamp(-w.y * state.speed * 0.006, -0.07, 0.07), pitch = THREE.MathUtils.clamp((state.speed - lean.last) / Math.max(delta, 1e-3) * 0.004, -0.05, 0.05);
-  lean.last = state.speed;
+  const side = THREE.MathUtils.clamp(-w.y * state.speed * 0.006, -0.07, 0.07), pitch = THREE.MathUtils.clamp(lean.push * 0.004, -0.05, 0.05);
   lean.roll += (side - lean.roll) * Math.min(1, delta * 6);
   lean.pitch += (pitch - lean.pitch) * Math.min(1, delta * 4);
   body.rotation.set(lean.pitch + run.dent.x, 0, lean.roll + run.dent.z);

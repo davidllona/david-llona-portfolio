@@ -141,7 +141,7 @@ await page.keyboard.press("KeyE");
 await page.waitForSelector(".score-top", { timeout: 8000 }).catch(() => null);
 await wait(900);
 const top = await t.evaluate(() => ({ title: document.querySelector(".modal__title")?.textContent, rows: [...document.querySelectorAll(".card__ranking li")].map((li) => li.textContent), mine: document.querySelector(".card__mine")?.textContent ?? null, note: document.querySelector(".score-note")?.textContent ?? null, best: document.querySelector(".score-top__best")?.textContent }));
-check(top.title === "Top 10 · Triples" && top.rows.length === 1 && top.mine === "1Ñandú Eme29", `el cartel del top: ${JSON.stringify(top.rows)}, el del visitante resaltado`);
+check(top.title === "Top 10 · Triples" && top.rows.length === 1 && top.mine === "1Ñandú Eme29 puntos", `el cartel del top: ${JSON.stringify(top.rows)}, el del visitante resaltado`);
 check(/solo en este dispositivo/i.test(top.note ?? "") && /29 puntos/.test(top.best), `con el aviso «${top.note}» y «${top.best}»`);
 await shot("7-tablon-abierto");
 await wait(400);

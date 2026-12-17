@@ -161,3 +161,14 @@ export function createGarage({ width, depth, height, door }) {
  lit.push(piece(box(door + 0.2, 0.08, 0.08), { color: NEON.garage, position: [0, 2.3, -depth / 2 - 0.12] }));
  return withLit(solid, lit, 1.2);
 }
+
+// El tablón de las vueltas: dos postes, el panel y un marco de neón; la cara con los tiempos va aparte, en un lienzo
+export function createLapBoard({ width, height, y }) {
+ const dark = { bottom: "#211a36", top: "#3d3260" }, span = width / 2 - 0.16, solid = [], lit = [];
+ for (const x of [-span, span]) solid.push(piece(drum(0.07, 0.09, y + height / 2, 8), { ...dark, position: [x, 0, -0.08] }));
+ solid.push(piece(box(width, height, 0.12), { color: "#120c24", position: [0, y - height / 2, 0] }));
+ for (const x of [-1, 1]) lit.push(piece(box(0.07, height + 0.07, 0.07), { color: NEON.fence, position: [(x * (width + 0.07)) / 2, y - height / 2 - 0.035, 0.04] }));
+ for (const top of [0, 1]) lit.push(piece(box(width + 0.14, 0.07, 0.07), { color: NEON.fence, position: [0, y - height / 2 + top * height - 0.035, 0.04] }));
+ return withLit(solid, lit, 1.2);
+}
+

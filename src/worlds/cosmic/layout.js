@@ -160,6 +160,8 @@ export const AWAY = { court: { x: 150, y: 60, z: 0 }, house: { x: -150, y: 60, z
 
 // La puerta de atrás del garaje, por donde se llega andando al circuito
 export const GARAGE_DOOR = ahead(GARAGE, GARAGE.turn, -GARAGE.depth / 2 - 0.9);
+// El tablón de las vueltas, junto al camino que llega al garaje y de cara a quien se acerca; la poza queda detrás
+export const LAP_BOARD = { x: GARAGE_DOOR.x + 5.6, z: GARAGE_DOOR.z - 1.7, turn: 0, width: 2.7 };
 export const PATHS = [
  [[SPAWN.x, SPAWN.z - 0.6], [1.6, 2], [PLAZA.x + 0.6, PLAZA.z + PLAZA.r - 0.4]],
  [[1.6, 2], [-6, 7.6], [GARAGE_DOOR.x, GARAGE_DOOR.z]],
@@ -448,6 +450,7 @@ const circuitColliders = () => [
  ...TYRE_STACKS.map((one) => ({ x: one.x, z: one.z, r: 0.5 })),
  ...CONES.map((one) => ({ x: one.x, z: one.z, r: 0.25 })),
  ...FLOODLIGHTS.map((one) => ({ x: one.x, z: one.z, r: 0.35 })),
+ segment(ahead(LAP_BOARD, LAP_BOARD.turn, 0, -LAP_BOARD.width / 2 + 0.15), ahead(LAP_BOARD, LAP_BOARD.turn, 0, LAP_BOARD.width / 2 - 0.15), 0.2),
 ];
 export const shipCollider = { x: PAD.x, z: PAD.z, r: 2.3, active: true };
 // El alien sale a recibir: su choque se mueve con él

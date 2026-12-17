@@ -16,4 +16,13 @@ export const CIRCUIT = {
  touch: { brake: "Freno", throttle: "Gas", handbrake: "Mano", reset: "Pista", exit: "Salir" },
  leave: "Salir",
  again: "Otra vez",
+ board: {
+  hint: "Ver el top 10",
+  title: "TOP 10 · VUELTA RÁPIDA",
+  card: "Top 10 · Vuelta rápida",
+  waiting: ["Pulsa E para ver", "la clasificación"],
+  empty: ["Aún no hay tiempos.", "¡Estrena el tablón!"],
+  local: "Solo en este dispositivo",
+  idle: "Aún no has corrido: el deportivo está en el garaje de al lado.",
+ },
 };

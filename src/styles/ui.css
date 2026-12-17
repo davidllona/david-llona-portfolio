@@ -2647,6 +2647,21 @@
  box-shadow: 0 0 18px #ff3045;
 }
 
+.circuit__dip {
+ position: absolute;
+ inset: 0;
+ background: #07050f;
+ opacity: 0;
+ animation: circuit-dip 0.7s ease-out;
+}
+
+@keyframes circuit-dip {
+ 0%,
+ 25% {
+  opacity: 1;
+ }
+}
+
 .circuit__toast {
  position: absolute;
  top: 30%;

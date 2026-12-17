@@ -14,6 +14,7 @@ import { ahead, circuitWalls, fenceRuns, ground } from "../layout";
 import { growing, night } from "../materials";
 import { preloadLabModel, useLabModel } from "../useLabModel";
 import { FLOOD, createBoundaryWalls, createFences, createFloodlight, createGarage, createTrackSurface, createTyre, createTyreWalls } from "./models";
+import { LapBoard } from "./LapBoard";
 import { SportsCar } from "./SportsCar";
 import { CONE, HOME } from "./loose";
 import { race } from "./state";
@@ -152,6 +153,7 @@ export function Circuit() {
    <SportsCar onReady={onCar} />
    <Loose tyre={geometry.tyre} material={material.plain} />
    <Entrance />
+   <LapBoard material={material.neon} />
    {near && (
     <Suspense fallback={null}>
      <Drive />

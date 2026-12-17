@@ -1,9 +1,10 @@
 // El circuito del mundo 3: Rapier solo llega cerca del garaje; se entra con la E, semáforo, una vuelta entera con un piloto que sigue la línea media,
+// el tablón de las vueltas junto al camino, el plano que se abre desde negro con el coche ya apoyado,
 // la derecha gira a la derecha, no se sale de la pista, derrape que se acaba al soltar el freno de mano, un cono que sale despedido, vuelco y vuelta a la pista, R a mano y Esc para salir. Con «movil», el volante y los pedales táctiles
 // node tests/e2e/circuito.mjs [movil] [carpeta/]
 import { check, open, wait } from "./common.mjs";
 import { installPilot, placeCar, pressFor, steerPilot } from "./piloto.mjs";
-import { GARAGE_DOOR } from "../../src/worlds/cosmic/layout.js";
+import { GARAGE_DOOR, LAP_BOARD } from "../../src/worlds/cosmic/layout.js";
 import { CONES, RAIL, across, nearest, sampleAt } from "../../src/worlds/cosmic/circuit/track.js";
 
 const mobile = process.argv.includes("movil");
@@ -39,11 +40,40 @@ check(!(await rapier()), "lejos del garaje Rapier no se ha descargado");
 await t.put(GARAGE_DOOR.x, GARAGE_DOOR.z, { settle: 1200 });
 await t.page.waitForFunction(async () => Boolean((await import("/src/worlds/cosmic/circuit/state.js")).race.enter), { timeout: 30000 });
 check(await rapier(), "junto al garaje Rapier ya está cargado");
-await shot("0-garaje");
-if (mobile) {
+const act = async () => {
+ if (!mobile) return t.page.keyboard.press("KeyE");
  const at = await t.center(".touch__action");
  if (at) await t.page.touchscreen.tap(...at);
-} else await t.page.keyboard.press("KeyE");
+};
+
+await t.put(LAP_BOARD.x, LAP_BOARD.z + 1.4, { settle: 900 });
+check((await t.hint()) === "Ver el top 10", `junto al tablón de las vueltas: "${await t.hint()}"`);
+const painted = () => t.evaluate(() => window.__world.scene.getObjectByName("cara del tablón de las vueltas")?.material.map.version ?? 0);
+const before = await painted();
+await t.evaluate(async () => {
+ const [{ circuitBoard }, { emit }] = await Promise.all([import("/src/game/scores.js"), import("/src/experience/state.js")]);
+ await circuitBoard.saveScore("Piloto", 31000);
+ emit(circuitBoard.channel, { type: "saved" });
+});
+check((await painted()) > before, "el tablón 3D se vuelve a pintar al guardar un tiempo");
+await shot("0-tablon");
+await act();
+await t.page.waitForSelector(".score-top", { timeout: 8000 }).catch(() => null);
+const top = await t.evaluate(() => ({ title: document.querySelector(".modal__title")?.textContent, rows: [...document.querySelectorAll(".card__ranking li")].map((li) => li.textContent) }));
+check(top.title === "Top 10 · Vuelta rápida" && top.rows.some((row) => row.includes("Piloto") && row.includes("0:31.00")), `abre el top 10 de vueltas: ${JSON.stringify(top.rows)}`);
+await t.page.keyboard.press("Escape");
+await wait(500);
+
+await t.put(GARAGE_DOOR.x, GARAGE_DOOR.z, { settle: 900 });
+await shot("0-garaje");
+await act();
+check(await t.page.waitForSelector(".circuit__dip", { timeout: 1000 }).then(Boolean, () => false), "al subir, el plano se abre desde negro");
+let bounce = 0;
+for (let i = 0; i < 8; i++) {
+ bounce = Math.max(bounce, (await hud()).speed);
+ await wait(80);
+}
+check(bounce < 2, `el coche aparece ya apoyado en la parrilla, sin caer ni botar (${bounce.toFixed(1)} km/h)`);
 await t.page.waitForSelector(".circuit__lights", { timeout: 4000 }).catch(() => {});
 check(Boolean(await t.page.$(".circuit__lights")), "con la E se sube y sale el semáforo");
 check(await t.evaluate(() => window.__world.player.hidden), "el astronauta se queda dentro del coche");

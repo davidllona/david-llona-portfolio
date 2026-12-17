@@ -73,6 +73,7 @@ export function CircuitHud({ touch }) {
  const [stage, setStage] = useState("off");
  const [laps, setLaps] = useState([]);
  const [toast, setToast] = useState(null);
+ const [dip, setDip] = useState(0);
  const field = useLive(stage);
  useEffect(() => {
   let timer = 0;
@@ -83,6 +84,8 @@ export function CircuitHud({ touch }) {
   };
   const onCircuit = (event) => {
    const { type, time, best } = event.detail ?? {};
+   // Subir al coche, volver a empezar o reaparecer cambian de plano de golpe: se abre desde negro
+   if (["enter", "lights", "respawn"].includes(type)) setDip((count) => count + 1);
    if (type === "enter" || type === "lights") {
     setStage("lights");
     setLaps([]);
@@ -106,6 +109,7 @@ export function CircuitHud({ touch }) {
  const best = laps.length ? Math.min(...laps) : null;
  return (
   <div className={`circuit${touch ? " circuit--touch" : ""}`} role="group" aria-label={CIRCUIT.title}>
+   {dip > 0 && <i key={dip} className="circuit__dip" aria-hidden="true" />}
    <div className="circuit__board">
     <b ref={field("lap")} />
     <span>
