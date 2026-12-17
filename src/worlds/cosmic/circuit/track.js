@@ -193,6 +193,15 @@ const outside = (one) => -Math.sign(one.curve);
 const sharp = (one) => Math.abs(one.curve) > 1 / 26;
 const clearOf = (p, reach) => SAMPLES.every((one) => Math.hypot(one.x - p.x, one.z - p.z) > reach);
 export const CURVES = SAMPLES.filter(sharp);
+// Los pianos van en las curvas cerradas y tres metros antes y después
+const KERBED = new Set(CURVES.flatMap((one) => [-3, -2, -1, 0, 1, 2, 3].map((k) => (one.s + k + LENGTH) % LENGTH)));
+export const KERB = { from: HALF - 0.05, to: HALF + 0.85 };
+// Lo que pisa una rueda a «side» metros de la línea media en el metro «s»: asfalto, piano o tierra
+export function surfaceAt(s, side) {
+ const out = Math.abs(side);
+ if (out < KERB.from) return "road";
+ return KERBED.has(s) && out < KERB.to ? "kerb" : out < KERB.from + 0.3 ? "road" : "sand";
+}
 // Muros bajos de neumáticos por fuera de las curvas cerradas, a tres metros del borde
 export const TYRE_WALLS = (() => {
  const runs = [];

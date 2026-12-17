@@ -143,6 +143,8 @@ check(widest < RAIL + 0.3, `no se sale de la pista (como mucho a ${widest.toFixe
 await placeCar(t, { x: -40, z: 22, heading: Math.PI / 2 });
 await wait(400);
 await pressFor(t, { throttle: true }, 2400);
+const launch = await t.evaluate(() => ({ speed: window.__world.circuit.sim.state.speed, gear: window.__world.circuit.sim.state.gear }));
+check(launch.speed > 20 && launch.gear >= 1, `sale fuerte y cambia de marcha (${(launch.speed * 3.6).toFixed(0)} km/h en 2,4 s, ${launch.gear + 1}.ª)`);
 let most = 0;
 await pressFor(t, { handbrake: true, steer: -1 }, 450);
 await pressFor(t, { handbrake: false, steer: 0 }, 0);

@@ -13,7 +13,7 @@ import { nameplate } from "../canvas";
 import { ahead, circuitWalls, fenceRuns, ground } from "../layout";
 import { growing, night } from "../materials";
 import { preloadLabModel, useLabModel } from "../useLabModel";
-import { FLOOD, createBoundaryWalls, createFences, createFloodlight, createGarage, createTrackSurface, createTyre, createTyreWalls } from "./models";
+import { FLOOD, createBoundaryWalls, createFences, createFloodlight, createGarage, createTrackSurface, createTrackside, createTyre, createTyreWalls } from "./models";
 import { LapBoard } from "./LapBoard";
 import { SportsCar } from "./SportsCar";
 import { CONE, HOME } from "./loose";
@@ -46,6 +46,7 @@ function useScenery() {
    fences: createFences(fenceRuns(), ground),
    rails: createBoundaryWalls(RAILS.map((run) => run.map((p) => [p.x, p.z])), ground, { tall: 0.7, thick: 0.3 }),
    tyreWalls: createTyreWalls(TYRE_WALLS, ground),
+   trackside: createTrackside(ground),
    flood: createFloodlight(),
    garage: createGarage(GARAGE),
    tyre: createTyre(),
@@ -141,6 +142,7 @@ export function Circuit() {
    <mesh name="vallas de la recta" geometry={geometry.fences} material={material.neon} />
    <mesh name="guardarraíles" geometry={geometry.rails} material={material.neon} receiveShadow />
    <mesh name="muros de neumáticos" geometry={geometry.tyreWalls} material={material.plain} receiveShadow />
+   <mesh name="balizas, flechas, farolas y pórticos" geometry={geometry.trackside} material={material.neon} />
    <Instances name="torres de luz" geometry={geometry.flood} material={material.neon} items={floods} />
    <group name="garaje" position={PARKED.position} rotation-y={GARAGE.turn}>
     <mesh geometry={geometry.garage} material={material.garage} receiveShadow castShadow />

@@ -39,15 +39,19 @@ function timing() {
  return { life, age, k, alive: step(0, age).mul(step(age, life.y)) };
 }
 
-export function createParticles() {
- const smoke = createPool(56), sparks = createPool(64);
+// Una bocanada que crece y se apaga: humo de las ruedas o polvo de la tierra, según el color
+function puffMaterial(from, to, opacity) {
  const puff = unlit({ transparent: true, depthWrite: false });
- {
-  const { life, age, k, alive } = timing(), motion = attribute("motion", "vec3");
-  puff.positionNode = positionLocal.mul(life.z.mul(k.mul(1.6).add(0.4))).mul(alive).add(attribute("origin", "vec3")).add(motion.mul(age).mul(k.mul(0.5).oneMinus()));
-  puff.colorNode = mix(vec3(0.42, 0.4, 0.48), vec3(0.6, 0.58, 0.66), k);
-  puff.opacityNode = smoothstep(0, 0.1, k).mul(k.oneMinus()).mul(0.28);
- }
+ const { life, age, k, alive } = timing(), motion = attribute("motion", "vec3");
+ puff.positionNode = positionLocal.mul(life.z.mul(k.mul(1.6).add(0.4))).mul(alive).add(attribute("origin", "vec3")).add(motion.mul(age).mul(k.mul(0.5).oneMinus()));
+ puff.colorNode = mix(vec3(...from), vec3(...to), k);
+ puff.opacityNode = smoothstep(0, 0.1, k).mul(k.oneMinus()).mul(opacity);
+ return puff;
+}
+
+export function createParticles() {
+ const smoke = createPool(56), sparks = createPool(80), dust = createPool(48);
+ const puff = puffMaterial([0.42, 0.4, 0.48], [0.6, 0.58, 0.66], 0.28);
  const spark = unlit({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
  {
   const { life, age, k, alive } = timing(), motion = attribute("motion", "vec3");
@@ -56,10 +60,15 @@ export function createParticles() {
   spark.colorNode = mix(vec3(2.4, 1.6, 0.5), vec3(2.2, 0.5, 0.15), k);
   spark.opacityNode = k.oneMinus();
  }
- const meshes = [particleMesh("humo de las ruedas", new THREE.IcosahedronGeometry(1, 1), smoke, puff), particleMesh("chispas", new THREE.OctahedronGeometry(1, 0).scale(1, 1, 2.2), sparks, spark)];
+ const meshes = [
+  particleMesh("humo de las ruedas", new THREE.IcosahedronGeometry(1, 1), smoke, puff),
+  particleMesh("chispas", new THREE.OctahedronGeometry(1, 0).scale(1, 1, 2.2), sparks, spark),
+  particleMesh("polvo", new THREE.IcosahedronGeometry(1, 1), dust, puffMaterial([0.62, 0.48, 0.56], [0.78, 0.68, 0.74], 0.42)),
+ ];
  return {
   meshes,
   smoke: (at, back) => emitOne(smoke, at, [back.x * 0.6 + (Math.random() - 0.5) * 0.6, 0.5 + Math.random() * 0.4, back.z * 0.6 + (Math.random() - 0.5) * 0.6], 1 + Math.random() * 0.5, 0.16 + Math.random() * 0.08),
+  dust: (at, push) => emitOne(dust, at, [push.x + (Math.random() - 0.5) * 1.2, 0.6 + Math.random() * 0.6, push.z + (Math.random() - 0.5) * 1.2], 0.8 + Math.random() * 0.5, 0.25 + Math.random() * 0.15),
   sparks(at, push, count) {
    for (let i = 0; i < count; i++) {
     const spread = () => (Math.random() - 0.5) * 5;

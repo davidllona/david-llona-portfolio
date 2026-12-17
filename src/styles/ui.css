@@ -2647,6 +2647,55 @@
  box-shadow: 0 0 18px #ff3045;
 }
 
+.car-tuner {
+ position: absolute;
+ right: 12px;
+ top: calc(env(safe-area-inset-top) + 160px);
+ display: grid;
+ gap: 6px;
+ width: 240px;
+ max-height: 70vh;
+ overflow: auto;
+ padding: 10px 12px;
+ border-radius: 12px;
+ background: rgba(16, 9, 30, 0.86);
+ font-size: 12px;
+ pointer-events: auto;
+}
+
+.car-tuner label {
+ display: grid;
+}
+
+.car-tuner span {
+ display: flex;
+ justify-content: space-between;
+}
+
+.circuit__lines {
+ position: absolute;
+ inset: -6%;
+ opacity: 0;
+ background: repeating-conic-gradient(from 3deg, transparent 0deg 5deg, rgba(255, 255, 255, 0.5) 5deg 5.4deg, transparent 5.4deg 9deg, rgba(200, 240, 255, 0.35) 9deg 9.3deg, transparent 9.3deg 13deg);
+ mask-image: radial-gradient(ellipse at center, transparent 48%, black 92%);
+ animation: circuit-lines 0.24s steps(3) infinite;
+}
+
+@keyframes circuit-lines {
+ 50% {
+  transform: rotate(2deg) scale(1.03);
+ }
+ to {
+  transform: rotate(-1.5deg) scale(1.01);
+ }
+}
+
+@media (prefers-reduced-motion: reduce) {
+ .circuit__lines {
+  display: none;
+ }
+}
+
 .circuit__dip {
  position: absolute;
  inset: 0;

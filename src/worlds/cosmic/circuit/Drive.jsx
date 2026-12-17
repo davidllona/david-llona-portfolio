@@ -9,6 +9,7 @@ import { GARAGE_DOOR, ground } from "../layout";
 import { createParticles, createSkids } from "./effects";
 import { createLaps } from "./laps";
 import { CAR, STEP, createPhysics } from "./physics";
+import { chase } from "./chase";
 import { CAR_SCALE, useSportsCar } from "./car";
 import { race } from "./state";
 import { FINISH_SEAT, GRID_SPOT } from "./track";
@@ -19,12 +20,14 @@ const LIGHTS = { each: 1, go: 3.6 };
 const FLIP = { up: 0.3, wait: 2 };
 const DRIFT = { slip: 0.22, speed: 6, rest: 0.5, combo: 1.2, most: 5, rate: 10, award: 5 };
 const CRASH = { sound: 25000, loud: 400000, spark: 140000, every: 0.25 };
-const CHASE = { back: 5.6, high: 2.1, open: 0.06, rise: 0.025, ahead: 3, lead: 0.12, spring: 9, turn: 3.2, fov: 40, wide: 0.28 };
-// En el semáforo la cámara empieza delante del coche y le da la vuelta por el lado de la pista (el garaje queda a la izquierda) hasta quedarse detrás
-const INTRO = { turn: 2.35, time: 3, close: 0.15, low: 0.2 };
+// Roce contra un muro: chispas sueltas mientras dura, sin el golpe ni el sonido de un choque
+const SCRAPE = { force: 4000, speed: 4, every: 0.06 };
+// La carrocería cuelga de muelles: cabecea al frenar y acelerar y se inclina en las curvas, con algo de rebote
+const BODY = { pitch: 0.007, roll: 0.006, most: 0.09, spring: 95, damp: 9 };
+const JOLT = { kerb: 0.2, rumble: 0.11, land: 0.08, most: 0.6 };
+const INTRO_TIME = 3;
 const GHOST = { key: "circuito-fantasma", every: 3 };
 const SEAT = { x: FINISH_SEAT.x, y: ground(FINISH_SEAT.x, FINISH_SEAT.z), z: FINISH_SEAT.z, facing: FINISH_SEAT.facing, clip: "Woody_SitIdle" };
-const GEARS = [0, 8, 15, 22, 29, 40];
 
 const scratch = new THREE.Matrix4(), spot = new THREE.Vector3(), spin = new THREE.Quaternion(), size = new THREE.Vector3();
 // Las pilas y los conos que se mueven copian su sitio de Rapier; los que duermen se quedan como estaban
@@ -59,12 +62,16 @@ const write = (value) => {
  } catch {}
 };
 
-// Revoluciones de 0 a 1 con una caja de cambios de mentira: suben dentro de cada marcha y caen al cambiar
-function revs(speed, throttle) {
- const v = Math.abs(speed);
- const gear = Math.max(0, GEARS.findIndex((top) => v < top) - 1);
- const low = GEARS[gear], high = GEARS[gear + 1] ?? GEARS.at(-1);
- return Math.min(1, 0.18 + 0.72 * ((v - low) / (high - low)) + throttle * 0.1);
+// Revoluciones de 0 a 1 con la marcha de la física: suben dentro de cada una y caen al cambiar
+function revs(speed, throttle, gear) {
+ const low = CAR.gears[gear - 1] ?? 0, high = CAR.gears[gear] ?? CAR.gears.at(-1) * 1.25;
+ return Math.min(1, 0.18 + 0.72 * Math.max(0, (Math.abs(speed) - low) / (high - low)) + throttle * 0.1);
+}
+
+// Un muelle con amortiguador hacia «target»: la carrocería se pasa un poco y vuelve
+function spring(axis, target, delta) {
+ axis.speed += (BODY.spring * (target - axis.value) - BODY.damp * axis.speed) * delta;
+ axis.value = THREE.MathUtils.clamp(axis.value + axis.speed * delta, -BODY.most, BODY.most);
 }
 
 function useKeys() {
@@ -127,10 +134,13 @@ export default function Drive() {
    flip: 0,
    crash: 0,
    dent: new THREE.Euler(),
-   lean: { roll: 0, pitch: 0, last: 0, push: 0 },
+   lean: { roll: { value: 0, speed: 0 }, pitch: { value: 0, speed: 0 }, last: 0, push: 0 },
    eye: null,
    heading: 0,
    arm: 1,
+   fov: 40,
+   kerb: 0,
+   scrape: 0,
    saved: null,
    record: [],
    best: read(),
@@ -192,6 +202,7 @@ export default function Drive() {
   if (race.driving || !sim.current) return;
   race.driving = true;
   run.saved = { focus: rig.focus, distance: rig.distance, tilt: rig.tilt, yaw: rig.yaw, lift: rig.lift };
+  run.fov = view.camera?.fov ?? run.fov;
   Object.assign(player, { frozen: true, hidden: true });
   player.velocity.set(0, 0, 0);
   woody.pin = { ...SEAT };
@@ -219,7 +230,7 @@ export default function Drive() {
   input.jumpQueued = false;
   if (run.saved) Object.assign(rig, run.saved, { cut: true });
   if (view.camera) {
-   view.camera.fov = CHASE.fov;
+   view.camera.fov = run.fov;
    view.camera.updateProjectionMatrix();
   }
   if (ghost.current) ghost.current.visible = false;
@@ -233,8 +244,16 @@ export default function Drive() {
   emit("circuit", { type: "respawn" });
  }
 
+ function scrape(hit, at) {
+  if (hit.loose || hit.force < SCRAPE.force || Math.abs(sim.current.state.speed) < SCRAPE.speed || run.time - run.scrape < SCRAPE.every) return;
+  run.scrape = run.time;
+  const d = hit.direction;
+  effects.particles.sparks([at.x - d.x * 1.0, at.y + 0.35, at.z - d.z * 1.0], { x: -d.z * 0.3, z: d.x * 0.3 }, 3);
+ }
+
  function crash(hits) {
   for (const hit of hits) {
+   scrape(hit, sim.current.car.body.translation());
    if (hit.force < CRASH.sound || run.time - run.crash < CRASH.every) continue;
    run.crash = run.time;
    const strength = Math.min(1, hit.force / CRASH.loud), { body } = sim.current.car, at = body.translation();
@@ -249,6 +268,16 @@ export default function Drive() {
     run.dent.z = THREE.MathUtils.clamp(run.dent.z + (Math.random() - 0.5) * strength * 0.05, -0.05, 0.05);
     run.dent.x = THREE.MathUtils.clamp(run.dent.x + (Math.random() - 0.5) * strength * 0.04, -0.04, 0.04);
    }
+  }
+ }
+
+ // Pianos y aterrizajes se notan en la cámara: un golpe seco al entrar y un temblor mientras se va encima
+ function jolts(state) {
+  if (state.kerb && Math.abs(state.speed) > 5) rig.shake = Math.max(rig.shake, run.kerb ? JOLT.rumble : JOLT.kerb);
+  run.kerb = state.kerb;
+  if (state.landed > 2) {
+   rig.shake = Math.max(rig.shake, Math.min(JOLT.most, state.landed * JOLT.land));
+   emit("circuit", { type: "land", fall: state.landed });
   }
  }
 
@@ -314,6 +343,7 @@ export default function Drive() {
    return;
   }
   crash(hits);
+  jolts(machine.state);
   drifting(machine.state);
   const up = 1 - 2 * (turn.x * turn.x + turn.z * turn.z);
   run.flip = up < FLIP.up ? run.flip + STEP : 0;
@@ -327,42 +357,10 @@ export default function Drive() {
   race.hud.time = run.time - run.laps.run.start;
  }
 
- const local = useMemo(() => ({ eye: new THREE.Vector3(), look: new THREE.Vector3(), wanted: new THREE.Vector3(), forward: new THREE.Vector3(), velocity: new THREE.Vector3(), turn: new THREE.Quaternion(), at: new THREE.Vector3(), origin: new THREE.Vector3(), level: new THREE.Vector3() }), []);
-
- // La cámara va detrás, mirando por delante del coche; se aleja con la velocidad y nunca queda al otro lado de un muro
- function chase(at, delta, speed) {
-  const { eye, look, forward, velocity, wanted } = local;
-  const v = sim.current.car.body.linvel();
-  velocity.set(v.x, 0, v.z);
-  forward.set(0, 0, 1).applyQuaternion(local.turn).setY(0).normalize();
-  if (velocity.length() > 4 && speed > 0) forward.lerp(velocity.normalize(), 0.5).normalize();
-  // La cámara gira detrás del coche con algo de retraso: el coche se ve girar en el plano en vez de arrastrar el horizonte con cada toque
-  const heading = Math.atan2(forward.x, forward.z), turn = Math.atan2(Math.sin(heading - run.heading), Math.cos(heading - run.heading));
-  run.heading = run.eye ? run.heading + turn * (1 - Math.exp(-CHASE.turn * delta)) : heading;
-  forward.set(Math.sin(run.heading), 0, Math.cos(run.heading));
-  const intro = run.stage === "lights" ? 1 - THREE.MathUtils.smootherstep(run.clock + run.left, 0, INTRO.time) : 0, around = run.heading + INTRO.turn * intro;
-  const back = (CHASE.back + Math.abs(speed) * CHASE.open) * (1 - INTRO.close * intro), high = (CHASE.high + Math.abs(speed) * CHASE.rise) * (1 - INTRO.low * intro);
-  look.copy(at).addScaledVector(forward, (CHASE.ahead + Math.abs(speed) * CHASE.lead) * (1 - intro)).setY(at.y + 0.9);
-  wanted.set(at.x - Math.sin(around) * back, at.y + high, at.z - Math.cos(around) * back);
-  if (!run.eye) run.eye = wanted.clone();
-  run.eye.lerp(wanted, 1 - Math.exp(-CHASE.spring * delta));
-  // El rayo va a ras del techo, que por arriba pasaría sobre el muro bajo. Pegada a un muro se queda a este lado y sube para mirar por encima;
-  // al despegarse vuelve atrás sin saltos
-  const origin = local.origin.copy(at).setY(at.y + 1.2), level = local.level.copy(run.eye).setY(origin.y), length = origin.distanceTo(level) || 1;
-  run.arm = Math.min(Math.max(0, sim.current.reach(origin, level) * length - 0.4) / length, run.arm + delta * 1.5);
-  eye.copy(origin).lerp(run.eye, run.arm);
-  eye.y += (1 - run.arm) * 2;
-  const tall = Math.max(1, 1.15 / (view.camera?.aspect ?? 1.6)), across = Math.hypot(eye.x - look.x, eye.z - look.z);
-  const distance = across / (10.41 * tall);
-  Object.assign(rig, { focus: { x: look.x, y: look.y, z: look.z }, distance, tilt: 0, yaw: Math.atan2(eye.x - look.x, eye.z - look.z), lift: (eye.y - look.y) / (8.43 * distance * tall), cut: true });
-  if (view.camera) {
-   view.camera.fov = CHASE.fov + Math.min(14, Math.abs(speed) * CHASE.wide);
-   view.camera.updateProjectionMatrix();
-  }
- }
+ const local = useMemo(() => ({ turn: new THREE.Quaternion(), at: new THREE.Vector3() }), []);
 
  function sound(speed, pad, state) {
-  const rpm = revs(speed, pad.throttle || pad.rev || 0);
+  const rpm = revs(speed, pad.throttle || pad.rev || 0, state.gear);
   setExtraRate("motor", 0.55 + rpm * 1.25);
   setExtraVolume("motor", 0.18 + rpm * 0.12 + (pad.throttle ? 0.08 : 0), 0.1);
   const screech = Math.min(1, Math.max(0, (Math.abs(state.slip) - 0.12) * 3) * Math.min(1, Math.abs(speed) / 8));
@@ -385,6 +383,10 @@ export default function Drive() {
     effects.particles.smoke([contact.x, contact.y + 0.2, contact.z], { x: -v.x / flat, z: -v.z / flat });
    }
   }
+  // Fuera del asfalto las ruedas levantan polvo
+  if (!state.sand || Math.abs(state.speed) < 3 || Math.random() > 0.5) return;
+  const wheel = Math.floor(Math.random() * 4), contact = vehicle.wheelIsInContact(wheel) && vehicle.wheelContactPoint(wheel);
+  if (contact) effects.particles.dust([contact.x, contact.y + 0.1, contact.z], { x: -v.x * 0.05, z: -v.z * 0.05 });
  }
 
  function draw(alpha, delta) {
@@ -400,12 +402,11 @@ export default function Drive() {
    wheel.rotation.y = vehicle.wheelSteering(i) ?? 0;
    wheel.children[0].rotation.x = vehicle.wheelRotation(i) ?? 0;
   });
-  // La carrocería se inclina hacia fuera en las curvas y cabecea al frenar y acelerar
+  // Al frenar se hunde de morro (giro positivo en x) y al acelerar de culo; en las curvas se inclina hacia fuera
   const lean = run.lean, w = sim.current.car.body.angvel();
-  const side = THREE.MathUtils.clamp(-w.y * state.speed * 0.006, -0.07, 0.07), pitch = THREE.MathUtils.clamp(lean.push * 0.004, -0.05, 0.05);
-  lean.roll += (side - lean.roll) * Math.min(1, delta * 6);
-  lean.pitch += (pitch - lean.pitch) * Math.min(1, delta * 4);
-  body.rotation.set(lean.pitch + run.dent.x, 0, lean.roll + run.dent.z);
+  spring(lean.pitch, -lean.push * BODY.pitch, delta);
+  spring(lean.roll, -w.y * state.speed * BODY.roll, delta);
+  body.rotation.set(lean.pitch.value + run.dent.x, 0, lean.roll.value + run.dent.z);
   player.position.set(at.x, at.y, at.z);
   return at;
  }
@@ -436,7 +437,7 @@ export default function Drive() {
   const at = draw(run.left / STEP, delta);
   syncLoose(machine.loose, false);
   const speed = machine.state.speed;
-  chase(at, delta, speed);
+  chase(run, { at, turn: local.turn, linvel: machine.car.body.linvel(), speed, delta, intro: run.stage === "lights" ? 1 - THREE.MathUtils.smootherstep(run.clock + run.left, 0, INTRO_TIME) : 0, reach: machine.reach, boost: 0, sand: machine.state.sand, time: run.time + run.left });
   sound(speed, pad, machine.state);
   showGhost();
   Object.assign(race.hud, { speed: Math.abs(speed) * 3.6, chain: Math.round(run.chain.points), combo: run.chain.combo });

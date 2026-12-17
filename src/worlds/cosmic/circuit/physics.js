@@ -1,7 +1,7 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import { circuitWalls, fenceRuns, garageWalls, ground } from "../layout.js";
 import { CONE, HOME, STACK } from "./loose.js";
-import { FLOODLIGHTS, GRID, GRID_SPOT, LIFT, RAILS, TYRE_WALLS } from "./track.js";
+import { FLOODLIGHTS, GRID, GRID_SPOT, LIFT, RAILS, TYRE_WALLS, nearest, surfaceAt } from "./track.js";
 
 export const STEP = 1 / 60;
 // El coche pesa más que el astronauta: con la gravedad baja del planeta volaría en cada piano
@@ -16,21 +16,31 @@ export const CAR = {
  // Delante izquierda, delante derecha, detrás izquierda, detrás derecha, como en el modelo
  wheels: [[0.62, 0.92], [-0.62, 0.92], [0.62, -0.94], [-0.62, -0.94]],
  suspension: { stiffness: 34, compression: 3.2, relaxation: 2.6, travel: 0.22, force: 90000 },
- // Agarre de coche de calle; detrás algo más, para que al pasarse de velocidad se vaya de morro y no haga un trompo
- grip: { front: 1.05, rear: 1.3 },
+ // Agarre justo: hay que frenar antes de las curvas cerradas y, si se entra pasado, la trasera se suelta un poco
+ grip: { front: 0.9, rear: 0.97 },
  // Las ruedas no anulan de un paso a otro todo lo que el coche se va de lado: así gira y se endereza con algo de inercia, no como sobre raíles
  side: { front: 0.4, rear: 0.35 },
  // El derrape: mientras se pisa el freno de mano la trasera va suelta; al soltarlo se endereza y agarra en menos de medio segundo.
  // Mientras dura, el ángulo lo lleva el volante: hacia la curva se abre, suelto se queda y contravolante lo cierra
  drift: { grip: 0.25, side: 0.05, front: 0.1, nose: 0.4, rise: 4.5, fade: 2.2, open: 0.55, still: 0.38, close: 0.05, pull: 4, calm: 6, follow: 2.6, catch: 6, settle: 4, keep: 0.94, wear: 0.08, push: 6 },
- engine: 3300,
+ // Potencia constante con un tope de empuje: sale fuerte y se va estirando; la punta la pone el aire (unos 185 km/h)
+ power: 250000,
+ launch: 9000,
  reverse: 1200,
  brake: 38,
  handbrake: 5,
- drag: 3.6,
+ drag: 1.8,
+ // Marchas de mentira: al pasar cada velocidad (m/s) el motor corta un momento y el coche da un tirón
+ gears: [14, 23.6, 33.3, 43],
+ shift: { time: 0.14, cut: 0.15, back: 3 },
+ // Sin freno de mano, si la trasera se va, la marcha vuelve hacia el morro (por segundo y radián, a partir de «from» y del todo a «from + span»):
+ // se nota el deslizamiento al entrar pasado, pero no acaba en trompo ni se queda cruzado
+ assist: { from: 0.08, span: 0.3, catch: 3.5, damp: 4 },
+ // Fuera del asfalto la rueda agarra menos y la tierra frena (N por rueda y m/s)
+ sand: { grip: 0.5, drag: 110 },
  // El volante a tope pide algo más de lo que dan las ruedas («grip», en m/s² de lado): con teclado no hay que dosificar.
  // La tecla entra en un quinto de segundo y vuelve antes
- steer: { low: 0.55, grip: 15, extra: 1.25, rate: 5, back: 8 },
+ steer: { low: 0.55, grip: 12, extra: 1.25, rate: 5, back: 8 },
 };
 const WHEELBASE = CAR.wheels[0][1] - CAR.wheels[2][1];
 const yaw = (angle) => ({ x: 0, y: Math.sin(angle / 2), z: 0, w: Math.cos(angle / 2) });
@@ -72,19 +82,16 @@ function addLoose(world) {
  return { stacks: make(HOME.stacks, STACK), cones: make(HOME.cones, CONE) };
 }
 
-function addCar(world) {
- const { box } = CAR;
- const body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setCanSleep(false).setAngularDamping(0.4).setCcdEnabled(true));
- // El centro de masas va bajo, a la altura de los ejes: así vuelca solo si se le busca
- const inertia = { x: (CAR.mass / 12) * (4 * box.y ** 2 + 4 * box.z ** 2), y: (CAR.mass / 12) * (4 * box.x ** 2 + 4 * box.z ** 2), z: (CAR.mass / 12) * (4 * box.x ** 2 + 4 * box.y ** 2) * 1.6 };
- const desc = RAPIER.ColliderDesc.cuboid(box.x, box.y, box.z).setTranslation(0, box.lift, 0).setMassProperties(CAR.mass, { x: 0, y: CAR.centre - box.lift, z: 0 }, inertia, { x: 0, y: 0, z: 0, w: 1 }).setFriction(0.5).setRestitution(0.1).setActiveEvents(RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(2000);
- const chassis = world.createCollider(desc, body);
- const vehicle = world.createVehicleController(body);
- vehicle.indexUpAxis = 1;
- vehicle.setIndexForwardAxis = 2;
- CAR.wheels.forEach(([x, z], i) => {
-  vehicle.addWheel({ x, y: CAR.connect, z }, { x: 0, y: -1, z: 0 }, { x: -1, y: 0, z: 0 }, CAR.rest, CAR.radius);
-  const { suspension, side } = CAR;
+// El centro de masas va bajo, a la altura de los ejes: así vuelca solo si se le busca
+function weigh(chassis) {
+ const { box, mass } = CAR;
+ const inertia = { x: (mass / 12) * (4 * box.y ** 2 + 4 * box.z ** 2), y: (mass / 12) * (4 * box.x ** 2 + 4 * box.z ** 2), z: (mass / 12) * (4 * box.x ** 2 + 4 * box.y ** 2) * 1.6 };
+ chassis.setMassProperties(mass, { x: 0, y: CAR.centre - box.lift, z: 0 }, inertia, { x: 0, y: 0, z: 0, w: 1 });
+}
+
+function springs(vehicle) {
+ const { suspension, side } = CAR;
+ for (let i = 0; i < 4; i++) {
   vehicle.setWheelSuspensionStiffness(i, suspension.stiffness);
   vehicle.setWheelSuspensionCompression(i, suspension.compression);
   vehicle.setWheelSuspensionRelaxation(i, suspension.relaxation);
@@ -92,8 +99,21 @@ function addCar(world) {
   vehicle.setWheelMaxSuspensionForce(i, suspension.force);
   vehicle.setWheelFrictionSlip(i, i < 2 ? CAR.grip.front : CAR.grip.rear);
   vehicle.setWheelSideFrictionStiffness(i, i < 2 ? side.front : side.rear);
- });
- return { body, chassis, vehicle, inertia };
+ }
+}
+
+function addCar(world) {
+ const { box } = CAR;
+ const body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setCanSleep(false).setAngularDamping(0.4).setCcdEnabled(true));
+ const desc = RAPIER.ColliderDesc.cuboid(box.x, box.y, box.z).setTranslation(0, box.lift, 0).setFriction(0.5).setRestitution(0.1).setActiveEvents(RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(2000);
+ const chassis = world.createCollider(desc, body);
+ weigh(chassis);
+ const vehicle = world.createVehicleController(body);
+ vehicle.indexUpAxis = 1;
+ vehicle.setIndexForwardAxis = 2;
+ for (const [x, z] of CAR.wheels) vehicle.addWheel({ x, y: CAR.connect, z }, { x: 0, y: -1, z: 0 }, { x: -1, y: 0, z: 0 }, CAR.rest, CAR.radius);
+ springs(vehicle);
+ return { body, chassis, vehicle };
 }
 
 export async function createPhysics() {
@@ -105,8 +125,19 @@ export async function createPhysics() {
  const loose = addLoose(world);
  const car = addCar(world);
  const events = new RAPIER.EventQueue(true);
- const state = { input: 0, steer: 0, slip: 0, speed: 0, grounded: 0, handbrake: false, drift: 0, side: 0, keep: 0 };
+ const state = { input: 0, steer: 0, slip: 0, speed: 0, grounded: 0, handbrake: false, drift: 0, side: 0, keep: 0, gear: 0, shifting: 0, kerb: 0, sand: 0, air: 0, fall: 0, landed: 0, hint: null };
  const forward = { x: 0, y: 0, z: 0 };
+ const under = ["road", "road", "road", "road"];
+
+ // La marcha va por la velocidad; al subir corta el motor un instante, al bajar no
+ function gearbox(speed, throttle) {
+  const { gears, shift } = CAR;
+  let gear = 0;
+  while (gear < gears.length && speed > gears[gear] - (gear < state.gear ? shift.back : 0)) gear += 1;
+  if (gear > state.gear && throttle) state.shifting = shift.time;
+  state.gear = gear;
+  state.shifting = Math.max(0, state.shifting - STEP);
+ }
 
  // Mando: throttle y brake de 0 a 1, right de -1 (izquierda) a 1 (derecha), handbrake verdadero o falso.
  // Rapier gira a la izquierda con ángulo positivo: por dentro el volante, el derrape y el giro van con la izquierda en positivo
@@ -117,8 +148,10 @@ export async function createPhysics() {
   const rate = (steer * state.input > 0 && Math.abs(steer) > Math.abs(state.input) ? CAR.steer.rate : CAR.steer.back) * STEP;
   state.input += Math.max(-rate, Math.min(rate, steer - state.input));
   state.steer = state.input * reach;
+  gearbox(Math.abs(speed), throttle);
   let engine = 0, braking = 0;
-  if (throttle > 0) engine = speed < -1 ? 0 : CAR.engine * throttle;
+  const push = Math.min(CAR.launch, CAR.power / Math.max(1, Math.abs(speed))) * (state.shifting ? CAR.shift.cut : 1);
+  if (throttle > 0) engine = speed < -1 ? 0 : (push / 2) * throttle;
   if (throttle > 0 && speed < -1) braking = CAR.brake;
   if (brake > 0) {
    if (speed > 1) braking = CAR.brake * brake;
@@ -139,13 +172,14 @@ export async function createPhysics() {
    vehicle.setWheelSteering(i, front ? state.steer : 0);
    vehicle.setWheelEngineForce(i, front ? 0 : engine);
    vehicle.setWheelBrake(i, braking + (!front && handbrake ? CAR.handbrake : 0));
-   const grip = front ? CAR.grip.front : CAR.grip.rear;
+   const grip = (front ? CAR.grip.front : CAR.grip.rear) * (under[i] === "sand" ? CAR.sand.grip : 1);
    vehicle.setWheelFrictionSlip(i, grip + ((front ? drift.nose : drift.grip) - grip) * loose);
    vehicle.setWheelSideFrictionStiffness(i, front ? CAR.side.front + (drift.front - CAR.side.front) * loose : CAR.side.rear + (drift.side - CAR.side.rear) * loose);
   }
   if (state.side && loose > 0.05) hold(steer, throttle, loose);
-  // Resistencia del aire: marca la punta sin tener que limitarla a mano
-  const v = body.linvel(), drag = CAR.drag * Math.hypot(v.x, v.y, v.z);
+  else steady();
+  // Resistencia del aire, que marca la punta, y la de la tierra bajo las ruedas que van fuera
+  const v = body.linvel(), drag = CAR.drag * Math.hypot(v.x, v.y, v.z) + state.sand * CAR.sand.drag;
   body.addForce({ x: -v.x * drag, y: -v.y * drag, z: -v.z * drag }, true);
  }
 
@@ -158,16 +192,30 @@ export async function createPhysics() {
   // El giro del coche es el de la marcha más lo que falte para llegar al ángulo que se pide
   const aim = free ? state.side * wanted : 0, w = body.angvel();
   const spin = state.slip * follow + (free ? drift.pull : drift.settle) * (aim - state.slip);
-  body.setAngvel({ x: w.x, y: w.y + (spin - w.y) * Math.min(1, drift.calm * STEP) * loose, z: w.z }, true);
+  body.setAngvel({ x: w.x, y: w.y + (spin - w.y) * Math.min(1, drift.calm * (free ? 1 : 2) * STEP) * loose, z: w.z }, true);
   // La trasera casi no agarra: la marcha va girando hacia el morro poco a poco, sin frenar de lado como haría el neumático
   const v = body.linvel(), flat = Math.hypot(v.x, v.z);
   if (flat < 1) return;
-  const bend = state.slip * follow * STEP * loose, c = Math.cos(bend), s = Math.sin(bend);
   // Con gas conserva casi toda la velocidad con la que entró, y la va perdiendo despacio
   state.keep *= 1 - drift.wear * STEP;
-  const speed = throttle ? flat + Math.max(0, Math.min(drift.push * STEP, state.keep - flat)) * throttle * loose : flat;
-  const x = (v.x * c + v.z * s) / flat, z = (-v.x * s + v.z * c) / flat;
-  body.setLinvel({ x: x * speed, y: v.y, z: z * speed }, true);
+  bendPath(state.slip * follow * STEP * loose, throttle ? flat + Math.max(0, Math.min(drift.push * STEP, state.keep - flat)) * throttle * loose : flat);
+ }
+
+ function steady() {
+  const { assist } = CAR, k = Math.min(1, Math.max(0, (Math.abs(state.slip) - assist.from) / assist.span));
+  if (!k || Math.abs(state.speed) < 5) return;
+  bendPath(state.slip * assist.catch * k * STEP);
+  // y se frena el giro que lo cruza todavía más
+  const w = car.body.angvel();
+  if (Math.sign(w.y) === Math.sign(state.slip)) car.body.setAngvel({ x: w.x, y: w.y * (1 - assist.damp * k * STEP), z: w.z }, true);
+ }
+
+ // Gira la marcha «bend» radianes hacia el morro, con la rapidez que se pida (por defecto, la que lleva)
+ function bendPath(bend, speed) {
+  const v = car.body.linvel(), flat = Math.hypot(v.x, v.z);
+  if (flat < 1) return;
+  const c = Math.cos(bend), s = Math.sin(bend), x = (v.x * c + v.z * s) / flat, z = (-v.x * s + v.z * c) / flat;
+  car.body.setLinvel({ x: x * (speed ?? flat), y: v.y, z: z * (speed ?? flat) }, true);
  }
 
  // Un paso fijo; devuelve los golpes que ha habido, con su fuerza
@@ -190,7 +238,30 @@ export async function createPhysics() {
   state.speed = vehicle.currentVehicleSpeed();
   state.slip = flat > 2 ? Math.asin(Math.max(-1, Math.min(1, (forward.x * v.z - forward.z * v.x) / (flat * (Math.hypot(forward.x, forward.z) || 1))))) : 0;
   state.grounded = [0, 1, 2, 3].filter((i) => vehicle.wheelIsInContact(i)).length;
+  feel(vehicle, v);
   return hits;
+ }
+
+ // Qué pisa cada rueda y cuánto lleva en el aire; «landed» guarda la velocidad con la que cae al tocar suelo, una sola vez
+ function feel(vehicle, v) {
+  state.kerb = state.sand = 0;
+  for (let i = 0; i < 4; i++) {
+   const contact = vehicle.wheelIsInContact(i) && vehicle.wheelContactPoint(i);
+   if (!contact) continue;
+   const near = nearest(contact.x, contact.z, state.hint);
+   state.hint = near.s;
+   under[i] = surfaceAt(near.s, near.side);
+   if (under[i] === "kerb") state.kerb += 1;
+   if (under[i] === "sand") state.sand += 1;
+  }
+  state.landed = 0;
+  if (!state.grounded) {
+   state.air += STEP;
+   state.fall = Math.max(0, -v.y);
+  } else {
+   if (state.air > 0.2) state.landed = state.fall;
+   state.air = 0;
+  }
  }
 
  // Deja el coche quieto en un punto de la pista, mirando hacia «heading», a la altura a la que se apoya: así no cae ni bota al aparecer
@@ -201,7 +272,7 @@ export async function createPhysics() {
   body.setRotation(yaw(heading), true);
   body.setLinvel({ x: 0, y: 0, z: 0 }, true);
   body.setAngvel({ x: 0, y: 0, z: 0 }, true);
-  state.input = state.steer = 0;
+  Object.assign(state, { input: 0, steer: 0, hint: null, gear: 0, shifting: 0, air: 0 });
  }
  place(GRID_SPOT);
  for (let i = 0; i < 90; i++) step({ throttle: 0, brake: 0, right: 0, handbrake: false });
@@ -229,5 +300,10 @@ export async function createPhysics() {
   events.free();
   world.free();
  };
- return { world, car, loose, state, step, place, resetLoose, reach, free };
+ // El panel de ajustes cambia CAR en caliente: peso y muelles hay que volver a dárselos al coche
+ const tune = () => {
+  weigh(car.chassis);
+  springs(car.vehicle);
+ };
+ return { world, car, loose, state, step, place, resetLoose, reach, tune, free };
 }

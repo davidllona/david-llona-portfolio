@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { CIRCUIT } from "../content/circuito";
 import { events } from "../experience/state";
 import { circuitBoard, lapTime } from "../game/scores";
@@ -7,6 +7,9 @@ import { ScoreForm, TopTen } from "./cards/Scores";
 
 const clock = (seconds) => lapTime(Math.max(0, Math.round(seconds * 1000)));
 const STEER_REACH = 70;
+const Tuner = import.meta.env.DEV && new URLSearchParams(window.location.search).get("debug") === "coche" ? lazy(() => import("./CarTuner")) : null;
+// Las líneas de velocidad asoman a partir de 95 km/h y no pasan de un velo suave
+const LINES = { from: 95, span: 110, most: 0.55 };
 
 // El volante deslizante: se arrastra a los lados desde donde se apoyó el dedo
 function Wheel() {
@@ -61,6 +64,7 @@ function useLive(stage) {
    put("drift", String(hud.drift + hud.chain));
    put("combo", hud.chain ? `×${hud.combo}` : "");
    if (fields.current.lights) fields.current.lights.dataset.lights = hud.lights;
+   if (fields.current.lines) fields.current.lines.style.opacity = String(Math.min(LINES.most, Math.max(0, (hud.speed - LINES.from) / LINES.span)));
    frame = requestAnimationFrame(tick);
   };
   tick();
@@ -109,6 +113,12 @@ export function CircuitHud({ touch }) {
  const best = laps.length ? Math.min(...laps) : null;
  return (
   <div className={`circuit${touch ? " circuit--touch" : ""}`} role="group" aria-label={CIRCUIT.title}>
+   <i ref={field("lines")} className="circuit__lines" aria-hidden="true" />
+   {Tuner && (
+    <Suspense fallback={null}>
+     <Tuner />
+    </Suspense>
+   )}
    {dip > 0 && <i key={dip} className="circuit__dip" aria-hidden="true" />}
    <div className="circuit__board">
     <b ref={field("lap")} />
