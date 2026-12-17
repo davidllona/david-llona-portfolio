@@ -25,6 +25,12 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H, I, J y K hechos (abajo), parados hasta que David los revise.
 
+- **Tras revisar K: manejo del deportivo y cámara del autocine** (17-12-2026):
+  - *Deportivo*: agarraba 3 g de lado (frictionSlip 2,4), así que con teclado cada toque era un volantazo; en los baches se cruzaba o casi volcaba. Ahora agarra como un coche de calle (0,95 g), con la trasera algo más que el morro, para que al pasarse se vaya de morro y no trompee. El giro máximo baja con la velocidad hasta lo que dan las ruedas (algo más, para no tener que dosificar la tecla), y la tecla entra en 0,2 s. El motor empuja más: 0-100 en 4,4 s y 151 km/h (antes 6,5 s y 124).
+  - *Cámara al volante*: gira detrás del coche con 0,3 s de retraso, así el coche se ve girar en el plano en vez de arrastrar el horizonte con cada toque.
+  - *Autocine*: sentado, la rueda o el pellizco seguían acercando y alejando un plano compuesto; al alejar, la cámara se metía bajo el suelo y enfocaba al astronauta y a Woody por debajo del coche. Los planos con foco (autocine, volante, guiños) ya no hacen caso del zoom. Si el móvil gira estando sentado, el plano se rehace para la nueva orientación.
+  - Pruebas: `circuito.mjs` en escritorio y móvil al día (vuelta de 30,3 s), `cortos.mjs` y `cosmic.mjs` bien. `camera.mjs` falla en la tarjeta de Woody igual que antes de estos cambios.
+
 - **Bloque K — Autocine, física y circuito del mundo 3** (17-12-2026; K0 `86e3c1c`, K1 `c56c5da`, K2 `e981d1e`, el K3 entró con `b5b9dc1` («Cambios», hecho por David) y el K4 es este commit; parado hasta que David lo revise):
   - *K0, recursos*: deportivo con las ruedas sueltas y su pivote en el eje, cono, sonido de motor en bucle, dos chirridos y un choque. Todo en `docs/RECURSOS.md` y `docs/CREDITOS.md`.
   - *K1, autocine*: coches de los cincuenta, vista por encima del hombro al sentarse y cortos más luminosos.

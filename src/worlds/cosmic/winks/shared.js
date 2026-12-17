@@ -21,9 +21,9 @@ export function shot(from, to) {
 
 export function aim(from, to) {
  const across = Math.hypot(from.x - to.x, from.z - to.z);
- const distance = across / (BACK * rig.zoom);
+ const distance = across / BACK;
  const focus = rig.focus?.wink ? Object.assign(rig.focus, to) : { ...to, wink: true };
- Object.assign(rig, { focus, distance, tilt: 0, yaw: Math.atan2(from.x - to.x, from.z - to.z), lift: (from.y - to.y) / (HIGH * distance * rig.zoom) });
+ Object.assign(rig, { focus, distance, tilt: 0, yaw: Math.atan2(from.x - to.x, from.z - to.z), lift: (from.y - to.y) / (HIGH * distance) });
 }
 
 // Igual que «aim», pero la cámara salta sin recorrer el camino

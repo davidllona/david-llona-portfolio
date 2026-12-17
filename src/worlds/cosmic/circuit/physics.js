@@ -16,18 +16,22 @@ export const CAR = {
  // Delante izquierda, delante derecha, detrás izquierda, detrás derecha, como en el modelo
  wheels: [[0.62, 0.92], [-0.62, 0.92], [0.62, -0.94], [-0.62, -0.94]],
  suspension: { stiffness: 34, compression: 3.2, relaxation: 2.6, travel: 0.22, force: 90000 },
- grip: 2.4,
+ // Agarre de coche de calle; detrás algo más, para que al pasarse de velocidad se vaya de morro y no haga un trompo
+ grip: { front: 1.05, rear: 1.3 },
  side: { front: 1.25, rear: 1.05 },
  // El derrape: el freno de mano suelta la trasera y, con gas y contravolante, aguanta unos segundos
  // Mientras dura, el ángulo lo lleva el volante: hacia la curva se abre, suelto se queda y contravolante lo cierra
  drift: { grip: 0.25, side: 0.05, front: 0.1, nose: 0.4, rise: 6, hold: 0, fade: 2.5, slip: 0.06, open: 0.55, still: 0.38, close: 0.05, pull: 5, calm: 9, follow: 2.6, keep: 0.94, wear: 0.08, push: 6 },
- engine: 2600,
+ engine: 3300,
  reverse: 1200,
  brake: 38,
  handbrake: 5,
- drag: 4.2,
- steer: { low: 0.6, high: 0.15, fade: 15, rate: 3.2, back: 6 },
+ drag: 3.6,
+ // El volante a tope pide algo más de lo que dan las ruedas («grip», en m/s² de lado): con teclado no hay que dosificar.
+ // La tecla entra en un quinto de segundo y vuelve antes
+ steer: { low: 0.55, grip: 15, extra: 1.25, rate: 5, back: 8 },
 };
+const WHEELBASE = CAR.wheels[0][1] - CAR.wheels[2][1];
 const yaw = (angle) => ({ x: 0, y: Math.sin(angle / 2), z: 0, w: Math.cos(angle / 2) });
 
 function addGround(world) {
@@ -83,7 +87,7 @@ function addCar(world) {
   vehicle.setWheelSuspensionRelaxation(i, suspension.relaxation);
   vehicle.setWheelMaxSuspensionTravel(i, suspension.travel);
   vehicle.setWheelMaxSuspensionForce(i, suspension.force);
-  vehicle.setWheelFrictionSlip(i, CAR.grip);
+  vehicle.setWheelFrictionSlip(i, i < 2 ? CAR.grip.front : CAR.grip.rear);
   vehicle.setWheelSideFrictionStiffness(i, i < 2 ? side.front : side.rear);
  });
  return { body, chassis, vehicle, inertia };
@@ -98,16 +102,17 @@ export async function createPhysics() {
  const loose = addLoose(world);
  const car = addCar(world);
  const events = new RAPIER.EventQueue(true);
- const state = { steer: 0, slip: 0, speed: 0, grounded: 0, handbrake: false, drift: 0, side: 0, keep: 0 };
+ const state = { input: 0, steer: 0, slip: 0, speed: 0, grounded: 0, handbrake: false, drift: 0, side: 0, keep: 0 };
  const forward = { x: 0, y: 0, z: 0 };
 
  // Mando: throttle y brake de 0 a 1, steer de -1 (izquierda) a 1, handbrake verdadero o falso
  function control({ throttle, brake, steer, handbrake }) {
   const { vehicle, body } = car;
   const speed = vehicle.currentVehicleSpeed();
-  const reach = CAR.steer.high + (CAR.steer.low - CAR.steer.high) * Math.exp(-Math.abs(speed) / CAR.steer.fade);
-  const target = steer * reach, rate = (steer === 0 ? CAR.steer.back : CAR.steer.rate) * STEP;
-  state.steer += Math.max(-rate, Math.min(rate, target - state.steer));
+  const reach = Math.min(CAR.steer.low, Math.atan((WHEELBASE * CAR.steer.grip) / Math.max(1, speed * speed)) * CAR.steer.extra);
+  const rate = (steer * state.input > 0 && Math.abs(steer) > Math.abs(state.input) ? CAR.steer.rate : CAR.steer.back) * STEP;
+  state.input += Math.max(-rate, Math.min(rate, steer - state.input));
+  state.steer = state.input * reach;
   let engine = 0, braking = 0;
   if (throttle > 0) engine = speed < -1 ? 0 : CAR.engine * throttle;
   if (throttle > 0 && speed < -1) braking = CAR.brake;
@@ -131,7 +136,8 @@ export async function createPhysics() {
    vehicle.setWheelSteering(i, front ? state.steer : 0);
    vehicle.setWheelEngineForce(i, front ? 0 : engine);
    vehicle.setWheelBrake(i, braking + (!front && handbrake ? CAR.handbrake : 0));
-   vehicle.setWheelFrictionSlip(i, CAR.grip + ((front ? drift.nose : drift.grip) - CAR.grip) * loose);
+   const grip = front ? CAR.grip.front : CAR.grip.rear;
+   vehicle.setWheelFrictionSlip(i, grip + ((front ? drift.nose : drift.grip) - grip) * loose);
    vehicle.setWheelSideFrictionStiffness(i, front ? CAR.side.front + (drift.front - CAR.side.front) * loose : CAR.side.rear + (drift.side - CAR.side.rear) * loose);
   }
   if (state.side && loose > 0.05) hold(steer, throttle, loose);
@@ -189,7 +195,7 @@ export async function createPhysics() {
   body.setRotation(yaw(heading), true);
   body.setLinvel({ x: 0, y: 0, z: 0 }, true);
   body.setAngvel({ x: 0, y: 0, z: 0 }, true);
-  state.steer = 0;
+  state.input = state.steer = 0;
  }
 
  function resetLoose() {

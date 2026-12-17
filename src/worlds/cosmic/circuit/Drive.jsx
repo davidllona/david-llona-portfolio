@@ -19,7 +19,7 @@ const LIGHTS = { each: 1, go: 3.6 };
 const FLIP = { up: 0.3, wait: 2 };
 const DRIFT = { slip: 0.22, speed: 6, rest: 0.5, combo: 1.2, most: 5, rate: 10, award: 5 };
 const CRASH = { sound: 25000, loud: 400000, spark: 140000, every: 0.25 };
-const CHASE = { back: 5.6, high: 2.1, open: 0.06, rise: 0.025, ahead: 3, lead: 0.12, spring: 7, fov: 40, wide: 0.28 };
+const CHASE = { back: 5.6, high: 2.1, open: 0.06, rise: 0.025, ahead: 3, lead: 0.12, spring: 9, turn: 3.2, fov: 40, wide: 0.28 };
 const GHOST = { key: "circuito-fantasma", every: 3 };
 const SEAT = { x: FINISH_SEAT.x, y: ground(FINISH_SEAT.x, FINISH_SEAT.z), z: FINISH_SEAT.z, facing: FINISH_SEAT.facing, clip: "Woody_SitIdle" };
 const GEARS = [0, 8, 15, 22, 29, 40];
@@ -127,6 +127,7 @@ export default function Drive() {
    dent: new THREE.Euler(),
    lean: { roll: 0, pitch: 0, last: 0, side: 0 },
    eye: null,
+   heading: 0,
    arm: 1,
    saved: null,
    record: [],
@@ -330,6 +331,10 @@ export default function Drive() {
   velocity.set(v.x, 0, v.z);
   forward.set(0, 0, 1).applyQuaternion(local.turn).setY(0).normalize();
   if (velocity.length() > 4 && speed > 0) forward.lerp(velocity.normalize(), 0.5).normalize();
+  // La cámara gira detrás del coche con algo de retraso: el coche se ve girar en el plano en vez de arrastrar el horizonte con cada toque
+  const heading = Math.atan2(forward.x, forward.z), turn = Math.atan2(Math.sin(heading - run.heading), Math.cos(heading - run.heading));
+  run.heading = run.eye ? run.heading + turn * (1 - Math.exp(-CHASE.turn * delta)) : heading;
+  forward.set(Math.sin(run.heading), 0, Math.cos(run.heading));
   const back = CHASE.back + Math.abs(speed) * CHASE.open, high = CHASE.high + Math.abs(speed) * CHASE.rise;
   look.copy(at).addScaledVector(forward, CHASE.ahead + Math.abs(speed) * CHASE.lead).setY(at.y + 0.9);
   wanted.copy(at).addScaledVector(forward, -back).setY(at.y + high);
@@ -342,8 +347,8 @@ export default function Drive() {
   eye.copy(origin).lerp(run.eye, run.arm);
   eye.y += (1 - run.arm) * 2;
   const tall = Math.max(1, 1.15 / (view.camera?.aspect ?? 1.6)), across = Math.hypot(eye.x - look.x, eye.z - look.z);
-  const distance = across / (10.41 * rig.zoom * tall);
-  Object.assign(rig, { focus: { x: look.x, y: look.y, z: look.z }, distance, tilt: 0, yaw: Math.atan2(eye.x - look.x, eye.z - look.z), lift: (eye.y - look.y) / (8.43 * distance * rig.zoom * tall), cut: true });
+  const distance = across / (10.41 * tall);
+  Object.assign(rig, { focus: { x: look.x, y: look.y, z: look.z }, distance, tilt: 0, yaw: Math.atan2(eye.x - look.x, eye.z - look.z), lift: (eye.y - look.y) / (8.43 * distance * tall), cut: true });
   if (view.camera) {
    view.camera.fov = CHASE.fov + Math.min(14, Math.abs(speed) * CHASE.wide);
    view.camera.updateProjectionMatrix();

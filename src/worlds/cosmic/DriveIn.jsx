@@ -160,6 +160,18 @@ function Booth() {
 
 function createRide() {
  const saved = { current: null };
+ // El plano desde el coche depende de si la pantalla está en vertical: se rehace si el móvil gira estando sentado
+ const aim = () => {
+  const { car, focus } = saved.current, tall = Math.max(1, 1.15 / (view.camera?.aspect ?? 1.6)), { shoulder } = RIDE;
+  const eye = tall > 1 ? { ...ahead(SCREEN, Math.atan2(car.x - SCREEN.x, car.z - SCREEN.z), RIDE.tall.far), y: base(SCREEN) + RIDE.tall.height } : { ...ahead(car, car.turn, -shoulder.back, shoulder.side), y: base(car) + shoulder.height };
+  const distance = Math.hypot(eye.x - focus.x, eye.z - focus.z) / (10.41 * tall);
+  saved.current.tall = tall;
+  Object.assign(rig, { focus, distance, tilt: 0, yaw: Math.atan2(eye.x - focus.x, eye.z - focus.z), lift: (eye.y - focus.y) / (8.43 * distance * tall) });
+ };
+ const turned = () => {
+  const shot = saved.current;
+  if (shot && !shot.busy && rig.focus === shot.focus && shot.tall !== Math.max(1, 1.15 / (view.camera?.aspect ?? 1.6))) aim();
+ };
  const leave = () => {
   const car = CARS[cinema.car];
   if (!car || saved.current?.busy) return;
@@ -182,14 +194,9 @@ function createRide() {
   player.position.set(seat.x, floor, seat.z);
   const dog = ahead(car, car.turn, -0.05, RIDE.dog);
   woody.pin = { x: dog.x, y: floor + 0.04, z: dog.z, facing, clip: "Woody_SitIdle" };
-  const tall = Math.max(1, 1.15 / (view.camera?.aspect ?? 1.6));
-  const { shoulder } = RIDE;
-  const eye = tall > 1 ? { ...ahead(SCREEN, Math.atan2(car.x - SCREEN.x, car.z - SCREEN.z), RIDE.tall.far), y: base(SCREEN) + RIDE.tall.height } : { ...ahead(car, car.turn, -shoulder.back, shoulder.side), y: base(car) + shoulder.height };
-  const across = Math.hypot(eye.x - SCREEN.x, eye.z - SCREEN.z);
-  const distance = across / (10.41 * rig.zoom * tall);
   const focus = { ...SCREEN_MIDDLE };
-  saved.current = { focus, busy: false, previous: { focus: rig.focus, distance: rig.distance, tilt: rig.tilt, yaw: rig.yaw, lift: rig.lift } };
-  Object.assign(rig, { focus, distance, tilt: 0, yaw: Math.atan2(eye.x - focus.x, eye.z - focus.z), lift: (eye.y - focus.y) / (8.43 * distance * rig.zoom * tall) });
+  saved.current = { focus, car, tall: 0, busy: false, previous: { focus: rig.focus, distance: rig.distance, tilt: rig.tilt, yaw: rig.yaw, lift: rig.lift } };
+  aim();
   sitIn(car.i);
   player.act?.("Astro_Sit", { fade: 0.18 });
  };
@@ -200,7 +207,7 @@ function createRide() {
   Object.assign(player, { frozen: false, seated: false });
   standUp();
  };
- return { board, leave, drop };
+ return { board, leave, drop, turned };
 }
 
 function useRide() {
@@ -214,6 +221,7 @@ function useRide() {
  }, [ride]);
  useFrame(() => {
   if (cinema.car !== null && player.hidden) ride.leave();
+  ride.turned();
  });
  return ride;
 }

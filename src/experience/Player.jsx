@@ -134,7 +134,8 @@ export function Player({ active }) {
   state.focus.x += (target.x - state.focus.x) * follow;
   state.focus.y += (target.y - state.focus.y) * follow * (rig.focus ? 1 : 0.5);
   state.focus.z += (target.z - (rig.focus ? 0 : CAMERA.lookAhead) - state.focus.z) * follow;
-  state.distance += (rig.distance * rig.zoom * portrait - state.distance) * ease;
+  // Un plano compuesto (sentado en el autocine, al volante, en un guiño) no se acerca ni se aleja con la rueda: sus cuentas suponen esta distancia
+  state.distance += (rig.distance * (rig.focus ? 1 : rig.zoom) * portrait - state.distance) * ease;
   state.tilt += ((rig.focus ? rig.tilt ?? 0 : 0) - state.tilt) * ease;
   let swing = (rig.focus ? rig.yaw ?? 0 : 0) - state.yaw;
   swing = Math.atan2(Math.sin(swing), Math.cos(swing));
