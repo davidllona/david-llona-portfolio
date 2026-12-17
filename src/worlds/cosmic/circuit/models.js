@@ -90,15 +90,15 @@ export function createTrackSurface() {
 // Un tramo recto de «length» metros que va de «a» a «b», para muros y barandillas
 const along = (a, b, y = 0) => ({ position: [(a.x + b.x) / 2, y, (a.z + b.z) / 2], rotation: [0, Math.atan2(b.x - a.x, b.z - a.z), 0], length: Math.hypot(b.x - a.x, b.z - a.z) });
 
-// Muro bajo de hormigón con un hilo de neón por encima
-export function createBoundaryWalls(lines, heightAt) {
+// Muro bajo de hormigón con un hilo de neón por encima; el guardarraíl es el mismo, más bajo y fino
+export function createBoundaryWalls(lines, heightAt, { tall = 0.95, thick = 0.55 } = {}) {
  const solid = [], lit = [];
  for (const line of lines) {
   for (let i = 1; i < line.length; i++) {
    const a = { x: line[i - 1][0], z: line[i - 1][1] }, b = { x: line[i][0], z: line[i][1] };
    const { position, rotation, length } = along(a, b, Math.min(heightAt(a.x, a.z), heightAt(b.x, b.z)) - 0.1);
-   solid.push(piece(box(0.55, 0.95, length + 0.05), { bottom: "#2a2340", top: "#4a4068", position, rotation }));
-   lit.push(piece(box(0.2, 0.06, length + 0.05), { color: NEON.wall, position: [position[0], position[1] + 0.95, position[2]], rotation }));
+   solid.push(piece(box(thick, tall, length + 0.05), { bottom: "#2a2340", top: "#4a4068", position, rotation }));
+   lit.push(piece(box(Math.min(0.2, thick * 0.6), 0.06, length + 0.05), { color: NEON.wall, position: [position[0], position[1] + tall, position[2]], rotation }));
   }
  }
  return withLit(solid, lit, 0.8);

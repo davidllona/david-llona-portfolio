@@ -1,10 +1,10 @@
 // El circuito del mundo 3: Rapier solo llega cerca del garaje; se entra con la E, semáforo, una vuelta entera con un piloto que sigue la línea media,
-// derrape, un cono que sale despedido, vuelco y vuelta a la pista, R a mano y Esc para salir. Con «movil», el volante y los pedales táctiles
+// la derecha gira a la derecha, no se sale de la pista, derrape que se acaba al soltar el freno de mano, un cono que sale despedido, vuelco y vuelta a la pista, R a mano y Esc para salir. Con «movil», el volante y los pedales táctiles
 // node tests/e2e/circuito.mjs [movil] [carpeta/]
 import { check, open, wait } from "./common.mjs";
 import { installPilot, placeCar, pressFor, steerPilot } from "./piloto.mjs";
 import { GARAGE_DOOR } from "../../src/worlds/cosmic/layout.js";
-import { CONES, across, nearest, sampleAt } from "../../src/worlds/cosmic/circuit/track.js";
+import { CONES, RAIL, across, nearest, sampleAt } from "../../src/worlds/cosmic/circuit/track.js";
 
 const mobile = process.argv.includes("movil");
 const folder = process.argv.slice(2).find((one) => one.includes("/"));
@@ -23,7 +23,7 @@ const hud = () => t.evaluate(async () => (await import("/src/worlds/cosmic/circu
 const car = () =>
  t.evaluate(() => {
   const { sim } = window.__world.circuit, body = sim.car.body, at = body.translation(), q = body.rotation();
-  return { x: at.x, y: at.y, z: at.z, up: 1 - 2 * (q.x * q.x + q.z * q.z), slip: sim.state.slip, speed: sim.state.speed };
+  return { x: at.x, y: at.y, z: at.z, up: 1 - 2 * (q.x * q.x + q.z * q.z), slip: sim.state.slip, speed: sim.state.speed, heading: Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y)) };
  });
 const fps = () => t.evaluate(() => new Promise((resolve) => {
  let frames = 0;
@@ -81,6 +81,34 @@ const logros = await t.evaluate(() => JSON.parse(localStorage.getItem("planeta-l
 check(Boolean(logros["primera-vuelta"]), "se gana «Primera vuelta»");
 await pilot(false);
 
+// La derecha gira a la derecha: en escritorio con la flecha y en móvil con el volante. Por la recta hacia +x, a la derecha el rumbo baja
+await placeCar(t, { x: -40, z: 22, heading: Math.PI / 2, speed: 12 });
+await wait(300);
+const straight = (await car()).heading;
+if (mobile) await pressFor(t, { throttle: true, steer: 1 }, 600);
+else {
+ await t.page.keyboard.down("ArrowRight");
+ await wait(600);
+ await t.page.keyboard.up("ArrowRight");
+}
+await pressFor(t, { throttle: false, steer: 0 }, 0);
+const turned = (await car()).heading - straight;
+check(turned < -0.1, `${mobile ? "el volante a la derecha" : "la flecha derecha"} gira a la derecha (${((turned * 180) / Math.PI).toFixed(0)}°)`);
+
+// De lado contra el borde a 70 km/h: el guardarraíl no deja salir de la pista, ni hacia dentro ni hacia fuera
+let widest = 0;
+for (const [s, side] of [[110, 1], [150, -1], [300, 1]]) {
+ const one = sampleAt(s), from = across(one, -side * 2), to = across(one, side * 12);
+ await placeCar(t, { ...from, heading: Math.atan2(to.x - from.x, to.z - from.z), speed: 20 });
+ for (let i = 0; i < 10; i++) {
+  await pressFor(t, { throttle: true }, 100);
+  const at = await car();
+  widest = Math.max(widest, nearest(at.x, at.z).distance);
+ }
+ await pressFor(t, { throttle: false }, 0);
+}
+check(widest < RAIL + 0.3, `no se sale de la pista (como mucho a ${widest.toFixed(1)} m de la línea media; el guardarraíl va a ${RAIL})`);
+
 // Derrape en la recta: freno de mano con el volante girado y luego gas y volante suelto
 await placeCar(t, { x: -40, z: 22, heading: Math.PI / 2 });
 await wait(400);
@@ -93,9 +121,11 @@ for (let i = 0; i < 8; i++) {
  if (i === 2) await shot("3-derrape");
  await wait(100);
 }
+const loose = Math.abs((await car()).slip);
 await pressFor(t, { throttle: false, steer: 0 }, 1200);
 const points = await hud();
 check(most > 0.3, `el freno de mano cruza el coche (${((most * 180) / Math.PI).toFixed(0)}°)`);
+check(loose < 0.15, `al soltar el freno de mano vuelve a agarrar (${((loose * 180) / Math.PI).toFixed(0)}° al rato)`);
 check(points.drift + points.chain > 0, `el derrape suma puntos (${points.drift + points.chain})`);
 
 // Contra el primer cono de la chicane, de frente

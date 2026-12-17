@@ -65,7 +65,7 @@ await wait(1500);
 let compiled = await hot();
 check(compiled.length === 0, `0 pipelines en caliente desde que se destapa hasta después de aterrizar${compiled.length ? ": " + compiled.join(", ") : ""}`);
 now = await state();
-check(now.world === "cosmic" && now.moment === "day" && now.bend === 0 && (await t.evaluate(() => !document.querySelector(".theme-toggle"))), `está en The Cosmic Lab, con el suelo plano y sin botón de día y noche (mundo ${now.world}, ${now.moment})`);
+check(now.world === "cosmic" && now.moment === "day" && now.bend === 0 && (await t.evaluate(() => Boolean(document.querySelector(".theme-toggle")))), `está en The Cosmic Lab, de día, con el suelo plano y el botón de día y noche (mundo ${now.world}, ${now.moment})`);
 const counter = () => t.evaluate(() => document.querySelector(".quick__energy")?.textContent.replace(/\s+/g, " ").trim() ?? null);
 check((await counter()) === `${LAB.counter} 0/${MACHINE_ORDER.length}`, `el menú lleva el contador: «${await counter()}»`);
 

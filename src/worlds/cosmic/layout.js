@@ -1,6 +1,6 @@
 import { season } from "../../game/season.js";
 import { race } from "./circuit/state.js";
-import { CONES, FENCES, FLOODLIGHTS, GARAGE, TYRE_STACKS, TYRE_WALLS, across, boundary, fieldEdge, fieldHeight, sampleAt } from "./circuit/track.js";
+import { CONES, FENCES, FLOODLIGHTS, GARAGE, RAILS, TYRE_STACKS, TYRE_WALLS, across, boundary, fieldEdge, fieldHeight, sampleAt } from "./circuit/track.js";
 import { TAU, createRandom, noiseAt, onSphere, smooth } from "./globe.js";
 
 export const LIQUID_LEVEL = -0.3;
@@ -426,8 +426,8 @@ function simplify(points, tolerance = 0.1) {
  if (worst <= tolerance) return [points[0], points.at(-1)];
  return [...simplify(points.slice(0, at + 1), tolerance).slice(0, -1), ...simplify(points.slice(at), tolerance)];
 }
-const segments = (points, r) => {
- const line = simplify(points);
+const segments = (points, r, tolerance) => {
+ const line = simplify(points, tolerance);
  return line.slice(1).map((p, i) => segment(line[i], p, r));
 };
 // Los tramos de valla seguidos forman una sola línea hasta el hueco del garaje
@@ -440,6 +440,7 @@ const fenceLines = () => fenceRuns().reduce((lines, [a, b]) => {
 const circuitColliders = () => [
  ...circuitWalls().flatMap((line) => segments(line.map(([x, z]) => ({ x, z })), 0.3)),
  ...fenceLines().flatMap((line) => segments(line, 0.12)),
+ ...RAILS.flatMap((run) => segments(run, 0.15, 0.3)),
  ...garageWalls().map(([a, b]) => segment(a, b, 0.2)),
  // Mientras se conduce, el deportivo no está en el garaje
  { ...segment(ahead(GARAGE, GARAGE.turn, 1.2), ahead(GARAGE, GARAGE.turn, -1.2), 0.85), get active() { return !race.driving; } },
@@ -520,12 +521,47 @@ const ALIEN_UNLIT = {
  bloom: 0.95,
  shadow: 0.55,
 };
+// El atardecer y la noche que se eligen con el botón. La noche es algo más clara que el planeta apagado, para que encender el laboratorio se siga notando
+const ALIEN_DUSK = {
+ hemiSky: "#b07ab0",
+ hemiGround: "#3e1444",
+ hemiPower: 0.42,
+ sun: "#ff8a4e",
+ sunPower: 1.8,
+ fog: "#c07090",
+ fogDensity: 0.0024,
+ background: "#c07090",
+ skyTop: "#7a62b8",
+ skyHorizon: "#ff9a8c",
+ waterShallow: "#58d8e6",
+ waterDeep: "#1a7fa8",
+ glow: 0.7,
+ bloom: 0.5,
+ shadow: 0.9,
+};
+const ALIEN_NIGHT = {
+ hemiSky: "#4c4ca0",
+ hemiGround: "#1c0e30",
+ hemiPower: 0.55,
+ sun: "#9a8cff",
+ sunPower: 0.6,
+ fog: "#22143f",
+ fogDensity: 0.007,
+ background: "#0d0920",
+ skyTop: "#05040e",
+ skyHorizon: "#46205a",
+ waterShallow: "#2ad0d8",
+ waterDeep: "#0c2a48",
+ glow: 1,
+ bloom: 0.9,
+ shadow: 0.6,
+};
 
 const cosmic = {
  id: "cosmic",
  name: "The Cosmic Lab",
  planet: true,
- moment: "day",
+ start: "day",
  ownMoon: true,
  get gravity() {
   return pocket.on ? 0.05 : GRAVITY;
@@ -605,7 +641,7 @@ const cosmic = {
   ],
   places: [{ id: "cohete" }, { id: "lab-autocine" }, { id: "lab-recreativos" }, { id: "lab-nucleo" }, { id: "lab-dosia" }, { id: "lab-epidos" }, { id: "lab-chuchometro" }, { id: "lab-viajes" }, { id: "lab-antena" }, { id: "lab-circuito" }],
  },
- themes: { day: ALIEN, dusk: ALIEN, night: ALIEN },
+ themes: { day: ALIEN, dusk: ALIEN_DUSK, night: ALIEN_NIGHT },
  unlit: ALIEN_UNLIT,
 };
 export default cosmic;

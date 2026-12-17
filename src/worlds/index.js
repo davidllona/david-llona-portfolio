@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { emit, player } from "../experience/state";
-import { lockTheme, setPalette, setUnlitPalette } from "../experience/theme";
+import { lockTheme, setPalette, setUnlitPalette, theme } from "../experience/theme";
 import { living } from "./living/layout";
 
 export const WORLDS = { living };
@@ -24,9 +24,11 @@ const DEFAULT_WORLD = "living";
 
 export let world = WORLDS[requested] ?? WORLDS[DEFAULT_WORLD];
 
-function placePlayer() {
+function placePlayer(from) {
  setPalette(world.themes);
  setUnlitPalette(world.unlit ?? null);
+ // El mundo 3 empieza de día aunque fuera sea de noche, porque su amanecer lo trae el laboratorio; al irse vuelve la hora del visitante
+ if (world.start || from?.start) theme.manual = world.start ?? null;
  lockTheme(world.moment ?? null);
  player.position.set(world.spawn.x, world.height(world.spawn.x, world.spawn.z), world.spawn.z);
  player.velocity.set(0, 0, 0);
@@ -45,8 +47,9 @@ export async function loadWorld(id) {
 
 export function setWorld(id) {
  if (!WORLDS[id] || WORLDS[id] === world) return;
+ const from = world;
  world = WORLDS[id];
- placePlayer();
+ placePlayer(from);
  emit("world");
 }
 

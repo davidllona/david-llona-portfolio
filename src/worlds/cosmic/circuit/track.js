@@ -205,6 +205,25 @@ export const TYRE_WALLS = (() => {
  if (run.length) runs.push(run);
  return runs.filter((one) => one.length > 3);
 })();
+// Guardarraíles a los dos lados, pasados los pianos, para no salirse de la pista. En la recta ya están las vallas: se solapan tres metros con ellas para no dejar hueco
+export const RAIL = HALF + 1.1;
+export const RAILS = (() => {
+ const fenced = (s) => {
+  const k = (((s - STRAIGHT.from) % LENGTH) + LENGTH) % LENGTH;
+  return k > 3 && k < STRAIGHT.to - STRAIGHT.from - 3;
+ };
+ const runs = [];
+ for (const side of [1, -1]) {
+  let run = [];
+  for (const one of SAMPLES) {
+   const p = across(one, side * RAIL);
+   if (!fenced(one.s) && clearOf(p, RAIL - 0.25)) run.push(p);
+   else if (run.length) (runs.push(run), (run = []));
+  }
+  if (run.length) runs.push(run);
+ }
+ return runs.filter((one) => one.length > 1);
+})();
 // Pilas sueltas de neumáticos en las escapatorias, a la salida de cada curva cerrada
 export const TYRE_STACKS = (() => {
  const out = [];

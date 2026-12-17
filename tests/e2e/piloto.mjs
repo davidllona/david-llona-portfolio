@@ -25,7 +25,8 @@ export function installPilot(t) {
     else if (pulled === null && near.s > kick.at) pulled = performance.now();
     const pulling = pulled !== null && performance.now() - pulled < kick.ms;
     const limit = late ? kick.speed : Math.min(34, Math.sqrt(pilot.grip / Math.max(bend, 1e-3)));
-    const steer = pulling ? Math.sign(T.sampleAt(kick.at + 8).curve) : Math.max(-1, Math.min(1, error * 2.2));
+    // El rumbo crece hacia la izquierda de la marcha y el volante va con la derecha en positivo
+    const steer = pulling ? -Math.sign(T.sampleAt(kick.at + 8).curve) : Math.max(-1, Math.min(1, -error * 2.2));
     Object.assign(race.touch, { steer, throttle: !pulling && speed < limit, brake: speed > limit + 2, handbrake: pulling });
    }
    requestAnimationFrame(tick);

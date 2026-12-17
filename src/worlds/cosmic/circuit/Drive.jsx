@@ -93,9 +93,9 @@ function useKeys() {
 
 function controls(held, stage) {
  const { keys } = input, touch = race.touch;
- const steer = touch.steer || (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
- if (stage === "lights") return { throttle: 0, brake: 0, steer, handbrake: false, rev: keys.forward || touch.throttle ? 1 : 0 };
- return { throttle: keys.forward || touch.throttle ? 1 : 0, brake: keys.back || touch.brake ? 1 : 0, steer, handbrake: held.handbrake || touch.handbrake };
+ const right = touch.steer || (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+ if (stage === "lights") return { throttle: 0, brake: 0, right, handbrake: false, rev: keys.forward || touch.throttle ? 1 : 0 };
+ return { throttle: keys.forward || touch.throttle ? 1 : 0, brake: keys.back || touch.brake ? 1 : 0, right, handbrake: held.handbrake || touch.handbrake };
 }
 
 function ghostMaterial() {

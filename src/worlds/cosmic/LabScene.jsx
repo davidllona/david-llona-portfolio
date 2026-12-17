@@ -208,7 +208,7 @@ export function LabScene() {
  const lit = useRef(litFor());
  useMemo(() => {
   darkness.level = 1 - lit.current;
-  night.value = darkness.level;
+  night.value = Math.max(darkness.level, uniforms.uNight.value);
  }, []);
  const glow = useRef(null);
  const wave = useRef(null);
@@ -368,7 +368,7 @@ export function LabScene() {
    if (show.t >= FINALE.release) endFinale();
   } else lit.current += (litFor() - lit.current) * ease;
   darkness.level = 1 - lit.current;
-  night.value = darkness.level;
+  night.value = Math.max(darkness.level, uniforms.uNight.value);
   const antennaOn = lab.flag("lit") || (show && show.t >= FINALE.antenna);
   power.antenna.value += ((antennaOn ? 1 : 0) - power.antenna.value) * Math.min(1, delta * 1.2);
   const spin = clock.elapsedTime * (0.08 + power.core.value * 1.6);

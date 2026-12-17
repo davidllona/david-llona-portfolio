@@ -17,7 +17,7 @@ import { FLOOD, createBoundaryWalls, createFences, createFloodlight, createGarag
 import { SportsCar } from "./SportsCar";
 import { CONE, HOME } from "./loose";
 import { race } from "./state";
-import { FLOODLIGHTS, GARAGE, TYRE_WALLS } from "./track";
+import { FLOODLIGHTS, GARAGE, RAILS, TYRE_WALLS } from "./track";
 
 const Drive = lazy(() => import("./Drive"));
 preloadLabModel("cono");
@@ -43,6 +43,7 @@ function useScenery() {
    track: createTrackSurface(),
    walls: createBoundaryWalls(circuitWalls(), ground),
    fences: createFences(fenceRuns(), ground),
+   rails: createBoundaryWalls(RAILS.map((run) => run.map((p) => [p.x, p.z])), ground, { tall: 0.7, thick: 0.3 }),
    tyreWalls: createTyreWalls(TYRE_WALLS, ground),
    flood: createFloodlight(),
    garage: createGarage(GARAGE),
@@ -137,6 +138,7 @@ export function Circuit() {
    <mesh name="pista" geometry={geometry.track} material={material.track} receiveShadow />
    <mesh name="muro del circuito" geometry={geometry.walls} material={material.neon} receiveShadow />
    <mesh name="vallas de la recta" geometry={geometry.fences} material={material.neon} />
+   <mesh name="guardarraíles" geometry={geometry.rails} material={material.neon} receiveShadow />
    <mesh name="muros de neumáticos" geometry={geometry.tyreWalls} material={material.plain} receiveShadow />
    <Instances name="torres de luz" geometry={geometry.flood} material={material.neon} items={floods} />
    <group name="garaje" position={PARKED.position} rotation-y={GARAGE.turn}>

@@ -24,7 +24,7 @@ const ZOOM = 0.6;
 // Medidas sobre el modelo de la recreativa, que mide 1,29 de alto con el frente hacia +z
 const CELLS = [
  { column: 0, width: 0.92, height: 0.22, y: 1.38, z: 0.18 },
- { column: 1, width: 0.5, height: 0.36, y: 0.74, z: 0.43, tilt: -0.22 },
+ { column: 1, width: 0.38, height: 0.25, y: 0.857, z: 0.222, tilt: -0.23 },
 ];
 // Cada celda del lienzo mide 512 × 256, pero la marquesina es más apaisada y la pantalla, menos: el texto se dibuja estrecho o ancho para que no salga deformado
 const STRETCH = CELLS.map((cell) => cell.width / cell.height / 2);

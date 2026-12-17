@@ -1,7 +1,7 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import { circuitWalls, fenceRuns, garageWalls, ground } from "../layout.js";
 import { CONE, HOME, STACK } from "./loose.js";
-import { FLOODLIGHTS, GRID, LIFT, TYRE_WALLS } from "./track.js";
+import { FLOODLIGHTS, GRID, LIFT, RAILS, TYRE_WALLS } from "./track.js";
 
 export const STEP = 1 / 60;
 // El coche pesa más que el astronauta: con la gravedad baja del planeta volaría en cada piano
@@ -19,9 +19,9 @@ export const CAR = {
  // Agarre de coche de calle; detrás algo más, para que al pasarse de velocidad se vaya de morro y no haga un trompo
  grip: { front: 1.05, rear: 1.3 },
  side: { front: 1.25, rear: 1.05 },
- // El derrape: el freno de mano suelta la trasera y, con gas y contravolante, aguanta unos segundos
+ // El derrape: mientras se pisa el freno de mano la trasera va suelta; al soltarlo agarra otra vez en un par de décimas.
  // Mientras dura, el ángulo lo lleva el volante: hacia la curva se abre, suelto se queda y contravolante lo cierra
- drift: { grip: 0.25, side: 0.05, front: 0.1, nose: 0.4, rise: 6, hold: 0, fade: 2.5, slip: 0.06, open: 0.55, still: 0.38, close: 0.05, pull: 5, calm: 9, follow: 2.6, keep: 0.94, wear: 0.08, push: 6 },
+ drift: { grip: 0.25, side: 0.05, front: 0.1, nose: 0.4, rise: 6, fade: 6, open: 0.55, still: 0.38, close: 0.05, pull: 5, calm: 9, follow: 2.6, keep: 0.94, wear: 0.08, push: 6 },
  engine: 3300,
  reverse: 1200,
  brake: 38,
@@ -53,6 +53,8 @@ function addScenery(world) {
  for (const line of circuitWalls()) for (let i = 1; i < line.length; i++) addSegment(world, { x: line[i - 1][0], z: line[i - 1][1] }, { x: line[i][0], z: line[i][1] }, { thick: 0.3, tall: 2.4 });
  for (const [a, b] of fenceRuns()) addSegment(world, a, b, { thick: 0.1, tall: 2.6 });
  for (const [a, b] of garageWalls()) addSegment(world, a, b, { thick: 0.12, tall: 3.4 });
+ // Poco rozamiento: rozar el guardarraíl frena algo, pero no hace girar el coche
+ for (const run of RAILS) for (let i = 1; i < run.length; i++) addSegment(world, run[i - 1], run[i], { thick: 0.15, tall: 1.4, friction: 0.1 });
  for (const run of TYRE_WALLS) for (let i = 1; i < run.length; i++) addSegment(world, run[i - 1], run[i], { thick: 0.38, tall: 0.75, friction: 0.9 });
  for (const one of FLOODLIGHTS) world.createCollider(RAPIER.ColliderDesc.cylinder(3, 0.18).setTranslation(one.x, ground(one.x, one.z) + 3, one.z));
 }
@@ -105,9 +107,10 @@ export async function createPhysics() {
  const state = { input: 0, steer: 0, slip: 0, speed: 0, grounded: 0, handbrake: false, drift: 0, side: 0, keep: 0 };
  const forward = { x: 0, y: 0, z: 0 };
 
- // Mando: throttle y brake de 0 a 1, steer de -1 (izquierda) a 1, handbrake verdadero o falso
- function control({ throttle, brake, steer, handbrake }) {
-  const { vehicle, body } = car;
+ // Mando: throttle y brake de 0 a 1, right de -1 (izquierda) a 1 (derecha), handbrake verdadero o falso.
+ // Rapier gira a la izquierda con ángulo positivo: por dentro el volante, el derrape y el giro van con la izquierda en positivo
+ function control({ throttle, brake, right, handbrake }) {
+  const { vehicle, body } = car, steer = -right;
   const speed = vehicle.currentVehicleSpeed();
   const reach = Math.min(CAR.steer.low, Math.atan((WHEELBASE * CAR.steer.grip) / Math.max(1, speed * speed)) * CAR.steer.extra);
   const rate = (steer * state.input > 0 && Math.abs(steer) > Math.abs(state.input) ? CAR.steer.rate : CAR.steer.back) * STEP;
@@ -121,9 +124,8 @@ export async function createPhysics() {
    else engine = -CAR.reverse * brake;
   }
   state.handbrake = handbrake;
-  const { drift } = CAR, sliding = Math.abs(state.slip) > drift.slip && Math.abs(speed) > 5;
-  if (handbrake) state.drift = Math.min(1, state.drift + drift.rise * STEP);
-  else state.drift = Math.max(0, state.drift - (sliding && throttle > 0 ? drift.hold : drift.fade) * STEP);
+  const { drift } = CAR;
+  state.drift = handbrake ? Math.min(1, state.drift + drift.rise * STEP) : Math.max(0, state.drift - drift.fade * STEP);
   const loose = state.drift;
   // El derrape va hacia donde se giraba al tirar del freno de mano
   if (!loose) state.side = 0;
