@@ -484,23 +484,23 @@ export const colliders = [
  ...(season?.id === "estreno" ? premiereColliders() : QUEUE.flatMap((one) => [-1, 1].map((end) => ({ ...ahead(one, one.turn, 0, (end * one.length) / 2.9), r: 0.22 })))),
 ];
 
-// Amanecer con poca niebla y poco ambiente para que el sol marque sombras: cielo lima arriba y rosa en el horizonte, sin velo blanco
+// De día, casi sin niebla ni brillo y con poco ambiente, para que el sol marque sombras y lo lejano no se lave de rosa: cielo lima arriba y rosa en el horizonte
 const ALIEN = {
  hemiSky: "#a6d2c4",
- hemiGround: "#4e2048",
- hemiPower: 0.5,
+ hemiGround: "#3a1638",
+ hemiPower: 0.4,
  sun: "#fff1cf",
- sunPower: 2.5,
- fog: "#c98ab0",
- fogDensity: 0.0016,
+ sunPower: 2.9,
+ fog: "#b98aa8",
+ fogDensity: 0.0007,
  background: "#c98ab0",
  skyTop: "#a9d94a",
  skyHorizon: "#e48ab6",
  waterShallow: "#5ff5e6",
  waterDeep: "#12b5ae",
  glow: 0.5,
- bloom: 0.38,
- shadow: 0.95,
+ bloom: 0.2,
+ shadow: 1,
 };
 
 // La noche de neón: suelo violeta muy oscuro, cielo casi negro y el brillo rosa y cian del horizonte lo pone el cielo

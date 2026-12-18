@@ -29,7 +29,7 @@ function createFog(scene) {
  const top = float(MIST_TOP).add(banks.sub(0.75).mul(2.2));
  const depth = top.sub(positionWorld.y).max(0);
  const through = depth.mul(positionWorld.distance(cameraPosition)).div(cameraPosition.y.sub(positionWorld.y).max(0.7));
- const low = through.mul(-0.045).exp().oneMinus().mul(mix(float(0.28), float(0.45), night)).mul(uSpace.oneMinus());
+ const low = through.mul(-0.045).exp().oneMinus().mul(mix(float(0.12), float(0.45), night)).mul(uSpace.oneMinus());
  const mist = mix(vec3(0.56, 0.94, 0.84), vec3(0.09, 0.06, 0.17), night);
  return vec4(mix(mix(output.rgb, mist, low), tint, densityFogFactor(density)), output.a);
 }

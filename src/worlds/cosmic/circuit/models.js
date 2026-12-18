@@ -104,16 +104,16 @@ export function createBoundaryWalls(lines, heightAt, { tall = 0.95, thick = 0.55
  return withLit(solid, lit, 0.8);
 }
 
-// Postes cada cuatro metros, tres barras y la de arriba encendida
+// Postes cada cuatro metros, dos barras y la de arriba encendida; a la altura de la cintura, para que la recta no corte la vista de la llegada
 export function createFences(runs, heightAt) {
  const solid = [], lit = [];
  for (const [a, b] of runs) {
   const { position, rotation, length } = along(a, b, heightAt(a.x, a.z));
-  solid.push(piece(drum(0.06, 0.07, 1.6, 6), { color: METAL.mid, position: [a.x, position[1], a.z] }));
-  for (const y of [0.45, 0.95]) solid.push(piece(box(0.05, 0.06, length), { color: METAL.light, position: [position[0], position[1] + y, position[2]], rotation }));
-  lit.push(piece(box(0.07, 0.07, length), { color: NEON.fence, position: [position[0], position[1] + 1.5, position[2]], rotation }));
+  solid.push(piece(drum(0.05, 0.06, 1.05, 6), { color: METAL.mid, position: [a.x, position[1], a.z] }));
+  solid.push(piece(box(0.05, 0.05, length), { color: METAL.light, position: [position[0], position[1] + 0.45, position[2]], rotation }));
+  lit.push(piece(box(0.05, 0.05, length), { color: NEON.fence, position: [position[0], position[1] + 0.98, position[2]], rotation }));
  }
- return withLit(solid, lit, 0.9);
+ return withLit(solid, lit, 0.8);
 }
 
 // Un neumático tumbado; con franja clara en el canto para que se lea de noche
@@ -247,7 +247,7 @@ export function createTurboPads() {
 
 // Lo que pasa cerca de la pista y hace notar la velocidad: balizas sobre los guardarraíles, flechas por fuera de las curvas cerradas,
 // farolas y pórticos de neón sobre el asfalto
-export const TRACKSIDE = { post: 7, chevron: 4, lamp: 24, gantries: [-30, 120, 300] };
+export const TRACKSIDE = { post: 7, chevron: 4, lamp: 24, gantries: [120, 300] };
 const outside = (one) => -Math.sign(one.curve);
 
 function markerPosts(heightAt, solid, lit) {

@@ -11,6 +11,7 @@ import { ground } from "../layout";
 import { growing } from "../materials";
 import { createPalm } from "../models";
 import { ATLAS, PALMS, ROCKS, SEARCH, SEARCHLIGHTS, SIGNS, STANDS, createArches, createBeam, createFan, createRock, createSearchlight, createSignFaces, createSignFrame, createStand, paintWords, standSeats } from "./outfield";
+import { rig } from "../../../experience/state";
 import { race } from "./state";
 
 const FAN_COLORS = ["#8fe36a", "#62f6e6", "#c99bff", "#ff8fd0", "#ffd84a", "#7fd0ff"];
@@ -75,6 +76,9 @@ export function Scenery() {
   cheer.value = race.driving && race.hud.stage === "racing" ? 1 : 0.25;
   const mesh = beams.current;
   if (!mesh) return;
+  // Desde la órbita los haces saldrían del planeta al espacio
+  mesh.visible = rig.space < 0.01 && rig.bend === 0;
+  if (!mesh.visible) return;
   const time = state.clock.elapsedTime;
   SEARCHLIGHTS.forEach((one, i) => {
    helper.position.set(one.x, ground(one.x, one.z) + SEARCH.height + 0.7, one.z);

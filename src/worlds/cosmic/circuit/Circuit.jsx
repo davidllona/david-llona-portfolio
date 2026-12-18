@@ -2,7 +2,8 @@ import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState }
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { useFrame } from "@react-three/fiber";
-import { attribute, diffuseColor, mix, vec3 } from "three/tsl";
+import { attribute, color, diffuseColor, mix, vec3 } from "three/tsl";
+import { uniforms } from "../../../experience/theme";
 import { CIRCUIT } from "../../../content/circuito";
 import { Instances } from "../../../experience/Instances";
 import { useInteractable } from "../../../experience/interact";
@@ -31,11 +32,21 @@ const BASE = ground(PIT.x, PIT.z);
 // La plataforma da una vuelta cada medio minuto, con el coche encima
 const SPIN = 0.2;
 const TABLE = 0.08;
+const DUSK = { day: "#7c3566", night: "#1d1030" };
 
-// El asfalto apenas devuelve luz: los charcos de los focos se suman encima, más blancos que el color de la pista
+// Muros, vallas y guardarraíles: se transparentan si tapan al astronauta y desde la órbita su neón casi se apaga, para que no crucen el planeta como un cinturón
+function edging() {
+ const material = growing({ gain: 2.2, cut: true });
+ material.emissiveNode = material.emissiveNode.mul(uniforms.uSpace.oneMinus().mul(0.85).add(0.15));
+ return material;
+}
+
+// El asfalto apenas devuelve luz: los charcos de los focos se suman encima, más blancos que el color de la pista.
+// Desde la órbita se tiñe del rosa del suelo para que la recta y la meta no partan el planeta con una franja negra
 function asphalt() {
- const material = lambert();
+ const material = lambert({ vertexColors: false });
  const lit = attribute("lit", "float");
+ material.colorNode = mix(attribute("color", "vec3"), mix(color(DUSK.day), color(DUSK.night), night), uniforms.uSpace.mul(0.72));
  material.emissiveNode = diffuseColor.rgb.mul(1.3).add(vec3(0.028, 0.026, 0.034)).mul(lit).mul(mix(0.25, 1, night));
  return material;
 }
@@ -44,7 +55,7 @@ function useScenery() {
  const geometry = useMemo(
   () => ({
    track: createTrackSurface(),
-   walls: createBoundaryWalls(circuitWalls(), ground),
+   walls: createBoundaryWalls(circuitWalls(), ground, { tall: 0.6, thick: 0.45 }),
    fences: createFences(fenceRuns(), ground),
    rails: createBoundaryWalls(RAILS.map((run) => run.map((p) => [p.x, p.z])), ground, { tall: 0.7, thick: 0.3 }),
    tyreWalls: createTyreWalls(TYRE_WALLS, ground),
@@ -58,7 +69,7 @@ function useScenery() {
   }),
   [],
  );
- const material = useMemo(() => ({ track: asphalt(), neon: growing({ gain: 2.2 }), plain: lambert() }), []);
+ const material = useMemo(() => ({ track: asphalt(), neon: growing({ gain: 2.2 }), edging: edging(), plain: lambert() }), []);
  const sign = useMemo(() => {
   const plate = nameplate(CIRCUIT.sign, { color: "#ffe0f4", glow: "#ff4fb0", ratio: SIGN.width / SIGN.height });
   return { ...plate, material: new THREE.MeshBasicMaterial({ map: plate.texture, toneMapped: false }) };
@@ -146,9 +157,9 @@ export function Circuit() {
  return (
   <group name="circuito">
    <mesh name="pista" geometry={geometry.track} material={material.track} receiveShadow />
-   <mesh name="muro del circuito" geometry={geometry.walls} material={material.neon} receiveShadow />
-   <mesh name="vallas de la recta" geometry={geometry.fences} material={material.neon} />
-   <mesh name="guardarraíles" geometry={geometry.rails} material={material.neon} receiveShadow />
+   <mesh name="muro del circuito" geometry={geometry.walls} material={material.edging} receiveShadow />
+   <mesh name="vallas de la recta" geometry={geometry.fences} material={material.edging} />
+   <mesh name="guardarraíles" geometry={geometry.rails} material={material.edging} receiveShadow />
    <mesh name="muros de neumáticos" geometry={geometry.tyreWalls} material={material.plain} receiveShadow />
    <mesh name="balizas, flechas, farolas y pórticos" geometry={geometry.trackside} material={material.neon} />
    <Instances name="torres de luz" geometry={geometry.flood} material={material.neon} items={floods} />
