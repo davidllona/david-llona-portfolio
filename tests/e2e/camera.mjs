@@ -55,6 +55,8 @@ await t.evaluate(() => (window.__world.rig.focus = null));
 await wait(2500);
 check(/CV/.test((await t.hint()) ?? ""), "y vuelve al verse de nuevo");
 
+// Woody se iría a olfatear a cuatro metros antes de la medida: se le deja quieto junto al astronauta mientras dura
+await t.evaluate(() => (window.__world.woodyStill = true));
 await t.put(0, 9.5, { settle: 1500 });
 {
  const sizes = [];
@@ -78,7 +80,10 @@ await t.put(0, 9.5, { settle: 1500 });
   await t.shot(`tarjeta-woody-zoom-${zoom}`);
  }
  check(Math.max(...sizes) / Math.min(...sizes) < 1.5, `su tamaño es estable al acercar y alejar (de ${Math.min(...sizes).toFixed(0)} a ${Math.max(...sizes).toFixed(0)} px)`);
- await t.evaluate(() => (window.__world.rig.zoom = 1));
+ await t.evaluate(() => {
+  window.__world.rig.zoom = 1;
+  window.__world.woodyStill = false;
+ });
  await wait(1500);
 }
 

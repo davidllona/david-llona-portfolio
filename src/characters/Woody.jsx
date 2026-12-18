@@ -204,6 +204,14 @@ export function Woody({ active }) {
    group.current.rotation.set(0, pin.facing, 0);
    return;
   }
+  // Gancho de pruebas, fuera del build: Woody se queda de pie donde lo dejan, sin ir a olfatear, para poder medir su tarjeta
+  if (import.meta.env.DEV && window.__world.woodyStill) {
+   controller.play("Woody_Idle_Breathe", { fade: 0.2 });
+   controller.update(delta);
+   group.current.position.copy(woody.position);
+   group.current.rotation.set(0, woody.facing, 0);
+   return;
+  }
   const out = updateBrain(brain, active ? delta : 0, { world, player, woody, busy, attend: speaking, visible, eye: camera.position });
   group.current.visible = !brain.hidden;
   if (woody.leadOut > 0) leadOut(delta);
