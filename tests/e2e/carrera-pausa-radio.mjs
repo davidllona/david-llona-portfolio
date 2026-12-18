@@ -86,13 +86,15 @@ check(!resumed.paused && resumed.time > still.time + 0.5, `Seguir reanuda la car
 // A toda velocidad la cámara no se queda atrás
 const one = sampleAt(170);
 await placeCar(t, { x: one.x, z: one.z, heading: one.heading, speed: 40 });
-// Solo cuentan los momentos sin sacudida: un golpe contra el muro aparta la cámara a propósito
+// Solo cuentan los momentos sin sacudida: un golpe contra el muro aparta la cámara a propósito.
+// Se mide contra el coche que se pinta, no contra el paso de física siguiente, que a esta velocidad va casi un metro por delante
 const samples = [];
 for (let i = 0; i < 14; i++) {
  await wait(120);
  samples.push(await t.evaluate(async () => {
-  const c = window.__world.camera.position, p = window.__world.circuit.run.pose.to, { race } = await import("/src/worlds/cosmic/circuit/state.js");
-  return { gap: Math.hypot(c.x - p.x, c.z - p.z), speed: race.hud.speed, shake: window.__world.rig.shake };
+  const c = window.__world.camera.position, { race } = await import("/src/worlds/cosmic/circuit/state.js");
+  const drawn = race.car.matrixWorld.elements;
+  return { gap: Math.hypot(c.x - drawn[12], c.z - drawn[14]), speed: race.hud.speed, shake: window.__world.rig.shake };
  }));
 }
 const calm = samples.filter((one) => one.shake < 0.05);

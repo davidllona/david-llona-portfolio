@@ -56,8 +56,10 @@ A partir de ahí, se pueden desplegar con la CLI (hay un `firebase.json` mínimo
 
 ```bash
 npx firebase-tools login
-npx firebase-tools deploy --only firestore:rules --project david-llona-portfolio
+npx firebase-tools deploy --only firestore:rules,firestore:indexes --project david-llona-portfolio
 ```
+
+Desde el bloque M, las reglas incluyen la colección `fantasmas` (las carreras grabadas del circuito). Sin publicarlas, cada navegador solo corre contra sus propias carreras y contra la del alien.
 
 Yo no las he desplegado.
 

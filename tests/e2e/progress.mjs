@@ -2,7 +2,9 @@ import { open, check, wait } from "./common.mjs";
 import { ACHIEVEMENTS } from "../../src/achievements/list.js";
 
 const TOTAL = ACHIEVEMENTS.length;
-const SECRETS = ACHIEVEMENTS.filter((one) => one.secret).length;
+// Los guiños no salen en la vitrina hasta encontrarlos
+const SHOWN = ACHIEVEMENTS.filter((one) => !one.wink);
+const SECRETS = SHOWN.filter((one) => one.secret).length;
 
 const t = await open();
 const { page } = t;
@@ -107,8 +109,8 @@ const panel = await t.evaluate(() => ({
  soon: [...document.querySelectorAll(".achievement__state")].filter((p) => p.textContent === "Próximamente").length,
  secret: [...document.querySelectorAll(".achievement__name")].filter((h) => h.textContent === "???").length,
 }));
-check(panel.total === TOTAL && panel.done === 6 && panel.soon === 0 && panel.secret === SECRETS, `vitrina: ${panel.total} logros, ${panel.done} conseguidos, ninguno «próximamente» y ${panel.secret} secretos como «???»`);
-check(panel.badges === TOTAL && panel.distinct === TOTAL - SECRETS + 1, `cada logro tiene su propia insignia y los secretos, un «?» (${panel.distinct} dibujos distintos)`);
+check(panel.total === SHOWN.length && panel.done === 6 && panel.soon === 0 && panel.secret === SECRETS, `vitrina: ${panel.total} logros, ${panel.done} conseguidos, ninguno «próximamente» y ${panel.secret} secretos como «???»`);
+check(panel.badges === SHOWN.length && panel.distinct === SHOWN.length - SECRETS + 1, `cada logro tiene su propia insignia y los secretos, un «?» (${panel.distinct} dibujos distintos)`);
 await t.shot("logros");
 await page.keyboard.press("Escape");
 await wait(300);

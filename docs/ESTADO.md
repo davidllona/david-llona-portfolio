@@ -1,6 +1,6 @@
 # Estado del universo de tres planetas
 
-Actualizado: 17 de diciembre de 2026 · rama `estacion-espacial`.
+Actualizado: 18 de diciembre de 2026 · rama `estacion-espacial`.
 
 Encargo completo: `Porfolio_3D_David_Llona/01_PROMPTS/03_CLAUDE_CODE_PORFOLIO_3D_COMPLETO.txt` (carpeta fuera de git). Texto íntegro del objetivo 16: `docs/OBJETIVO-16.md`.
 **Objetivo 29 — varios cambios (pantalla de entrada y mundo 1)** (`docs/OBJETIVO-29.md`): **hecho** (30-11 y 1-12-2026), los doce puntos. Pendiente de que David lo revise. Ver «Objetivo 29» abajo.
@@ -23,8 +23,46 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 ## Encargo por bloques A–G (2-12-2026)
 
-Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H, I, J y K hechos (abajo), parados hasta que David los revise.
+Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H, I, J, K y M hechos (abajo), parados hasta que David los revise.
 
+- **Bloque M — Pulido final y tres añadidos** (18-12-2026; un commit local por bloque, de `38151ff` (M1) a este (M7); sin subir; capturas en `capturas/59-bloque-M/`; parado hasta que David lo revise):
+  - *M1, circuito*:
+    - Esc abre una pausa propia de la carrera (Seguir, Reiniciar, Salir del circuito) que para el cronómetro.
+    - A toda velocidad la cámara se acerca un poco en vez de quedarse atrás.
+    - Fuera de la pista hay gradas con aliens, carteles de neón, rocas, palmeras, focos y arcos sobre el asfalto.
+    - Rivales grabados con su nombre: del tablón compartido (colección `fantasmas`), de este navegador y el del alien.
+    - Radio con tres emisoras y locutor alien; la Q o el botón táctil cambian de emisora y acaban apagándola.
+  - *M2, mundo 3*:
+    - De día hay menos niebla y menos velo rosa, con más contraste.
+    - El circuito se integra en el planeta: muro exterior más bajo y vallas bajas que se transparentan si tapan al astronauta.
+    - El neón casi se apaga y el asfalto se tiñe del color del suelo visto desde la órbita, así que la recta ya no parte el planeta. Sin pórtico junto a la llegada.
+  - *M3, mundo 1*:
+    - Las guirnaldas solo van a lo largo de los caminos, con el cable por encima de la cabeza (2,2 m como mínimo).
+    - Las casas que tapan al astronauta se desvanecen casi del todo, y las copas y las matas le abren un hueco más ancho.
+    - En Navidad la nieve entra por las bandas del campo de fútbol y el césped sigue jugable.
+  - *M4, versión rápida* (`cv/index.html`, `src/cv/`):
+    - Contenido de `/cv`: proyectos con textos e imágenes, experimentos, apps, sobre mí, CV en PDF y contacto. Todo sale de las mismas tarjetas que los mundos.
+    - Sin WebGL ni React. La entradilla va ya en el HTML.
+    - Se llega desde «Versión rápida (sin 3D)» en la portada y desde la vista sin 3D; hay enlace de vuelta.
+    - Se añade `public/robots.txt`.
+    - Lighthouse en móvil (`vite preview`): 100 / 100 / 100 / 100, FCP 0,9 s, LCP 1,0 s (1,6 s en una pasada anterior), CLS 0, TBT 0 ms. Informe en `capturas/59-bloque-M/cv/lighthouse-movil.report.html`.
+  - *M5, modo foto*:
+    - Se entra con la P o con «Modo foto» en el menú de Woody, y se esconde la interfaz.
+    - La cámara gira alrededor del astronauta con el ratón, las flechas, la rueda o los dedos.
+    - La foto sale a 1920 × 1080 con un marco discreto y davidllona.com en la esquina. Se puede descargar o compartir (Web Share con archivo si el navegador lo admite; si no, se descarga).
+    - Logro «Fotógrafo».
+  - *M6, créditos finales* (`worlds/cosmic/creditsRoll.js`, `content/credits.js`):
+    - Cuándo: con «Explorador», «Relojero» y «Energía cósmica» conseguidos, la primera vez que se sube a un coche del autocine.
+    - Qué: 80 s de créditos sobre estrellas con el piano de los cortos. Salen David Llona, Woody «como él mismo», el alien, los autores de los recursos, las técnicas de folio-2025 y las letras.
+    - Los autores se leen de `docs/CREDITOS.md` al compilar (módulo `virtual:creditos`). Se quitan las filas «No se usa» o «Retirada» y los paquetes sin autor.
+    - Los cortos esperan mientras tanto. Si alguien se baja antes del final, los créditos vuelven a salir la próxima vez.
+    - Al acabar se gana «Fin».
+  - *M7, cierre*:
+    - Pruebas `carrera-pausa-radio.mjs`, `version-rapida.mjs` (con axe, sin fallos), `modo-foto.mjs` y `creditos.mjs`, en escritorio y móvil.
+    - `progress.mjs` ya no cuenta los guiños en la vitrina, que no salen hasta encontrarlos. Fallaba desde antes del bloque.
+    - «Fotógrafo» y «Fin» tienen su insignia.
+    - La distancia de la cámara en la carrera se mide contra el coche que se pinta, no contra el paso de física siguiente.
+  - Sin resolver: `camera.mjs` sigue fallando en la tarjeta de Woody y `circuito.mjs` en la comprobación del freno de mano, igual que antes del bloque. «Solo en este dispositivo» en la vista previa son las variables de Firebase que faltan en el entorno Preview de Vercel; la explicación está en `docs/salida-a-produccion.md`.
 - **Tras revisar K: manejo del deportivo y cámara del autocine** (17-12-2026):
   - *Deportivo*: agarraba 3 g de lado (frictionSlip 2,4), así que con teclado cada toque era un volantazo; en los baches se cruzaba o casi volcaba. Ahora agarra como un coche de calle (0,95 g), con la trasera algo más que el morro, para que al pasarse se vaya de morro y no trompee. El giro máximo baja con la velocidad hasta lo que dan las ruedas (algo más, para no tener que dosificar la tecla), y la tecla entra en 0,2 s. El motor empuja más: 0-100 en 4,4 s y 151 km/h (antes 6,5 s y 124).
   - *Cámara al volante*: gira detrás del coche con 0,3 s de retraso, así el coche se ve girar en el plano en vez de arrastrar el horizonte con cada toque.

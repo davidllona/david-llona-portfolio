@@ -312,6 +312,20 @@ const GLYPHS = {
    <circle cx="17" cy="12" r="1.8" />
   </>
  ),
+ fotografo: (
+  <>
+   <path d="M3 8h4l1.5-2.5h7L17 8h4v11H3z" fill="none" />
+   <circle cx="12" cy="13.5" r="3.4" fill="none" />
+   <circle cx="18.2" cy="10.4" r="0.8" />
+  </>
+ ),
+ fin: (
+  <>
+   <path d="M4 10h16v10H4z" fill="none" />
+   <path d="M4 10l-.6-4.4 15.5-2.2.6 4.4z" fill="none" />
+   <path d="M8.4 5l2.4 4.2M13.6 4.3l2.4 4.2" fill="none" />
+  </>
+ ),
  "record-en-orbita": (
   <>
    <path d="M8 4h8v5a4 4 0 0 1-8 0z" />

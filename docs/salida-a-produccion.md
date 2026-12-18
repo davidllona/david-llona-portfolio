@@ -4,8 +4,9 @@ Pasos para llevar la rama `estacion-espacial` a `main` y comprobar el despliegue
 
 ## Dónde está cada cosa
 
-- Rama de trabajo: `estacion-espacial`, 136 commits por delante de `main`. `main` es antecesor directo, así que la fusión es un avance rápido, sin conflictos.
-- `main` local y `origin/main` están iguales. `estacion-espacial` tiene 19 commits sin subir (los de la portada nueva y el cierre, entre otros).
+- Rama de trabajo: `estacion-espacial`, 181 commits por delante de `main` (18-12-2026). `main` es antecesor directo, así que la fusión es un avance rápido, sin conflictos.
+- `main` local y `origin/main` están iguales. `estacion-espacial` tiene 7 commits sin subir: los seis del bloque M (M1 a M6) y el cierre M7.
+- La build tiene dos páginas: el planeta (`index.html`) y la versión rápida sin 3D (`cv/index.html`, servida en `/cv`).
 - Vercel despliega `main` en producción y cada rama subida en una vista previa.
 
 ## 1. Antes de fusionar, en local
@@ -24,7 +25,15 @@ npx vite --port 5199 --strictPort    # en otra terminal
 npm run e2e
 ```
 
-`npm run e2e` encadena las pruebas y se para en la primera que falle. Dos fallan a veces en esta máquina sin que haya un error de verdad:
+`npm run e2e` encadena las pruebas y se para en la primera que falle. Las del bloque M van aparte:
+
+```sh
+node tests/e2e/carrera-pausa-radio.mjs        # y con «movil»
+node tests/e2e/version-rapida.mjs             # /cv en escritorio y móvil, con axe
+node tests/e2e/modo-foto.mjs                  # y con «movil»
+node tests/e2e/creditos.mjs                   # y con «movil»
+```
+ Dos fallan a veces en esta máquina sin que haya un error de verdad:
 
 - Las del volumen del audio: el reloj de audio de Chrome sin ventana apenas avanza.
 - La tarjeta de Woody en `camera.mjs`: Woody se va a olfatear antes de la medida.
@@ -66,7 +75,7 @@ Proyecto → Settings → Environment Variables, en Production y en Preview:
 | `VITE_FIREBASE_APPCHECK_KEY` | clave de sitio de reCAPTCHA Enterprise (opcional; vacía, App Check no se carga) |
 
 - Son variables `VITE_`: se meten en el código al compilar. Después de cambiarlas hay que volver a desplegar.
-- Sin las seis primeras, el marcador de triples funciona igual pero guarda solo en el navegador de cada visitante.
+- Sin las seis primeras, el marcador de triples, los recreativos y el circuito funcionan igual pero guardan solo en el navegador de cada visitante («Solo en este dispositivo»). Eso es lo que pasaba en la vista previa: las variables no estaban en el entorno Preview.
 - Ajustes del proyecto:
   - Framework: Vite.
   - Build: `npm run build`.
@@ -77,13 +86,16 @@ Proyecto → Settings → Environment Variables, en Production y en Preview:
 
 ### En Firebase
 
-- Firestore creado, con las colecciones `triples` (concurso de triples) y `huesos` («Huesos en órbita», en los recreativos del mundo 3). Las dos se crean solas con la primera puntuación.
-- Publicar las reglas de `firestore.rules`, que ya incluyen `huesos`:
-  - Comando: `firebase deploy --only firestore:rules`.
-  - Qué permiten: leer, y crear puntuaciones con nombre de 3 a 12 caracteres y con la hora del servidor; de 0 a 30 puntos en `triples` y de 0 a 99 en `huesos`.
+- Firestore creado, con tres colecciones que se crean solas con el primer dato:
+  - `triples`: el concurso de triples.
+  - `arcade`: los récords de los recreativos y del circuito, con el campo `juego` (`palo`, `invasores`, `comehuesos`, `huesos`, `circuito`, `carrera`).
+  - `fantasmas`: las carreras grabadas del circuito, para correr contra ellas (nombre, tiempo y la carrera en base64, hasta 60 kB).
+- Publicar las reglas y los índices del repo:
+  - Comando: `npx firebase-tools deploy --only firestore:rules,firestore:indexes --project david-llona-portfolio`.
+  - Qué permiten: leer, y crear con nombre de 3 a 12 caracteres y con la hora del servidor, dentro de los límites de cada juego.
   - Qué prohíben: editar y borrar.
-  - Mientras no se publiquen, «Huesos en órbita» guarda los récords en local, igual que el concurso.
-- Los rankings ordenan por `score` y no necesitan índices compuestos.
+  - Los índices son los de `arcade` (por `juego` y `score`, en los dos sentidos): sin ellos el tablón de los recreativos y del circuito no carga.
+  - Mientras no se publiquen, los récords y las carreras grabadas se quedan en el navegador de cada visitante y el circuito dice «Solo en este dispositivo».
 - App Check (si usas la clave):
   1. Crea una clave de reCAPTCHA Enterprise para web con los dominios `davidllona.com`, `www.davidllona.com` y, si quieres que las vistas previas también guarden, `vercel.app`.
   2. Regístrala en Firebase → App Check para la app web.
@@ -95,6 +107,10 @@ Proyecto → Settings → Environment Variables, en Production y en Preview:
 En escritorio y en el móvil:
 
 - [ ] La portada carga y la consola escribe; «aterrizar» entra en The Living World.
+- [ ] «Versión rápida (sin 3D)», en la portada, abre `/cv` (también `/cv/`): proyectos con imágenes, apps, sobre mí, CV en PDF y contacto, sin descargar three.js. Desde ahí, «Volver a la versión 3D» vuelve a la portada.
+- [ ] `/robots.txt` responde y deja indexar todo.
+- [ ] El modo foto (P o el menú de Woody) descarga una foto de 1920 × 1080 con davidllona.com en la esquina; en el móvil, «Compartir» abre el menú del sistema.
+- [ ] Circuito: con Esc sale la pausa de la carrera, la Q cambia de emisora y los rivales grabados de otros navegadores aparecen con su nombre (eso confirma la colección `fantasmas`).
 - [ ] Sin errores en la consola del navegador. Solo pueden faltar `/_vercel/insights` y `/_vercel/speed-insights` en local: en Vercel existen.
 - [ ] Del 10 de diciembre al 6 de enero hay nieve, luces y Papá Noel al despegar; fuera de esas fechas, no.
 - [ ] El cohete sube a la órbita y viaja a The Twisted Moon y a The Cosmic Lab y vuelve; los planetas de la órbita son las fotos de cada mundo.
