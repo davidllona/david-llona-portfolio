@@ -6,7 +6,7 @@ const WORLDS_DONE = ["explorador", "relojero", "energia-cosmica"];
 
 // El programa del autocine: qué corto va y por dónde; «whole» dice si alguien lo está viendo desde un coche desde el principio.
 // «credits» es el segundo de los créditos finales mientras se proyectan
-export const cinema = { car: null, short: 0, time: 0, whole: false, credits: null, leave: null, seen: new Set(load()) };
+export const cinema = { car: null, short: 0, time: 0, whole: false, credits: null, leave: null, watch: null, seen: new Set(load()) };
 
 function load() {
  try {
@@ -28,6 +28,11 @@ export function sitIn(car) {
 }
 export function standUp() {
  Object.assign(cinema, { car: null, whole: false, credits: null });
+ announce();
+}
+// Desde el panel de logros, con «Fin» ya conseguido: vuelven a empezar aunque no toque
+export function playCredits() {
+ cinema.credits = 0;
  announce();
 }
 export function endCredits() {

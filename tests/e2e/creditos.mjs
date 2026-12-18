@@ -69,5 +69,47 @@ now = await state();
 check(now.credits === null, "la siguiente vez que se sienta ya solo hay cortos");
 await stand();
 
+// Con «Fin» conseguido, el panel de logros los vuelve a pedir: en el mundo 3, sentado en el coche más cercano
+const replay = async (page) => {
+ await page.click(".quick__trophy");
+ await page.waitForSelector(".achievements__credits button", { timeout: 4000 });
+ await page.click(".achievements__credits button");
+};
+await t.put(car.use.x + 3, car.use.z + 2, { settle: 900 });
+await replay(t.page);
+await wait(1500);
+now = await state();
+check(now.car !== null && now.credits !== null, `«Ver créditos» lo sienta en un coche y vuelven a proyectarse (${now.credits?.toFixed(1)} s)`);
+await stand();
 await t.done();
+
+// En otro mundo salen encima de la escena, con el mismo piano, y se cierran con Esc
+const other = await open({ mobile, prepare: (page) => page.evaluateOnNewDocument(() => {
+ if (sessionStorage.getItem("e2e-conservar")) return;
+ const unlocked = Object.fromEntries(["explorador", "relojero", "energia-cosmica", "fin"].map((id) => [id, Date.now()]));
+ localStorage.setItem("planeta-logros", JSON.stringify({ version: 1, unlocked, counts: {}, sets: {} }));
+}) });
+if (mobile) await other.page.tap(".overlay__enter").catch(() => {});
+await other.enter().catch(() => {});
+await wait(1500);
+await replay(other.page);
+await other.page.waitForSelector(".credits", { timeout: 3000 });
+const text = await other.text(".credits");
+check(["David Llona", "Woody", "como él mismo", "el alien", "Inspiración", "folio-2025 de Bruno Simon", "slabdsgn", "Fin"].every((one) => text.includes(one)), "en The Living World salen encima de la escena, con todos los nombres");
+await wait(9000);
+const reel = await other.evaluate(() => ({
+ moved: new DOMMatrix(getComputedStyle(document.querySelector(".credits__roll")).transform).m42,
+ piano: window.__world.audio.extraLoops()["piano-creditos"]?.set ?? 0,
+ open: window.__world.ui.open,
+}));
+check(reel.moved < -100, `el rollo sube (${reel.moved.toFixed(0)} px)`);
+check(reel.piano > 0.2, `suena el piano del autocine (${reel.piano.toFixed(2)})`);
+check(reel.open > 0, "mientras tanto el astronauta no se mueve");
+if (folder) await other.page.screenshot({ path: `${folder}creditos-encima${mobile ? "-movil" : ""}.jpg`, type: "jpeg", quality: 88 });
+if (mobile) await other.page.tap(".credits__close");
+else await other.page.keyboard.press("Escape");
+await wait(600);
+check(!(await other.page.$(".credits")) && (await other.evaluate(() => window.__world.ui.open)) === 0, `${mobile ? "«Cerrar»" : "Esc"} los cierra y devuelve el control`);
+check(Boolean(await other.page.$(".quick__trophy")), "sin abrir la pausa");
+await other.done();
 process.exit();

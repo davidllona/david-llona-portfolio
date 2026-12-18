@@ -6,6 +6,11 @@ Varias técnicas de este proyecto están adaptadas del código fuente del portfo
 (<https://github.com/brunosimon/folio-2025>), publicado bajo licencia MIT. No se usa ninguno de sus modelos,
 texturas, sonidos, fuentes ni escenarios: solo ideas de ingeniería, reescritas para este proyecto.
 
+Revisado el 18-12-2026 contra la copia local de `folio-2025-main/` (fuera de git): ninguna línea de código de `src/`
+coincide con las de `sources/` (solo `position: new THREE.Vector3(),`, que no es suya) y ningún archivo de `public/`
+coincide con los de `static/`. Lo que se tomó son técnicas, no código ni recursos. En los créditos del autocine
+figura como «Inspiración: folio-2025 de Bruno Simon». El aviso de la licencia MIT se conserva aquí por cortesía.
+
 | Técnica | Referencia (`sources/Game/`) | Dónde está aquí |
 |---|---|---|
 | Campo de viento compartido: dos capas de ruido que se desplazan, reloj integrado | `Wind.js`, `Noises.js` | `src/experience/environment/wind.js` |

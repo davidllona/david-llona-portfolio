@@ -20,6 +20,7 @@ import { QuickMenu } from "./ui/QuickMenu";
 import { SoundToggle } from "./ui/SoundToggle";
 import { StartOverlay } from "./ui/StartOverlay";
 import { OrbitMenu } from "./ui/OrbitMenu";
+import { CreditsReel } from "./ui/CreditsReel";
 import { PhotoMode } from "./ui/PhotoMode";
 import { SkyGuide } from "./ui/SkyGuide";
 import { Telescope } from "./ui/Telescope";
@@ -153,6 +154,7 @@ function App() {
     {hud && <SoundToggle />}
     {hud && <WoodyMenu touch={touch} />}
     {playing && <PhotoMode touch={touch} />}
+    {playing && <CreditsReel />}
     {hud && <WoodyPointer />}
     {hud && <OrbitMenu touch={touch} />}
     {active && <Modal />}

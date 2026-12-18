@@ -3,7 +3,8 @@ import { Badge } from "../achievements/Badge";
 import { ACHIEVEMENTS, SEASONAL } from "../achievements/list";
 import { isUnlocked, progressOf, startOver, unlockedCount } from "../achievements/store";
 import { WINKS } from "../content/guinos";
-import { events } from "../experience/state";
+import { CREDITS } from "../content/credits";
+import { emit, events } from "../experience/state";
 import { season } from "../game/season";
 import { useDialog } from "./useDialog";
 
@@ -120,6 +121,19 @@ export function AchievementsPanel({ onClose }) {
         ))}
        </ul>
       </section>
+     )}
+     {isUnlocked("fin") && (
+      <p className="achievements__credits">
+       <button
+        type="button"
+        onClick={() => {
+         onClose();
+         emit("credits-request");
+        }}
+       >
+        {CREDITS.replay}
+       </button>
+      </p>
      )}
      <p className="achievements__note">¿Te falta algún secreto? Acaricia a Woody y te dará una pista.</p>
      <p className="achievements__note">El progreso se guarda solo en este navegador.</p>

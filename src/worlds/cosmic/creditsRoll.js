@@ -19,8 +19,7 @@ const STYLE = {
  end: { font: `800 96px ${FONT}`, color: "#fff3da", line: 120 },
 };
 const GAP = 120;
-// Unos 80 segundos: sube durante 72 y el «Fin» se queda quieto en el centro hasta que se funde
-export const TIMING = { length: 80, start: 1.5, hold: 6.5, fade: 1.5 };
+const TIMING = CREDITS.timing;
 export const CREDITS_LIGHT = 0.35;
 
 function linesOf(block) {

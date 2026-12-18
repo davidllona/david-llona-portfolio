@@ -12,7 +12,7 @@ import { player, rig, view, woody } from "../../experience/state";
 import { uniforms } from "../../experience/theme";
 import { season } from "../../game/season";
 import { FONT } from "./canvas";
-import { cinema, sitIn, standUp } from "./cinema";
+import { cinema, playCredits, sitIn, standUp } from "./cinema";
 import { CREDITS_LIGHT, useCreditsRoll } from "./creditsRoll";
 import { BOOTH, CARS, GRAVITY, POPCORN, QUEUE, SCREEN, ahead, ground } from "./layout";
 import { glassy, growing, solid } from "./materials";
@@ -203,6 +203,13 @@ function createRide() {
   sitIn(car.i);
   player.act?.("Astro_Sit", { fade: 0.18 });
  };
+ // Desde el panel de logros: se sienta en el coche libre más cercano y vuelven a salir los créditos
+ const watch = () => {
+  if (cinema.car === null && !player.hidden) board(CARS.reduce((best, one) => (Math.hypot(one.use.x - player.position.x, one.use.z - player.position.z) < Math.hypot(best.use.x - player.position.x, best.use.z - player.position.z) ? one : best)));
+  if (cinema.car === null) return false;
+  playCredits();
+  return true;
+ };
  const drop = () => {
   if (cinema.car === null) return;
   if (saved.current && rig.focus === saved.current.focus) Object.assign(rig, saved.current.previous);
@@ -210,15 +217,15 @@ function createRide() {
   Object.assign(player, { frozen: false, seated: false });
   standUp();
  };
- return { board, leave, drop, turned };
+ return { board, leave, drop, turned, watch };
 }
 
 function useRide() {
  const ride = useMemo(createRide, []);
  useEffect(() => {
-  cinema.leave = ride.leave;
+  Object.assign(cinema, { leave: ride.leave, watch: ride.watch });
   return () => {
-   cinema.leave = null;
+   Object.assign(cinema, { leave: null, watch: null });
    ride.drop();
   };
  }, [ride]);

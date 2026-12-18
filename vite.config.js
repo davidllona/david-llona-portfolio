@@ -56,7 +56,7 @@ function readCredits() {
  const fonts = text.match(/Letras de las cartas \(Google Fonts[^)]*\): ([^.]+)\./)?.[1].split(/, | y /) ?? [];
  return {
   authors: [...authors.values()].sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" })),
-  techniques: [...text.matchAll(/^## (.+ — .+)$/gm)].map((match) => match[1]),
+  inspiration: [...text.matchAll(/^## (.+) — (.+)$/gm)].map((match) => `${match[1]} de ${match[2]}`),
   fonts,
  };
 }
