@@ -20,6 +20,7 @@ import { QuickMenu } from "./ui/QuickMenu";
 import { SoundToggle } from "./ui/SoundToggle";
 import { StartOverlay } from "./ui/StartOverlay";
 import { OrbitMenu } from "./ui/OrbitMenu";
+import { PhotoMode } from "./ui/PhotoMode";
 import { SkyGuide } from "./ui/SkyGuide";
 import { Telescope } from "./ui/Telescope";
 import { ThemeToggle } from "./ui/ThemeToggle";
@@ -61,6 +62,14 @@ function App() {
   return () => events.removeEventListener("arrived", onArrived);
  }, []);
  const playing = active && arrived;
+ const [posing, setPosing] = useState(false);
+ useEffect(() => {
+  const onPhoto = (event) => event.detail?.type !== "shot" && setPosing(event.detail?.type === "enter");
+  events.addEventListener("photo", onPhoto);
+  return () => events.removeEventListener("photo", onPhoto);
+ }, []);
+ // En el modo foto no queda nada de la interfaz encima del mundo
+ const hud = playing && !posing;
  const [place, setPlace] = useState(world.id);
  useEffect(() => {
   const onWorld = () => setPlace(world.id);
@@ -127,28 +136,29 @@ function App() {
      }}
      onEnter={enter}
     />
-    {playing && touch && !ownControls && <TouchControls onPause={() => setActive(false)} />}
-    {playing && <FootballHud touch={touch} />}
-    {playing && <TriplesHud />}
-    {playing && place === "cosmic" && (
+    {hud && touch && !ownControls && <TouchControls onPause={() => setActive(false)} />}
+    {hud && <FootballHud touch={touch} />}
+    {hud && <TriplesHud />}
+    {hud && place === "cosmic" && (
      <Suspense fallback={null}>
       <CinemaHud touch={touch} />
       <ArcadeGame touch={touch} />
       <CircuitHud touch={touch} />
      </Suspense>
     )}
-    {playing && <WinkHud />}
-    {playing && newYearsEve && <GrapesHud />}
+    {hud && <WinkHud />}
+    {hud && newYearsEve && <GrapesHud />}
     <Sounds active={active} />
-    {playing && <ThemeToggle />}
-    {playing && <SoundToggle />}
-    {playing && <WoodyMenu touch={touch} />}
-    {playing && <WoodyPointer />}
-    {playing && <OrbitMenu touch={touch} />}
+    {hud && <ThemeToggle />}
+    {hud && <SoundToggle />}
+    {hud && <WoodyMenu touch={touch} />}
+    {playing && <PhotoMode touch={touch} />}
+    {hud && <WoodyPointer />}
+    {hud && <OrbitMenu touch={touch} />}
     {active && <Modal />}
     {active && <SkyGuide />}
     {active && <Telescope />}
-    {playing && !achievements && <QuickMenu onAchievements={() => setAchievements(true)} />}
+    {hud && !achievements && <QuickMenu onAchievements={() => setAchievements(true)} />}
     {achievements && <AchievementsPanel onClose={closeAchievements} />}
     <Tracker active={active} />
    </ErrorBoundary>

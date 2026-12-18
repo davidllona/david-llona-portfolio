@@ -11,7 +11,9 @@ import { SCENES, world } from "../worlds";
 import { Staged } from "../worlds/Staged";
 import { voyageReady } from "../worlds/travel";
 import { sceneLights } from "./lightSources";
-import { events } from "./state";
+import { events, photo } from "./state";
+import { capture } from "./photo";
+import { PhotoCamera } from "./PhotoCamera";
 import { Interactions } from "./Interactions";
 import { Lights } from "./Lights";
 import { Player } from "./Player";
@@ -321,9 +323,14 @@ function Pipeline({ quality, effects }) {
   };
  }, [pipeline, scene]);
 
- useFrame(() => {
+ useFrame(({ gl, camera, size }) => {
   scene.fog.density = current.fogDensity;
   if (pipeline.glow) pipeline.glow.strength.value = current.bloom;
+  if (!live.loading && photo.shoot) {
+   const shoot = photo.shoot;
+   photo.shoot = null;
+   return shoot(capture(gl, camera, size, pipeline.render));
+  }
   if (!live.loading) return pipeline.render();
   if (live.queue.length || live.depth === null) live.draw(live.queue.splice(0, SHADOW_GROUP));
   if (!live.queue.length && live.drained) {
@@ -418,6 +425,7 @@ export function Experience({ active, lowPower, onReady }) {
     </Suspense>
    )}
    <Interactions active={active} />
+   <PhotoCamera />
    <Pipeline quality={quality} effects={flag("fx", 1) > 0} />
   </Canvas>
  );

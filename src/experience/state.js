@@ -103,6 +103,9 @@ export const view = { camera: null };
 
 export const ui = { open: 0, touch: false };
 
+// El modo foto: la cámara gira libre alrededor del astronauta y shoot, si está, recibe la siguiente imagen a 1920×1080
+export const photo = { active: false, yaw: 0, pitch: 0.6, distance: 12, fresh: false, shoot: null };
+
 export const interactables = new Set();
 export function setHint(text, at) {
  if (!text) {

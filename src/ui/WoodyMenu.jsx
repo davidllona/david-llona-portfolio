@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { cvCard } from "../content/cv";
+import { PHOTO } from "../content/photo";
 import { MENU, MENU_BUTTON, MENU_CV, MENU_FOLLOW, MENU_MUTE, MENU_TITLE, MENU_UNMUTE } from "../content/woody";
 import { setTips } from "../experience/speech";
 import { emit, events, woody } from "../experience/state";
@@ -34,6 +35,12 @@ export function WoodyMenu({ touch }) {
   emit("open", cvCard());
   setOpen(false);
   button.current?.blur();
+ };
+
+ const takePhotos = () => {
+  setOpen(false);
+  button.current?.blur();
+  emit("photo-request");
  };
 
  const toggleTips = () => {
@@ -90,6 +97,12 @@ export function WoodyMenu({ touch }) {
      <li>
       <button type="button" onClick={() => guide(null)} disabled={!woody.guideTo}>
        {MENU_FOLLOW}
+      </button>
+     </li>
+     <li>
+      <button type="button" onClick={takePhotos}>
+       {PHOTO.menu}
+       {!touch && <kbd className="woody-menu__key">P</kbd>}
       </button>
      </li>
      <li>

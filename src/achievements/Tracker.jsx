@@ -58,6 +58,7 @@ export function Tracker({ active }) {
     collect("companeros-de-aventura", world.id);
    },
    ship: (event) => event.detail?.phase === "launch" && unlock("viajero-espacial"),
+   photo: (event) => event.detail?.type === "shot" && unlock("fotografo"),
    quest: (event) => {
     if (event.detail?.type === "gear") collect("tres-engranajes", event.detail.id);
     else if (event.detail?.type === "start") unlock("relojero");

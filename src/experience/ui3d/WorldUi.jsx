@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { BY_ID } from "../../achievements/list";
 import { skipSpeech, speechPaused, updateSpeech } from "../speech";
-import { ZOOM, events, player, rig, ui, ui3d, woody } from "../state";
+import { ZOOM, events, photo, player, rig, ui, ui3d, woody } from "../state";
 import { createCard, drawAchievement, drawPill, drawSpeech } from "./cards";
 import { fontReady } from "../../ui/fonts";
 
@@ -45,6 +45,7 @@ export function WorldUi() {
  const achievement = useCard(1024, 256);
  const speech = useCard(1024, 640);
  const pending = useRef([]);
+ const layer = useRef(null);
  const geometry = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
  const footed = useMemo(() => new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), []);
  useEffect(
@@ -105,6 +106,7 @@ export function WorldUi() {
  };
 
  useFrame(({ camera, size }, rawDelta) => {
+  layer.current.visible = !photo.active;
   const delta = Math.min(rawDelta, 0.05);
   const aspect = size.width / size.height;
   boost = Math.min(2.1, Math.max(1, 820 / size.height));
@@ -185,7 +187,7 @@ export function WorldUi() {
   <mesh ref={(node) => (slot.mesh = node)} geometry={shape} material={slot.material} renderOrder={1000} visible={false} frustumCulled={false} {...props} />
  );
  return (
-  <>
+  <group ref={layer}>
    {card(hint)}
    {toasts.map((slot, i) => (
     <group key={i}>{card(slot)}</group>
@@ -197,6 +199,6 @@ export function WorldUi() {
      skipSpeech();
     },
    })}
-  </>
+  </group>
  );
 }

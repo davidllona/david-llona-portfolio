@@ -2962,3 +2962,142 @@
 .circuit--touch .circuit__gauge b {
  font-size: 24px;
 }
+
+.photo {
+ position: fixed;
+ inset: 0;
+ z-index: 30;
+ pointer-events: none;
+ color: #f3efe6;
+}
+
+.photo__title {
+ position: absolute;
+ top: max(16px, env(safe-area-inset-top));
+ left: 50%;
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ margin: 0;
+ padding: 6px 14px;
+ border-radius: 999px;
+ background: rgba(6, 10, 32, 0.55);
+ font-size: 14px;
+ font-weight: 700;
+ letter-spacing: 0.12em;
+ text-transform: uppercase;
+ transform: translateX(-50%);
+}
+
+.photo__title kbd {
+ padding: 0 6px;
+ border: 1px solid rgba(243, 239, 230, 0.4);
+ border-radius: 5px;
+ font: inherit;
+ font-size: 12px;
+}
+
+.photo__bar {
+ position: absolute;
+ bottom: max(20px, env(safe-area-inset-bottom));
+ left: 50%;
+ display: flex;
+ flex-wrap: wrap;
+ justify-content: center;
+ align-items: center;
+ gap: 10px;
+ width: min(560px, calc(100vw - 24px));
+ transform: translateX(-50%);
+}
+
+.photo__help {
+ flex-basis: 100%;
+ margin: 0;
+ font-size: 13px;
+ text-align: center;
+ text-shadow: 0 1px 8px rgba(6, 10, 32, 0.8);
+}
+
+.photo__button {
+ min-height: 44px;
+ padding: 0 20px;
+ border: 1px solid rgba(243, 239, 230, 0.3);
+ border-radius: 999px;
+ background: rgba(6, 10, 32, 0.72);
+ color: inherit;
+ font: inherit;
+ font-size: 15px;
+ font-weight: 700;
+ cursor: pointer;
+ pointer-events: auto;
+}
+
+.photo__button--main {
+ border-color: transparent;
+ background: #f2743c;
+ color: #10081e;
+}
+
+.photo__button:focus-visible {
+ outline: 3px solid #f3efe6;
+ outline-offset: 2px;
+}
+
+.photo__flash {
+ position: absolute;
+ inset: 0;
+ background: #fff;
+ animation: photo-flash 0.5s ease-out forwards;
+}
+
+@keyframes photo-flash {
+ from {
+  opacity: 0.85;
+ }
+ to {
+  opacity: 0;
+ }
+}
+
+.photo__preview {
+ position: absolute;
+ top: 50%;
+ left: 50%;
+ display: grid;
+ gap: 12px;
+ width: min(760px, calc(100vw - 24px));
+ max-height: calc(100dvh - 24px);
+ padding: 18px;
+ border: 1px solid rgba(243, 239, 230, 0.16);
+ border-radius: 18px;
+ background: rgba(6, 10, 32, 0.94);
+ pointer-events: auto;
+ transform: translate(-50%, -50%);
+}
+
+.photo__preview h2 {
+ margin: 0;
+ font-size: 20px;
+}
+
+/* En un móvil apaisado la foto entera no cabe con los botones debajo: se encoge por alto */
+.photo__preview img {
+ justify-self: center;
+ width: auto;
+ max-width: 100%;
+ height: auto;
+ max-height: calc(100dvh - 150px);
+ border-radius: 10px;
+}
+
+.photo__actions {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+ .photo__flash {
+  animation-duration: 0.01s;
+ }
+}
