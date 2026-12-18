@@ -3,6 +3,8 @@ import { dot, float, fract, max, positionView, screenCoordinate, screenUV, smoot
 import { player, woody } from "../state";
 
 const CLEAR = 0.105, EDGE = 0.17;
+// Una copa a la altura del astronauta le tapa medio cuerpo aunque esté casi a su lado: hueco más ancho y que empieza antes
+const WIDE = { clear: 0.16, edge: 0.25, from: -0.2, to: 0.35 };
 // Woody es pequeño: su hueco es más estrecho, solo para que una farola o un poste delante no parezca que lo atraviesa
 const WOODY_CLEAR = 0.045, WOODY_EDGE = 0.085;
 
@@ -10,12 +12,12 @@ const view = { screen: uniform(new THREE.Vector2(0.5, 0.5)), depth: uniform(-20)
 const point = new THREE.Vector3();
 const box = new THREE.Box3(), caster = new THREE.Raycaster(), aim = new THREE.Vector3();
 // Una casa que tapa al astronauta se desvanece entera con un tramado fino: con un círculo difuminado se le verían las paredes por dentro
-const WHOLE = { gone: 0.6, rate: 7, lifts: [0.35, 1, 1.6], every: 4 };
+const WHOLE = { gone: 0.85, rate: 7, lifts: [0.35, 1, 1.6], every: 4 };
 const frame = { count: 0, dt: 0, camera: null };
 
-const holeAt = (screen, depth, clear, edge) => {
+const holeAt = (screen, depth, clear, edge, from = 0.35, to = 1.5) => {
  const away = screenUV.sub(screen).mul(vec2(view.aspect, 1)).length();
- return smoothstep(edge, clear, away).mul(smoothstep(depth.add(0.35), depth.add(1.5), positionView.z));
+ return smoothstep(edge, clear, away).mul(smoothstep(depth.add(from), depth.add(to), positionView.z));
 };
 
 // Primero la caja y, si la cruza, la malla: la caja de un edificio grande tapa mucho más que el edificio
@@ -44,9 +46,9 @@ function wholeFade(object) {
 
 export const seeThroughGap = () => max(holeAt(view.screen, view.depth, CLEAR, EDGE), holeAt(view.woody, view.woodyDepth, WOODY_CLEAR, WOODY_EDGE));
 
-export function withSeeThrough(material, { whole = false } = {}) {
+export function withSeeThrough(material, { whole = false, wide = false } = {}) {
  const close = smoothstep(view.near.sub(0.8), view.near, positionView.z.negate()).oneMinus();
- let hole = seeThroughGap();
+ let hole = wide ? max(seeThroughGap(), holeAt(view.screen, view.depth, WIDE.clear, WIDE.edge, WIDE.from, WIDE.to)) : seeThroughGap();
  if (whole) {
   const fade = uniform(0).onObjectUpdate(({ object }) => wholeFade(object));
   const noise = fract(float(52.9829189).mul(fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715)))));

@@ -35,9 +35,11 @@ NodeMaterial.prototype.setupDiffuseColor = function (builder) {
  if (this.userData.paths) diffuseColor.rgb.assign(mix(diffuseColor.rgb, TRODDEN, this.userData.paths.mul(uSnow).mul(0.7)));
 };
 
+const snowKey = (snow) => (typeof snow === "object" ? `nodo${snow.id}` : snow ?? 1);
+
 const programKey = NodeMaterial.prototype.customProgramCacheKey;
 NodeMaterial.prototype.customProgramCacheKey = function () {
- return programKey.call(this) + (snows(this) ? `·nieve${this.userData.snow ?? 1}${this.userData.paths ? "·sendas" : ""}${this.userData.tips ? `·puntas${this.userData.tips}` : ""}` : "");
+ return programKey.call(this) + (snows(this) ? `·nieve${snowKey(this.userData.snow)}${this.userData.paths ? "·sendas" : ""}${this.userData.tips ? `·puntas${this.userData.tips}` : ""}` : "");
 };
 
 export const WINTER = {

@@ -1,4 +1,5 @@
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
+import { float, min, positionWorld, smoothstep, texture } from "three/tsl";
 import { Staged } from "../Staged";
 import { useFrame } from "@react-three/fiber";
 import { CV, cvCard } from "../../content/cv";
@@ -6,7 +7,8 @@ import { LAB_PROJECTS } from "../../content/lab";
 import { Label } from "../../experience/Label";
 import { useInteractable } from "../../experience/interact";
 import { emit } from "../../experience/state";
-import { SWEPT } from "../../experience/environment/snowCover";
+import { noiseTexture } from "../../experience/environment/noise";
+import { lambert } from "../../experience/materials";
 import { Observatory } from "./buildings/Observatory";
 import { Football } from "./football/Football";
 import { Treehouse } from "./zones/Treehouse";
@@ -170,7 +172,16 @@ function WindChime() {
  );
 }
 
+// En Navidad la nieve entra por las bandas hasta las líneas, con el borde irregular; dentro se queda el césped barrido para jugar
+function edgeSnow() {
+ const { x, z } = positionWorld;
+ const fromEdge = min(min(x.sub(PITCH.x0), float(PITCH.x1).sub(x)), min(z.sub(PITCH.z0), float(PITCH.z1).sub(z)));
+ const ragged = texture(noiseTexture, positionWorld.xz.mul(0.8)).r.sub(0.5).mul(0.9);
+ return smoothstep(1.2, 0.25, fromEdge.add(ragged)).mul(0.92);
+}
+
 function Pitch() {
+ const turf = useMemo(() => ["#4f9f4c", "#5aad55"].map((color) => lambert({ vertexColors: false, color, userData: { snow: edgeSnow() } })), []);
  const width = PITCH.x1 - PITCH.x0;
  const depth = PITCH.z1 - PITCH.z0;
  const cx = (PITCH.x0 + PITCH.x1) / 2;
@@ -181,7 +192,7 @@ function Pitch() {
   <group name="campo de fútbol" userData={{ rests: 0 }}>
    <mesh position={[cx, 0.03, cz]} receiveShadow>
     <boxGeometry args={[width, 0.06, depth]} />
-    <Flat color="#4f9f4c" userData={SWEPT} />
+    <primitive object={turf[0]} attach="material" />
    </mesh>
    {[
     [cx, PITCH.z0 - 0.14, width + 0.56, 0.28],
@@ -197,7 +208,7 @@ function Pitch() {
    {Array.from({ length: 5 }, (_, i) => (
     <mesh key={i} position={[PITCH.x0 + (width / 9) * (i * 2 + 0.5), 0.062, cz]} receiveShadow>
      <boxGeometry args={[width / 9, 0.005, depth]} />
-     <Flat color="#5aad55" userData={SWEPT} />
+     <primitive object={turf[1]} attach="material" />
     </mesh>
    ))}
    <group position-y={0.07}>

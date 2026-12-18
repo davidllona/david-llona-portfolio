@@ -15,7 +15,7 @@ const part = (seed, by) => (seed * by) % 1;
 export function Trees() {
  const paint = useFlora();
  const old = useMemo(() => ancient(0.42), []);
- const material = useMemo(() => withSeeThrough(withWind(lambert({ side: THREE.DoubleSide }), { flex: WIND.flex.tree, power: 2, cap: 6 })), []);
+ const material = useMemo(() => withSeeThrough(withWind(lambert({ side: THREE.DoubleSide }), { flex: WIND.flex.tree, power: 2, cap: 6 }), { wide: true }), []);
 
  const groups = useMemo(() => {
   const byLook = new Map();

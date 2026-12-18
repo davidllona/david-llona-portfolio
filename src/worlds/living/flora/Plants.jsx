@@ -31,7 +31,7 @@ export function Plants() {
    flowers: withWind(lambert({ side: THREE.DoubleSide, userData: { tips: 0.45 } }), { flex: WIND.flex.flower, cap: 0.45, trail: 1 }),
    ferns: withWind(lambert({ side: THREE.DoubleSide, userData: { tips: 0.45 } }), { flex: WIND.flex.fern, cap: 0.45, trail: 0.7 }),
    reeds: withWind(lambert({ side: THREE.DoubleSide, userData: { tips: 1.4 } }), { flex: WIND.flex.reed, cap: 1.4, trail: 0.5 }),
-   bushes: withWind(lambert({ side: THREE.DoubleSide }), { flex: WIND.flex.bush, power: 1.5, cap: 1.1 }),
+   bushes: withSeeThrough(withWind(lambert({ side: THREE.DoubleSide }), { flex: WIND.flex.bush, power: 1.5, cap: 1.1 }), { wide: true }),
    still: lambert(),
    rocks: withSeeThrough(lambert()),
   }),
