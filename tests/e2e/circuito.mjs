@@ -139,28 +139,48 @@ for (const [s, side] of [[110, 1], [150, -1], [300, 1]]) {
 }
 check(widest < RAIL + 0.3, `no se sale de la pista (como mucho a ${widest.toFixed(1)} m de la línea media; el guardarraíl va a ${RAIL})`);
 
-// Derrape en la recta: freno de mano con el volante girado y luego gas y volante suelto
+// Salida desde parado en la recta
 await placeCar(t, { x: start.x, z: start.z, heading: start.heading });
 await wait(400);
 await pressFor(t, { throttle: true }, 2400);
 const launch = await t.evaluate(() => ({ speed: window.__world.circuit.sim.state.speed, gear: window.__world.circuit.sim.state.gear }));
 check(launch.speed > 20 && launch.gear >= 1, `sale fuerte y cambia de marcha (${(launch.speed * 3.6).toFixed(0)} km/h en 2,4 s, ${launch.gear + 1}.ª)`);
-// La recta es corta: el derrape empieza otra vez desde el principio, ya lanzado
-await placeCar(t, { x: start.x, z: start.z, heading: start.heading, speed: 21 });
-await wait(200);
-let most = 0;
-await pressFor(t, { handbrake: true, steer: -1 }, 450);
-await pressFor(t, { handbrake: false, steer: 0 }, 0);
-for (let i = 0; i < 8; i++) {
- most = Math.max(most, Math.abs((await car()).slip));
- if (i === 2) await shot("3-derrape");
- await wait(100);
-}
-const loose = Math.abs((await car()).slip);
+// Derrape en la recta, ya lanzado y desde el borde contrario: cruzado 25°, el coche cambia de rumbo y llega a la otra valla en medio segundo.
+// El tirón y la salida se cronometran dentro de la página, para que la latencia de la prueba no cuente
+const drift = async (counter) => {
+ await placeCar(t, { ...across(start, -4.5), heading: start.heading, speed: 16 });
+ await wait(200);
+ return t.evaluate(async (counter) => {
+  const { race } = await import("/src/worlds/cosmic/circuit/state.js");
+  const { state } = window.__world.circuit.sim;
+  const during = (ms, each) => new Promise((resolve) => {
+   const from = performance.now();
+   const tick = () => {
+    each?.();
+    if (performance.now() - from >= ms) resolve();
+    else requestAnimationFrame(tick);
+   };
+   tick();
+  });
+  let most = 0;
+  Object.assign(race.touch, { throttle: false, handbrake: true, steer: -1 });
+  await during(700, () => (most = Math.max(most, Math.abs(state.slip))));
+  Object.assign(race.touch, { handbrake: false, steer: counter ? 1 : 0 });
+  await during(counter ? 250 : 400);
+  const left = Math.abs(state.slip);
+  Object.assign(race.touch, { steer: 0 });
+  return { most, left };
+ }, counter);
+};
+const degrees = (angle) => ((angle * 180) / Math.PI).toFixed(0);
+const loose = await drift(false);
+await shot("3-derrape");
 await pressFor(t, { throttle: false, steer: 0 }, 1200);
 const points = await hud();
-check(most > 0.3, `el freno de mano cruza el coche (${((most * 180) / Math.PI).toFixed(0)}°)`);
-check(loose < 0.15, `al soltar el freno de mano vuelve a agarrar (${((loose * 180) / Math.PI).toFixed(0)}° al rato)`);
+const counter = await drift(true);
+check(loose.most > 0.3, `el freno de mano cruza el coche (${degrees(loose.most)}°)`);
+check(loose.left < 0.1, `al soltar el freno de mano vuelve a agarrar: ${degrees(loose.left)}° a los 0,4 s`);
+check(counter.left < 0.1, `con contravolante se alinea antes: ${degrees(counter.left)}° a los 0,25 s`);
 check(points.drift + points.chain > 0, `el derrape suma puntos (${points.drift + points.chain})`);
 
 // Contra el primer cono de la chicane, de frente

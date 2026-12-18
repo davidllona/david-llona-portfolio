@@ -20,9 +20,10 @@ export const CAR = {
  grip: { front: 0.9, rear: 0.97 },
  // Las ruedas no anulan de un paso a otro todo lo que el coche se va de lado: así gira y se endereza con algo de inercia, no como sobre raíles
  side: { front: 0.4, rear: 0.35 },
- // El derrape: mientras se pisa el freno de mano la trasera va suelta; al soltarlo se endereza y agarra en menos de medio segundo.
+ // El derrape: mientras se pisa el freno de mano la trasera va suelta. Al soltarlo, el agarre vuelve en 0,4 s con una curva suave y el coche
+ // se sigue enderezando hasta medio segundo («recover»); con contravolante, el doble de rápido («counter»).
  // Mientras dura, el ángulo lo lleva el volante: hacia la curva se abre, suelto se queda y contravolante lo cierra
- drift: { grip: 0.25, side: 0.05, front: 0.1, nose: 0.4, rise: 4.5, fade: 2.2, open: 0.55, still: 0.38, close: 0.05, pull: 4, calm: 6, follow: 2.6, catch: 6, settle: 4, keep: 0.94, wear: 0.08, push: 6 },
+ drift: { grip: 0.25, side: 0.05, front: 0.1, nose: 0.4, rise: 4.5, fade: 2.5, recover: 0.5, counter: 2, open: 0.55, still: 0.38, close: 0.05, pull: 4, calm: 6, follow: 2.6, catch: 6, settle: 6, keep: 0.94, wear: 0.08, push: 6 },
  // Potencia constante con un tope de empuje: sale fuerte y se va estirando; la punta la pone el aire (unos 185 km/h)
  power: 250000,
  launch: 9000,
@@ -45,6 +46,7 @@ export const CAR = {
  turbo: { length: 6, time: 1.3, push: 13, top: 56, rearm: 80 },
 };
 const WHEELBASE = CAR.wheels[0][1] - CAR.wheels[2][1];
+const smooth = (k) => k * k * (3 - 2 * k);
 const yaw = (angle) => ({ x: 0, y: Math.sin(angle / 2), z: 0, w: Math.cos(angle / 2) });
 
 function addGround(world) {
@@ -130,7 +132,7 @@ export async function createPhysics() {
  const loose = addLoose(world);
  const car = addCar(world);
  const events = new RAPIER.EventQueue(true);
- const state = { input: 0, steer: 0, slip: 0, speed: 0, grounded: 0, handbrake: false, drift: 0, side: 0, keep: 0, gear: 0, shifting: 0, kerb: 0, sand: 0, air: 0, fall: 0, landed: 0, turbo: 0, boosted: 0, hint: null };
+ const state = { input: 0, steer: 0, slip: 0, speed: 0, grounded: 0, handbrake: false, drift: 0, recover: 0, side: 0, keep: 0, gear: 0, shifting: 0, kerb: 0, sand: 0, air: 0, fall: 0, landed: 0, turbo: 0, boosted: 0, hint: null };
  const armed = TURBOS.map(() => true);
  const forward = { x: 0, y: 0, z: 0 };
  const under = ["road", "road", "road", "road"];
@@ -166,9 +168,10 @@ export async function createPhysics() {
   state.handbrake = handbrake;
   const { drift } = CAR;
   state.drift = handbrake ? Math.min(1, state.drift + drift.rise * STEP) : Math.max(0, state.drift - drift.fade * STEP);
-  const loose = state.drift;
+  state.recover = handbrake ? drift.recover : Math.max(0, state.recover - STEP);
+  const loose = handbrake ? state.drift : smooth(state.drift), guide = Math.max(loose, state.recover / drift.recover);
   // El derrape va hacia donde se giraba al tirar del freno de mano
-  if (!loose) state.side = 0;
+  if (!guide) state.side = 0;
   else if (!state.side) {
    state.side = Math.sign(steer) || Math.sign(state.slip);
    state.keep = Math.abs(speed) * drift.keep;
@@ -182,7 +185,7 @@ export async function createPhysics() {
    vehicle.setWheelFrictionSlip(i, grip + ((front ? drift.nose : drift.grip) - grip) * loose);
    vehicle.setWheelSideFrictionStiffness(i, front ? CAR.side.front + (drift.front - CAR.side.front) * loose : CAR.side.rear + (drift.side - CAR.side.rear) * loose);
   }
-  if (state.side && loose > 0.05) hold(steer, throttle, loose);
+  if (state.side && guide > 0.05) hold(steer, throttle, state.handbrake ? loose : guide);
   else steady();
   boost();
   // Resistencia del aire, que marca la punta, y la de la tierra bajo las ruedas que van fuera
@@ -198,7 +201,8 @@ export async function createPhysics() {
   const free = state.handbrake, follow = free ? drift.follow : drift.catch;
   // El giro del coche es el de la marcha más lo que falte para llegar al ángulo que se pide
   const aim = free ? state.side * wanted : 0, w = body.angvel();
-  const spin = state.slip * follow + (free ? drift.pull : drift.settle) * (aim - state.slip);
+  const settle = drift.settle * (Math.sign(steer) === -state.side ? drift.counter : 1);
+  const spin = state.slip * follow + (free ? drift.pull : settle) * (aim - state.slip);
   body.setAngvel({ x: w.x, y: w.y + (spin - w.y) * Math.min(1, drift.calm * (free ? 1 : 2) * STEP) * loose, z: w.z }, true);
   // La trasera casi no agarra: la marcha va girando hacia el morro poco a poco, sin frenar de lado como haría el neumático
   const v = body.linvel(), flat = Math.hypot(v.x, v.z);
