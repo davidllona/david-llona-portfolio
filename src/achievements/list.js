@@ -33,6 +33,7 @@ export const ACHIEVEMENTS = [
  { id: "por-debajo-de-40", name: "Por debajo de 40", description: "Da una vuelta al circuito en menos de 40 segundos.", group: "Circuito" },
  { id: "sesion-completa", name: "Sesión completa", description: "Ve desde un coche los cuatro cortos del autocine de The Cosmic Lab.", group: "Eventos" },
  { id: "fotografo", name: "Fotógrafo", description: "Haz una foto en el modo foto.", group: "Eventos" },
+ { id: "fin", name: "Fin", description: "Quédate a ver los créditos del autocine después de completar los tres mundos.", group: "Eventos" },
  { id: "noche-de-tanabata", name: "Noche de Tanabata", description: "Enciende de noche los faroles del jardín japonés y deja que las dos estrellas se encuentren.", group: "Secretos", secret: true, hint: "Dicen que una noche al año se cruza un puente en el cielo." },
  { id: "paciencia-de-estanque", name: "Paciencia de estanque", description: "Quédate quieto en el puente del jardín japonés.", group: "Secretos", secret: true, hint: "En el estanque, quien espera ve más." },
  { id: "viento-a-favor", name: "Viento a favor", description: "Toca el carillón tres veces seguidas.", group: "Secretos", secret: true, hint: "El carillón se sabe una canción." },

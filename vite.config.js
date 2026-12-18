@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { defineConfig } from "vite";
@@ -31,6 +31,44 @@ const radio = () => ({
  },
 });
 
+// Los créditos del autocine salen de docs/CREDITOS.md: los autores de cada tabla, sin los recursos que no se usan
+// ni los paquetes que no traen el nombre de quien los hizo
+const CREDITS = "docs/CREDITOS.md";
+const UNSIGNED = /^(—|autor: no figura|no figura)/i;
+function readCredits() {
+ const text = readFileSync(CREDITS, "utf8");
+ const authors = new Map();
+ let column = -1;
+ for (const line of text.split("\n")) {
+  if (!line.startsWith("|")) {
+   column = -1;
+   continue;
+  }
+  const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
+  if (column < 0) {
+   column = cells.indexOf("Autor");
+   continue;
+  }
+  const author = cells[column].replace(/\s*\(.*\)$/, "");
+  if (/^-+$/.test(author) || UNSIGNED.test(author) || /no se usa|retirada/i.test(line)) continue;
+  if (!authors.has(author.toLowerCase())) authors.set(author.toLowerCase(), author);
+ }
+ const fonts = text.match(/Letras de las cartas \(Google Fonts[^)]*\): ([^.]+)\./)?.[1].split(/, | y /) ?? [];
+ return {
+  authors: [...authors.values()].sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" })),
+  techniques: [...text.matchAll(/^## (.+ — .+)$/gm)].map((match) => match[1]),
+  fonts,
+ };
+}
+const credits = () => ({
+ name: "creditos",
+ resolveId: (id) => (id === "virtual:creditos" ? "\0creditos" : null),
+ load: (id) => (id === "\0creditos" ? `export default ${JSON.stringify(readCredits())};` : null),
+ configureServer(server) {
+  server.watcher.add(CREDITS);
+ },
+});
+
 // La versión rápida es otra página (cv/index.html): sin esto, /cv sin barra final caería en la del planeta.
 // Su entradilla va ya en el HTML para que se pinte sin esperar al JavaScript
 const quickPage = () => {
@@ -53,7 +91,7 @@ const quickPage = () => {
 const OUTSIDE = ["folio-2025-main", "Porfolio_3D_David_Llona", "assets-externos", "capturas", "dist"];
 
 export default defineConfig({
- plugins: [react(), jukebox(), radio(), quickPage()],
+ plugins: [react(), jukebox(), radio(), credits(), quickPage()],
  optimizeDeps: { entries: ["index.html"], include: ["firebase/app", "firebase/app-check", "firebase/firestore/lite"] },
  build: {
   chunkSizeWarningLimit: 1500,

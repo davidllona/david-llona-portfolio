@@ -1,9 +1,12 @@
+import { isUnlocked } from "../../achievements/store";
 import { emit } from "../../experience/state";
 
 const SEEN_KEY = "autocine-cortos";
+const WORLDS_DONE = ["explorador", "relojero", "energia-cosmica"];
 
-// El programa del autocine: qué corto va y por dónde; «whole» dice si alguien lo está viendo desde un coche desde el principio
-export const cinema = { car: null, short: 0, time: 0, whole: false, leave: null, seen: new Set(load()) };
+// El programa del autocine: qué corto va y por dónde; «whole» dice si alguien lo está viendo desde un coche desde el principio.
+// «credits» es el segundo de los créditos finales mientras se proyectan
+export const cinema = { car: null, short: 0, time: 0, whole: false, credits: null, leave: null, seen: new Set(load()) };
 
 function load() {
  try {
@@ -15,13 +18,21 @@ function load() {
 
 const announce = () => emit("cine", { car: cinema.car, short: cinema.short });
 
+// Los créditos salen la primera vez que alguien se sienta con los tres mundos completados; si se baja antes del final, vuelven a salir
+const creditsDue = () => WORLDS_DONE.every(isUnlocked) && !isUnlocked("fin");
+
 // Al subir al coche el corto vuelve a empezar: nadie más lo está viendo
 export function sitIn(car) {
- Object.assign(cinema, { car, time: 0, whole: true });
+ Object.assign(cinema, { car, time: 0, whole: true, credits: creditsDue() ? 0 : null });
  announce();
 }
 export function standUp() {
- Object.assign(cinema, { car: null, whole: false });
+ Object.assign(cinema, { car: null, whole: false, credits: null });
+ announce();
+}
+export function endCredits() {
+ Object.assign(cinema, { credits: null, time: 0, whole: cinema.car !== null });
+ emit("secret", { id: "fin" });
  announce();
 }
 

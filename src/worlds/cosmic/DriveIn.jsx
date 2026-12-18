@@ -13,6 +13,7 @@ import { uniforms } from "../../experience/theme";
 import { season } from "../../game/season";
 import { FONT } from "./canvas";
 import { cinema, sitIn, standUp } from "./cinema";
+import { CREDITS_LIGHT, useCreditsRoll } from "./creditsRoll";
 import { BOOTH, CARS, GRAVITY, POPCORN, QUEUE, SCREEN, ahead, ground } from "./layout";
 import { glassy, growing, solid } from "./materials";
 import { CAR, createBubbleCar, createProjectorWindow, createScreenFrame, createSnackTable, createSpeaker } from "./models";
@@ -48,6 +49,8 @@ function Screen() {
  const frameMaterial = useMemo(() => growing({ gain: 1.6, cut: true }), []);
  const film = useShorts(SCREEN_VIEW);
  const picture = useMemo(() => createFilmMaterial(film.target.texture, film.look), [film]);
+ const screen = useRef(null);
+ useCreditsRoll(screen, picture);
  const spill = useMemo(() => addWarmSource({ ...ahead(SCREEN, SCREEN.turn, 7), y: SCREEN_MIDDLE.y - 2, color: "#d8e4ff", power: SPILL, reach: 15, flicker: 0 }), []);
  useEffect(() => {
   if (import.meta.env.DEV) window.__world.cinema = cinema;
@@ -57,12 +60,12 @@ function Screen() {
   };
  }, [frame, frameMaterial, picture, spill]);
  useFrame(() => {
-  spill.source.power = SPILL * film.look.light;
+  spill.source.power = SPILL * (cinema.credits === null ? film.look.light : CREDITS_LIGHT);
  });
  return (
   <group name="autocine" position={[SCREEN.x, base(SCREEN), SCREEN.z]} rotation-y={SCREEN.turn}>
    <mesh geometry={frame} material={frameMaterial} castShadow receiveShadow />
-   <mesh name="pantalla del autocine" material={picture} position-y={SCREEN.lift + SCREEN.height / 2}>
+   <mesh ref={screen} name="pantalla del autocine" material={picture} position-y={SCREEN.lift + SCREEN.height / 2}>
     <planeGeometry args={[SCREEN.width, SCREEN.height]} />
    </mesh>
   </group>

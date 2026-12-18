@@ -53,6 +53,7 @@ export function useShorts(screen) {
  }, [film, clock]);
 
  useFrame(({ camera }, rawDelta) => {
+  if (cinema.credits !== null) return;
   const dt = Math.min(rawDelta, 0.1);
   const { shorts, stage, target, look } = film;
   if (!clock.frozen) cinema.time += dt;
