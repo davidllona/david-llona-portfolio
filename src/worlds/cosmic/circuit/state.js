@@ -1,6 +1,9 @@
 // Lo que comparten el circuito, la conducción (que llega aparte, con Rapier) y el marcador
 export const race = {
  driving: false,
+ paused: false,
+ // Segundos desde la salida: los rivales grabados se colocan con él
+ clock: 0,
  enter: null,
  car: null,
  loose: null,

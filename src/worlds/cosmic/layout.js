@@ -1,6 +1,6 @@
 import { season } from "../../game/season.js";
 import { race } from "./circuit/state.js";
-import { CONES, FENCES, FLOODLIGHTS, PIT, RAIL, RAILS, TUNNEL, TYRE_STACKS, TYRE_WALLS, across, boundary, fieldEdge, fieldHeight, sampleAt } from "./circuit/track.js";
+import { ARCHES, CONES, FENCES, FLOODLIGHTS, PIT, RAIL, RAILS, TUNNEL, TYRE_STACKS, TYRE_WALLS, across, boundary, fieldEdge, fieldHeight, sampleAt } from "./circuit/track.js";
 import { TAU, createRandom, noiseAt, onSphere, smooth } from "./globe.js";
 
 export const LIQUID_LEVEL = -0.3;
@@ -446,6 +446,7 @@ const circuitColliders = () => [
  ...TYRE_STACKS.map((one) => ({ x: one.x, z: one.z, r: 0.5 })),
  ...CONES.map((one) => ({ x: one.x, z: one.z, r: 0.25 })),
  ...FLOODLIGHTS.map((one) => ({ x: one.x, z: one.z, r: 0.35 })),
+ ...ARCHES.map(({ feet: [inner] }) => ({ x: inner.x, z: inner.z, r: 0.55 })),
  segment(ahead(TOWER, TOWER.turn, 0, -TOWER.width / 2 + 0.2), ahead(TOWER, TOWER.turn, 0, TOWER.width / 2 - 0.2), 0.3),
 ];
 export const shipCollider = { x: PAD.x, z: PAD.z, r: 2.3, active: true };

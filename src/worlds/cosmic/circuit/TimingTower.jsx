@@ -68,7 +68,7 @@ function paint(ctx, width, height, top) {
   ctx.textAlign = "center";
   ctx.fillStyle = TEXT.soft;
   ctx.font = `700 34px ${FONT}`;
-  ctx.fillText(CIRCUIT.board.local, width / 2, height - 60, width - 40);
+  ctx.fillText(top.failed ? CIRCUIT.board.offline : CIRCUIT.board.local, width / 2, height - 60, width - 40);
  }
 }
 

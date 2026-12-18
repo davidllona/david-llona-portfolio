@@ -323,6 +323,11 @@ export const FLOODLIGHTS = (() => {
  }
  return out;
 })();
+// Arcos de neón sobre la pista: el pie de dentro detrás del guardarraíl, el de fuera en la llanura, pasado el muro (la derecha de la marcha da siempre afuera)
+export const ARCHES = [96, 222, 300, 528].map((s) => {
+ const one = sampleAt(s), inner = RAIL + 0.9, outer = 13.5;
+ return { s, inner, outer, feet: [across(one, -inner), across(one, outer)] };
+});
 // Las dos vallas de la recta
 export const FENCES = [
  { side: STRAIGHT.fence, from: STRAIGHT.from, to: STRAIGHT.to },

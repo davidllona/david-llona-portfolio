@@ -334,6 +334,8 @@ const SOUNDS = {
   tone(out, t + 0.28, { from: 160, to: 90, type: "triangle", peak: 0.12, decay: 0.12 });
  },
  naranja: (out, t, s) => tone(out, t, { from: vary(190, 0.15), to: 90, type: "triangle", peak: 0.22 * s, decay: 0.09 }),
+ "radio-dial": (out, t) => hiss(out, t, { filter: "bandpass", from: 2600, to: 800, q: 0.7, peak: 0.09, attack: 0.01, decay: 0.32 }),
+ "radio-jingle": (out, t) => [523.25, 783.99, 1046.5].forEach((f, i) => tone(out, t + i * 0.13, { from: f, type: "triangle", peak: 0.06, decay: i === 2 ? 0.7 : 0.2 })),
  achievement: (out, t) => [659.25, 783.99, 987.77, 1318.5].forEach((f, i) => tone(out, t + i * 0.085, { from: f, type: "triangle", peak: 0.14, decay: i === 3 ? 0.7 : 0.22 })),
 };
 
@@ -550,6 +552,34 @@ export function playClip(name, offset = 0) {
  source.connect(master);
  source.start(0, offset);
  return source;
+}
+
+// Una pista que suena una vez con su volumen propio, desde «offset»; la radio del coche encadena una tras otra
+export function playTrack(name, { volume, offset = 0, fadeIn = 0.6 }) {
+ if (!context || !buffers.has(name)) return null;
+ const source = context.createBufferSource(), gain = context.createGain();
+ source.buffer = buffers.get(name);
+ gain.gain.setValueAtTime(0.0001, context.currentTime);
+ gain.gain.linearRampToValueAtTime(volume, context.currentTime + fadeIn);
+ source.connect(gain).connect(master);
+ source.start(0, offset);
+ const ended = new Promise((resolve) => (source.onended = resolve));
+ const fadeTo = (level, fade) => {
+  const time = context.currentTime;
+  gain.gain.cancelScheduledValues(time);
+  gain.gain.setValueAtTime(gain.gain.value, time);
+  gain.gain.linearRampToValueAtTime(Math.max(0.0001, level), time + fade);
+ };
+ return {
+  ended,
+  volume: (level, fade = 0.3) => fadeTo(level, fade),
+  stop(fade = 0.4) {
+   source.onended = null;
+   fadeTo(0, fade);
+   source.stop(context.currentTime + fade + 0.05);
+  },
+  meter: import.meta.env.DEV ? meter(gain) : null,
+ };
 }
 
 export function setStepSound(id, name, level = 1) {

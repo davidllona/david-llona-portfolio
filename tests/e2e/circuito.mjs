@@ -1,6 +1,6 @@
 // El circuito del mundo 3: Rapier solo llega cerca del foso; se entra con la E, semáforo, una vuelta entera con un piloto que sigue la línea media,
-// la torre de tiempos junto al foso, el plano que se abre desde negro con el coche ya apoyado,
-// la derecha gira a la derecha, no se sale de la pista, derrape que se acaba al soltar el freno de mano, un cono que sale despedido, vuelco y vuelta a la pista, R a mano y Esc para salir. Con «movil», el volante y los pedales táctiles
+// los rivales grabados, la torre de tiempos junto al foso, el plano que se abre desde negro con el coche ya apoyado,
+// la derecha gira a la derecha, no se sale de la pista, derrape que se acaba al soltar el freno de mano, un cono que sale despedido, vuelco y vuelta a la pista, R a mano y la pausa para salir. Con «movil», el volante y los pedales táctiles
 // node tests/e2e/circuito.mjs [movil] [carpeta/]
 import { check, open, wait } from "./common.mjs";
 import { installPilot, placeCar, pressFor, steerPilot } from "./piloto.mjs";
@@ -105,9 +105,7 @@ await t.page.waitForFunction(() => window.__piloto.laps.length > 0, { timeout: 1
 const laps = await t.evaluate(() => window.__piloto.laps);
 check(laps.length === 1 && laps[0] > 30 && laps[0] < 75, `una vuelta entera cuenta (${laps[0]?.toFixed(2)} s)`);
 check((await hud()).lap === 2 && (await hud()).best === 131, `el marcador pasa a la vuelta 2 y el récord sigue siendo el de tres vueltas (${(await hud()).best})`);
-check(await t.evaluate(() => Boolean(localStorage.getItem("circuito-fantasma-2"))), "la mejor vuelta queda guardada para el fantasma");
-await wait(1500);
-check(await t.evaluate(() => window.__world.scene.getObjectByName("fantasma de la mejor vuelta")?.visible), "en la vuelta 2 corre el fantasma");
+check(await t.evaluate(() => window.__world.rivals.some((one) => one.visible)), "con la carrera corre al menos un rival grabado");
 const logros = await t.evaluate(() => JSON.parse(localStorage.getItem("planeta-logros")).unlocked);
 check(Boolean(logros["primera-vuelta"]), "se gana «Primera vuelta»");
 await pilot(false);
@@ -205,15 +203,17 @@ await wait(400);
 const reset = await car();
 check(Math.hypot(reset.x - 30, reset.z - 45) > 3 && nearest(reset.x, reset.z).distance < 1, "la R lo devuelve al último punto de control");
 
-if (mobile) await t.page.tap(".circuit__top .cinema__button--leave");
+if (mobile) await t.page.tap(".circuit__top .cinema__button:last-child");
 else await t.page.keyboard.press("Escape");
+await wait(500);
+await t.page.click(".circuit__pause .cinema__button--leave");
 await wait(1200);
 const after = await t.evaluate(async () => {
  const { race } = await import("/src/worlds/cosmic/circuit/state.js");
  const p = window.__world.player;
  return { driving: race.driving, hidden: p.hidden, frozen: p.frozen, x: p.position.x, z: p.position.z, pin: window.__world.woody.pin };
 });
-check(!after.driving && !after.hidden && !after.frozen && Math.hypot(after.x - PIT_GATE.x, after.z - PIT_GATE.z) < 1, "Esc deja al astronauta junto al foso");
+check(!after.driving && !after.hidden && !after.frozen && Math.hypot(after.x - PIT_GATE.x, after.z - PIT_GATE.z) < 1, "Salir del circuito, desde la pausa, deja al astronauta junto al foso");
 check(after.pin === null, "Woody deja la meta");
 check(!(await t.page.$(".circuit")), "se va el marcador del circuito");
 await shot("6-fuera");

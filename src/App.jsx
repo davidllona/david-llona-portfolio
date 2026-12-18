@@ -88,7 +88,7 @@ function App() {
  useDesktopControls();
 
  useEffect(() => {
-  const onKey = (event) => event.key === "Escape" && !ui.open && !document.querySelector(".woody-menu__list") && setActive(false);
+  const onKey = (event) => event.key === "Escape" && !event.repeat && !event.defaultPrevented && !ui.open && !document.querySelector(".woody-menu__list") && setActive(false);
   window.addEventListener("keydown", onKey);
   return () => window.removeEventListener("keydown", onKey);
  }, []);

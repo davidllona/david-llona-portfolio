@@ -1,7 +1,7 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import { TOWER, circuitWalls, fenceRuns, ground, pitPosts } from "../layout.js";
 import { CONE, HOME, STACK } from "./loose.js";
-import { FLOODLIGHTS, GRID, GRID_SPOT, HALF, LENGTH, LIFT, RAILS, TURBOS, TYRE_WALLS, nearest, surfaceAt } from "./track.js";
+import { ARCHES, FLOODLIGHTS, GRID, GRID_SPOT, HALF, LENGTH, LIFT, RAILS, TURBOS, TYRE_WALLS, nearest, surfaceAt } from "./track.js";
 
 export const STEP = 1 / 60;
 // El coche pesa más que el astronauta: con la gravedad baja del planeta volaría en cada piano
@@ -72,6 +72,7 @@ function addScenery(world) {
  // El muro de neumáticos hace de guardarraíl por fuera de las curvas: más alto que las ruedas, para no subirse a él, y algo más pegajoso que el metal
  for (const run of TYRE_WALLS) for (let i = 1; i < run.length; i++) addSegment(world, run[i - 1], run[i], { thick: 0.38, tall: 1.4, friction: 0.25 });
  for (const one of FLOODLIGHTS) world.createCollider(RAPIER.ColliderDesc.cylinder(3, 0.18).setTranslation(one.x, ground(one.x, one.z) + 3, one.z));
+ for (const { feet } of ARCHES) for (const one of feet) world.createCollider(RAPIER.ColliderDesc.cylinder(3, 0.3).setTranslation(one.x, ground(one.x, one.z) + 3, one.z));
 }
 
 function addLoose(world) {

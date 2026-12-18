@@ -36,6 +36,21 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       allow update, delete: if false;
     }
+    // Las carreras grabadas del circuito, para correr contra ellas: el mismo nombre y tiempo que en el tablón y la carrera en base64 (unos 25 kB)
+    match /fantasmas/{runId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['name', 'score', 'run', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'score', 'run', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.matches('^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ ]{3,12}$')
+        && request.resource.data.score is int
+        && request.resource.data.score >= 90000
+        && request.resource.data.score <= 900000
+        && request.resource.data.run is string
+        && request.resource.data.run.size() <= 60000
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }

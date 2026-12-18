@@ -12,8 +12,9 @@ export const CIRCUIT = {
  finish: "¡Meta!",
  total: (time) => `Tiempo total ${time}`,
  newBest: "¡Récord!",
- help: "W/S o flechas: acelerar y frenar · A/D: girar · Espacio: freno de mano · R: volver a la pista · Esc: salir",
- touch: { brake: "Freno", throttle: "Gas", handbrake: "Mano", reset: "Pista", exit: "Salir" },
+ help: "W/S o flechas: acelerar y frenar · A/D: girar · Espacio: freno de mano · R: volver a la pista · Q: radio · Esc: pausa",
+ touch: { brake: "Freno", throttle: "Gas", handbrake: "Mano", reset: "Pista", pause: "Pausa", radio: "Radio" },
+ pause: { title: "Pausa", resume: "Seguir", restart: "Reiniciar", leave: "Salir del circuito" },
  leave: "Salir",
  again: "Otra vez",
  board: {
@@ -25,6 +26,7 @@ export const CIRCUIT = {
   waiting: ["Pulsa E para ver", "la clasificación"],
   empty: ["Aún no hay tiempos.", "¡Estrena el tablón!"],
   local: "Solo en este dispositivo",
+  offline: "Sin conexión con el tablón compartido",
   idle: "Aún no has corrido: el deportivo está en el foso de al lado.",
  },
 };

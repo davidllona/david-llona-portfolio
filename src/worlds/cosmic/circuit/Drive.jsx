@@ -1,17 +1,20 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { loadExtra, playSample, setExtraRate, setExtraVolume, startExtraLoop, stopExtraLoop } from "../../../audio/engine";
-import { unlit } from "../../../experience/materials";
-import { emit, input, player, rig, view, woody } from "../../../experience/state";
+import { emit, events, input, player, rig, view, woody } from "../../../experience/state";
 import soundData from "../soundData.json";
-import { circuitBoard } from "../../../game/scores";
+import { CIRCUIT } from "../../../content/circuito";
+import { circuitBoard, circuitRuns } from "../../../game/scores";
 import { PIT_GATE, ground } from "../layout";
 import { createParticles, createSkids } from "./effects";
 import { createLaps } from "./laps";
 import { CAR, STEP, createPhysics } from "./physics";
 import { chase } from "./chase";
-import { CAR_SCALE, useSportsCar } from "./car";
+import { useSportsCar } from "./car";
+import { GHOST, encodeRun, keepLocal, loadRivals, nameLocal } from "./runs";
+import { RivalCars } from "./RivalCars";
+import { radio } from "./radio";
 import { race } from "./state";
 import { FINISH_SEAT, GRID_SPOT } from "./track";
 
@@ -28,7 +31,6 @@ const BODY = { pitch: 0.007, roll: 0.006, most: 0.09, spring: 95, damp: 9 };
 const JOLT = { kerb: 0.2, rumble: 0.11, land: 0.08, most: 0.6 };
 const INTRO_TIME = 3;
 const BOOST_FADE = 0.4;
-const GHOST = { key: "circuito-fantasma-2", every: 3 };
 const bestRace = () => {
  const best = circuitBoard.myBest();
  return best ? best.score / 1000 : null;
@@ -55,19 +57,6 @@ function syncLoose(loose, all) {
  }
 }
 
-const read = () => {
- try {
-  return JSON.parse(localStorage.getItem(GHOST.key));
- } catch {
-  return null;
- }
-};
-const write = (value) => {
- try {
-  localStorage.setItem(GHOST.key, JSON.stringify(value));
- } catch {}
-};
-
 // Revoluciones de 0 a 1 con la marcha de la física: suben dentro de cada una y caen al cambiar
 function revs(speed, throttle, gear) {
  const low = CAR.gears[gear - 1] ?? 0, high = CAR.gears[gear] ?? CAR.gears.at(-1) * 1.25;
@@ -90,11 +79,19 @@ function useKeys() {
     held.current.handbrake = down;
     event.preventDefault();
    }
-   if (!down || event.repeat) return;
    if (event.code === "Escape") {
+    // Mantener Esc repite la tecla: sin esto, las repeticiones llegarían a la pausa del porfolio
     event.stopImmediatePropagation();
-    race.exit?.();
-   } else if (event.code === "KeyR") race.respawn?.();
+    event.preventDefault();
+    if (!down || event.repeat) return;
+    if (race.hud.stage === "done") race.exit?.();
+    else if (race.paused) race.resume?.();
+    else race.pause?.();
+    return;
+   }
+   if (!down || event.repeat || race.paused) return;
+   if (event.code === "KeyR") race.respawn?.();
+   else if (event.code === "KeyQ") radio.next();
   };
   window.addEventListener("keydown", onKey, true);
   window.addEventListener("keyup", onKey, true);
@@ -113,20 +110,12 @@ function controls(held, stage) {
  return { throttle: keys.forward || touch.throttle ? 1 : 0, brake: keys.back || touch.brake ? 1 : 0, right, handbrake: held.handbrake || touch.handbrake };
 }
 
-function ghostMaterial() {
- const material = unlit({ transparent: true, depthWrite: false });
- material.color = new THREE.Color("#7ff6ff");
- material.opacity = 0.32;
- return material;
-}
-
 export default function Drive() {
  const car = useSportsCar();
  const held = useKeys();
  const sim = useRef(null);
  const effects = useMemo(() => ({ particles: createParticles(), skids: createSkids() }), []);
- const ghost = useRef(null);
- const ghostLook = useMemo(ghostMaterial, []);
+ const [rivals, setRivals] = useState([]);
  const run = useMemo(
   () => ({
    stage: "off",
@@ -149,8 +138,8 @@ export default function Drive() {
    kerb: 0,
    scrape: 0,
    saved: null,
-   record: [],
-   best: read(),
+   trace: [],
+   last: null,
    wag: 0,
    braking: false,
   }),
@@ -165,15 +154,23 @@ export default function Drive() {
    race.enter = enter;
    if (import.meta.env.DEV) window.__world.circuit = { sim: made, run };
   });
+  const onSaved = (event) => {
+   const last = run.last, name = circuitBoard.lastName();
+   if (event.detail?.type !== "saved" || !last || !name) return;
+   nameLocal(last.id, name);
+   circuitRuns.save(name, last.score, last.run).catch((error) => console.warn("[circuito] la carrera no se ha podido subir:", error?.code ?? error?.message ?? error));
+   run.last = null;
+  };
+  events.addEventListener(circuitBoard.channel, onSaved);
   return () => {
    live = false;
+   events.removeEventListener(circuitBoard.channel, onSaved);
    if (race.driving) exit();
-   race.enter = race.exit = race.respawn = null;
+   race.enter = race.exit = race.respawn = race.pause = race.resume = race.nextStation = null;
    sim.current?.free();
    sim.current = null;
    effects.particles.dispose();
    effects.skids.dispose();
-   ghostLook.dispose();
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps
  }, []);
@@ -199,7 +196,10 @@ export default function Drive() {
   place(GRID_SPOT);
   home();
   effects.skids.clear();
-  Object.assign(run, { stage: "lights", clock: 0, record: [] });
+  Object.assign(run, { stage: "lights", clock: 0, trace: [] });
+  race.paused = false;
+  race.clock = 0;
+  loadRivals().then((list) => race.driving && setRivals(list));
   Object.assign(run.chain, { time: 0, points: 0, combo: 1, calm: 0 });
   Object.assign(race.hud, { stage: "lights", lap: 1, time: 0, lapTime: 0, lights: 0, drift: 0, combo: 1, chain: 0, best: bestRace() });
   emit("circuit", { type: "lights" });
@@ -216,6 +216,10 @@ export default function Drive() {
   race.exit = exit;
   race.respawn = respawn;
   race.restart = startLights;
+  race.pause = pause;
+  race.resume = resume;
+  race.nextStation = radio.next;
+  radio.on();
   loadExtra(Object.fromEntries(SOUNDS.map((name) => [name, soundData[name]]))).then(() => race.driving && startExtraLoop("motor", 0.25, 0.6));
   startLights();
   emit("circuit", { type: "enter" });
@@ -224,6 +228,7 @@ export default function Drive() {
  function exit() {
   if (!race.driving) return;
   race.driving = false;
+  race.paused = false;
   run.stage = "off";
   race.hud.stage = "off";
   stopExtraLoop("motor", 0.4);
@@ -240,7 +245,8 @@ export default function Drive() {
    view.camera.fov = run.fov;
    view.camera.updateProjectionMatrix();
   }
-  if (ghost.current) ghost.current.visible = false;
+  setRivals([]);
+  radio.off();
   emit("circuit", { type: "exit" });
  }
 
@@ -249,6 +255,23 @@ export default function Drive() {
   place(run.laps.respawn());
   run.chain.points = 0;
   emit("circuit", { type: "respawn" });
+ }
+
+ // En pausa la simulación no avanza, así que el cronómetro tampoco; motor y chirrido se callan
+ function pause() {
+  if (!race.driving || race.paused || run.stage === "done") return;
+  race.paused = true;
+  setExtraVolume("motor", 0.0001, 0.2);
+  setExtraVolume("chirrido", 0.0001, 0.1);
+  emit("circuit", { type: "pause" });
+ }
+
+ function resume() {
+  if (!race.paused) return;
+  race.paused = false;
+  Object.assign(race.touch, { steer: 0, throttle: false, brake: false, handbrake: false });
+  held.current.handbrake = false;
+  emit("circuit", { type: "resume" });
  }
 
  function scrape(hit, at) {
@@ -320,12 +343,6 @@ export default function Drive() {
   home();
   run.wag = 2;
   woody.pin = { ...SEAT, clip: "Woody_TailWag_Happy", loop: false };
-  const best = !run.best || result.lap < run.best.time;
-  if (best) {
-   run.best = { time: result.lap, frames: run.record };
-   write(run.best);
-  }
-  run.record = [];
   const finish = result.finish ?? null, mine = bestRace();
   // El récord es el de la carrera entera: una vuelta rápida suelta no cuenta
   const record = finish !== null && (mine === null || finish < mine);
@@ -335,6 +352,14 @@ export default function Drive() {
   if (finish === null) return;
   run.stage = "done";
   race.hud.stage = "done";
+  keepRun(finish);
+ }
+
+ // La carrera recién acabada se queda en este navegador entre las tres mejores; al guardar el tiempo con nombre, sube al tablón con él
+ function keepRun(finish) {
+  run.last = { id: String(Date.now()), name: CIRCUIT.board.you, score: Math.round(finish * 1000), run: encodeRun(run.trace) };
+  keepLocal(run.last);
+  run.trace = [];
  }
 
  function step() {
@@ -357,6 +382,7 @@ export default function Drive() {
     run.stage = "racing";
     race.hud.stage = "racing";
     run.laps.begin(run.time);
+    run.trace = [];
     emit("circuit", { type: "go" });
    }
    return;
@@ -368,7 +394,7 @@ export default function Drive() {
   run.flip = up < FLIP.up ? run.flip + STEP : 0;
   if (run.flip > FLIP.wait || at.y < -4) respawn();
   if (run.stage !== "racing") return;
-  if (run.steps % GHOST.every === 0) run.record.push([at.x, at.y, at.z, turn.x, turn.y, turn.z, turn.w].map((one) => Math.round(one * 1000) / 1000));
+  if (run.trace.length * GHOST.every <= Math.round((run.time - run.laps.run.start) / STEP)) run.trace.push([at.x, at.y, at.z, turn.x, turn.y, turn.z, turn.w]);
   const result = run.laps.update(at.x, at.z, run.time);
   if (result) lapDone(result);
   race.hud.lap = run.laps.run.lap;
@@ -430,19 +456,9 @@ export default function Drive() {
   return at;
  }
 
- function showGhost() {
-  const mesh = ghost.current, frames = run.best?.frames;
-  if (!mesh) return;
-  const frame = frames && run.stage === "racing" ? frames[Math.min(frames.length - 1, Math.floor(race.hud.lapTime / (STEP * GHOST.every)))] : null;
-  mesh.visible = Boolean(frame);
-  if (!frame) return;
-  mesh.position.set(frame[0], frame[1], frame[2]);
-  mesh.quaternion.set(frame[3], frame[4], frame[5], frame[6]);
- }
-
  useFrame((_, rawDelta) => {
   const machine = sim.current;
-  if (!machine || !race.driving || !race.car) return;
+  if (!machine || !race.driving || !race.car || race.paused) return;
   const delta = Math.min(rawDelta, 0.1);
   run.left += delta;
   let pad = controls(held.current, run.stage);
@@ -458,14 +474,14 @@ export default function Drive() {
   const speed = machine.state.speed;
   chase(run, { at, turn: local.turn, linvel: machine.car.body.linvel(), speed, delta, intro: run.stage === "lights" ? 1 - THREE.MathUtils.smootherstep(run.clock + run.left, 0, INTRO_TIME) : 0, reach: machine.reach, boost: run.boost, sand: machine.state.sand, time: run.time + run.left });
   sound(speed, pad, machine.state);
-  showGhost();
+  race.clock = run.stage === "racing" ? run.time + run.left - run.laps.run.start : run.stage === "lights" ? 0 : race.clock;
   Object.assign(race.hud, { speed: Math.abs(speed) * 3.6, chain: Math.round(run.chain.points), combo: run.chain.combo });
   if (run.wag > 0 && (run.wag -= delta) <= 0) woody.pin = { ...SEAT };
  });
 
  return (
   <>
-   <mesh ref={ghost} name="fantasma de la mejor vuelta" geometry={car.body} material={ghostLook} scale={CAR_SCALE} visible={false} />
+   <RivalCars body={car.body} list={rivals} />
    {[...effects.particles.meshes, effects.skids.mesh].map((mesh) => (
     <primitive key={mesh.name} object={mesh} />
    ))}

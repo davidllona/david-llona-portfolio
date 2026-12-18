@@ -1,15 +1,16 @@
 import * as THREE from "three";
 import { rig, view } from "../../../experience/state";
 
-// Baja y cerca, mirando por encima del alerón: se aleja un poco con la velocidad y el campo de visión se abre
-export const CHASE = { back: 3.8, high: 1.4, open: 0.03, rise: 0.008, ahead: 4, lead: 0.15, look: 0.95, spring: 10, turn: 3.4, fov: 52, wide: 0.45, most: 22, boost: 12 };
+// Baja y cerca, mirando por encima del alerón. Con la velocidad se acerca un poco y el campo de visión se abre:
+// la sensación la dan el ángulo, la vibración y lo que pasa al lado, no un coche que encoge en pantalla
+export const CHASE = { back: 3.9, high: 1.4, close: 0.012, closest: 3.3, slack: 0.35, rise: 0.004, ahead: 4, lead: 0.12, look: 0.95, spring: 10, turn: 3.4, fov: 52, wide: 0.4, most: 18, boost: 10 };
 // En el semáforo empieza delante del coche y le da la vuelta por el lado de la pista (el garaje queda a la izquierda) hasta quedarse detrás
 const INTRO = { turn: 2.35, time: 3, close: 0.15, low: 0.2 };
 // La carretera vibra más cuanto más rápido, y la tierra mucho más
 const ROAD = { base: 0.004, fast: 0.016, top: 50, sand: 0.03 };
 const STILL = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const eye = new THREE.Vector3(), look = new THREE.Vector3(), wanted = new THREE.Vector3(), forward = new THREE.Vector3(), velocity = new THREE.Vector3(), origin = new THREE.Vector3(), level = new THREE.Vector3();
+const eye = new THREE.Vector3(), trail = new THREE.Vector3(), look = new THREE.Vector3(), wanted = new THREE.Vector3(), forward = new THREE.Vector3(), velocity = new THREE.Vector3(), origin = new THREE.Vector3(), level = new THREE.Vector3();
 
 function rumble(time, speed, sand) {
  if (STILL) return 0;
@@ -27,11 +28,15 @@ export function chase(run, { at, turn, linvel, speed, delta, intro, reach, boost
  run.heading = run.eye ? run.heading + swing * (1 - Math.exp(-CHASE.turn * delta)) : heading;
  forward.set(Math.sin(run.heading), 0, Math.cos(run.heading));
  const fast = Math.abs(speed), around = run.heading + INTRO.turn * intro;
- const back = (CHASE.back + fast * CHASE.open) * (1 - INTRO.close * intro), high = (CHASE.high + fast * CHASE.rise) * (1 - INTRO.low * intro);
+ const back = Math.max(CHASE.closest, CHASE.back - fast * CHASE.close) * (1 - INTRO.close * intro), high = (CHASE.high + fast * CHASE.rise) * (1 - INTRO.low * intro);
  look.copy(at).addScaledVector(forward, (CHASE.ahead + fast * CHASE.lead) * (1 - intro)).setY(at.y + CHASE.look);
  wanted.set(at.x - Math.sin(around) * back, at.y + high, at.z - Math.cos(around) * back);
  if (!run.eye) run.eye = wanted.clone();
  run.eye.lerp(wanted, 1 - Math.exp(-CHASE.spring * delta));
+ // El muelle se queda atrás a toda velocidad: nunca más lejos que el brazo y un poco de holgura
+ trail.set(run.eye.x - at.x, 0, run.eye.z - at.z);
+ const far = trail.length(), most = back + CHASE.slack;
+ if (far > most) run.eye.set(at.x + (trail.x / far) * most, run.eye.y, at.z + (trail.z / far) * most);
  // El rayo va a ras del techo, que por arriba pasaría sobre el muro bajo. Pegada a un muro se queda a este lado y sube para mirar por encima;
  // al despegarse vuelve atrás sin saltos
  origin.copy(at).setY(at.y + 1.2);

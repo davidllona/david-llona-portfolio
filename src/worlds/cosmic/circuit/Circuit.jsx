@@ -14,6 +14,7 @@ import { circuitWalls, fenceRuns, ground } from "../layout";
 import { growing, night } from "../materials";
 import { preloadLabModel, useLabModel } from "../useLabModel";
 import { FLOOD, createBoundaryWalls, createFences, createFloodlight, createPit, createTrackSurface, createTrackside, createTunnel, createTurboPads, createTurntable, createTyre, createTyreWalls } from "./models";
+import { Scenery } from "./Scenery";
 import { TimingTower } from "./TimingTower";
 import { SportsCar } from "./SportsCar";
 import { CONE, HOME } from "./loose";
@@ -166,6 +167,7 @@ export function Circuit() {
    <Loose tyre={geometry.tyre} material={material.plain} />
    <Entrance />
    <TimingTower material={material.neon} />
+   <Scenery />
    {near && (
     <Suspense fallback={null}>
      <Drive />

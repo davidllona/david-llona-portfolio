@@ -144,9 +144,9 @@ Descargados de Envato con la cuenta de David (20-11-2026); ningún ZIP trae arch
 | «Cartoon satellite dish with waves» | monstersvisual | La antena del final (sin las ondas) |
 | «Purple crystal cluster» | Creasheeps | Racimos de cristales, con instancias, teñidos por copia |
 | «Coral reef» | spacepixelcreative | Corales como planta alienígena (sin las piedras de su peana), con instancias, teñidos por copia |
-| «Solar Energy Pixels» («Pixels of Solar Energy») | PremiumBeat | Música del mundo 3 (opción 1, por defecto) |
-| «Chill Ambient Space» (el archivo: «Maxvic - Atmospheric Calm Rhytm») | trickytwoaudio | Música (opción 2) |
-| «Space Ambient» | alexshulgin | Música (opción 3) |
+| «Solar Energy Pixels» («Pixels of Solar Energy») | PremiumBeat | Música del mundo 3 (opción 1, por defecto); desde el bloque M, emisora «Píxel Solar 101.2» de la radio del deportivo |
+| «Chill Ambient Space» (el archivo: «Maxvic - Atmospheric Calm Rhytm») | trickytwoaudio | Música (opción 2); radio del deportivo, «Órbita Lenta FM» |
+| «Space Ambient» | alexshulgin | Música (opción 3); radio del deportivo, «Órbita Lenta FM» |
 | «Cartoon Sci-Fi Power Up» | autor: no figura en el ZIP | Arranque de una máquina |
 | «Futuristic Sci-Fi Energy Beams» | autor: no figura en el ZIP | El rayo de energía |
 | «Futuristic Sci-Fi Machine Hum» | autor: no figura en el ZIP | Zumbido de máquina encendida |
@@ -172,8 +172,8 @@ Descargados de Envato con la cuenta de David; ningún ZIP trae archivo de licenc
 | «Arcade Ambience» | autor: no figura en el ZIP | Ambiente de los recreativos |
 | «Arcade Win» y «Arcade Lose» | autor: no figura en el ZIP | Ganar y perder en los minijuegos |
 | «Crowd Cheering and Applauding» | autor: no figura en el ZIP | Aplausos de la alfombra roja |
-| «Night Drive Synthwave» | autor: no figura en el ZIP | Música del mundo 3 (opción 1, por defecto) |
-| «Galactic Night Drive» (el archivo: «Space People») | autor: no figura en el ZIP | Música del mundo 3 (opción 2) |
+| «Night Drive Synthwave» | autor: no figura en el ZIP | Música del mundo 3 (opción 1, por defecto) y radio del deportivo, «Neón 88.4» |
+| «Galactic Night Drive» (el archivo: «Space People») | autor: no figura en el ZIP | Música del mundo 3 (opción 2) y radio del deportivo, «Neón 88.4» |
 
 ### Mundo 3 · Pulido (bloque I)
 
@@ -193,7 +193,7 @@ Igual que los anteriores: descargados de Envato con la cuenta de David, sin arch
 
 | Original | Autor | Para qué |
 |---|---|---|
-| «Cute Cartoon Alien Talking Gibberish 2» | autor: no figura en el ZIP | La voz del alien que te recibe |
+| «Cute Cartoon Alien Talking Gibberish 2» | autor: no figura en el ZIP | La voz del alien que te recibe y, con el tono cambiado, el locutor de la radio del deportivo |
 | «Silent Movie Piano» | autor: no figura en el ZIP | La música de los cortos del autocine |
 | «8-bit Retro Video Game Sound Effects Pack» | Mountain Audio (según el nombre de los archivos) | Los sonidos de las cuatro recreativas |
 

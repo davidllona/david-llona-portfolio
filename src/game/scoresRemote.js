@@ -16,8 +16,8 @@ export async function connect(config, appCheckKey) {
   const scores = collection(store, name);
   const only = game ? [where("juego", "==", game)] : [];
   return {
-   top: async (count) => (await getDocs(query(scores, ...only, orderBy("score", lower ? "asc" : "desc"), limit(count)))).docs.map((doc) => ({ name: doc.get("name"), score: doc.get("score") })),
-   add: (player, score) => addDoc(scores, { ...(game && { juego: game }), name: player, score, createdAt: serverTimestamp() }),
+   top: async (count) => (await getDocs(query(scores, ...only, orderBy("score", lower ? "asc" : "desc"), limit(count)))).docs.map((doc) => ({ name: doc.get("name"), score: doc.get("score"), ...(doc.get("run") && { run: doc.get("run") }) })),
+   add: (player, score, extra = {}) => addDoc(scores, { ...(game && { juego: game }), name: player, score, ...extra, createdAt: serverTimestamp() }),
   };
  };
 }

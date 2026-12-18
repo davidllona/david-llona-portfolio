@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
@@ -13,10 +13,26 @@ const jukebox = () => ({
  },
 });
 
+// La radio del coche: cada carpeta de public/audio/radio es una emisora y sus MP3 se suman a las canciones que ya trae
+const RADIO = "public/audio/radio";
+const radio = () => ({
+ name: "radio",
+ resolveId: (id) => (id === "virtual:radio" ? "\0radio" : null),
+ load(id) {
+  if (id !== "\0radio") return null;
+  const folders = existsSync(RADIO) ? readdirSync(RADIO, { withFileTypes: true }).filter((one) => one.isDirectory()) : [];
+  const list = Object.fromEntries(folders.map(({ name }) => [name, readdirSync(`${RADIO}/${name}`).filter((file) => file.endsWith(".mp3")).sort().map((file) => `audio/radio/${name}/${file}`)]));
+  return `export default ${JSON.stringify(list)};`;
+ },
+ configureServer(server) {
+  if (existsSync(RADIO)) server.watcher.add(RADIO);
+ },
+});
+
 const OUTSIDE = ["folio-2025-main", "Porfolio_3D_David_Llona", "assets-externos", "capturas", "dist"];
 
 export default defineConfig({
- plugins: [react(), jukebox()],
+ plugins: [react(), jukebox(), radio()],
  optimizeDeps: { entries: ["index.html"], include: ["firebase/app", "firebase/app-check", "firebase/firestore/lite"] },
  build: {
   chunkSizeWarningLimit: 1500,

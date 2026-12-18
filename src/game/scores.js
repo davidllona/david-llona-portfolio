@@ -89,8 +89,8 @@ export function createBoard({ id, max, min = 0, lower = false, format = points, 
 
  const known = { top: null };
  const settle = (rows, mode, extra = {}) => {
-  known.top = { rows, mode };
-  return { rows, mode, ...extra };
+  known.top = { rows, mode, ...extra };
+  return known.top;
  };
 
  const peekTop = () => known.top ?? (isRemote() ? null : settle(localRows(), "local"));
@@ -102,7 +102,7 @@ export function createBoard({ id, max, min = 0, lower = false, format = points, 
    return settle(tidy(await patient(api.top(TOP), PATIENCE.read)), "remote");
   } catch (error) {
    forget();
-   if (env.DEV) console.info("[puntuaciones] sin Firestore, se usa el navegador:", error?.message ?? error);
+   console.warn("[puntuaciones] sin Firestore, se usa el navegador:", error?.code ?? error?.message ?? error);
    return settle(localRows(), "local", { failed: true });
   }
  }
@@ -126,7 +126,7 @@ export function createBoard({ id, max, min = 0, lower = false, format = points, 
     return { ok: true, ...settle(rows, "remote"), name, score };
    } catch (error) {
     forget();
-    if (env.DEV) console.info("[puntuaciones] no se pudo guardar en Firestore, va al navegador:", error?.message ?? error);
+    console.warn("[puntuaciones] no se pudo guardar en Firestore, va al navegador:", error?.code ?? error?.message ?? error);
     saveLocal(name, score);
     return { ok: true, ...settle(localRows(), "local", { failed: true }), name, score };
    }
@@ -148,4 +148,19 @@ export const lapTime = (ms) => {
  return `${minutes}:${seconds.toFixed(2).padStart(5, "0")}`;
 };
 export const circuitBoard = createBoard({ id: "carrera", min: 90000, max: 900000, lower: true, format: lapTime, prefix: "circuito-carrera", collection: "arcade", game: "carrera", channel: "circuito" });
+// Las carreras grabadas para correr contra ellas van en otra colección, con el mismo nombre y tiempo que en el tablón
+const RUN_LIMIT = 60000;
+export const circuitRuns = {
+ async load(count) {
+  const api = (await loadRemote())("fantasmas", null, true);
+  const rows = await patient(api.top(count), PATIENCE.read);
+  return rows.filter((row) => typeof row.run === "string" && NAME_PATTERN.test(row.name) && Number.isInteger(row.score) && circuitBoard.cleanScore(row.score) === row.score).map((row) => ({ ...row, id: `${row.name}-${row.score}` }));
+ },
+ async save(name, score, run) {
+  if (!isRemote() || run.length > RUN_LIMIT) return false;
+  const api = (await loadRemote())("fantasmas", null, true);
+  await patient(api.add(name, circuitBoard.cleanScore(score), { run }), PATIENCE.write);
+  return true;
+ },
+};
 export const { cleanScore, known, myBest, lastName, noteResult, peekTop, loadTop, waitToSend, saveScore } = triplesBoard;

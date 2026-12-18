@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { CIRCUIT } from "../content/circuito";
+import { RADIO } from "../content/radio";
 import { events } from "../experience/state";
 import { circuitBoard, lapTime } from "../game/scores";
 import { race } from "../worlds/cosmic/circuit/state";
@@ -73,8 +74,51 @@ function useLive(stage) {
  return (key) => (node) => (fields.current[key] = node);
 }
 
+// La pausa propia de la carrera: Esc o el botón la abren y la cierran; el porfolio sigue debajo, sin su pausa
+function PauseMenu({ touch }) {
+ const first = useRef(null);
+ useEffect(() => first.current?.focus(), []);
+ return (
+  <div className="circuit__pause" role="dialog" aria-modal="true" aria-labelledby="circuit-pause-title">
+   <h2 id="circuit-pause-title">{CIRCUIT.pause.title}</h2>
+   <button ref={first} type="button" className="cinema__button" onClick={() => race.resume?.()}>
+    {CIRCUIT.pause.resume}
+    {!touch && <kbd>Esc</kbd>}
+   </button>
+   <button type="button" className="cinema__button" onClick={() => race.restart?.()}>
+    {CIRCUIT.pause.restart}
+   </button>
+   <button type="button" className="cinema__button cinema__button--leave" onClick={() => race.exit?.()}>
+    {CIRCUIT.pause.leave}
+   </button>
+  </div>
+ );
+}
+
+function Station({ now, touch }) {
+ return (
+  <div className={`circuit__radio${now ? "" : " is-off"}`} role="status" aria-live="polite">
+   <button type="button" className="circuit__dial" aria-label={RADIO.change} onClick={(event) => (event.currentTarget.blur(), race.nextStation?.())}>
+    {touch ? CIRCUIT.touch.radio : <kbd>Q</kbd>}
+   </button>
+   {now ? (
+    <span>
+     <b>{now.station}</b>
+     <em className={now.dj ? "is-dj" : undefined}>{now.title}</em>
+    </span>
+   ) : (
+    <span>
+     <em>{RADIO.off}</em>
+    </span>
+   )}
+  </div>
+ );
+}
+
 export function CircuitHud({ touch }) {
  const [stage, setStage] = useState("off");
+ const [paused, setPaused] = useState(false);
+ const [now, setNow] = useState(null);
  const [laps, setLaps] = useState([]);
  const [toast, setToast] = useState(null);
  const [dip, setDip] = useState(0);
@@ -105,11 +149,16 @@ export function CircuitHud({ touch }) {
     say(record ? `${CIRCUIT.newBest} ${clock(finish)}` : clock(time));
    } else if (type === "turbo") setFlash((count) => count + 1);
    else if (type === "exit") setStage("off");
+   if (type === "pause") setPaused(true);
+   else if (["resume", "lights", "exit"].includes(type)) setPaused(false);
   };
+  const onRadio = (event) => setNow(event.detail);
   events.addEventListener("circuit", onCircuit);
+  events.addEventListener("radio", onRadio);
   return () => {
    clearTimeout(timer);
    events.removeEventListener("circuit", onCircuit);
+   events.removeEventListener("radio", onRadio);
   };
  }, []);
 
@@ -141,6 +190,8 @@ export function CircuitHud({ touch }) {
      {CIRCUIT.drift} <em ref={field("drift")} /> <i ref={field("combo")} />
     </span>
    </div>
+   <Station now={now} touch={touch} />
+   {paused && <PauseMenu touch={touch} />}
    {stage === "lights" && <div ref={field("lights")} className="circuit__lights" aria-hidden="true"><i /><i /><i /><i /></div>}
    {toast && (
     <p className="circuit__toast" role="status">
@@ -171,15 +222,15 @@ export function CircuitHud({ touch }) {
      </div>
     </div>
    )}
-   {!touch && stage !== "done" && <p className="circuit__help">{CIRCUIT.help}</p>}
-   {touch && stage !== "done" && (
+   {!touch && stage !== "done" && !paused && <p className="circuit__help">{CIRCUIT.help}</p>}
+   {touch && stage !== "done" && !paused && (
     <>
      <div className="circuit__top">
       <button type="button" className="cinema__button" onClick={() => race.respawn?.()}>
        {CIRCUIT.touch.reset}
       </button>
-      <button type="button" className="cinema__button cinema__button--leave" onClick={() => race.exit?.()}>
-       {CIRCUIT.touch.exit}
+      <button type="button" className="cinema__button" onClick={() => race.pause?.()}>
+       {CIRCUIT.touch.pause}
       </button>
      </div>
      <Wheel />
