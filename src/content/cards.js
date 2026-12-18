@@ -18,6 +18,8 @@ export function projectCard(project, index, total) {
  };
 }
 
+export const labCard = (experiment) => ({ kind: "lab", eyebrow: experiment.type, title: experiment.title, paragraphs: [experiment.description], link: experiment.url, linkLabel: "Abrir experimento" });
+
 export const TALE_CARDS = {
  historia: { drawing: "home", subtitle: null, photos: [null, null], captions: [null, null] },
  alquimista: { drawing: "gear", subtitle: null, photos: [null, null], captions: [null, null] },

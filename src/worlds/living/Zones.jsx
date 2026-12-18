@@ -2,6 +2,7 @@ import { useMemo, useRef } from "react";
 import { float, min, positionWorld, smoothstep, texture } from "three/tsl";
 import { Staged } from "../Staged";
 import { useFrame } from "@react-three/fiber";
+import { labCard } from "../../content/cards";
 import { CV, cvCard } from "../../content/cv";
 import { LAB_PROJECTS } from "../../content/lab";
 import { Label } from "../../experience/Label";
@@ -41,7 +42,7 @@ function LabTotem({ experiment, index, x, z }) {
   radius: 2.6,
   hint: `Ver «${experiment.title}»`,
   anywhere: true,
-  action: () => emit("open", { kind: "lab", at: { x, y: 1.6, z, distance: 0.55 }, eyebrow: experiment.type, title: experiment.title, paragraphs: [experiment.description], link: experiment.url, linkLabel: "Abrir experimento" }),
+  action: () => emit("open", { ...labCard(experiment), at: { x, y: 1.6, z, distance: 0.55 } }),
  });
  useFrame(({ clock }) => {
   const time = clock.elapsedTime;

@@ -15,6 +15,9 @@ export function Fallback() {
     Este porfolio es un planeta en 3D y tu navegador no puede mostrarlo. Prueba con una versión reciente de Chrome,
     Edge, Firefox o Safari.
    </p>
+   <p className="overlay__lead">
+    <a href="/cv">Versión rápida (sin 3D)</a>: los mismos proyectos, apps, CV y contacto.
+   </p>
    <p className="fallback__contact">
     <a href={linkedin.href} target="_blank" rel="noopener noreferrer">
      LinkedIn

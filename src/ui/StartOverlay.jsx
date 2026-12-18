@@ -168,6 +168,9 @@ export function StartOverlay({ visible, intro, ready, touch, onPointerDown, onEn
        {controls ? "Ocultar controles" : "Ver controles"}
       </button>
      </div>
+     <a className="intro__quick" href="/cv" tabIndex={focusable}>
+      Versión rápida (sin 3D)
+     </a>
     </div>
 
     {ready && visible && (

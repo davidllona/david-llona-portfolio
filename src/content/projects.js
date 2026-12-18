@@ -9,8 +9,8 @@ export const PROJECTS = [
   tags: ["PrestaShop 9.1", "PHP", "HTML", "CSS", "JavaScript"],
   color: "#d9622b",
   images: [
-   { src: "/images/projects/nenelandia-inicio.webp", alt: "Portada de la tienda de Nenelandia, con el menú de categorías y un banner de sacos para silla de paseo" },
-   { src: "/images/projects/nenelandia-destacados.webp", alt: "Novedades y productos de bebé destacados en la tienda de Nenelandia, con sus precios y descuentos" },
+   { src: "/images/projects/nenelandia-inicio.webp", alt: "Portada de la tienda de Nenelandia, con el menú de categorías y un banner de sacos para silla de paseo", ratio: "1600 / 704" },
+   { src: "/images/projects/nenelandia-destacados.webp", alt: "Novedades y productos de bebé destacados en la tienda de Nenelandia, con sus precios y descuentos", ratio: "1600 / 704" },
   ],
   link: "https://www.nenenelandia.com/",
  },
@@ -24,8 +24,8 @@ export const PROJECTS = [
   tags: ["JavaScript", "PHP", "WordPress"],
   color: "#3f7fd6",
   images: [
-   { src: "/images/projects/staging-inicio.webp", alt: "Panel de Adraba Staging: pasos para preparar un cambio, versiones guardadas, mapa de cambios y últimos movimientos" },
-   { src: "/images/projects/staging-editor.webp", alt: "Editor de una página de WordPress con el control de versiones de prueba del módulo y el botón para crear una" },
+   { src: "/images/projects/staging-inicio.webp", alt: "Panel de Adraba Staging: pasos para preparar un cambio, versiones guardadas, mapa de cambios y últimos movimientos", ratio: "1600 / 1043" },
+   { src: "/images/projects/staging-editor.webp", alt: "Editor de una página de WordPress con el control de versiones de prueba del módulo y el botón para crear una", ratio: "1600 / 770" },
   ],
   link: null,
  },
@@ -54,8 +54,8 @@ export const PROJECTS = [
   tags: ["Canvas 2D", "Configurador", "E-commerce"],
   color: "#c97a36",
   images: [
-   { src: "/images/projects/temyplast-configurador.webp", alt: "Configurador de alfombras TEPLON: opciones de cenefa a la izquierda y la alfombra con el detalle del tejido a la derecha" },
-   { src: "/images/projects/temyplast-ambientes.webp", alt: "Visor de ambientes del configurador: la alfombra elegida colocada en un baño" },
+   { src: "/images/projects/temyplast-configurador.webp", alt: "Configurador de alfombras TEPLON: opciones de cenefa a la izquierda y la alfombra con el detalle del tejido a la derecha", ratio: "1600 / 704" },
+   { src: "/images/projects/temyplast-ambientes.webp", alt: "Visor de ambientes del configurador: la alfombra elegida colocada en un baño", ratio: "1600 / 704" },
   ],
   link: "https://adrabadev.com/configurador-alfombras/",
  },
@@ -83,8 +83,8 @@ export const PROJECTS = [
   tags: ["Three.js", "Procedural", "Plantillas"],
   color: "#5b8cff",
   images: [
-   { src: "/images/projects/diplomas-configurador.webp", alt: "Web de Diplomas Personalizados y su configurador, con la vista previa de un diploma de ejemplo" },
-   { src: "/images/projects/diplomas-proceso.webp", alt: "Los cuatro pasos del servicio: diseñar el diploma, personalizarlo, importar la lista de alumnos y recibirlos impresos" },
+   { src: "/images/projects/diplomas-configurador.webp", alt: "Web de Diplomas Personalizados y su configurador, con la vista previa de un diploma de ejemplo", ratio: "1300 / 1002" },
+   { src: "/images/projects/diplomas-proceso.webp", alt: "Los cuatro pasos del servicio: diseñar el diploma, personalizarlo, importar la lista de alumnos y recibirlos impresos", ratio: "750 / 688" },
   ],
   link: null,
  },

@@ -1,4 +1,6 @@
 import { existsSync, readdirSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
@@ -29,14 +31,34 @@ const radio = () => ({
  },
 });
 
+// La versión rápida es otra página (cv/index.html): sin esto, /cv sin barra final caería en la del planeta.
+// Su entradilla va ya en el HTML para que se pinte sin esperar al JavaScript
+const quickPage = () => {
+ const rewrite = (server) => {
+  server.middlewares.use((request, _response, next) => {
+   if (request.url === "/cv" || request.url.startsWith("/cv?")) request.url = request.url.replace("/cv", "/cv/");
+   next();
+  });
+ };
+ const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+ const lead = async (html, { path }) => {
+  if (!path.startsWith("/cv/")) return html;
+  const story = `${pathToFileURL(resolve("src/content/twisted.js")).href}?t=${Date.now()}`;
+  const { STORY } = await import(story);
+  return html.replace('<p class="hero__lead" id="resumen"></p>', `<p class="hero__lead" id="resumen">${escape(STORY.paragraphs[0])}</p>`);
+ };
+ return { name: "version-rapida", configureServer: rewrite, configurePreviewServer: rewrite, transformIndexHtml: lead };
+};
+
 const OUTSIDE = ["folio-2025-main", "Porfolio_3D_David_Llona", "assets-externos", "capturas", "dist"];
 
 export default defineConfig({
- plugins: [react(), jukebox(), radio()],
+ plugins: [react(), jukebox(), radio(), quickPage()],
  optimizeDeps: { entries: ["index.html"], include: ["firebase/app", "firebase/app-check", "firebase/firestore/lite"] },
  build: {
   chunkSizeWarningLimit: 1500,
   rollupOptions: {
+   input: { main: "index.html", cv: "cv/index.html" },
    output: {
     manualChunks(id) {
      if (!id.includes("node_modules")) return undefined;

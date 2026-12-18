@@ -1,0 +1,382 @@
+/* La Bricolage va con display=optional: si no llega a tiempo se queda esta reserva, Arial ajustada para ocupar casi lo mismo */
+@font-face {
+ font-family: "Bricolage reserva";
+ src: local("Arial"), local("Helvetica"), local("Roboto");
+ size-adjust: 103%;
+ font-display: swap;
+}
+
+/* Los titulares van en la Bricolage estrecha: su reserva tiene que encoger mucho más */
+@font-face {
+ font-family: "Bricolage titular";
+ src: local("Arial"), local("Helvetica"), local("Roboto");
+ size-adjust: 67%;
+ font-display: swap;
+}
+
+:root {
+ --night: #060a2a;
+ --panel: #0d1440;
+ --line: rgba(243, 239, 230, 0.14);
+ --cream: #f3efe6;
+ --muted: #c4c0d8;
+ --orange: #ff7a3d;
+ --sans: "Bricolage Grotesque", "Bricolage reserva", system-ui, -apple-system, "Segoe UI", sans-serif;
+ --title: "Bricolage Grotesque", "Bricolage titular", system-ui, sans-serif;
+ color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+ box-sizing: border-box;
+}
+
+html {
+ scroll-behavior: smooth;
+}
+
+body {
+ margin: 0;
+ background: var(--night);
+ color: var(--cream);
+ font-family: var(--sans);
+ font-size: 17px;
+ line-height: 1.55;
+}
+
+a {
+ color: var(--orange);
+ text-underline-offset: 3px;
+}
+
+a:focus-visible,
+main:focus-visible {
+ outline: 3px solid var(--orange);
+ outline-offset: 3px;
+}
+
+.skip {
+ position: absolute;
+ left: 12px;
+ top: -60px;
+ padding: 10px 16px;
+ border-radius: 10px;
+ background: var(--cream);
+ color: var(--night);
+ font-weight: 700;
+}
+
+.skip:focus {
+ top: 12px;
+}
+
+.hero {
+ padding: clamp(20px, 4vh, 40px) clamp(20px, 6vw, 96px) clamp(48px, 9vh, 96px);
+ background:
+  radial-gradient(ellipse 70% 60% at 78% 100%, rgba(255, 184, 106, 0.45), transparent 70%),
+  linear-gradient(to bottom, #060a2a 0%, #0d1444 30%, #262363 55%, #5a2f74 75%, #a3486f 92%, #c85a64 100%);
+}
+
+.hero__bar {
+ display: flex;
+ justify-content: flex-end;
+ margin-bottom: clamp(32px, 8vh, 80px);
+}
+
+.back {
+ padding: 10px 16px;
+ border: 1px solid var(--line);
+ border-radius: 999px;
+ background: rgba(6, 10, 32, 0.6);
+ color: var(--cream);
+ font-weight: 600;
+ text-decoration: none;
+}
+
+.back:hover {
+ border-color: var(--orange);
+}
+
+.hero__eyebrow,
+.card__eyebrow {
+ margin: 0;
+ color: var(--orange);
+ font-size: 13px;
+ font-weight: 600;
+ letter-spacing: 0.3em;
+ text-transform: uppercase;
+}
+
+.hero__name {
+ margin: 10px 0 18px;
+ font-family: var(--title);
+ font-size: clamp(56px, 11vw, 104px);
+ font-weight: 800;
+ font-stretch: 75%;
+ font-variation-settings: "wdth" 75;
+ line-height: 0.92;
+}
+
+.hero__name span {
+ color: var(--orange);
+}
+
+.hero__lead {
+ max-width: 46ch;
+ margin: 0 0 28px;
+ font-size: clamp(18px, 2.2vw, 21px);
+}
+
+.hero__menu {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 10px;
+ margin: 0;
+ padding: 0;
+ list-style: none;
+}
+
+.hero__menu a {
+ display: inline-block;
+ padding: 8px 14px;
+ border-radius: 999px;
+ background: rgba(243, 239, 230, 0.12);
+ color: var(--cream);
+ font-weight: 600;
+ text-decoration: none;
+}
+
+.hero__menu a:hover {
+ background: var(--orange);
+ color: var(--night);
+}
+
+/* El contenido llega con el JavaScript: así el pie no está a la vista para saltar cuando llega */
+main {
+ min-height: 100vh;
+ display: grid;
+ gap: clamp(48px, 8vh, 88px);
+ width: min(1080px, 100%);
+ margin: 0 auto;
+ padding: clamp(40px, 7vh, 72px) clamp(16px, 4vw, 40px);
+}
+
+.block {
+ display: grid;
+ gap: 20px;
+ scroll-margin-top: 16px;
+}
+
+.block h2 {
+ margin: 0;
+ font-family: var(--title);
+ font-size: clamp(34px, 5vw, 48px);
+ font-weight: 800;
+ font-stretch: 75%;
+ font-variation-settings: "wdth" 75;
+}
+
+.block__sub {
+ margin: 20px 0 0;
+ font-size: 22px;
+}
+
+.card {
+ --tint: var(--orange);
+ padding: clamp(20px, 3vw, 32px);
+ border: 1px solid var(--line);
+ border-top: 4px solid var(--tint);
+ border-radius: 18px;
+ background: var(--panel);
+}
+
+.card__head {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: baseline;
+ gap: 4px 12px;
+}
+
+.card .card__eyebrow {
+ flex-basis: 100%;
+ max-width: none;
+ margin: 0;
+ font-size: 12px;
+}
+
+.card h3 {
+ margin: 4px 0 0;
+ font-size: clamp(24px, 3vw, 30px);
+ line-height: 1.15;
+}
+
+.card h4 {
+ margin: 16px 0 6px;
+ font-size: 17px;
+}
+
+.card p {
+ max-width: 70ch;
+ margin: 10px 0 0;
+}
+
+.card__tagline {
+ color: var(--muted);
+ font-weight: 600;
+}
+
+.card__role {
+ color: var(--muted);
+ font-style: italic;
+}
+
+.badge {
+ padding: 2px 10px;
+ border-radius: 999px;
+ background: rgba(243, 239, 230, 0.12);
+ font-size: 14px;
+ font-weight: 700;
+}
+
+.tags,
+.features,
+.steps,
+.flow,
+.timeline {
+ margin: 14px 0 0;
+ padding: 0;
+ list-style: none;
+}
+
+.tags {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 6px;
+}
+
+.tags li {
+ padding: 3px 10px;
+ border: 1px solid var(--line);
+ border-radius: 8px;
+ color: var(--muted);
+ font-size: 14px;
+}
+
+.features li {
+ position: relative;
+ padding-left: 20px;
+}
+
+.features li::before {
+ content: "";
+ position: absolute;
+ left: 2px;
+ top: 0.62em;
+ width: 8px;
+ height: 8px;
+ border-radius: 50%;
+ background: var(--tint, var(--orange));
+}
+
+.steps,
+.flow {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 8px;
+}
+
+.steps li,
+.flow li {
+ padding: 8px 12px;
+ border-radius: 10px;
+ background: rgba(243, 239, 230, 0.08);
+}
+
+.flow li:not(:last-child)::after {
+ content: " →";
+ color: var(--muted);
+}
+
+.timeline li {
+ padding: 12px 0 12px 18px;
+ border-left: 2px solid var(--orange);
+}
+
+.timeline p {
+ margin-top: 2px;
+}
+
+.toolbox dl {
+ display: grid;
+ grid-template-columns: max-content 1fr;
+ gap: 6px 16px;
+ margin: 0;
+}
+
+.toolbox dt {
+ font-weight: 700;
+}
+
+.toolbox dd {
+ margin: 0;
+ color: var(--muted);
+}
+
+.shots {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+ gap: 12px;
+ margin-top: 18px;
+}
+
+.shot {
+ margin: 0;
+}
+
+.shot img {
+ display: block;
+ width: 100%;
+ height: auto;
+ border-radius: 12px;
+ background: rgba(243, 239, 230, 0.06);
+}
+
+.shot figcaption {
+ margin-top: 6px;
+ color: var(--muted);
+ font-size: 14px;
+}
+
+.card__links {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: 10px 18px;
+}
+
+.card__links:empty {
+ display: none;
+}
+
+.action {
+ padding: 10px 18px;
+ border-radius: 999px;
+ background: var(--orange);
+ color: var(--night);
+ font-weight: 700;
+ text-decoration: none;
+}
+
+.foot {
+ display: flex;
+ justify-content: center;
+ padding: 40px 20px 56px;
+ border-top: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+ html {
+  scroll-behavior: auto;
+ }
+}

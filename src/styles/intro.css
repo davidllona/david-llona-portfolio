@@ -247,6 +247,19 @@
  font-size: 1em;
 }
 
+.intro__quick {
+ align-self: flex-start;
+ color: #a3abc8;
+ font-size: 13px;
+ font-weight: 600;
+ text-underline-offset: 3px;
+}
+
+.intro__quick:hover,
+.intro__quick:focus-visible {
+ color: var(--cream);
+}
+
 .intro__toggle {
  display: inline-flex;
  align-items: center;
