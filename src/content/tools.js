@@ -11,5 +11,3 @@ export const TOOLBOX = [
 ];
 
 export const TOOLBOX_TITLE = "Con qué trabajo";
-
-export const MAIN_TOOLS = ["Adobe Campaign", "HTML", "CSS", "JavaScript", "TypeScript", "Three.js", "WCAG"];

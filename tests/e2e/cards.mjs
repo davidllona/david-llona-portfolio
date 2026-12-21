@@ -80,7 +80,7 @@ for (let i = 0; i < 5; i++) {
  inside &&= await t.evaluate(() => document.querySelector(".modal__card").contains(document.activeElement));
 }
 check(inside, "con Tab el foco no sale de la carta");
-await t.evaluate(() => window.__world.card({ visuals: ["/images/projects/configurador-alfombras.jpg", "/images/projects/aio.jpg"].map((src) => ({ kind: "image", src, alt: "captura" })) }));
+await t.evaluate(() => window.__world.card({ visuals: ["/images/projects/temyplast-configurador.webp", "/images/projects/temyplast-ambientes.webp"].map((src) => ({ kind: "image", src, alt: "captura" })) }));
 await wait(400);
 check((await count(t, ".cartel__paper img")) === 2 && (await count(t, ".cartel__paper svg.marker")) === 0, "con dos imágenes en el contenido, los dos papeles las enseñan (sin tocar el componente)");
 await t.page.keyboard.press("KeyE");

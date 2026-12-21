@@ -103,7 +103,7 @@ Proyecto → Settings → Environment Variables, en Production y en Preview:
 En escritorio y en el móvil:
 
 - [ ] La portada carga y la consola escribe; «aterrizar» entra en The Living World.
-- [ ] «Versión rápida (sin 3D)», en la portada, abre `/cv` (también `/cv/`): proyectos con imágenes, apps, sobre mí, CV en PDF y contacto, sin descargar three.js. Desde ahí, «Volver a la versión 3D» vuelve a la portada.
+- [ ] «Versión rápida (sin 3D)», en la portada, abre `/cv` (también `/cv/`): archivos, fichas de proyecto, apps y recorrido, sin descargar three.js. `/cv?p=diplomas-3d` y `/cv?tab=apps` se abren directamente y «Ver los tres mundos en 3D» vuelve a la portada.
 - [ ] `/robots.txt` responde y deja indexar todo.
 - [ ] El modo foto (P o el menú de Woody) descarga una foto de 1920 × 1080 con davidllona.com en la esquina; en el móvil, «Compartir» abre el menú del sistema.
 - [ ] Circuito: con Esc sale la pausa de la carrera, la Q cambia de emisora y los rivales grabados de otros navegadores aparecen con su nombre (eso confirma la colección `fantasmas`).

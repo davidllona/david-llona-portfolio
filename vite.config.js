@@ -94,6 +94,16 @@ const quickPage = () => {
  };
 };
 
+// La pantalla de carga se pinta sin JavaScript: con la misma prioridad, three y React le quitarían la red a sus dibujos
+const paintFirst = () => ({
+ name: "pintar-primero",
+ apply: "build",
+ transformIndexHtml: {
+  order: "post",
+  handler: (html, { path }) => (path === "/index.html" ? html.replace(/<(script type="module"|link rel="modulepreload")/g, '<$1 fetchpriority="low"') : html),
+ },
+});
+
 // Rapier trae su WebAssembly como texto dentro del JavaScript: 4,3 MB que hay que leer enteros antes de arrancar.
 // En el build sale como archivo aparte, que pesa menos y se compila mientras se descarga
 const RAPIER = "node_modules/@dimforge/rapier3d-compat/dist";
@@ -112,7 +122,7 @@ const looseWasm = () => ({
 const OUTSIDE = ["folio-2025-main", "Porfolio_3D_David_Llona", "assets-externos", "capturas", "dist"];
 
 export default defineConfig({
- plugins: [react(), jukebox(), radio(), credits(), quickPage(), looseWasm()],
+ plugins: [react(), jukebox(), radio(), credits(), quickPage(), paintFirst(), looseWasm()],
  optimizeDeps: { entries: ["index.html"], include: ["firebase/app", "firebase/app-check", "firebase/firestore/lite"] },
  build: {
   chunkSizeWarningLimit: 1500,

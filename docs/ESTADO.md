@@ -23,8 +23,20 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 ## Encargo por bloques A–G (2-12-2026)
 
-Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H, I, J, K, M y N hechos (abajo), parados hasta que David los revise.
+Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H, I, J, K, M, N y O hechos (abajo), parados hasta que David los revise.
 
+- **Bloque O — Autocine, coche y versión sin 3D** (21-12-2026; un commit local por apartado, desde `9a8c973`; sin subir):
+  - *O1, cámara del coche*: `src/experience/seatCamera.js`. Al sentarse, el plano del jugador se guarda y la cámara pasa en 0,8 s a la altura de los ojos; al bajar vuelve al mismo plano. Prueba: `asiento.mjs [movil|vertical]`.
+  - *O2, cine*: la pantalla no recibe luz, niebla ni mapeo de tonos (`untoned.js`), va a 1280 × 720 (768 × 432 en móvil) y pone seis cortos, con «Próximamente» entre uno y otro. Prueba: `cortos.mjs`.
+  - *O3, coche*: chasis de cantos redondos, suspensión con más recorrido y aterrizajes sin rebote (`CAR.suspension` y `CAR.landing` en `circuit/physics.js`). Banco sin navegador: `node tests/coche.mjs`.
+  - *O4, `/cv` como un repositorio* (`src/cv/`, textos en `src/content/repository.js`):
+    - El HTML sale montado del build (`src/cv/page.js`); el JavaScript (1,7 kB) solo cambia de vista.
+    - Direcciones para compartir: `/cv?tab=apps`, `/cv?tab=recorrido` y `/cv?p=diplomas-3d` (o el nombre de cualquier carpeta).
+    - Falta que David escriba qué hizo en Temyplast y en Diplomas 3D (`role` en `src/content/projects.js`): la ficha enseña el hueco entre corchetes.
+  - *O5, repaso*:
+    - Lighthouse (rendimiento / accesibilidad / buenas prácticas / SEO): `/cv` 100 en todo, en móvil y en escritorio; `/` 94 / 100 / 96 / 100 en escritorio y 50 / 100 / 96 / 100 en móvil, donde pesa arrancar el 3D. El 96 son los dos archivos de Vercel que en local no existen.
+    - La build baja la prioridad de los módulos para que la pantalla de carga se pinte antes.
+    - Fuera las imágenes que no usaba nadie y `src/content/dosia.js`.
 - **Bloque N — Últimos arreglos antes de producción** (18 al 21-12-2026; un commit local por punto, desde `edd7a1c`; sin subir; capturas en `capturas/60-bloque-N/`):
   - *N1, freno de mano*: al soltarlo la trasera recupera el agarre en 0,4 s con una curva suave. En la horquilla pasa de 6° a 0° a los 0,4 s (`derrape-antes-despues.mp4`).
   - *N2, cámara con Woody*: `window.__world.woodyStill`, solo en desarrollo, lo deja quieto mientras se mide su tarjeta.
@@ -272,7 +284,6 @@ Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-
     - Blender no sabe abrir meshopt, así que las fuentes sin comprimir pasan a `tools/assets/fuentes/` y `tools/blender/loader.py` las lee de ahí.
     - `characters.mjs` y `woody.mjs` pasan enteras.
     - El resto de GLB (2,8 MB, de 12 a 242 KB, sin animaciones ni texturas) se deja como está. Cuantizarlos cambia las posiciones a enteros con la escala en el nodo, y Papá Noel, el árbol, los pájaros, la flora y las casas copian esos atributos en geometrías nuevas contando con que son decimales sin escala; además los escriben directamente en `public/` los scripts de Blender.
-    - Imágenes que no usa nadie y se publican igualmente (6,8 MB, no las descarga el visitante): `images/Yo.png`, `woody.jpg`, `woody.jpeg`, `woody-900.jpg`, `projects/portfolio.png`, `portfolio.jpg`, `aio.jpg`, `configurador-alfombras.jpg` y `diploma3d.jpg`. No se borran sin que David lo diga.
   - *F10, producción*:
     - Pasos, variables de Vercel (las seis de Firebase y la de App Check) y lo que hay que hacer en Vercel y en Firebase: en `docs/salida-a-produccion.md`.
     - Se colaban en la build `?debug=colisiones` (y el componente de colisiones como trozo aparte), `?musica=` en los mundos 2 y 3 y `?marcador=local`: ahora solo existen en desarrollo.
@@ -1855,7 +1866,6 @@ Rendimiento medido en el Mac a 2880 × 1620 sobre WebGPU: 192–221 fps tras el 
 | Qué | Dónde se pone | Mientras tanto |
 |---|---|---|
 | CV en PDF | `public/cv/…pdf` y su ruta en `src/content/cv.js` | La ficha del atril dice «pendiente»; al ponerlo aparecen solos la descarga del atril y la del menú |
-| Dosia: descripción, capturas, enlaces | `src/content/dosia.js` (`ready: true`) | No aparece en ningún sitio |
 | Música con licencia | (fase 8) | El tocadiscos no existe aún |
 | Fotos para el avatar | (fase 8) | Se usará un avatar neutro |
 | Clip `Woody_Scratch` | `woody.glb` | No se usa |
