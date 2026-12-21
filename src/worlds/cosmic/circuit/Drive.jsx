@@ -16,12 +16,14 @@ import { GHOST, encodeRun, keepLocal, loadRivals, nameLocal } from "./runs";
 import { RivalCars } from "./RivalCars";
 import { radio } from "./radio";
 import { race } from "./state";
-import { FINISH_SEAT, GRID_SPOT } from "./track";
+import { FINISH_SEAT, GRID_SPOT, RAIL, nearest } from "./track";
 
 const SOUNDS = ["motor", "chirrido", "frenazo-1", "frenazo-2", "choque", "rayo"];
 // Tres luces rojas, una por segundo, y verde
 const LIGHTS = { each: 1, go: 3.6 };
 const FLIP = { up: 0.3, wait: 2 };
+// Más allá de la barrera no hay nada que hacer: si aun así acaba fuera, vuelve solo
+const LOST = { reach: RAIL + 0.6, wait: 1 };
 const DRIFT = { slip: 0.22, speed: 6, rest: 0.5, combo: 1.2, most: 5, rate: 10, award: 5 };
 const CRASH = { sound: 25000, loud: 400000, spark: 140000, every: 0.25 };
 // Roce contra un muro: chispas sueltas mientras dura, sin el golpe ni el sonido de un choque
@@ -128,6 +130,7 @@ export default function Drive() {
    pose: { from: new THREE.Vector3(), to: new THREE.Vector3(), turnFrom: new THREE.Quaternion(), turnTo: new THREE.Quaternion() },
    chain: { time: 0, points: 0, combo: 1, calm: 0, awarded: false },
    flip: 0,
+   lost: 0,
    crash: 0,
    dent: new THREE.Euler(),
    lean: { roll: { value: 0, speed: 0 }, pitch: { value: 0, speed: 0 }, last: 0, push: 0 },
@@ -189,7 +192,7 @@ export default function Drive() {
   run.pose.to.copy(run.pose.from);
   run.pose.turnFrom.set(turn.x, turn.y, turn.z, turn.w);
   run.pose.turnTo.copy(run.pose.turnFrom);
-  run.flip = 0;
+  run.flip = run.lost = 0;
   run.eye = null;
  }
 
@@ -393,7 +396,8 @@ export default function Drive() {
   drifting(machine.state);
   const up = 1 - 2 * (turn.x * turn.x + turn.z * turn.z);
   run.flip = up < FLIP.up ? run.flip + STEP : 0;
-  if (run.flip > FLIP.wait || at.y < -4) respawn();
+  run.lost = nearest(at.x, at.z).distance > LOST.reach ? run.lost + STEP : 0;
+  if (run.flip > FLIP.wait || run.lost > LOST.wait || at.y < -4) respawn();
   if (run.stage !== "racing") return;
   if (run.trace.length * GHOST.every <= Math.round((run.time - run.laps.run.start) / STEP)) run.trace.push([at.x, at.y, at.z, turn.x, turn.y, turn.z, turn.w]);
   const result = run.laps.update(at.x, at.z, run.time);

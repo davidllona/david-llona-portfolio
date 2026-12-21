@@ -67,24 +67,33 @@ function addGround(world) {
  world.createCollider(desc);
 }
 
-// Un tramo recto como caja, de «a» a «b», con su base en el suelo
-function addSegment(world, a, b, { thick, tall, friction = 0.4 }) {
+// Un tramo recto como caja, de «a» a «b», con su base en el suelo o a «from» metros de él
+function addSegment(world, a, b, { thick, tall, from = -0.2, friction = 0.4 }) {
  const length = Math.hypot(b.x - a.x, b.z - a.z), x = (a.x + b.x) / 2, z = (a.z + b.z) / 2;
- const desc = RAPIER.ColliderDesc.cuboid(thick, tall / 2, length / 2 + thick).setTranslation(x, ground(x, z) + tall / 2 - 0.2, z).setRotation(yaw(Math.atan2(b.x - a.x, b.z - a.z))).setFriction(friction);
+ const desc = RAPIER.ColliderDesc.cuboid(thick, tall / 2, length / 2 + thick).setTranslation(x, ground(x, z) + tall / 2 + from, z).setRotation(yaw(Math.atan2(b.x - a.x, b.z - a.z))).setFriction(friction);
  return world.createCollider(desc);
 }
 
+// Lo que bordea la pista sigue hacia arriba sin que se vea: de un bote o de un salto el coche pasaba por encima y se quedaba en la explanada.
+// Devuelve esos tramos altos, que a la cámara no la tapan
+const VEIL = { from: 1.1, tall: 9, friction: 0 };
 function addScenery(world) {
+ const veils = new Set();
+ const edge = (a, b, look) => {
+  addSegment(world, a, b, look);
+  veils.add(addSegment(world, a, b, { ...VEIL, thick: look.thick }).handle);
+ };
  for (const line of circuitWalls()) for (let i = 1; i < line.length; i++) addSegment(world, { x: line[i - 1][0], z: line[i - 1][1] }, { x: line[i][0], z: line[i][1] }, { thick: 0.3, tall: 2.4 });
- for (const [a, b] of fenceRuns()) addSegment(world, a, b, { thick: 0.1, tall: 2.6 });
+ for (const [a, b] of fenceRuns()) edge(a, b, { thick: 0.1, tall: 2.6 });
  for (const one of pitPosts()) world.createCollider(RAPIER.ColliderDesc.cylinder(1.7, 0.12).setTranslation(one.x, ground(one.x, one.z) + 1.7, one.z));
  world.createCollider(RAPIER.ColliderDesc.cuboid(TOWER.width / 2, 2.5, 0.3).setTranslation(TOWER.x, ground(TOWER.x, TOWER.z) + 2.5, TOWER.z).setRotation(yaw(TOWER.turn)));
  // Poco rozamiento: rozar el guardarraíl frena algo, pero no hace girar el coche
- for (const run of RAILS) for (let i = 1; i < run.length; i++) addSegment(world, run[i - 1], run[i], { thick: 0.15, tall: 1.4, friction: 0.1 });
+ for (const run of RAILS) for (let i = 1; i < run.length; i++) edge(run[i - 1], run[i], { thick: 0.15, tall: 1.4, friction: 0.1 });
  // El muro de neumáticos hace de guardarraíl por fuera de las curvas: más alto que las ruedas, para no subirse a él, y algo más pegajoso que el metal
- for (const run of TYRE_WALLS) for (let i = 1; i < run.length; i++) addSegment(world, run[i - 1], run[i], { thick: 0.38, tall: 1.4, friction: 0.25 });
+ for (const run of TYRE_WALLS) for (let i = 1; i < run.length; i++) edge(run[i - 1], run[i], { thick: 0.38, tall: 1.4, friction: 0.25 });
  for (const one of FLOODLIGHTS) world.createCollider(RAPIER.ColliderDesc.cylinder(3, 0.18).setTranslation(one.x, ground(one.x, one.z) + 3, one.z));
  for (const { feet } of ARCHES) for (const one of feet) world.createCollider(RAPIER.ColliderDesc.cylinder(3, 0.3).setTranslation(one.x, ground(one.x, one.z) + 3, one.z));
+ return veils;
 }
 
 function addLoose(world) {
@@ -138,7 +147,7 @@ export async function createPhysics() {
  const world = new RAPIER.World({ x: 0, y: -GRAVITY, z: 0 });
  world.timestep = STEP;
  addGround(world);
- addScenery(world);
+ const veils = addScenery(world);
  const loose = addLoose(world);
  const car = addCar(world);
  const events = new RAPIER.EventQueue(true);
@@ -357,7 +366,7 @@ export async function createPhysics() {
  function reach(from, to) {
   const dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z, length = Math.hypot(dx, dy, dz) || 1;
   const ray = new RAPIER.Ray(from, { x: dx / length, y: dy / length, z: dz / length });
-  const hit = world.castRay(ray, length, true, undefined, undefined, car.chassis, car.body, (collider) => !collider.parent());
+  const hit = world.castRay(ray, length, true, undefined, undefined, car.chassis, car.body, (collider) => !collider.parent() && !veils.has(collider.handle));
   return hit ? hit.timeOfImpact / length : 1;
  }
 
