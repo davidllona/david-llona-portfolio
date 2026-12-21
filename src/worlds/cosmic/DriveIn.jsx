@@ -8,7 +8,7 @@ import { Instances } from "../../experience/Instances";
 import { useInteractable } from "../../experience/interact";
 import { addWarmSource } from "../../experience/lightSources";
 import { unlit } from "../../experience/materials";
-import { player, rig, view, woody } from "../../experience/state";
+import { events, player, rig, view, woody } from "../../experience/state";
 import { uniforms } from "../../experience/theme";
 import { season } from "../../game/season";
 import { FONT } from "./canvas";
@@ -223,9 +223,12 @@ function createRide() {
 function useRide() {
  const ride = useMemo(createRide, []);
  useEffect(() => {
-  Object.assign(cinema, { leave: ride.leave, watch: ride.watch });
+  cinema.leave = ride.leave;
+  const onCredits = (event) => (event.detail.taken = ride.watch());
+  events.addEventListener("credits", onCredits);
   return () => {
-   Object.assign(cinema, { leave: null, watch: null });
+   cinema.leave = null;
+   events.removeEventListener("credits", onCredits);
    ride.drop();
   };
  }, [ride]);

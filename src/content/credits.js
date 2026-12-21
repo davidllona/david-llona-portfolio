@@ -5,6 +5,8 @@ import RESOURCES from "virtual:creditos";
 export const CREDITS = {
  timing: { length: 80, start: 1.5, hold: 6.5, fade: 1.5 },
  replay: "Ver créditos",
+ // El piano de los cortos del autocine
+ music: "musica/piano-cine-mudo.mp3",
  close: "Cerrar",
  roll: [
   { over: "Un portfolio de", title: "David Llona" },

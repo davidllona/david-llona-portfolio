@@ -23,7 +23,10 @@ const card = (t) =>
   const node = document.querySelector(".modal__card");
   if (!node) return null;
   const images = [...node.querySelectorAll("img")].map((img) => ({ src: img.getAttribute("src"), alt: img.alt, loaded: img.complete && img.naturalWidth > 0, shape: img.offsetWidth / img.offsetHeight, ratio: img.naturalWidth / img.naturalHeight, cover: getComputedStyle(img).objectFit === "cover" }));
-  const inside = (box) => box.left >= -1 && box.top >= -1 && box.right <= innerWidth + 1 && box.bottom <= innerHeight + 1;
+  // En el móvil la carta del CV y las máquinas con su lista son más altas que la pantalla: el modal se desplaza y basta con llegar al final
+  const modal = node.closest(".modal");
+  const reachable = (box) => box.bottom <= innerHeight + 1 || modal.classList.contains("is-movil") && box.bottom - innerHeight <= modal.scrollHeight - modal.clientHeight - modal.scrollTop + 1;
+  const inside = (box) => box.left >= -1 && box.top >= -1 && box.right <= innerWidth + 1 && reachable(box);
   return {
    title: node.querySelector(".modal__title")?.textContent,
    eyebrow: node.querySelector(".modal__eyebrow")?.textContent,

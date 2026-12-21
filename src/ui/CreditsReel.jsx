@@ -2,27 +2,20 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { hushAmbience, loadExtra, startExtraLoop, stopExtraLoop } from "../audio/engine";
 import { CREDITS } from "../content/credits";
 import { events } from "../experience/state";
-import { world } from "../worlds";
-import { cinema } from "../worlds/cosmic/cinema";
-import { piano } from "../worlds/cosmic/soundData.json";
 import { useDialog } from "./useDialog";
 
 const HUSH = 0.25;
 const PIANO = 0.34;
 const STILL = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Con «Fin» ya conseguido, los créditos se piden desde el panel de logros: en The Cosmic Lab se proyectan en el autocine
-// y en cualquier otro sitio (o si no hay forma de sentarse en un coche) salen encima de la escena, con el mismo piano
+// Los créditos encima de la escena, cuando el autocine no los recoge (ver creditsRequest.js), con el mismo piano
 export function CreditsReel() {
  const [open, setOpen] = useState(false);
  const close = useCallback(() => setOpen(false), []);
  useEffect(() => {
-  const onAsk = () => {
-   if (world.id === "cosmic" && cinema.watch?.()) return;
-   setOpen(true);
-  };
-  events.addEventListener("credits-request", onAsk);
-  return () => events.removeEventListener("credits-request", onAsk);
+  const onAsk = () => setOpen(true);
+  events.addEventListener("credits-reel", onAsk);
+  return () => events.removeEventListener("credits-reel", onAsk);
  }, []);
  return open ? <Reel onClose={close} /> : null;
 }
@@ -34,7 +27,7 @@ function Reel({ onClose }) {
 
  useEffect(() => {
   hushAmbience(HUSH);
-  loadExtra({ "piano-creditos": piano }).then(() => startExtraLoop("piano-creditos", PIANO, 2));
+  loadExtra({ "piano-creditos": { file: CREDITS.music } }).then(() => startExtraLoop("piano-creditos", PIANO, 2));
   return () => {
    stopExtraLoop("piano-creditos", 1.5);
    hushAmbience(1);

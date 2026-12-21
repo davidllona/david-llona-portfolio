@@ -1,6 +1,6 @@
 # Estado del universo de tres planetas
 
-Actualizado: 18 de diciembre de 2026 · rama `estacion-espacial`.
+Actualizado: 21 de diciembre de 2026 · rama `estacion-espacial`.
 
 Encargo completo: `Porfolio_3D_David_Llona/01_PROMPTS/03_CLAUDE_CODE_PORFOLIO_3D_COMPLETO.txt` (carpeta fuera de git). Texto íntegro del objetivo 16: `docs/OBJETIVO-16.md`.
 **Objetivo 29 — varios cambios (pantalla de entrada y mundo 1)** (`docs/OBJETIVO-29.md`): **hecho** (30-11 y 1-12-2026), los doce puntos. Pendiente de que David lo revise. Ver «Objetivo 29» abajo.
@@ -23,8 +23,17 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 ## Encargo por bloques A–G (2-12-2026)
 
-Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H, I, J, K y M hechos (abajo), parados hasta que David los revise.
+Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H, I, J, K, M y N hechos (abajo), parados hasta que David los revise.
 
+- **Bloque N — Últimos arreglos antes de producción** (18 al 21-12-2026; un commit local por punto, desde `edd7a1c`; sin subir; capturas en `capturas/60-bloque-N/`):
+  - *N1, freno de mano*: al soltarlo la trasera recupera el agarre en 0,4 s con una curva suave. En la horquilla pasa de 6° a 0° a los 0,4 s (`derrape-antes-despues.mp4`).
+  - *N2, cámara con Woody*: `window.__world.woodyStill`, solo en desarrollo, lo deja quieto mientras se mide su tarjeta.
+  - *N3, créditos*: con «Fin» conseguido, «Ver créditos» en el panel de logros. De folio-2025 no hay código ni recursos, solo técnicas, y figura como inspiración.
+  - *N4, verificación*:
+    - Todas las pruebas pasan salvo `triples-remoto.mjs` y `firebase-lectura.mjs`, que necesitan las variables de Firebase en `.env.local`.
+    - Fallos del juego que salieron: la luna donut no cabía en la pantalla en vertical y su logro era imposible en el móvil; una espiga flotaba; el farol japonés compilaba en caliente; tres carteles de proyecto tenían la letra demasiado pequeña (ahora admiten tres renglones).
+    - El WebAssembly de Rapier sale del JavaScript como archivo aparte: el trozo del circuito baja de 4,4 MB a 256 kB y la build ya no da avisos.
+    - `woody-farolas.mjs` y `fisica-mundo3.mjs` duran más de diez minutos: se pasan por trozos, como explica cada archivo.
 - **Bloque M — Pulido final y tres añadidos** (18-12-2026; un commit local por bloque, de `38151ff` (M1) a este (M7); sin subir; capturas en `capturas/59-bloque-M/`; parado hasta que David lo revise):
   - *M1, circuito*:
     - Esc abre una pausa propia de la carrera (Seguir, Reiniciar, Salir del circuito) que para el cronómetro.
@@ -1865,18 +1874,7 @@ Rendimiento medido en el Mac a 2880 × 1620 sobre WebGPU: 192–221 fps tras el 
 - El paquete principal pesa 1,36 MB (413 kB comprimido); Vite avisa. Trocearlo queda para la fase 12.
 - En el planeta antiguo (`cosmic`) los pasos suenan siempre a camino y no hay sonido de agua.
 
-- **Pruebas e2e que ya fallaban antes de la Navidad** (comprobado el 14-12-2026 con el commit `e2fa1d3`, igual que ahora):
-  - `characters.mjs`: «si no le sigues, te espera».
-  - `portfolio.mjs`: `src/content/cv.js` importa `./tools` sin extensión y Node no lo encuentra.
-  - `camera.mjs`: la tarjeta de Woody mide 0 × 0.
-  - `rocket.mjs`: la luna y los otros mundos en pantalla.
-  - `terrain.mjs`: una espiga flota 19 cm en (−3,2, −33,9).
-  - `triples.mjs`: el farol japonés compila en caliente.
-  - `triples-remoto.mjs`: falta `.env.local` con Firebase.
-  - `carteles.mjs`: recorte de altura negativa en la captura.
-  - `cambios29.mjs`: espera 24 medallas y hay 30.
-  - `arreglos-c1.mjs`: un botón que ya no existe.
-  - `proyectos-c2.mjs`: tres comprobaciones de las cartas en móvil.
+- `triples-remoto.mjs` y `firebase-lectura.mjs` fallan sin `.env.local` con Firebase.
 
 ## Siguiente paso exacto
 

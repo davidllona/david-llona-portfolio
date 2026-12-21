@@ -1,6 +1,7 @@
 import { open, check, wait } from "./common.mjs";
 
 // Revisión de física del mundo 3: node fisica-mundo3.mjs [embestidas [expresión regular sobre el obstáculo] | woody | objetos]
+// Hay cientos: se pasan por trozos, p. ej. «embestidas "^\S+ 1\d\d "» o «embestidas "^hueco.*\(-3"»
 // Embestidas: cada obstáculo andando, corriendo y saltando; woody: un paseo por todas las zonas con Woody detrás; objetos: palomitas y naranjas
 const [section, only] = process.argv.slice(2);
 const runs = (name) => !section || section === name;
@@ -65,7 +66,7 @@ async function crash(plan) {
   const tick = () => {
    const now = (performance.now() - start) / 1000, p = player.position;
    // Con la gravedad baja del mundo 3 un salto dura dos segundos: solo recula ya en el suelo
-   if (backAt === null && now > 1.7 && player.grounded) backAt = now;
+   if (backAt === null && now > (contact === null ? 3.3 : 1.7) && player.grounded) backAt = now;
    const phase = backAt === null ? (now < 4 ? "push" : "done") : now < backAt + 0.6 ? "back" : "done";
    const direction = phase === "push" ? 1 : -1;
    input.stick.x = plan.dx * pace * direction;
@@ -100,6 +101,12 @@ async function crash(plan) {
    }
    if (phase !== "done") return requestAnimationFrame(tick);
    r.escaped = backFrom ? Math.hypot(p.x - backFrom.x, p.z - backFrom.z) : 0;
+   // En el borde del planeta el camino de vuelta puede estar cerrado; encajado es no poder salir por ningún lado
+   r.wayOut = Array.from({ length: 16 }, (_, k) => (k / 16) * Math.PI * 2).some((angle) => {
+    const at = { x: p.x, y: p.y, z: p.z };
+    for (let i = 0; i < 40; i++) window.__collision.moveAgent(world, at, Math.sin(angle) * 0.05, Math.cos(angle) * 0.05);
+    return Math.hypot(at.x - p.x, at.z - p.z) > 1;
+   });
    r.touched = contact !== null;
    input.stick.x = input.stick.y = 0;
    resolve(r);
@@ -118,7 +125,7 @@ if (runs("embestidas")) {
   if (r.reversals > 3) issues.push(`tiembla (${r.reversals} vaivenes)`);
   if (r.leap > 0.4) issues.push(`salto de ${r.leap.toFixed(2)} m en un fotograma`);
   if (r.floating > 2) issues.push(`flota ${r.floating} fotogramas`);
-  if (r.escaped < 0.5) issues.push(`no sale al recular (${r.escaped.toFixed(2)} m)`);
+  if (r.escaped < 0.5 && !r.wayOut) issues.push(`se queda encajado (${r.escaped.toFixed(2)} m)`);
   if (!r.touched && !r.edge) issues.push("no llega a tocarlo");
   if (issues.length) problems.push(`${plan.label} · ${plan.mode} desde (${plan.x.toFixed(1)}, ${plan.z.toFixed(1)}): ${issues.join(", ")}`);
  }

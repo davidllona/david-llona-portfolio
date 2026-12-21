@@ -50,7 +50,8 @@ if (!asked.length) {
  }
  const unlocked = await t.evaluate(() => Boolean(JSON.parse(localStorage.getItem("planeta-logros") ?? "{}").unlocked?.["sesion-completa"]));
  check(unlocked, "vistos los cuatro desde el coche: logro «Sesión completa»");
- await use();
+ if (mobile) await t.page.tap(".cinema__button--leave");
+ else await use();
  await t.page.waitForFunction(() => window.__world.cinema.car === null, { timeout: 5000 });
  await wait(2500);
  check((await piano()) < 0.05, "al bajar del coche el piano vuelve a oírse apenas");

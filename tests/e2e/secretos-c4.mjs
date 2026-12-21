@@ -40,8 +40,9 @@ async function panel() {
  await t.evaluate(() => document.querySelector(".quick__trophy").click());
  await wait(600);
  const list = await t.evaluate(() => [...document.querySelectorAll(".achievement")].map((li) => ({ name: li.querySelector(".achievement__name").textContent, state: li.querySelector(".achievement__state").textContent })));
- const secrets = ACHIEVEMENTS.filter((one) => one.secret).length;
- check(list.length === ACHIEVEMENTS.length && !list.some((one) => /Próximamente/.test(one.state)), `panel: ${list.length} logros, ninguno «Próximamente»`);
+ // Los guiños no salen en el panel hasta encontrarlos
+ const shown = ACHIEVEMENTS.filter((one) => !one.wink), secrets = shown.filter((one) => one.secret).length;
+ check(list.length === shown.length && !list.some((one) => /Próximamente/.test(one.state)), `panel: ${list.length} logros, ninguno «Próximamente»`);
  check(list.filter((one) => one.name === "???").length === secrets, `panel: los ${secrets} secretos salen como «???» con su pista`);
  await shot(t, "panel");
  await t.done();
@@ -191,6 +192,11 @@ async function worlds() {
    await t.page.waitForFunction(() => window.__world.rig.intro === 0, { timeout: 20000 });
    await wait(1500);
   }
+  // En The Cosmic Lab se aparece a 6 m de la nave, dentro de su radio, y subir a ella gana a acariciar a Woody
+  if (world.includes("cosmic")) {
+   const exit = await t.evaluate(() => window.__world.player.position.toArray());
+   await t.put(exit[0] - 2.5, exit[2], { withWoody: false, settle: 400 });
+  }
   await t.evaluate(() => { const w = window.__world; w.woody.position.set(w.player.position.x + 1.2, w.player.position.y, w.player.position.z); });
   await wait(800);
   await use(t);
@@ -198,9 +204,11 @@ async function worlds() {
  }
  check(await unlocked(t, "explorador-galactico"), "Explorador galáctico: pisar los tres mundos");
  check(await unlocked(t, "companeros-de-aventura"), "Compañeros de aventura: acariciar a Woody en los tres mundos");
- // La prueba acaba en The Cosmic Lab: se sube a la nave desde la salida de su plataforma
+ // La prueba acaba en The Cosmic Lab: se sube a la nave junto a la salida de su plataforma
  const spawn = await t.evaluate(() => window.__world.world().spawn);
- await t.put(spawn.x, spawn.z, { withWoody: false, settle: 600 });
+ // La nave solo se ofrece cuando se ve, y en vertical desde la salida queda en el borde: dos pasos hacia ella
+ await t.put(spawn.x + 2, spawn.z, { withWoody: false, settle: 600 });
+ if (view.mobile) await until(t, () => document.querySelector(".touch__action")?.textContent.includes("nave"), 6000);
  await use(t);
  await until(t, () => window.__world.ship.flight.phase === "orbit" && window.__world.rig.space === 1, 25000);
  await wait(1100);

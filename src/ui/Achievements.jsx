@@ -4,8 +4,9 @@ import { ACHIEVEMENTS, SEASONAL } from "../achievements/list";
 import { isUnlocked, progressOf, startOver, unlockedCount } from "../achievements/store";
 import { WINKS } from "../content/guinos";
 import { CREDITS } from "../content/credits";
-import { emit, events } from "../experience/state";
+import { events } from "../experience/state";
 import { season } from "../game/season";
+import { askForCredits } from "./creditsRequest";
 import { useDialog } from "./useDialog";
 
 const seasonal = SEASONAL.filter((achievement) => achievement.season === season?.id);
@@ -128,7 +129,7 @@ export function AchievementsPanel({ onClose }) {
         type="button"
         onClick={() => {
          onClose();
-         emit("credits-request");
+         askForCredits();
         }}
        >
         {CREDITS.replay}

@@ -88,10 +88,25 @@ const quickPage = () => {
  return { name: "version-rapida", configureServer: rewrite, configurePreviewServer: rewrite, transformIndexHtml: lead };
 };
 
+// Rapier trae su WebAssembly como texto dentro del JavaScript: 4,3 MB que hay que leer enteros antes de arrancar.
+// En el build sale como archivo aparte, que pesa menos y se compila mientras se descarga
+const RAPIER = "node_modules/@dimforge/rapier3d-compat/dist";
+const looseWasm = () => ({
+ name: "wasm-suelto",
+ apply: "build",
+ transform(code, id) {
+  if (!id.endsWith(`${RAPIER}/rapier.mjs`)) return null;
+  const inlined = /[\w$]+\.toByteArray\("[A-Za-z0-9+/=]{1000,}"\)\.buffer/;
+  if (!inlined.test(code)) this.error("Rapier ya no lleva el WebAssembly como texto: revisar el plugin wasm-suelto");
+  const file = this.emitFile({ type: "asset", name: "rapier.wasm", source: readFileSync(`${RAPIER}/rapier_wasm3d_bg.wasm`) });
+  return { code: code.replace(inlined, () => `import.meta.ROLLUP_FILE_URL_${file}`), map: null };
+ },
+});
+
 const OUTSIDE = ["folio-2025-main", "Porfolio_3D_David_Llona", "assets-externos", "capturas", "dist"];
 
 export default defineConfig({
- plugins: [react(), jukebox(), radio(), credits(), quickPage()],
+ plugins: [react(), jukebox(), radio(), credits(), quickPage(), looseWasm()],
  optimizeDeps: { entries: ["index.html"], include: ["firebase/app", "firebase/app-check", "firebase/firestore/lite"] },
  build: {
   chunkSizeWarningLimit: 1500,

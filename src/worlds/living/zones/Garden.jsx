@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { mix, positionLocal, smoothstep, texture, vec2, vec3 } from "three/tsl";
+import { mix, positionLocal, smoothstep, texture, uniform, vec2, vec3 } from "three/tsl";
 import { TANABATA_TALE } from "../../../content/garden";
 import { Instances } from "../../../experience/Instances";
 import { noiseTexture } from "../../../experience/environment/noise";
@@ -302,7 +302,8 @@ export function Garden() {
  const lamp = useModel("farol-japones");
  const bridge = useMemo(() => createArchBridge(BRIDGES.find((one) => one.own)), []);
  const teaHouse = useModel("casa-te");
- const material = useMemo(() => ({ wood: lambert(), house: createModelMaterial(), lamp: createModelMaterial({ seeThrough: false, glow: 1.5 }), unlit: createModelMaterial({ seeThrough: false, glow: 0 }) }), []);
+ // El farol encendido y el apagado comparten shader: con el brillo como constante, el que no estaba a la vista al cargar se compilaba a mitad de partida
+ const material = useMemo(() => ({ wood: lambert(), house: createModelMaterial(), lamp: createModelMaterial({ seeThrough: false, glow: uniform(1.5) }), unlit: createModelMaterial({ seeThrough: false, glow: uniform(0) }) }), []);
  const [, redraw] = useState(0);
  const at = (spot) => [spot.x, height(spot.x, spot.z), spot.z];
  const lamps = useMemo(() => GARDEN.lamps.map(([x, z], i) => ({ position: [x, height(x, z) - 0.02, z], rotation: [0, i * 1.3, 0], scale: LAMP_SIZE })), []);

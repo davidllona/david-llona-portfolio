@@ -10,6 +10,8 @@ import { createDonut } from "./models";
 
 // Alta y pequeña, a la derecha y por encima del planeta de los anillos: se ve desde el sofá y desde el mirador de la antena
 const TOWARDS = new THREE.Vector3(0.14, 0.33, -0.92).normalize();
+// Con la pantalla en vertical ese sitio se sale por arriba: más baja y centrada, entre los botones y la antena
+const TOWARDS_TALL = new THREE.Vector3(0.05, 0.145, -0.92).normalize();
 const FAR = 2400;
 const SIZE = 72;
 // Cuánto tiene que quedarse en pantalla, y cerca del centro, para que cuente como mirarlo
@@ -31,7 +33,7 @@ export function Donut() {
   const visible = Math.min(1, Math.max(0, (0.85 - rig.space) / 0.3));
   mesh.current.visible = visible > 0.01;
   material.opacity = visible;
-  mesh.current.position.copy(camera.position).addScaledVector(TOWARDS, FAR);
+  mesh.current.position.copy(camera.position).addScaledVector(camera.aspect < 1 ? TOWARDS_TALL : TOWARDS, FAR);
   mesh.current.rotation.set(0.95, clock.elapsedTime * 0.05, 0.2);
   const s = stare.current;
   if (s.done || player.hidden || !mesh.current.visible) return;

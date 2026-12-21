@@ -283,7 +283,7 @@ export function createSignTexture(text, icon) {
   ctx.textBaseline = "middle";
   if ("letterSpacing" in ctx) ctx.letterSpacing = "2px";
   if ("fontStretch" in ctx) ctx.fontStretch = "condensed";
-  const fit = fitText(ctx, text, { width: room, height: height - 92, max: 210, min: 84, min2: 72, font: (px) => `800 ${px}px ${LABEL_FONT}, system-ui, sans-serif`, lineHeight: 0.98, where: "indicador" });
+  const fit = fitText(ctx, text, { width: room, height: height - 92, max: 210, min: 84, min2: 72, lines: 3, font: (px) => `800 ${px}px ${LABEL_FONT}, system-ui, sans-serif`, lineHeight: 0.98, where: "indicador" });
   ctx.fillStyle = "#2b1a10";
   drawLines(fit, left + room / 2, height / 2 + fit.size * 0.06, (line, x, y) => ctx.fillText(line, x, y));
   texture.needsUpdate = true;

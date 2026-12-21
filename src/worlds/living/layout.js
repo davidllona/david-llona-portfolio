@@ -762,7 +762,7 @@ const seated = {
  mushrooms: seat(mushrooms, ...plantFoot(0.16), { sink: 0.06 }),
  clover: seat(clover, ...plantFoot(0.55, 0.08), { sink: 0.05 }),
  reeds: seat(reeds, ...plantFoot(0.22, 0.35), { sink: 0.25 }),
- tufts: { seed: seat(tufts.seed, ...plantFoot(0.2), { sink: 0.1 }) },
+ tufts: { seed: seat(tufts.seed, ...plantFoot(0.3, 0.1), { sink: 0.1 }) },
  flowersByKind: Object.fromEntries(Object.entries(flowersByKind).map(([kind, list]) => [kind, seat(list, ...plantFoot(0.18), { sink: 0.1 })])),
 };
 const peek = (list) => list.map((rock) => (groundHeight(rock.x, rock.z) < WATER_LEVEL ? { ...rock, y: Math.max(rock.y, WATER_LEVEL - 0.28 * rock.scale) } : rock));

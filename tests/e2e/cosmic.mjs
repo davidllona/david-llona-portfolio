@@ -58,7 +58,8 @@ check(await until((s) => s.voyage === "arriving", 60000), `el mundo 3 se monta y
 let now = await state();
 check(now.phase === "orbit" && now.hidden && now.bend === 1 && now.canvas === "", `al destaparse, la nave está en la órbita de The Cosmic Lab, con el mundo cerrado en planeta (fase ${now.phase}, curva ${now.bend})`);
 const far = await t.evaluate(() => { const b = window.__world.beyond; return { drawn: b.meshes.reduce((sum, mesh) => sum + (mesh.visible ? mesh.count : 0), 0), all: b.layers.reduce((sum, layer) => sum + layer.items.length, 0) }; });
-check(far.drawn === far.all && far.all > 250, `desde la órbita el planeta entero es el mundo: se dibuja todo lo que crece lejos (${far.drawn} copias)`);
+// Desde que el circuito rodea la isla (L2) queda menos planeta fuera de ella: unas 170 copias en lugar de 256
+check(far.drawn === far.all && far.all > 150, `desde la órbita el planeta entero es el mundo: se dibuja todo lo que crece lejos (${far.drawn} copias)`);
 await t.evaluate(() => (window.__hot = []));
 check(await until((s) => s.phase === "idle" && s.voyage === "idle" && !s.hidden, 20000), "baja sola, aterriza y el astronauta sale");
 await wait(1500);

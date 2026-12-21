@@ -34,6 +34,7 @@ const QUALITY = {
 };
 
 const debug = import.meta.env.DEV ? new URLSearchParams(window.location.search) : null;
+const forceWebGL = import.meta.env.DEV && debug.get("backend") === "webgl";
 const flag = (name, fallback) => (debug?.has(name) ? Number(debug.get(name)) : fallback);
 
 const pipelines = { pending: 0, waiting: [] };
@@ -104,11 +105,11 @@ function createRenderer(canvas, onReady) {
   canvas,
   antialias: false,
   powerPreference: "high-performance",
-  forceWebGL: debug?.get("backend") === "webgl",
+  forceWebGL,
  });
  canvas.style.visibility = "hidden";
  live.canvas = canvas;
- const device = debug?.get("backend") === "webgl" ? null : window.__gpuDevice;
+ const device = forceWebGL ? null : window.__gpuDevice;
  Promise.resolve(device)
   .then((found) => {
    if (found && renderer.backend.isWebGPUBackend) renderer.backend.parameters.device = found;

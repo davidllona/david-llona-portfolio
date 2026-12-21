@@ -1,4 +1,4 @@
-import { TOOLBOX, TOOLBOX_TITLE } from "./tools";
+import { TOOLBOX, TOOLBOX_TITLE } from "./tools.js";
 
 export const CV = {
  file: "/cv/CV_David_Llona_ES.pdf",

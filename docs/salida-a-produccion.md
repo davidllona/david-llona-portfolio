@@ -33,12 +33,8 @@ node tests/e2e/version-rapida.mjs             # /cv en escritorio y móvil, con 
 node tests/e2e/modo-foto.mjs                  # y con «movil»
 node tests/e2e/creditos.mjs                   # y con «movil»
 ```
- Dos fallan a veces en esta máquina sin que haya un error de verdad:
 
-- Las del volumen del audio: el reloj de audio de Chrome sin ventana apenas avanza.
-- La tarjeta de Woody en `camera.mjs`: Woody se va a olfatear antes de la medida.
-
-Si una de estas falla, pásala sola otra vez.
+Sin `.env.local` con las variables de Firebase fallan `triples-remoto.mjs` y `firebase-lectura.mjs`; `npm run e2e` se para en la primera. Las del volumen del audio fallan a veces porque el reloj de audio de Chrome sin ventana apenas avanza: pásalas solas otra vez.
 
 ## 2. Subir la rama y revisar la vista previa
 

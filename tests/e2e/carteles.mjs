@@ -42,9 +42,10 @@ async function frame(t, name, [x, z], { y = null, group = null } = {}) {
    const at = new THREE.Vector3(), normal = new THREE.Vector3();
    let root = w.scene;
    if (group) w.scene.traverse((node) => node.name === group && (root = node));
+   // Los rótulos flotantes de la interfaz 3D (renderOrder 1000) siguen al astronauta y no son carteles
    root.traverse((node) => {
     const map = node.material?.map;
-    if (!node.isMesh || !map?.image || !(map.image instanceof HTMLCanvasElement) || node.geometry.type !== "PlaneGeometry") return;
+    if (!node.isMesh || node.renderOrder >= 1000 || !map?.image || !(map.image instanceof HTMLCanvasElement) || node.geometry.type !== "PlaneGeometry") return;
     if (node.geometry.parameters.width * node.getWorldScale(new THREE.Vector3()).x < 0.5 || !node.visible) return;
     node.getWorldPosition(at);
     const d = Math.hypot(at.x - x, at.z - z) + (y === null ? 0 : Math.abs(at.y - y));

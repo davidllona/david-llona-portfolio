@@ -1,5 +1,6 @@
 import { check, open, wait } from "./common.mjs";
 import { BASKET, COURT, TREEHOUSE, TROPHIES } from "../../src/worlds/living/layout.js";
+import { ACHIEVEMENTS } from "../../src/achievements/list.js";
 
 let t = await open({ viewport: { width: 1440, height: 900 } });
 await t.enter();
@@ -21,7 +22,7 @@ const stage = await t.evaluate(() => {
  window.__world.scene.traverse((node) => node.name && (names[node.name] = node.isInstancedMesh ? node.count : 1));
  return { stage: names["escenario de los logros"], medals: names["medallas"], board: names["tablón de los logros"], gold: window.__world.trophies?.gold, total: window.__world.trophies?.total };
 });
-check(stage.stage === 1 && stage.board === 1 && stage.medals === 24 && stage.total === 24, `hay un escenario de logros con su tablón y ${stage.medals} medallas`);
+check(stage.stage === 1 && stage.board === 1 && stage.medals === ACHIEVEMENTS.length && stage.total === ACHIEVEMENTS.length, `hay un escenario de logros con su tablón y ${stage.medals} medallas`);
 await t.put(TROPHIES.x - 0.4, TROPHIES.z + 3.2, { settle: 1200 });
 check((await t.hint()) === "Ver los logros", `ante el escenario se ofrece «${await t.hint()}»`);
 const saved = await t.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("planeta-logros") ?? "{}").unlocked ?? {}).length);
