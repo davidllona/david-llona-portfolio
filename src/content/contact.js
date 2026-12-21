@@ -2,7 +2,7 @@ export const EMAIL = "dllonaprogramador@gmail.com";
 export const PHONE = { label: "+34 657 757 790", href: "tel:+34657757790" };
 
 export const CONTACT_LINKS = [
- { label: "LinkedIn", href: "https://es.linkedin.com/in/david-llona-martin-a5478a1b8" },
+ { label: "LinkedIn", href: "https://www.linkedin.com/in/david-llona-martin-a5478a1b8/" },
  { label: "GitHub", href: "https://github.com/davidllona" },
  { label: "Email", href: `mailto:${EMAIL}` },
  PHONE,

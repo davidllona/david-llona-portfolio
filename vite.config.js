@@ -70,22 +70,28 @@ const credits = () => ({
 });
 
 // La versión rápida es otra página (cv/index.html): sin esto, /cv sin barra final caería en la del planeta.
-// Su entradilla va ya en el HTML para que se pinte sin esperar al JavaScript
+// Su contenido va ya montado en el HTML: se pinta, se lee y se indexa sin esperar al JavaScript
 const quickPage = () => {
+ let load = () => import(pathToFileURL(resolve("src/cv/page.js")).href);
  const rewrite = (server) => {
   server.middlewares.use((request, _response, next) => {
    if (request.url === "/cv" || request.url.startsWith("/cv?")) request.url = request.url.replace("/cv", "/cv/");
    next();
   });
  };
- const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
- const lead = async (html, { path }) => {
-  if (!path.startsWith("/cv/")) return html;
-  const story = `${pathToFileURL(resolve("src/content/twisted.js")).href}?t=${Date.now()}`;
-  const { STORY } = await import(story);
-  return html.replace('<p class="hero__lead" id="resumen"></p>', `<p class="hero__lead" id="resumen">${escape(STORY.paragraphs[0])}</p>`);
+ return {
+  name: "version-rapida",
+  configureServer(server) {
+   load = () => server.ssrLoadModule("/src/cv/page.js");
+   rewrite(server);
+  },
+  configurePreviewServer: rewrite,
+  async transformIndexHtml(html, { path }) {
+   if (!path.startsWith("/cv/")) return html;
+   const { header, main, aside } = await load();
+   return html.replace(/<!--(cabecera|contenido|lateral)-->/g, (_, part) => ({ cabecera: header, contenido: main, lateral: aside })[part]());
+  },
  };
- return { name: "version-rapida", configureServer: rewrite, configurePreviewServer: rewrite, transformIndexHtml: lead };
 };
 
 // Rapier trae su WebAssembly como texto dentro del JavaScript: 4,3 MB que hay que leer enteros antes de arrancar.
