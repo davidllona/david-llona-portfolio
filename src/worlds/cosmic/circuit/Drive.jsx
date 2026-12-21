@@ -35,8 +35,8 @@ const INTRO_TIME = 3;
 const BOOST_FADE = 0.4;
 // El salto grande: cuenta desde que las ruedas dejan la rampa; con menos metros que «least» es caerse del escalón
 const FLIGHT = { near: 5, least: 8, wide: 0.6, key: "circuito-salto" };
-// Hasta esta velocidad (m/s) las ruedas patinan al salir a fondo
-const SPIN = 8;
+// El polvo de la tierra empieza a verse a partir de esta velocidad (m/s)
+const DUST = 7;
 const bestRace = () => {
  const best = circuitBoard.myBest();
  return best ? best.score / 1000 : null;
@@ -458,19 +458,18 @@ export default function Drive() {
   run.braking = braking;
  }
 
- // Las ruedas traseras marcan el asfalto al derrapar o frenar fuerte, y humean cuanto más patinan; al salir desde parado o quemar rueda en el semáforo, también
+ // Las ruedas traseras marcan el asfalto al derrapar o frenar fuerte, y humean cuanto más patinan; al salir desde parado, no, que tapaba el coche
  function marks(state, pad) {
   const { vehicle, body } = sim.current.car, v = body.linvel(), speed = Math.abs(state.speed), slip = Math.abs(state.slip);
   const sliding = slip > 0.16 || (pad.brake && state.speed > 10) || (pad.handbrake && speed > 4);
-  const spin = pad.rev ? 0.12 : pad.throttle && speed < SPIN ? 0.28 * (1 - speed / SPIN) : 0;
-  const force = state.sand ? 0 : Math.max(spin, Math.min(1, Math.max(0, slip - DRIFT.slip * 0.7) * 2.6 * Math.min(1, speed / 9)), pad.handbrake && speed > 6 ? 0.6 : 0, pad.brake && state.speed > 16 ? 0.35 : 0);
+  const force = state.sand ? 0 : Math.max(Math.min(1, Math.max(0, slip - DRIFT.slip * 0.7) * 2.6 * Math.min(1, speed / 9)), pad.handbrake && speed > 6 ? 0.6 : 0, pad.brake && state.speed > 16 ? 0.35 : 0);
   for (const i of [2, 3]) {
    const contact = vehicle.wheelIsInContact(i) && vehicle.wheelContactPoint(i);
    effects.skids.mark(i, contact?.x, contact?.y, contact?.z, Boolean(contact) && sliding);
    if (contact && force > 0.05 && Math.random() < force * 0.9) effects.particles.smoke([contact.x, contact.y, contact.z], v, force);
   }
   // Fuera del asfalto las ruedas levantan polvo
-  if (!state.sand || speed < 3 || Math.random() > 0.35 + speed * 0.03) return;
+  if (!state.sand || Math.random() > Math.min(0.6, (speed - DUST) * 0.04)) return;
   const wheel = Math.floor(Math.random() * 4), contact = vehicle.wheelIsInContact(wheel) && vehicle.wheelContactPoint(wheel);
   if (contact) effects.particles.dust([contact.x, contact.y, contact.z], v);
  }
