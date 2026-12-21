@@ -1,4 +1,4 @@
-import { LAMPS, LANTERNS, PATHS, PUMPKINS, clearOfProps, height, near } from "../layout.js";
+import { LAMPS, LANTERNS, PATHS, PUMPKINS, STOP_PROPS, clearOfProps, height, near } from "../layout.js";
 
 const EVERY = 5.5;
 const GAP = { pumpkin: 3.4, lantern: 1.5, lamp: 1.7, resident: 1.8 };
@@ -27,3 +27,15 @@ export const CARVED = (() => {
  }
  return spots;
 })();
+
+export const ROUTES = PATHS.map((path) => path.points);
+
+const spot = (x, z, turn) => {
+ const [px, pz] = near(x, z, 0.45) ?? [x, z];
+ return { x: px, z: pz, y: height(px, pz), turn };
+};
+export const RESTLESS = {
+ chairs: [spot(-15.2, -5.7, 0.5)],
+ brooms: [spot(-5.9, -1.2, 0.4), spot(12.2, -15.6, -0.3)],
+ tomes: [{ x: STOP_PROPS.table.x, z: STOP_PROPS.table.z, y: height(STOP_PROPS.table.x, STOP_PROPS.table.z) }],
+};

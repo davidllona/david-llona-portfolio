@@ -119,8 +119,12 @@ export function Details() {
  );
  return (
   <>
-   <Instances name="calabaza" rests={0} geometry={models.pumpkin.shell} material={material.solid} items={placed.pumpkins} castShadow receiveShadow />
-   <Instances geometry={models.pumpkin.face} material={material.face.material} items={placed.pumpkins} />
+   {placed.pumpkins.length > 0 && (
+    <>
+     <Instances name="calabaza" rests={0} geometry={models.pumpkin.shell} material={material.solid} items={placed.pumpkins} castShadow receiveShadow />
+     <Instances geometry={models.pumpkin.face} material={material.face.material} items={placed.pumpkins} />
+    </>
+   )}
    <PrankPumpkin models={models} material={material} glow={glow} />
    <Instances name="farolillo" rests={0} geometry={models.post} material={material.solid} items={placed.posts} castShadow />
    <Instances geometry={models.glass} material={material.lit.material} items={placed.glasses} />

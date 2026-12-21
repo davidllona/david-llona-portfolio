@@ -1,3 +1,5 @@
+import { isHalloween, station } from "../../game/season.js";
+
 export const WATER_LEVEL = -3.0;
 export const SEA_BED = -6.2;
 const MAX_SLOPE = 1.15;
@@ -467,6 +469,8 @@ export const FLOWERS = clusters(20261133, 46, 6, 1.8, 0.2, (random) => ({ scale:
 // Las flores pálidas de la primavera
 export const paleFlowers = (count) => clusters(20261321, count, 5, 1.7, 0.2, (random) => ({ scale: 0.9 + random() * 0.7 })).filter(clearOfProps);
 export const VINES = clusters(20261134, 26, 3, 1.2, 0.3, (random) => ({ scale: 0.7 + random() * 0.8, tint: random() < 0.5 ? "#3b7c74" : "#5a4f8f" })).filter(clearOfProps);
+// La única que está todo el año: la del secreto. Las demás son del otoño y de Halloween
+const PRANK_PUMPKIN = [10.6, -5.6];
 export const PUMPKINS = [
  [STORY_DOOR.x + 1.3, STORY_DOOR.z + 0.4],
  [STORY_DOOR.x - 1.4, STORY_DOOR.z + 0.9],
@@ -475,8 +479,9 @@ export const PUMPKINS = [
  [3.6, 4.8],
  [-3.4, 4.6],
  [1.9, -32.2],
- [10.6, -5.6],
+ PRANK_PUMPKIN,
 ]
+ .filter((spot) => spot === PRANK_PUMPKIN || isHalloween || station.id === "otono")
  .map(([x, z]) => near(x, z, 0.15))
  .filter((spot) => spot && !onPorch({ x: spot[0], z: spot[1] }, 0.6))
  .map(([x, z], i) => ({ x, z, scale: 0.8 + (i % 3) * 0.15, turn: i % 2 ? 0.4 : -0.3 }));

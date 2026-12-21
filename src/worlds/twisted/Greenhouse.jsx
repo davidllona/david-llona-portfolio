@@ -4,6 +4,7 @@ import { attribute, float, mix, normalView, positionLocal, sin, smoothstep, text
 import { noiseTexture } from "../../experience/environment/noise";
 import { addWarmSource } from "../../experience/lightSources";
 import { unlit } from "../../experience/materials";
+import { Door } from "./Door";
 import { createGreenhouse } from "./glasshouse";
 import { GREENHOUSE, ground } from "./layout";
 import { glass, moonlit, pool, solid } from "./materials";
@@ -47,7 +48,7 @@ export function Greenhouse() {
   const stop = [addWarmSource({ x: lamp[0], y: lamp[1] - 0.3, z: lamp[2], power: 1.0, reach: 7.5, flicker: 0.05, color: "#ffa552" }), addWarmSource({ x: back[0], y: back[1], z: back[2], power: 0.7, reach: 6, flicker: 0.03, color: "#a070ff" })];
   return () => {
    stop.forEach((off) => off());
-   Object.values(model).forEach((one) => one.dispose?.());
+   [...Object.values(model), model.door.leaf, model.door.glass].forEach((one) => one.dispose?.());
    plane.dispose();
    Object.values(material).forEach((one) => one.dispose());
   };
@@ -61,6 +62,10 @@ export function Greenhouse() {
     <mesh name="flores del invernadero" geometry={model.glow} material={material.glow} />
     <mesh name="farol del invernadero" geometry={model.lamp} material={material.lamp.material} />
     <mesh name="cristales del invernadero" geometry={model.glass} material={material.glass} renderOrder={2} />
+    <Door name="puerta del invernadero" door={model.door}>
+     <mesh geometry={model.door.leaf} material={material.frame} castShadow receiveShadow />
+     <mesh geometry={model.door.glass} material={material.glass} renderOrder={2} />
+    </Door>
    </group>
    <mesh geometry={plane} material={material.warm.material} position={front} scale={[GREENHOUSE.width + 4.6, 1, GREENHOUSE.depth + 1.5]} rotation-y={GREENHOUSE.turn} renderOrder={2} />
    <mesh geometry={plane} material={material.violet.material} position={rear} scale={[GREENHOUSE.width + 3.6, 1, GREENHOUSE.depth + 1]} rotation-y={GREENHOUSE.turn} renderOrder={2} />

@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { Instances } from "../../experience/Instances";
 import { addWarmSource } from "../../experience/lightSources";
 import { Halos } from "../living/props/Halos";
+import { Door } from "./Door";
 import { HOUSE, height } from "./layout";
 import { glass, pool, solid } from "./materials";
 import { WARM, createHouse } from "./models";
@@ -37,7 +38,7 @@ export function House() {
  }, [lit]);
  useEffect(
   () => () => {
-   [model.body, model.warm, model.acid, model.lantern, plane].forEach((one) => one.dispose());
+   [model.body, model.door.leaf, model.warm, model.acid, model.lantern, plane].forEach((one) => one.dispose());
    Object.values(material).forEach((one) => one.dispose());
   },
   [model, material, plane],
@@ -49,6 +50,9 @@ export function House() {
     <mesh geometry={model.warm} material={material.warm.material} />
     <mesh geometry={model.acid} material={material.acid.material} />
     <mesh geometry={model.lantern} material={material.lantern.material} />
+    <Door name="puerta del alquimista" door={model.door} size={HOUSE.scale}>
+     <mesh geometry={model.door.leaf} material={material.body} castShadow receiveShadow />
+    </Door>
    </group>
    <Instances geometry={plane} material={material.spill.material} items={lit.pools} renderOrder={2} />
    <Instances geometry={plane} material={material.glow.material} items={lit.warmPools} renderOrder={2} />

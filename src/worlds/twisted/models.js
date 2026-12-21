@@ -364,14 +364,18 @@ export function createHouse() {
   shape.closePath();
   return new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 4 });
  };
+ const hinge = [-0.54, 0, 0.1];
+ const onLeaf = (geometry, options) => piece(geometry, options).translate(-hinge[0], -hinge[1], -hinge[2]);
+ const leaf = merge([
+  onLeaf(arch(1.08, 1.74, 0.74, 0.14), { bottom: WOOD.dark, top: WOOD.mid, vary: 0.1, position: [0.01, 0, 0.02], rotation: [0, 0, 0.03] }),
+  onLeaf(box(0.03, 1.9, 0.02), { color: INK, position: [-0.17, 1.0, 0.17], rotation: [0, 0, 0.03] }),
+  onLeaf(box(0.03, 2.1, 0.02), { color: INK, position: [0.19, 1.08, 0.17], rotation: [0, 0, 0.03] }),
+  onLeaf(box(0.9, 0.07, 0.03), { color: IRON, position: [0, 0.5, 0.18], rotation: [0, 0, 0.05] }),
+  onLeaf(box(0.86, 0.07, 0.03), { color: IRON, position: [0.02, 1.56, 0.18] }),
+  onLeaf(new THREE.SphereGeometry(0.075, 6, 5), { color: WARM, position: [0.36, 1.0, 0.2] }),
+ ]);
  frames.push(
   onDoor(arch(1.36, 1.86, 0.86, 0.1), { color: BONE, position: [0, 0, 0], rotation: [0, 0, 0.03] }),
-  onDoor(arch(1.08, 1.74, 0.74, 0.14), { bottom: WOOD.dark, top: WOOD.mid, vary: 0.1, position: [0.01, 0, 0.02], rotation: [0, 0, 0.03] }),
-  onDoor(box(0.03, 1.9, 0.02), { color: INK, position: [-0.17, 1.0, 0.17], rotation: [0, 0, 0.03] }),
-  onDoor(box(0.03, 2.1, 0.02), { color: INK, position: [0.19, 1.08, 0.17], rotation: [0, 0, 0.03] }),
-  onDoor(box(0.9, 0.07, 0.03), { color: IRON, position: [0, 0.5, 0.18], rotation: [0, 0, 0.05] }),
-  onDoor(box(0.86, 0.07, 0.03), { color: IRON, position: [0.02, 1.56, 0.18], rotation: [0, 0, 0.0] }),
-  onDoor(new THREE.SphereGeometry(0.075, 6, 5), { color: WARM, position: [0.36, 1.0, 0.2] }),
   onDoor(box(2.1, 0.22, 0.86), { bottom: STONE.dark, top: STONE.light, jitter: 0.025, position: [0.02, -0.5, 0.56], rotation: [0, 0.05, 0.015] }),
   onDoor(box(1.74, 0.22, 0.6), { bottom: STONE.dark, top: STONE.light, jitter: 0.025, seed: 4, position: [-0.04, -0.3, 0.38], rotation: [0, -0.04, -0.02] }),
   onDoor(box(1.5, 0.2, 0.4), { bottom: STONE.mid, top: STONE.light, jitter: 0.02, seed: 6, position: [0.03, -0.1, 0.22], rotation: [0, 0.03, 0.02] }),
@@ -392,11 +396,11 @@ export function createHouse() {
 
  return {
   body: merge([...body, ...frames]),
+  door: { leaf, at: door.position, yaw: door.yaw, hinge, hole: { w: 1.08, h: 1.74, peak: 0.74 } },
   warm: merge(warm),
   acid: merge(acid),
   lantern: merge(lantern),
   lamp: lamp.toArray(),
-  door: door.position,
   windows: lights.map(({ at, power }) => ({ position: at.position, yaw: at.yaw, power })),
   smoke: [-2.0, 10.5, -1.0],
  };

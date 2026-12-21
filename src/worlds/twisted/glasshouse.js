@@ -10,6 +10,13 @@ const TIMBER = { dark: "#2c2230", mid: "#4a3a4e", light: "#66526a" };
 const POT = { dark: "#5c3836", light: "#8f5a4c" };
 const VIOLET = "#9b5cff", AQUA = "#2fe9d6", CREAM = "#ffe2a8";
 
+function glaze(panes) {
+ const glass = mergeGeometries(panes);
+ panes.forEach((one) => one.dispose());
+ glass.computeVertexNormals();
+ return glass;
+}
+
 export function createGreenhouse({ width, depth }) {
  const random = randomFrom(0.731);
  const { base, eave, ridge } = GLASSHOUSE;
@@ -24,13 +31,13 @@ export function createGreenhouse({ width, depth }) {
   made.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
   return made;
  };
- const pane = (corners, tone = 0) => {
+ const pane = (corners, tone = 0, into = panes) => {
   const [a, b, c, e] = corners;
   const positions = e ? [...a, ...b, ...c, ...a, ...c, ...e] : [...a, ...b, ...c];
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute("tone", new THREE.Float32BufferAttribute(new Float32Array(positions.length / 3).fill(tone), 1));
-  panes.push(geometry);
+  into.push(geometry);
  };
  let count = 0;
  const BROKEN = new Set([5, 19, 30]), FOGGED = new Set([2, 9, 12, 16, 23, 27, 33, 38, 41]);
@@ -148,15 +155,18 @@ export function createGreenhouse({ width, depth }) {
  }
  pane([[-DOOR, ARCH + 0.5, d], [DOOR, ARCH + 0.5, d], [DOOR, slope(DOOR), d], [-DOOR, slope(DOOR), d]], 0.06);
  pane([[-DOOR, slope(DOOR), d], [DOOR, slope(DOOR), d], [0, ridge, d]], 0.06);
+ const door = { at: [0, 0, 0], hinge: [-DOOR, 0, d + 0.02], rest: 1.15, hole: { w: DOOR * 2, h: ARCH, peak: 0 }, glazed: true };
  {
-  const SWING = 1.15, hinge = [-DOOR, d + 0.02], wide = DOOR * 2 - 0.06;
-  const on = (u, y) => [hinge[0] + Math.cos(SWING) * u, y, hinge[1] + Math.sin(SWING) * u];
-  for (const u of [0, wide / 2, wide]) frame.push(bar(on(u, 0.16), on(u, ARCH - 0.02), u === wide / 2 ? 0.04 : 0.065));
-  for (const y of [0.16, 0.78, 1.4, ARCH - 0.02]) frame.push(bar(on(0, y), on(wide, y), 0.055));
-  const plate = piece(new THREE.BoxGeometry(wide, 0.6, 0.03), { bottom: "#232130", top: "#34314a", vary: 0.06 });
-  plate.rotateY(-SWING).translate(...on(wide / 2, 0.47));
-  frame.push(plate, piece(new THREE.SphereGeometry(0.045, 6, 5), { color: "#c1933f", position: on(wide - 0.1, 1.05).map((v, i) => v + (i === 0 ? 0.04 : i === 2 ? -0.02 : 0)) }));
-  for (const [u0, u1] of [[0, wide / 2], [wide / 2, wide]]) for (const [y0, y1] of [[0.78, 1.4], [1.4, ARCH - 0.02]]) pane([on(u0, y0), on(u1, y0), on(u1, y1), on(u0, y1)], 0.1);
+  const wide = DOOR * 2 - 0.06, leaf = [], leafPanes = [];
+  for (const u of [0, wide / 2, wide]) leaf.push(bar([u, 0.16, 0], [u, ARCH - 0.02, 0], u === wide / 2 ? 0.04 : 0.065));
+  for (const y of [0.16, 0.78, 1.4, ARCH - 0.02]) leaf.push(bar([0, y, 0], [wide, y, 0], 0.055));
+  leaf.push(
+   piece(new THREE.BoxGeometry(wide, 0.6, 0.03), { bottom: "#232130", top: "#34314a", vary: 0.06, position: [wide / 2, 0.47, 0] }),
+   piece(new THREE.SphereGeometry(0.045, 6, 5), { color: "#c1933f", position: [wide - 0.1, 1.05, -0.045] }),
+  );
+  for (const [u0, u1] of [[0, wide / 2], [wide / 2, wide]]) for (const [y0, y1] of [[0.78, 1.4], [1.4, ARCH - 0.02]]) pane([[u0, y0, 0], [u1, y0, 0], [u1, y1, 0], [u0, y1, 0]], 0.1, leafPanes);
+  door.leaf = merge(leaf);
+  door.glass = glaze(leafPanes);
  }
  for (const [x, z, r, turn] of [[w + 0.45, -0.7, 0.16, 0.4], [w + 0.7, -0.3, 0.1, 1.9], [w + 0.35, 0.1, 0.12, 3.3]]) {
   const at = (k) => [x + Math.cos(turn + k * 2.2) * r * (0.7 + k * 0.2), 0.05, z + Math.sin(turn + k * 2.2) * r];
@@ -272,8 +282,5 @@ export function createGreenhouse({ width, depth }) {
  frame.push(bar([0, slope(0) - 0.1, lampAt[2]], [0, lampAt[1] + 0.2, lampAt[2]], 0.014), piece(new THREE.ConeGeometry(0.14, 0.12, 5), { color: IRON, position: [lampAt[0], lampAt[1] + 0.16, lampAt[2]] }), piece(new THREE.CylinderGeometry(0.09, 0.07, 0.04, 5), { color: IRON, position: [lampAt[0], lampAt[1] - 0.13, lampAt[2]] }));
  lamp.push(piece(new THREE.CylinderGeometry(0.085, 0.07, 0.2, 5), { position: lampAt }));
 
- const glass = mergeGeometries(panes);
- panes.forEach((one) => one.dispose());
- glass.computeVertexNormals();
- return { frame: merge(frame), glass, green: merge(green), glow: merge(glow), lamp: merge(lamp), lampAt };
+ return { frame: merge(frame), door, glass: glaze(panes), green: merge(green), glow: merge(glow), lamp: merge(lamp), lampAt };
 }

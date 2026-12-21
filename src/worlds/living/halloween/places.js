@@ -7,3 +7,12 @@ export const DOORSTEPS = PROJECT_CABINS.map((cabin, i) => {
  const [side, ahead] = BESIDE[i], { x, z } = cabinParts(cabin).at(-Math.sign(cabin.window.x) * side, ahead);
  return { x, z, y: height(x, z) - 0.04, turn: cabin.turn + Math.sign(cabin.window.x) * 0.25, face: i % 3, scale: 0.95 + (i % 2) * 0.2, lit: 1 };
 });
+
+const outside = (cabin, side, ahead, turn) => {
+ const { x, z } = cabinParts(cabin).at(-Math.sign(cabin.window.x) * side, ahead);
+ return { x, z, y: height(x, z), turn: cabin.turn + turn };
+};
+export const RESTLESS = {
+ chairs: [outside(PROJECT_CABINS[1], 2.5, 2.9, 0.35)],
+ brooms: [outside(PROJECT_CABINS[2], 2.4, 3.2, 0.2)],
+};

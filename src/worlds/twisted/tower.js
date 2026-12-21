@@ -103,18 +103,27 @@ export function createTower() {
  window(-Math.PI / 2, 0.3, 2.9, 0.5, 0.8, shaft, 0.04);
  window(Math.PI, 0, 5.0, 0.54, 0.84, shaft, 0.02);
 
+ let door;
  {
   const out = shaft(base + 1) + 0.1, w = 1.0, h = 1.55;
+  const onLeaf = (geometry, options, x, y, z) => piece(geometry, { ...options, position: [w / 2 + x, y, z - 0.05] });
+  door = {
+   leaf: merge([
+    onLeaf(new THREE.BoxGeometry(w, h, 0.12), { bottom: WOOD, top: "#463652", vary: 0.08 }, 0, h / 2, 0),
+    onLeaf(new THREE.BoxGeometry(0.035, h, 0.03), { color: INK }, -0.17, h / 2, 0.07),
+    onLeaf(new THREE.BoxGeometry(0.035, h, 0.03), { color: INK }, 0.17, h / 2, 0.07),
+    onLeaf(new THREE.BoxGeometry(w - 0.1, 0.07, 0.03), { color: IRON }, 0, 0.4, 0.08),
+    onLeaf(new THREE.BoxGeometry(w - 0.1, 0.07, 0.03), { color: IRON }, 0, 1.2, 0.08),
+    onLeaf(new THREE.SphereGeometry(0.06, 6, 5), { color: BRASS.light }, 0.32, 0.82, 0.1),
+   ]),
+   at: [0, base, out],
+   hinge: [-w / 2, 0, 0.05],
+   hole: { w, h, peak: 0 },
+  };
   body.push(
-   put(0, new THREE.BoxGeometry(w, h, 0.12), { bottom: WOOD, top: "#463652", vary: 0.08 }, 0, base + h / 2, out),
    put(0, new THREE.BoxGeometry(0.17, h + 0.1, 0.24), { color: FRAME }, -w / 2 - 0.08, base + h / 2, out),
    put(0, new THREE.BoxGeometry(0.17, h + 0.1, 0.24), { color: FRAME }, w / 2 + 0.08, base + h / 2, out),
    put(0, new THREE.TorusGeometry(w / 2 + 0.08, 0.1, 4, 9, Math.PI), { color: FRAME }, 0, base + h, out),
-   put(0, new THREE.BoxGeometry(0.035, h, 0.03), { color: INK }, -0.17, base + h / 2, out + 0.07),
-   put(0, new THREE.BoxGeometry(0.035, h, 0.03), { color: INK }, 0.17, base + h / 2, out + 0.07),
-   put(0, new THREE.BoxGeometry(w - 0.1, 0.07, 0.03), { color: IRON }, 0, base + 0.4, out + 0.08),
-   put(0, new THREE.BoxGeometry(w - 0.1, 0.07, 0.03), { color: IRON }, 0, base + 1.2, out + 0.08),
-   put(0, new THREE.SphereGeometry(0.06, 6, 5), { color: BRASS.light }, 0.32, base + 0.82, out + 0.1),
   );
   warm.push(put(0, new THREE.CircleGeometry(w / 2 - 0.02, 9, 0, Math.PI), {}, 0, base + h, out + 0.04));
   const arm = [[0.98, base + 2.3, out - 0.05], [1.0, base + 2.62, out + 0.25], [1.02, base + 2.7, out + 0.6], [1.02, base + 2.52, out + 0.74], [1.01, base + 2.4, out + 0.62], [1.01, base + 2.46, out + 0.52]];
@@ -211,5 +220,5 @@ export function createTower() {
   list.forEach((one) => one.dispose());
   return made;
  };
- return { body: merge(body), roof: merge(roof), warm: merge(warm), dial: merge(dial), faces, glow: { warm: flat(glow.warm), dial: flat(glow.dial) }, gears: MACHINE.fixed.map(seat), slots: MACHINE.slots.map(seat), lamp: [1.02, base + 2.08, shaft(base + 1) + 0.1 + 0.72] };
+ return { body: merge(body), door, roof: merge(roof), warm: merge(warm), dial: merge(dial), faces, glow: { warm: flat(glow.warm), dial: flat(glow.dial) }, gears: MACHINE.fixed.map(seat), slots: MACHINE.slots.map(seat), lamp: [1.02, base + 2.08, shaft(base + 1) + 0.1 + 0.72] };
 }

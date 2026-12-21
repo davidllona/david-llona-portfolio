@@ -1,9 +1,12 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import { STILL } from "../../../experience/effects/billboards";
+import { Ghosts } from "../../halloween/Ghosts";
+import { HauntSounds } from "../../halloween/HalloweenSounds";
 import { Treats } from "../../halloween/Treats";
 import { SPOTS, treatColliders } from "../../halloween/spots";
 import { PAINT, wardrobe } from "../alien";
-import cosmic, { ground } from "../layout";
+import cosmic, { PATHS, ground } from "../layout";
 import { glassy, solid } from "../materials";
 import { createSpaceSuit } from "./suit";
 
@@ -25,5 +28,16 @@ function SpaceSuit() {
 wardrobe.Wears = SpaceSuit;
 
 export default function Halloween() {
- return <Treats world="cosmic" spots={SPOTS.cosmic} height={ground} />;
+ return (
+  <>
+   <Treats world="cosmic" spots={SPOTS.cosmic} height={ground} />
+   {!STILL && (
+    <>
+     <Ghosts name="fantasmas voladores" routes={PATHS} count={3} height={ground} alien />
+     <Ghosts name="fantasmas a pie" routes={PATHS} count={2} height={ground} walks alien />
+    </>
+   )}
+   <HauntSounds />
+  </>
+ );
 }

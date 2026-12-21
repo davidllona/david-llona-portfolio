@@ -21,6 +21,7 @@ import { Greenhouse } from "./Greenhouse";
 import { BUILDINGS, HOUSE, QUEST_STOPS, STORY_DOOR, ground, siteFloor } from "./layout";
 import { frosted, glass, moonlit, pool, solid } from "./materials";
 import { STONE, WARM, createGear } from "./models";
+import { Door } from "./Door";
 import { TOWER, createTower } from "./tower";
 import { Halos } from "../living/props/Halos";
 import { merge, piece } from "../living/kit/geometry";
@@ -125,7 +126,7 @@ function Tower({ site }) {
  }, [placed]);
  useEffect(
   () => () => {
-   [model.body, model.roof, model.warm, model.dial, model.glow.warm, model.glow.dial, cog, pinion, ...Object.values(handGeometry)].forEach((one) => one.dispose());
+   [model.body, model.door.leaf, model.roof, model.warm, model.dial, model.glow.warm, model.glow.dial, cog, pinion, ...Object.values(handGeometry)].forEach((one) => one.dispose());
    Object.values(lit).forEach((one) => one.dispose());
    handMaterial.dispose();
   },
@@ -173,6 +174,9 @@ function Tower({ site }) {
    <group name="torre" userData={{ rests: 0 }} position={[site.x, y, site.z]} rotation-y={site.turn}>
     <group rotation={LEAN}>
      <mesh name="torre: piedra, tejado y buhardillas" geometry={model.body} material={lit.stone} castShadow receiveShadow />
+     <Door name="puerta de la torre" door={model.door}>
+      <mesh geometry={model.door.leaf} material={lit.stone} castShadow receiveShadow />
+     </Door>
      <mesh name="tejado de la torre" geometry={model.roof} material={lit.slate} castShadow receiveShadow />
      <mesh name="resplandor de las ventanas de la torre" geometry={model.glow.warm} material={lit.windows} renderOrder={3} />
      <mesh name="halo de las esferas" geometry={model.glow.dial} material={lit.dials} renderOrder={3} />

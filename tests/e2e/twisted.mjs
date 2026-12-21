@@ -1,5 +1,5 @@
 import { open, check, wait } from "./common.mjs";
-import twisted, { BIG_TREES, BRIDGES, BUILDINGS, FERNS, FLOWERS, LANTERNS, LEVELS, MUSHROOMS, PUMPKINS, STAIRS, STORY_DOOR, TREES, VINES } from "../../src/worlds/twisted/layout.js";
+import twisted, { BIG_TREES, BRIDGES, BUILDINGS, FERNS, FLOWERS, LANTERNS, LEVELS, MUSHROOMS, STAIRS, STORY_DOOR, TREES, VINES } from "../../src/worlds/twisted/layout.js";
 import { STORY } from "../../src/content/twisted.js";
 import { TOOLBOX } from "../../src/content/tools.js";
 
@@ -55,7 +55,8 @@ check(places.every((name) => scene.names[name] === 1), `los edificios están en 
 check(["escaleras", "puentes", "cascadas", "río", "mar"].every((name) => scene.names[name] === 1), `hay ${STAIRS.length} escaleras, ${BRIDGES.length} puentes, cascadas, río y mar`);
 const trees = (scene.names["árbol rizado 1"] ?? 0) + (scene.names["árbol rizado 2"] ?? 0) + (scene.names["árbol rizado 3"] ?? 0);
 check(trees === TREES.length && scene.names["farola doblada"] > 0 && scene.names["baliza"] === 4, `${trees} árboles rizados, ${scene.names["farola doblada"]} farolas dobladas y ${scene.names["baliza"]} balizas`);
-const kinds = { sauce: BIG_TREES.filter((one) => one.kind === "willow").length, "árbol de copa ancha": BIG_TREES.filter((one) => one.kind === "broad").length, "árbol en espiral": BIG_TREES.filter((one) => one.kind === "spiral").length, helecho: FERNS.length, "pie de seta": MUSHROOMS.length, flor: FLOWERS.length, enredadera: VINES.length, calabaza: PUMPKINS.length - 1, farolillo: LANTERNS.length };
+const kinds = { sauce: BIG_TREES.filter((one) => one.kind === "willow").length, "árbol de copa ancha": BIG_TREES.filter((one) => one.kind === "broad").length, "árbol en espiral": BIG_TREES.filter((one) => one.kind === "spiral").length, helecho: FERNS.length, "pie de seta": MUSHROOMS.length, flor: FLOWERS.length, enredadera: VINES.length, farolillo: LANTERNS.length };
+check(!scene.names["calabaza"] && scene.names["calabaza que ríe"] === 1, "en verano solo queda la calabaza del secreto");
 const wrong = Object.entries(kinds).filter(([name, count]) => scene.names[name] !== count);
 check(wrong.length === 0, `vegetación y detalles con instancias: ${Object.entries(kinds).map(([name, count]) => `${count} ${name}`).join(", ")}${wrong.length ? ` — no cuadran: ${wrong.map(([name]) => `${name} (${scene.names[name]})`).join(", ")}` : ""}`);
 check(scene.names["humo"] === 1 && scene.names["chimenea de la casita"] === 1 && scene.names["plantas del invernadero"] === 1 && scene.names["torre: piedra, tejado y buhardillas"] === 1 && scene.names["esferas del reloj"] === 1, "humo en las chimeneas, plantas que brillan en el invernadero y la torre de piedra con su tejado, sus buhardillas y sus esferas");
