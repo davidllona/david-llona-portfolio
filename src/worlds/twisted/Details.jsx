@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { attribute, float, fract, hash, instanceIndex, positionGeometry, sin, uniform, vec3 } from "three/tsl";
+import { attribute, fract, hash, instanceIndex, positionGeometry, sin, smoothstep, uniform, varying, vec3 } from "three/tsl";
 import { MeshBasicNodeMaterial } from "three/webgpu";
 import { bendWorld } from "../../experience/environment/bend";
 import { Instances } from "../../experience/Instances";
 import { useInteractable } from "../../experience/interact";
 import { emit } from "../../experience/state";
+import { billow } from "../../experience/smoke";
 import { addWarmSource } from "../../experience/lightSources";
 import { createGlowTexture } from "../../experience/textures";
 import { uniforms } from "../../experience/theme";
@@ -135,7 +136,6 @@ export function Details() {
 }
 
 export function Smoke({ sources, name = "humo", color = "#a49bd0", speed = 0.13, rise = 3.2, size: big = 1.3, opacity = 0.3, puffs: PUFFS = 7, additive = false, spread = 1 }) {
- const glow = useMemo(() => createGlowTexture(), []);
  const basis = useMemo(() => ({ right: uniform(new THREE.Vector3(1, 0, 0)), up: uniform(new THREE.Vector3(0, 1, 0)) }), []);
  const geometry = useMemo(() => {
   const plane = new THREE.PlaneGeometry(1, 1);
@@ -150,23 +150,24 @@ export function Smoke({ sources, name = "humo", color = "#a49bd0", speed = 0.13,
   return instanced;
  }, [sources, PUFFS]);
  const material = useMemo(() => {
-  const one = new MeshBasicNodeMaterial({ map: glow, color, transparent: true, depthWrite: false, ...(additive ? { blending: THREE.AdditiveBlending, toneMapped: false } : {}) });
+  const one = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, ...(additive ? { blending: THREE.AdditiveBlending, toneMapped: false } : {}) });
   one.userData.flat = true;
   const seed = hash(instanceIndex);
   const age = fract(uniforms.uTime.mul(speed).add(seed));
   const drift = vec3(sin(age.mul(5).add(seed.mul(20))).mul(0.35 * spread).add(age.mul(0.9 * spread)), age.mul(rise), sin(age.mul(4).add(seed.mul(9))).mul(0.25 * spread));
-  const size = age.mul(big).add(0.35);
+  const size = age.pow(0.7).mul(big * 1.25).add(0.45);
+  const look = billow(varying(age), seed);
   one.positionNode = bendWorld(attribute("origin", "vec3").add(drift)).add(basis.right.mul(positionGeometry.x.mul(size))).add(basis.up.mul(positionGeometry.y.mul(size)));
-  one.opacityNode = sin(age.mul(Math.PI)).mul(float(opacity));
+  one.colorNode = vec3(...new THREE.Color(color)).mul(look.shade.mul(0.55).add(0.6));
+  one.opacityNode = look.alpha.mul(smoothstep(0, 0.12, varying(age))).mul(varying(age).oneMinus()).mul(opacity * 1.7);
   return one;
- }, [glow, basis, color, speed, rise, big, opacity, additive, spread]);
+ }, [basis, color, speed, rise, big, opacity, additive, spread]);
  useEffect(
   () => () => {
-   glow.dispose();
    geometry.dispose();
    material.dispose();
   },
-  [glow, geometry, material],
+  [geometry, material],
  );
  useFrame(({ camera }) => {
   basis.right.value.setFromMatrixColumn(camera.matrixWorld, 0);

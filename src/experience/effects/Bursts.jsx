@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { attribute, mix, normalLocal, positionLocal, smoothstep, step, vec3 } from "three/tsl";
+import { attribute, mix, normalLocal, positionLocal, smoothstep, step, varying, vec3 } from "three/tsl";
 import { world } from "../../worlds";
 import { unlit } from "../materials";
+import { billow, facing, puffGeometry } from "../smoke";
 import { emit, player, woody } from "../state";
 import { uniforms } from "../theme";
 import { GRAVITY, POOLS, dust, pools, ring, splash } from "./pools";
@@ -20,9 +21,11 @@ function createMaterials() {
 
  const dustMaterial = unlit({ transparent: true, depthWrite: false });
  const drift = motion.mul(age).mul(k.mul(0.45).oneMinus());
- dustMaterial.positionNode = positionLocal.mul(life.z.mul(k.mul(1.1).add(0.4))).mul(alive).add(origin).add(drift);
- dustMaterial.colorNode = mix(vec3(0.74, 0.65, 0.5), vec3(0.96, 0.91, 0.8), normalLocal.y.mul(0.5).add(0.5)).mul(dim);
- dustMaterial.opacityNode = smoothstep(0, 0.12, k).mul(k.oneMinus()).mul(0.6);
+ const wide = life.z.mul(k.pow(0.6).mul(2.6).add(1.1)).mul(alive), lift = drift.add(vec3(0, wide.mul(0.3), 0)).add(facing(wide));
+ const puff = billow(varying(k), life.w);
+ dustMaterial.positionNode = origin.add(lift);
+ dustMaterial.colorNode = mix(vec3(0.74, 0.65, 0.5), vec3(0.96, 0.91, 0.8), puff.shade).mul(dim);
+ dustMaterial.opacityNode = puff.alpha.mul(smoothstep(0, 0.1, varying(k))).mul(varying(k).oneMinus()).mul(smoothstep(-0.05, 0.16, varying(lift.y))).mul(0.85);
 
  const dropMaterial = unlit({ transparent: true, depthWrite: false });
  const flight = motion.mul(age).add(vec3(0, age.mul(age).mul(-GRAVITY / 2), 0));
@@ -51,7 +54,7 @@ export function Bursts() {
  const material = useMemo(createMaterials, []);
  const geometry = useMemo(
   () => ({
-   dust: withPool(new THREE.IcosahedronGeometry(1, 0), pools.dust),
+   dust: puffGeometry(POOLS.dust, { origin: pools.dust.origin, motion: pools.dust.motion, life: pools.dust.life }),
    drop: withPool(new THREE.OctahedronGeometry(1, 0), pools.drop),
    ring: withPool(new THREE.RingGeometry(0.84, 1, 40).rotateX(-Math.PI / 2), pools.ring),
   }),
@@ -104,7 +107,7 @@ export function Bursts() {
 
  return (
   <>
-   <instancedMesh args={[geometry.dust, material.dust, POOLS.dust]} frustumCulled={false} renderOrder={4} />
+   <mesh geometry={geometry.dust} material={material.dust} frustumCulled={false} renderOrder={4} />
    <instancedMesh args={[geometry.drop, material.drop, POOLS.drop]} frustumCulled={false} renderOrder={5} />
    <instancedMesh args={[geometry.ring, material.ring, POOLS.ring]} frustumCulled={false} renderOrder={3} />
   </>

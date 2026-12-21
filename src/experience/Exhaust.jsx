@@ -1,10 +1,16 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { attribute, cameraWorldMatrix, positionGeometry, smoothstep, varying } from "three/tsl";
 import { useFrame } from "@react-three/fiber";
 import { world } from "../worlds";
+import { lambert } from "./materials";
+import { billow, facing, puffGeometry, puffMesh } from "./smoke";
+import { ui } from "./state";
 
-const SMOKE = 130, DUST = 46, SPARKS = 56;
+const SMOKE = 170, DUST = 60, SPARKS = 56;
 const GRAVITY = 15;
+// El borde de cada bocanada es transparente: para que llene lo mismo hace falta más plano
+const SOFT = 1.5;
 
 const SMOKE_RAMP = [
  [0, [1.5, 0.6, 0.18]],
@@ -21,13 +27,13 @@ const DUST_RAMP = [
 const COLD = {
  smoke: [
   [0, [1.1, 0.45, 0.14]],
-  [0.08, [0.42, 0.3, 0.3]],
-  [0.2, [0.12, 0.16, 0.36]],
-  [1, [0.11, 0.15, 0.32]],
+  [0.08, [0.6, 0.42, 0.42]],
+  [0.2, [0.3, 0.36, 0.68]],
+  [1, [0.26, 0.32, 0.62]],
  ],
  dust: [
-  [0, [0.11, 0.14, 0.32]],
-  [1, [0.14, 0.17, 0.34]],
+  [0, [0.24, 0.29, 0.56]],
+  [1, [0.28, 0.33, 0.6]],
  ],
 };
 function ramp(stops, t, target) {
@@ -38,32 +44,48 @@ function ramp(stops, t, target) {
  return target.setRGB(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k);
 }
 
-function createPuff() {
- const geometry = new THREE.IcosahedronGeometry(1, 1);
- const position = geometry.attributes.position;
- const v = new THREE.Vector3();
- for (let i = 0; i < position.count; i++) {
-  v.fromBufferAttribute(position, i);
-  const bump = 0.82 + 0.3 * Math.abs(Math.sin(v.x * 12.9898 + v.y * 78.233 + v.z * 37.719) * 43758.5453 % 1);
-  position.setXYZ(i, v.x * bump, v.y * bump * 0.86, v.z * bump);
- }
- geometry.computeVertexNormals();
- return geometry;
+// Cada bocanada va a la GPU como un sitio con su radio («place»), su edad, su semilla y su altura sobre el suelo («look») y su color («tint»)
+function createCloud(name, count, opacity) {
+ const slot = (size) => new THREE.InstancedBufferAttribute(new Float32Array(count * size), size).setUsage(THREE.DynamicDrawUsage);
+ const place = slot(4), look = slot(3), tint = slot(3);
+ const material = lambert({ vertexColors: false, flatShading: false, transparent: true, depthWrite: false });
+ const at = attribute("place", "vec4"), state = attribute("look", "vec3");
+ const shape = billow(varying(state.x), state.y);
+ const color = varying(attribute("tint", "vec3")).mul(shape.shade.mul(0.45).add(0.68));
+ material.positionNode = at.xyz.add(facing(at.w.mul(2)));
+ material.normalNode = shape.normal;
+ material.colorNode = color;
+ material.emissiveNode = color.mul(0.1);
+ // Un plano que corta el suelo deja una raya: la parte de abajo se difumina antes de tocarlo
+ const height = state.z.add(cameraWorldMatrix.element(1).y.mul(positionGeometry.y).mul(at.w.mul(2)));
+ material.opacityNode = shape.alpha.mul(smoothstep(0, 0.06, varying(state.x))).mul(smoothstep(1, 0.55, varying(state.x))).mul(smoothstep(-0.1, 0.7, varying(height))).mul(opacity);
+ const mesh = puffMesh(name, puffGeometry(count, { place, look, tint }), material);
+ return {
+  mesh,
+  set(i, p, radius, age, above, color) {
+   place.setXYZW(i, p.x, p.y, p.z, radius);
+   look.setXYZ(i, age, p.seed, above);
+   tint.setXYZ(i, color.r, color.g, color.b);
+  },
+  hide: (i) => place.setW(i, 0),
+  flush: () => (place.needsUpdate = look.needsUpdate = tint.needsUpdate = true),
+  dispose: () => (mesh.geometry.dispose(), material.dispose()),
+ };
 }
 
-const pool = (count) => Array.from({ length: count }, () => ({ life: 0, max: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, size: 1, spin: 0, turn: 0, landed: false }));
+const pool = (count) => Array.from({ length: count }, () => ({ life: 0, max: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, size: 1, turn: 0, seed: Math.random(), landed: false }));
 
 export function Exhaust({ source }) {
  const { smoke: look } = world.rocket ?? {};
- const size = look?.size ?? 1, life = look?.life ?? 1, amount = look?.amount ?? 1;
+ const size = look?.size ?? 1, life = look?.life ?? 1, amount = (look?.amount ?? 1) * (ui.touch ? 0.6 : 1);
  const ramps = look?.cold ? COLD : { smoke: SMOKE_RAMP, dust: DUST_RAMP };
- const smokeMesh = useRef(null), dustMesh = useRef(null), sparkMesh = useRef(null);
+ const sparkMesh = useRef(null);
+ const clouds = useMemo(() => ({ smoke: createCloud("humo del cohete", SMOKE, 1), dust: createCloud("polvo del despegue", DUST, 0.9) }), []);
+ useEffect(() => () => Object.values(clouds).forEach((one) => one.dispose()), [clouds]);
  const state = useMemo(() => ({ smoke: pool(SMOKE), dust: pool(DUST), sparks: pool(SPARKS), next: { smoke: 0, dust: 0, sparks: 0 }, owed: { smoke: 0, dust: 0, sparks: 0 }, busy: false }), []);
- const geometry = useMemo(() => ({ puff: createPuff(), spark: new THREE.OctahedronGeometry(1, 0) }), []);
+ const geometry = useMemo(() => ({ spark: new THREE.OctahedronGeometry(1, 0) }), []);
  const material = useMemo(
   () => ({
-   smoke: new THREE.MeshLambertMaterial({ flatShading: true }),
-   dust: new THREE.MeshLambertMaterial({ flatShading: true }),
    spark: new THREE.MeshBasicMaterial({ toneMapped: false, fog: false }),
   }),
   [],
@@ -73,14 +95,13 @@ export function Exhaust({ source }) {
  useEffect(() => {
   const zero = new THREE.Matrix4().makeScale(0, 0, 0);
   const white = new THREE.Color(1, 1, 1);
-  for (const [mesh, count] of [[smokeMesh.current, SMOKE], [dustMesh.current, DUST], [sparkMesh.current, SPARKS]]) {
-   for (let i = 0; i < count; i++) {
-    mesh.setMatrixAt(i, zero);
-    mesh.setColorAt(i, white);
-   }
-   mesh.instanceMatrix.needsUpdate = true;
-   mesh.instanceColor.needsUpdate = true;
+  const mesh = sparkMesh.current;
+  for (let i = 0; i < SPARKS; i++) {
+   mesh.setMatrixAt(i, zero);
+   mesh.setColorAt(i, white);
   }
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.instanceColor.needsUpdate = true;
   return () => {
    Object.values(geometry).forEach((one) => one.dispose());
    Object.values(material).forEach((one) => one.dispose());
@@ -93,7 +114,6 @@ export function Exhaust({ source }) {
   const angle = Math.random() * Math.PI * 2;
   const cos = Math.cos(angle), sin = Math.sin(angle);
   p.landed = false;
-  p.spin = (Math.random() - 0.5) * 3;
   p.turn = Math.random() * 6;
   if (kind === "smoke") {
    const open = Math.random() * 1.6;
@@ -129,15 +149,13 @@ export function Exhaust({ source }) {
   if (!state.busy) return;
   let alive = 0;
 
-  for (const [list, mesh, stops, flat] of [[state.smoke, smokeMesh.current, ramps.smoke, 0.9], [state.dust, dustMesh.current, ramps.dust, 0.55]]) {
+  for (const [list, cloud, stops, hot] of [[state.smoke, clouds.smoke, ramps.smoke, true], [state.dust, clouds.dust, ramps.dust, false]]) {
    for (let i = 0; i < list.length; i++) {
     const p = list[i];
     if (p.life <= 0) continue;
     p.life -= dt;
     if (p.life <= 0) {
-     object.scale.setScalar(0);
-     object.updateMatrix();
-     mesh.setMatrixAt(i, object.matrix);
+     cloud.hide(i);
      continue;
     }
     alive++;
@@ -160,19 +178,10 @@ export function Exhaust({ source }) {
     p.x += p.vx * dt;
     p.y = Math.max(p.y + p.vy * dt, floor + radius * 0.5);
     p.z += p.vz * dt;
-    p.turn += p.spin * dt;
-    const fade = age > 0.72 ? 1 - (age - 0.72) / 0.28 : 1;
-    const grow = Math.min(1, age * 9);
-    object.position.set(p.x, p.y, p.z);
-    object.rotation.set(p.turn * 0.6, p.turn, p.turn * 0.3);
-    object.scale.set(radius * fade * grow, radius * flat * fade * grow, radius * fade * grow);
-    object.updateMatrix();
-    mesh.setMatrixAt(i, object.matrix);
-    const heat = flat > 0.8 ? thrust * Math.max(0, 1 - Math.hypot(p.x - source.x, p.y - source.y, p.z - source.z) / 6.5) : 0;
-    mesh.setColorAt(i, ramp(stops, age * (1 - 0.92 * heat), color));
+    const heat = hot ? thrust * Math.max(0, 1 - Math.hypot(p.x - source.x, p.y - source.y, p.z - source.z) / 6.5) : 0;
+    cloud.set(i, p, radius * SOFT * Math.min(1, 0.35 + age * 6), age, p.y - floor, ramp(stops, age * (1 - 0.92 * heat), color));
    }
-   mesh.instanceMatrix.needsUpdate = true;
-   mesh.instanceColor.needsUpdate = true;
+   cloud.flush();
   }
 
   for (let i = 0; i < state.sparks.length; i++) {
@@ -207,8 +216,8 @@ export function Exhaust({ source }) {
 
  return (
   <>
-   <instancedMesh ref={smokeMesh} args={[geometry.puff, material.smoke, SMOKE]} frustumCulled={false} />
-   <instancedMesh ref={dustMesh} args={[geometry.puff, material.dust, DUST]} frustumCulled={false} />
+   <primitive object={clouds.dust.mesh} />
+   <primitive object={clouds.smoke.mesh} />
    <instancedMesh ref={sparkMesh} args={[geometry.spark, material.spark, SPARKS]} frustumCulled={false} />
   </>
  );
