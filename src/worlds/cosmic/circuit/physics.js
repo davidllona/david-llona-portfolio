@@ -8,14 +8,20 @@ export const STEP = 1 / 60;
 const GRAVITY = 15;
 export const CAR = {
  mass: 950,
- box: { x: 0.74, y: 0.27, z: 1.72, lift: 0.6 },
+ // El chasis va algo alto y con los cantos redondos («round») para no engancharse en los cambios de rasante
+ box: { x: 0.74, y: 0.25, z: 1.72, lift: 0.65, round: 0.14 },
  centre: 0.22,
  radius: 0.23,
- rest: 0.3,
- connect: 0.43,
+ // El rayo de cada rueda nace por encima del chasis («connect»): si naciera a ras, al caer de morro empezaría bajo el suelo y la rueda no lo vería
+ rest: 0.57,
+ connect: 0.7,
  // Delante izquierda, delante derecha, detrás izquierda, detrás derecha, como en el modelo
  wheels: [[0.62, 0.92], [-0.62, 0.92], [0.62, -0.94], [-0.62, -0.94]],
- suspension: { stiffness: 34, compression: 3.2, relaxation: 2.6, travel: 0.22, force: 90000 },
+ suspension: { stiffness: 34, compression: 4.6, relaxation: 5.4, travel: 0.3, force: 90000 },
+ // Al tocar suelo tras un salto la caída se queda en «fall» m/s y el giro que trae de cabeceo y vuelco, en la fracción «spin»;
+ // al frenar, el cabeceo se amortigua («calm», por segundo), y en el aire el coche se va poniendo derecho («level»).
+ // Los despegues de menos de «after» segundos son baches y no cuentan
+ landing: { fall: 3.2, spin: 0.25, calm: 1, level: 6, after: 0.15 },
  // Agarre justo: hay que frenar antes de las curvas cerradas y, si se entra pasado, la trasera se suelta un poco
  grip: { front: 0.9, rear: 0.97 },
  // Las ruedas no anulan de un paso a otro todo lo que el coche se va de lado: así gira y se endereza con algo de inercia, no como sobre raíles
@@ -53,7 +59,7 @@ function addGround(world) {
  const { minX, minZ, cols, rows, height } = GRID;
  const heights = new Float32Array(cols * rows);
  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) heights[i * rows + j] = height[j * cols + i] + LIFT;
- const desc = RAPIER.ColliderDesc.heightfield(rows - 1, cols - 1, heights, { x: cols - 1, y: 1, z: rows - 1 }).setTranslation(minX + (cols - 1) / 2, 0, minZ + (rows - 1) / 2).setFriction(1);
+ const desc = RAPIER.ColliderDesc.heightfield(rows - 1, cols - 1, heights, { x: cols - 1, y: 1, z: rows - 1 }, RAPIER.HeightFieldFlags.FIX_INTERNAL_EDGES).setTranslation(minX + (cols - 1) / 2, 0, minZ + (rows - 1) / 2).setFriction(1);
  world.createCollider(desc);
 }
 
@@ -111,8 +117,8 @@ function springs(vehicle) {
 
 function addCar(world) {
  const { box } = CAR;
- const body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setCanSleep(false).setAngularDamping(0.4).setCcdEnabled(true));
- const desc = RAPIER.ColliderDesc.cuboid(box.x, box.y, box.z).setTranslation(0, box.lift, 0).setFriction(0.5).setRestitution(0.1).setActiveEvents(RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(2000);
+ const body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setCanSleep(false).setAngularDamping(0.4).setCcdEnabled(true).setSoftCcdPrediction(1));
+ const desc = RAPIER.ColliderDesc.roundCuboid(box.x - box.round, box.y - box.round, box.z - box.round, box.round).setTranslation(0, box.lift, 0).setFriction(0.5).setRestitution(0.1).setActiveEvents(RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(2000);
  const chassis = world.createCollider(desc, body);
  weigh(chassis);
  const vehicle = world.createVehicleController(body);
@@ -188,6 +194,7 @@ export async function createPhysics() {
   if (state.side && guide > 0.05) hold(steer, throttle, state.handbrake ? loose : guide);
   else steady();
   boost();
+  poise(braking > 0);
   // Resistencia del aire, que marca la punta, y la de la tierra bajo las ruedas que van fuera
   const v = body.linvel(), drag = CAR.drag * Math.hypot(v.x, v.y, v.z) + state.sand * CAR.sand.drag;
   body.addForce({ x: -v.x * drag, y: -v.y * drag, z: -v.z * drag }, true);
@@ -219,6 +226,25 @@ export async function createPhysics() {
   // y se frena el giro que lo cruza todavía más
   const w = car.body.angvel();
   if (Math.sign(w.y) === Math.sign(state.slip)) car.body.setAngvel({ x: w.x, y: w.y * (1 - assist.damp * k * STEP), z: w.z }, true);
+ }
+
+ // La guiñada es cosa de las ruedas: aquí solo se tocan el cabeceo y, en el aire o al caer, también el balanceo.
+ // Rodando no se frena nada: el coche no seguiría la entrada del peralte y saldría volando. El cabeceo, solo con el freno pisado
+ function poise(braking) {
+  const { landing } = CAR, { body } = car, q = body.rotation(), w = body.angvel(), v = body.linvel();
+  const up = { x: 2 * (q.x * q.y - q.w * q.z), y: 1 - 2 * (q.x * q.x + q.z * q.z), z: 2 * (q.y * q.z + q.w * q.x) };
+  const side = { x: 1 - 2 * (q.y * q.y + q.z * q.z), y: 2 * (q.x * q.y + q.w * q.z), z: 2 * (q.x * q.z - q.w * q.y) };
+  const turn = (axis) => w.x * axis.x + w.y * axis.y + w.z * axis.z;
+  const add = (axis, amount) => ["x", "y", "z"].forEach((key) => (w[key] += axis[key] * amount));
+  if (!state.grounded) {
+   // El camino más corto hacia la vertical es girar sobre el producto de «up» por ella
+   if (up.y > 0.3 && state.air > landing.after) add({ x: -up.z, y: 0, z: up.x }, landing.level * STEP);
+  } else if (state.air > landing.after) {
+   const yawing = turn(up);
+   for (const key of ["x", "y", "z"]) w[key] = up[key] * yawing + (w[key] - up[key] * yawing) * landing.spin;
+   if (v.y < -landing.fall) body.setLinvel({ x: v.x, y: -landing.fall, z: v.z }, true);
+  } else if (braking) add(side, -turn(side) * Math.min(1, landing.calm * STEP));
+  body.setAngvel(w, true);
  }
 
  function boost() {
