@@ -1,4 +1,5 @@
 import { emit } from "../experience/state";
+import { isPreview } from "../game/overrides";
 import { ACHIEVEMENTS, BY_ID } from "./list";
 
 const STORAGE_KEY = "planeta-logros";
@@ -22,20 +23,23 @@ function save() {
  }
 }
 
+// Lo de temporada depende de la fecha, así que con el panel de eventos, que la cambia, no se consigue
+const pretend = (id) => isPreview() && Boolean(BY_ID[id]?.season);
+
 export const isUnlocked = (id) => Boolean(state.unlocked[id]);
 export const unlockedCount = () => ACHIEVEMENTS.filter((achievement) => state.unlocked[achievement.id]).length;
 export const itemsOf = (id) => state.sets[id] ?? [];
 export const progressOf = (id) => (isUnlocked(id) ? (BY_ID[id].goal ?? 1) : (state.sets[id]?.length ?? state.counts[id] ?? 0));
 
 export function unlock(id) {
- if (!BY_ID[id] || state.unlocked[id]) return;
+ if (!BY_ID[id] || state.unlocked[id] || pretend(id)) return;
  state.unlocked[id] = Date.now();
  save();
  emit("achievement", { id });
 }
 
 export function count(id) {
- if (isUnlocked(id)) return;
+ if (isUnlocked(id) || pretend(id)) return;
  state.counts[id] = (state.counts[id] ?? 0) + 1;
  save();
  if (state.counts[id] >= (BY_ID[id].goal ?? 1)) unlock(id);
@@ -43,7 +47,7 @@ export function count(id) {
 }
 
 export function reach(id, value) {
- if (isUnlocked(id) || value <= (state.counts[id] ?? 0)) return;
+ if (isUnlocked(id) || pretend(id) || value <= (state.counts[id] ?? 0)) return;
  state.counts[id] = value;
  save();
  if (value >= (BY_ID[id].goal ?? 1)) unlock(id);
@@ -51,7 +55,7 @@ export function reach(id, value) {
 }
 
 export function collect(id, item) {
- if (isUnlocked(id)) return;
+ if (isUnlocked(id) || pretend(id)) return;
  const items = (state.sets[id] ??= []);
  if (items.includes(item)) return;
  items.push(item);

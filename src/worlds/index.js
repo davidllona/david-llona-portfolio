@@ -1,6 +1,7 @@
 import { lazy } from "react";
 import { emit, player } from "../experience/state";
 import { lockTheme, setPalette, setUnlitPalette, theme } from "../experience/theme";
+import { isPreview, override } from "../game/overrides";
 import { living } from "./living/layout";
 
 export const WORLDS = { living };
@@ -19,7 +20,7 @@ export const WORLD_NAMES = {
  cosmic: { name: "The Cosmic Lab", motto: "Lo que me apasiona" },
 };
 
-const requested = import.meta.env.DEV ? new URLSearchParams(window.location.search).get("world") : null;
+const requested = override("world");
 const DEFAULT_WORLD = "living";
 
 export let world = WORLDS[requested] ?? WORLDS[DEFAULT_WORLD];
@@ -28,7 +29,7 @@ function placePlayer(from) {
  setPalette(world.themes);
  setUnlitPalette(world.unlit ?? null);
  // El mundo 3 empieza de día aunque fuera sea de noche, porque su amanecer lo trae el laboratorio; al irse vuelve la hora del visitante
- if (world.start || from?.start) theme.manual = world.start ?? null;
+ if (world.start || from?.start) theme.manual = (!(isPreview() && override("hora")) && world.start) || null;
  lockTheme(world.moment ?? null);
  player.position.set(world.spawn.x, world.height(world.spawn.x, world.spawn.z), world.spawn.z);
  player.velocity.set(0, 0, 0);

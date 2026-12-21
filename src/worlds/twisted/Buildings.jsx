@@ -13,7 +13,7 @@ import { addWarmSource } from "../../experience/lightSources";
 import { lambert, unlit } from "../../experience/materials";
 import { emit } from "../../experience/state";
 import { createGlowTexture } from "../../experience/textures";
-import { clock, registerGlow, uniforms } from "../../experience/theme";
+import { registerGlow, uniforms } from "../../experience/theme";
 import { clockwork, GEAR_IN, SPIN_AT } from "./clockwork";
 import { Smoke } from "./Details";
 import { quest } from "../../game/moonQuest";
@@ -24,6 +24,7 @@ import { STONE, WARM, createGear } from "./models";
 import { TOWER, createTower } from "./tower";
 import { Halos } from "../living/props/Halos";
 import { merge, piece } from "../living/kit/geometry";
+import { clock } from "../../game/clock";
 import { MIDNIGHT, ease, midnight } from "./midnightClock";
 
 const url = (site) => (site.from === "living" ? `/models/living/buildings/${site.model}.glb` : `/models/twisted/${site.model}.glb`);

@@ -1233,7 +1233,7 @@ Hecho el 15-11-2026 (`experience/theme.js`, `ui/ThemeToggle.jsx`, `experience/Sk
 - **Franjas** (`bands` en `theme.js`), en los equinoccios: amanecer 7:00–8:00, día hasta las 17:30, atardecer hasta las 20:30, noche. Con el mes se corren de forma aproximada: en junio anochece a las 21:45 y amanece a las 6:00; en diciembre, a las 19:15 y a las 8:00.
 - **A mano**: el botón de arriba a la izquierda (y la tecla N) recorren día → atardecer → noche y esa elección manda sobre la hora hasta que se recarga la página; ya no se guarda de una visita a otra. El botón tiene tres iconos (sol, medio sol sobre el horizonte, luna). El telescopio sigue poniendo la noche y devolviendo el día.
 - **Sonido**: pájaros de día, los dos a la vez al atardecer (pájaros al 55 %, grillos al 50 %), grillos de noche; al amanecer, casi solo pájaros.
-- **Para probar**: `?hora=18:45` fija la hora (también en producción) y `?mes=6` el mes (admite decimales: 3.7 es el equinoccio de marzo).
+- **Para probar**: `?hora=18:45` fija la hora (en desarrollo o con `?debug=eventos`) y `?mes=6` el mes (admite decimales: 3.7 es el equinoccio de marzo).
 - La pantalla de carga y la bienvenida no cambian (`welcome` 21 de 21). Las estrellas no salen hasta que oscurece.
 - **Las pruebas parten siempre del mediodía** (`common.mjs` añade `?hora=12:00` si la prueba no pide otra) y cambian de momento con `t.moment("night")`, que pulsa N las veces que haga falta.
 - **Sin hacer**: «el mundo 2 será siempre de noche» (no existe todavía; cuando exista, basta con fijarle `theme.manual`). El planeta antiguo (`?world=cosmic`) usa el atardecer por defecto de `theme.js`, sin ajustar.

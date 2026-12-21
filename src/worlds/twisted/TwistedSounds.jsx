@@ -1,9 +1,10 @@
 import { useEffect } from "react";
 import { isReady, loadExtra, playSample, setExtraVolume, setStepSound, startExtraLoop, stopExtraLoop } from "../../audio/engine";
 import { events, player, voyage } from "../../experience/state";
-import { clock } from "../../experience/theme";
+import { clock } from "../../game/clock";
 import { SPIN_AT } from "./clockwork";
 import { BELL, FIREFLIES, MUSHROOMS, height } from "./layout";
+import { midnight } from "./midnightClock";
 import { quest } from "../../game/moonQuest";
 import soundData from "./soundData.json";
 
@@ -73,7 +74,7 @@ export function TwistedSounds() {
    if (voyage.phase !== "idle" || player.hidden) return;
    const now = performance.now(), { x, z } = player.position;
    const hour = Math.floor(clock().hour);
-   if (lastHour !== null && hour !== lastHour && quest.running()) strike(hour % 12 || 12, 0.4);
+   if (lastHour !== null && hour !== lastHour && quest.running() && midnight.toll === 0) strike(hour % 12 || 12, 0.4);
    lastHour = hour;
    const close = Math.hypot(x - BELL.x, z - BELL.z) < 8;
    if (close && !nearBell && now - bellAt > 60000 && quest.running()) {

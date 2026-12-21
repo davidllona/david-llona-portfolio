@@ -121,9 +121,19 @@ Todo esto solo funciona con `npm run dev`; en la build no existe:
 - `window.__world` y `src/dev/probe.js`.
 - Los parámetros de URL:
   - `?debug=colisiones` (y su componente, que ya no se genera).
-  - `?temporada=` y `?nochevieja=`.
-  - `?world=` y `?musica=`.
+  - `?musica=`.
   - `?marcador=local`, `?radio=`, `?webgl=0`, `?backend=webgl` y `?dpr=`.
 - Las pruebas (`tests/`) y las herramientas (`tools/`) no están en `dist/`. No hay panel de ajustes (GUI).
 
-`?hora=` y `?mes=` sí funcionan en producción, a propósito: sirven para enseñar el mundo de noche o en otra estación.
+## El panel de eventos
+
+`https://davidllona.com/?debug=eventos` abre un panel para ver cualquier evento, estación, hora o mundo sin esperar a su fecha. No hay ningún enlace a él y sin ese parámetro ni se descarga. Los parámetros que usa solo valen con él puesto (o en desarrollo):
+
+- `temporada`: `navidad`, `estreno`, `halloween` o `ninguna`.
+- `nochevieja`: `1` o `0`. Con `1`, el reloj se queda en las 23:59:30 del 31 de diciembre hasta que se aterriza.
+- `estacion`: `primavera`, `verano`, `otono` o `invierno`.
+- `hora`: `amanecer`, `mediodia`, `atardecer`, `noche` o una hora (`21:30`, `23:59:30`).
+- `mes`: del 1 al 12, con decimales.
+- `world`: `living`, `twisted` o `cosmic`.
+
+Con el panel no se consiguen los logros de temporada ni se guarda nada en Firestore.

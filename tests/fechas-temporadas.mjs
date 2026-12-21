@@ -1,4 +1,4 @@
-import { SEASONS, isNewYearsEve, seasonOn } from "../src/game/season.js";
+import { SEASONS, isNewYearsEve, seasonOn, stationOn } from "../src/game/season.js";
 
 const CASES = [
  [2026, 12, 9, null],
@@ -39,6 +39,19 @@ const EVES = [
  [2027, 10, 31, false],
 ];
 
+const STATIONS = [
+ [2027, 1, 1, "invierno"],
+ [2027, 3, 19, "invierno"],
+ [2027, 3, 20, "primavera"],
+ [2027, 6, 20, "primavera"],
+ [2027, 6, 21, "verano"],
+ [2027, 9, 21, "verano"],
+ [2027, 9, 22, "otono"],
+ [2027, 12, 20, "otono"],
+ [2027, 12, 21, "invierno"],
+ [2028, 2, 29, "invierno"],
+];
+
 let failures = 0;
 for (const [year, month, day, expected] of CASES) {
  for (const hour of [0, 23]) {
@@ -54,6 +67,11 @@ for (const [year, month, day, expected] of EVES) {
   console.log(`${got === expected ? "OK   " : "FALLO"} ${String(day).padStart(2, "0")}/${String(month).padStart(2, "0")}/${year} a las ${hour ? "23:59" : "00:00"}: ${got ? "Nochevieja" : "no es Nochevieja"}`);
  }
 }
+for (const [year, month, day, expected] of STATIONS) {
+ const got = stationOn(new Date(year, month - 1, day)).id;
+ if (got !== expected) failures += 1;
+ console.log(`${got === expected ? "OK   " : "FALLO"} ${String(day).padStart(2, "0")}/${String(month).padStart(2, "0")}/${year}: ${got}`);
+}
 const halloween = SEASONS.find((one) => one.id === "halloween");
 const empty = halloween && Object.keys(halloween.decor).length === 0 && halloween.music.length === 0;
 if (!empty) failures += 1;
@@ -68,5 +86,15 @@ const built = await import("../src/game/season.js?produccion");
 const ignored = (built.season?.id ?? null) === (seasonOn(new Date())?.id ?? null);
 if (!ignored) failures += 1;
 console.log(`${ignored ? "OK   " : "FALLO"} En producción ?temporada=estreno no cambia la temporada`);
+globalThis.window = { location: { search: "?debug=eventos&temporada=navidad&nochevieja=1&estacion=verano" } };
+const seen = await import("../src/game/season.js?panel");
+const { clock, startClock } = await import("../src/game/clock.js?panel");
+const at = () => Math.round(clock().hour * 3600);
+const forced = seen.season?.id === "navidad" && seen.newYearsEve && seen.station.id === "verano" && at() === 86370;
+startClock();
+await new Promise((resolve) => setTimeout(resolve, 1100));
+const runs = at() === 86371;
+if (!forced || !runs) failures += 1;
+console.log(`${forced && runs ? "OK   " : "FALLO"} Con ?debug=eventos sí se fuerzan, y el reloj de Nochevieja espera en las 23:59:30 hasta que se aterriza`);
 console.log(failures ? `${failures} FALLOS` : "Todo bien");
 process.exit(failures ? 1 : 0);

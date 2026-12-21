@@ -15,6 +15,8 @@ import { FootballHud } from "./ui/FootballHud";
 import { TriplesHud } from "./ui/TriplesHud";
 import { GrapesHud } from "./ui/GrapesHud";
 import { WinkHud } from "./ui/WinkHud";
+import { startClock } from "./game/clock";
+import { isPreview } from "./game/overrides";
 import { newYearsEve } from "./game/season";
 import { QuickMenu } from "./ui/QuickMenu";
 import { SoundToggle } from "./ui/SoundToggle";
@@ -36,6 +38,8 @@ import { world } from "./worlds";
 const CinemaHud = lazy(() => import("./ui/CinemaHud").then((module) => ({ default: module.CinemaHud })));
 const ArcadeGame = lazy(() => import("./ui/ArcadeGame").then((module) => ({ default: module.ArcadeGame })));
 const CircuitHud = lazy(() => import("./ui/CircuitHud").then((module) => ({ default: module.CircuitHud })));
+// El panel para revisar eventos y estaciones no se descarga si no se pide en la dirección
+const EventsPanel = isPreview() ? lazy(() => import("./ui/EventsPanel")) : null;
 
 const prefersTouch = () => window.matchMedia("(pointer: coarse)").matches;
 
@@ -58,7 +62,10 @@ function App() {
  }, []);
  const [arrived, setArrived] = useState(false);
  useEffect(() => {
-  const onArrived = () => setArrived(true);
+  const onArrived = () => {
+   startClock();
+   setArrived(true);
+  };
   events.addEventListener("arrived", onArrived);
   return () => events.removeEventListener("arrived", onArrived);
  }, []);
@@ -163,6 +170,11 @@ function App() {
     {hud && !achievements && <QuickMenu onAchievements={() => setAchievements(true)} />}
     {achievements && <AchievementsPanel onClose={closeAchievements} />}
     <Tracker active={active} />
+    {EventsPanel && !posing && (
+     <Suspense fallback={null}>
+      <EventsPanel playing={playing} />
+     </Suspense>
+    )}
    </ErrorBoundary>
    <SpeedInsights />
    <Analytics />

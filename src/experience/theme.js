@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { uniform } from "three/tsl";
+import { bands, clock } from "../game/clock";
 import { startGust } from "./environment/wind";
 import { rig } from "./state";
 
@@ -114,20 +115,6 @@ export function setUnlitPalette(values) {
 
 export { startGust };
 
-const asked = typeof window === "undefined" ? null : new URLSearchParams(window.location.search);
-const fixedHour = (() => {
- const found = /^(\d{1,2})(?::(\d{2}))?$/.exec(asked?.get("hora") ?? "");
- return found && Number(found[1]) < 24 ? Number(found[1]) + Number(found[2] ?? 0) / 60 : null;
-})();
-const fixedMonth = Number(asked?.get("mes")) >= 1 && Number(asked?.get("mes")) <= 12 ? Number(asked.get("mes")) : null;
-export function clock() {
- const now = new Date();
- return { hour: fixedHour ?? now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600, month: fixedMonth ?? now.getMonth() + 1 + now.getDate() / 31 };
-}
-export function bands(month) {
- const season = Math.cos(((month - 6.7) / 12) * Math.PI * 2);
- return { dawn: 7 - season, day: 8 - season, dusk: 17.5 + season * 1.25, night: 20.5 + season * 1.25 };
-}
 const TURN = 0.75;
 const ramp = (x) => Math.min(1, Math.max(0, x));
 export function skyAt(hour, month) {

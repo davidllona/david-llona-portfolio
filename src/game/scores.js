@@ -1,3 +1,5 @@
+import { isPreview } from "./overrides.js";
+
 const env = import.meta.env ?? {};
 const CONFIG = {
  apiKey: env.VITE_FIREBASE_API_KEY,
@@ -112,6 +114,11 @@ export function createBoard({ id, max, min = 0, lower = false, format = points, 
  async function saveScore(rawName, rawScore) {
   const checked = checkName(rawName);
   if (!checked.ok) return { ok: false, message: checked.message };
+  // Con el panel de eventos la marca se ve en la tabla, pero no se guarda en ningún sitio
+  if (isPreview()) {
+   const mine = { name: checked.name, score: cleanScore(rawScore) };
+   return { ok: true, ...settle(tidy([...(known.top?.rows ?? []), mine]), known.top?.mode ?? "local"), ...mine };
+  }
   const wait = waitToSend();
   if (wait > 0) return { ok: false, wait, message: `Espera ${wait} s para guardar otra puntuación.` };
   const name = checked.name, score = cleanScore(rawScore);
@@ -157,7 +164,7 @@ export const circuitRuns = {
   return rows.filter((row) => typeof row.run === "string" && NAME_PATTERN.test(row.name) && Number.isInteger(row.score) && circuitBoard.cleanScore(row.score) === row.score).map((row) => ({ ...row, id: `${row.name}-${row.score}` }));
  },
  async save(name, score, run) {
-  if (!isRemote() || run.length > RUN_LIMIT) return false;
+  if (!isRemote() || isPreview() || run.length > RUN_LIMIT) return false;
   const api = (await loadRemote())("fantasmas", null, true);
   await patient(api.add(name, circuitBoard.cleanScore(score), { run }), PATIENCE.write);
   return true;

@@ -127,7 +127,7 @@ let card = await modal();
 check(card?.title === TIMELINE.title && card.timeline.length === TIMELINE.milestones.length && card.timeline.every(([when, what], i) => when === TIMELINE.milestones[i].when && what === TIMELINE.milestones[i].what), `al acabar se abre «${card?.title}» con sus ${card?.timeline.length} hitos: ${card?.timeline.map(([when]) => when).join(" · ")}`);
 check(card?.timeline.every(([, , tools], i) => tools.join() === TIMELINE.milestones[i].tools.join()), `cada hito lleva sus herramientas: ${card?.timeline.map(([, , tools]) => tools.length).join(" · ")}`);
 state = await clock();
-check(state.running && state.level > 0.99 && Math.abs(state.hour - 12) < 0.05 && state.hourAngle % (Math.PI * 2) < 0.03 && state.minuteAngle % (Math.PI * 2) < 0.03, `el reloj anda y marca la hora del visitante (${state.hour.toFixed(2)} h; esferas al ${Math.round(state.level * 100)} %)`);
+check(state.running && state.level > 0.99 && Math.abs(state.hour - 12) < 0.05 && Math.abs((state.minuteAngle % (Math.PI * 2)) - (state.hour % 1) * Math.PI * 2) < 0.03, `el reloj anda y marca la hora del visitante (${state.hour.toFixed(2)} h; esferas al ${Math.round(state.level * 100)} %)`);
 await wait(7000);
 check((await chimes()) - rung === 4, `al arrancar suenan cuatro campanadas (${(await chimes()) - rung})`);
 check((await t.evaluate(() => JSON.parse(window.localStorage.getItem("planeta-logros") ?? "{}").unlocked?.relojero)) > 0, "logro «Relojero» conseguido");

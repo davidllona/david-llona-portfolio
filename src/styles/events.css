@@ -1,0 +1,137 @@
+.events {
+ position: fixed;
+ left: calc(env(safe-area-inset-left) + 14px);
+ bottom: calc(env(safe-area-inset-bottom) + 14px);
+ z-index: 25;
+ display: flex;
+ flex-direction: column-reverse;
+ align-items: flex-start;
+ gap: 8px;
+ max-height: calc(100% - 28px);
+ color: var(--color-text);
+ font-size: 13px;
+}
+
+.events__toggle {
+ min-height: 36px;
+ padding: 0 14px;
+ border: 1px solid rgba(255, 255, 255, 0.2);
+ border-radius: 999px;
+ background: rgba(9, 11, 16, 0.82);
+ color: inherit;
+ font: 600 13px var(--font-sans);
+ cursor: pointer;
+}
+
+.events__toggle span {
+ color: var(--color-primary);
+}
+
+.events__body {
+ display: grid;
+ grid-template-columns: repeat(3, minmax(0, 1fr));
+ gap: 8px;
+ width: min(470px, calc(100vw - 28px));
+ padding: 12px 14px;
+ overflow: auto;
+ border: 1px solid rgba(255, 255, 255, 0.16);
+ border-radius: 16px;
+ background: rgba(9, 11, 16, 0.9);
+ backdrop-filter: blur(8px);
+ touch-action: pan-y;
+}
+
+.events__now,
+.events__worlds,
+.events__note {
+ grid-column: 1 / -1;
+}
+
+.events__now {
+ display: grid;
+ grid-template-columns: auto 1fr;
+ gap: 2px 10px;
+ margin: 0;
+ font-variant-numeric: tabular-nums;
+}
+
+.events__now dt {
+ color: var(--color-text-muted);
+}
+
+.events__now dd {
+ margin: 0;
+}
+
+.events__row {
+ display: grid;
+ min-width: 0;
+ gap: 3px;
+ color: var(--color-text-muted);
+ font-size: 12px;
+}
+
+.events select,
+.events__worlds button {
+ min-height: 34px;
+ padding: 0 10px;
+ border: 1px solid rgba(255, 255, 255, 0.16);
+ border-radius: 9px;
+ background: #171a24;
+ color: var(--color-text);
+ font: 600 13px var(--font-sans);
+ cursor: pointer;
+}
+
+.events__worlds {
+ display: grid;
+ grid-template-columns: subgrid;
+}
+
+.events select {
+ width: 100%;
+ min-width: 0;
+}
+
+.events__worlds button[aria-pressed="true"] {
+ border-color: var(--color-primary);
+ color: var(--color-primary-soft);
+}
+
+.events__note {
+ color: var(--color-text-muted);
+ font-size: 11.5px;
+ line-height: 1.35;
+}
+
+/* La palanca del móvil empieza a 38 px del borde: plegado cabe justo debajo */
+.events--corner {
+ left: calc(env(safe-area-inset-left) + 6px);
+ bottom: calc(env(safe-area-inset-bottom) + 4px);
+}
+
+.events--corner .events__toggle {
+ min-height: 32px;
+ padding: 0 11px;
+}
+
+@media (max-width: 460px) {
+ .events__body {
+  grid-template-columns: 1fr;
+ }
+
+ .events__row {
+  grid-template-columns: 62px 1fr;
+  align-items: center;
+ }
+
+ .events__worlds {
+  gap: 6px;
+ }
+}
+
+@media (pointer: coarse) {
+ .events select {
+  font-size: 16px;
+ }
+}
