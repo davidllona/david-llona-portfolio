@@ -23,7 +23,7 @@ cosmic.woodyPetBack = true;
 
 const festive = season?.worlds.includes("cosmic") ? season.decor.cosmic?.() : null;
 
-export default function CosmicScene({ onBuilt }) {
+export default function CosmicScene({ onBuilt, quality }) {
  const [Decor, setDecor] = useState(null);
  useEffect(() => {
   festive?.then((decor) => setDecor(() => decor.default));
@@ -33,7 +33,7 @@ export default function CosmicScene({ onBuilt }) {
    <AlienSky />
    <Terrain />
    <LabScene />
-   <DriveIn />
+   <DriveIn quality={quality} />
    <Arcade />
    <Circuit />
    <ConsoleCorner />

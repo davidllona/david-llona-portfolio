@@ -11,6 +11,7 @@ import { unlit } from "../../experience/materials";
 import { dropSeat, leaveSeat, standClear, takeSeat } from "../../experience/seatCamera";
 import { events, player, rig, woody } from "../../experience/state";
 import { uniforms } from "../../experience/theme";
+import { untoned } from "../../experience/untoned";
 import { season } from "../../game/season";
 import { FONT } from "./canvas";
 import { cinema, playCredits, sitIn, standUp } from "./cinema";
@@ -44,16 +45,17 @@ const KERNELS = { count: 18, rest: 9, every: [1.2, 2.6], near: 12, bite: 0.8 };
 // y caen justo pasado el tablero, o se meterían en la pared o bajo el coche
 const AWAY_FROM_BOOTH = Math.atan2(POPCORN.z - BOOTH.z, POPCORN.x - BOOTH.x);
 
-const SPILL = 2.6;
+// Lo que rebota de la pantalla: cae sobre el suelo de delante y los morros de los coches, y cambia con lo que se proyecta
+const SPILL = { power: 3.4, front: 3.2, drop: 1.4, reach: 19 };
 
-function Screen() {
+function Screen({ quality }) {
  const frame = useMemo(() => createScreenFrame(SCREEN), []);
  const frameMaterial = useMemo(() => growing({ gain: 1.6, cut: true }), []);
- const film = useShorts(SCREEN_VIEW);
+ const film = useShorts(SCREEN_VIEW, quality);
  const picture = useMemo(() => createFilmMaterial(film.target.texture, film.look), [film]);
  const screen = useRef(null);
  useCreditsRoll(screen, picture);
- const spill = useMemo(() => addWarmSource({ ...ahead(SCREEN, SCREEN.turn, 7), y: SCREEN_MIDDLE.y - 2, color: "#d8e4ff", power: SPILL, reach: 15, flicker: 0 }), []);
+ const spill = useMemo(() => addWarmSource({ ...ahead(SCREEN, SCREEN.turn, SPILL.front), y: SCREEN_MIDDLE.y - SPILL.drop, color: new THREE.Color("#d8e4ff"), power: SPILL.power, reach: SPILL.reach, flicker: 0 }), []);
  useEffect(() => {
   if (import.meta.env.DEV) window.__world.cinema = cinema;
   return () => {
@@ -62,7 +64,9 @@ function Screen() {
   };
  }, [frame, frameMaterial, picture, spill]);
  useFrame(() => {
-  spill.source.power = SPILL * (cinema.credits === null ? film.look.light : CREDITS_LIGHT);
+  const showing = cinema.credits === null;
+  spill.source.power = SPILL.power * (showing ? film.look.light : CREDITS_LIGHT);
+  if (showing) spill.source.color.copy(film.look.tint.value);
  });
  return (
   <group name="autocine" position={[SCREEN.x, base(SCREEN), SCREEN.z]} rotation-y={SCREEN.turn}>
@@ -75,24 +79,22 @@ function Screen() {
 }
 
 // Cine mudo: el corto en un solo tono con algo de su color, grano fino, parpadeo, alguna raya y el iris que abre y cierra cada corto.
-// La exposición sube con hombro suave para que desde los coches se vea a los personajes sin quemar los blancos.
-// El render target sale con la vertical al revés respecto a una textura normal
-const FILM = { exposure: 2.2, shoulder: 0.45, grain: 0.008 };
+// La pantalla se ve igual a cualquier hora: ni niebla, ni luces, ni mapeo de tonos. El render target sale con la vertical al revés respecto a una textura normal
+const FILM = { exposure: 2.7, contrast: 1.12, grain: 0.012, cells: [640, 360] };
 function createFilmMaterial(map, look) {
- const material = unlit();
+ const material = unlit({ fog: false });
  const at = uv();
  const picture = texture(map, vec2(at.x, at.y.oneMinus())).rgb;
  const mono = mix(look.tint.mul(picture.dot(vec3(0.3, 0.59, 0.11)).mul(1.5)), picture.mul(1.2), 0.3).mul(FILM.exposure);
- const toned = mono.div(mono.mul(FILM.shoulder).add(1));
- const cell = at.mul(vec2(map.image.width, map.image.height)).floor();
+ const toned = mono.negate().exp().oneMinus().pow(FILM.contrast);
+ const cell = at.mul(vec2(...FILM.cells)).floor();
  const grain = hash(cell.x.add(cell.y.mul(389)).add(look.frame.mul(7919))).sub(0.5).mul(FILM.grain);
  const flicker = hash(look.frame.add(0.5)).sub(0.5).mul(0.07).add(1);
  const centered = at.sub(0.5).mul(vec2(16 / 9, 1)).length();
  const vignette = smoothstep(1.05, 0.45, centered);
  const iris = smoothstep(look.iris.mul(1.05), look.iris.mul(1.05).sub(0.03), centered);
  const scratch = step(0.8, hash(look.frame.add(9))).mul(smoothstep(0.003, 0, at.x.sub(hash(look.frame.add(3))).abs())).mul(0.25);
- material.colorNode = toned.mul(flicker).add(grain).mul(vignette).add(scratch).mul(iris).max(0);
- material.toneMapped = false;
+ material.colorNode = untoned(toned.mul(flicker).add(grain).mul(vignette).add(scratch).mul(iris).max(0));
  return material;
 }
 
@@ -366,10 +368,10 @@ function finish(s) {
  s.meal = null;
 }
 
-export function DriveIn() {
+export function DriveIn({ quality }) {
  return (
   <group>
-   <Screen />
+   <Screen quality={quality} />
    <Booth />
    <Cars />
    <Popcorn />

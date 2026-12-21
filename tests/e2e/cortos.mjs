@@ -1,4 +1,4 @@
-// Los cortos del autocine: desde un coche suena el piano, se ven los cuatro y se gana «Sesión completa»
+// Los cortos del autocine: desde un coche suena el piano, se ven los seis, con su cartela entre uno y otro, y se gana «Sesión completa»
 // node tests/e2e/cortos.mjs [movil] [corto:segundo…] captura esos momentos con el reloj del programa parado
 import { check, open, out, wait } from "./common.mjs";
 import { CARS } from "../../src/worlds/cosmic/layout.js";
@@ -6,7 +6,7 @@ import { CARS } from "../../src/worlds/cosmic/layout.js";
 const folder = process.env.E2E_SHOTS ? out : "capturas/56-mundo3-J/despues/";
 const mobile = process.argv.includes("movil");
 const asked = process.argv.slice(2).filter((one) => /^\d/.test(one)).map((one) => one.split(":").map(Number));
-const MOMENTS = asked.length ? asked : [[0, 15], [1, 18], [2, 20], [3, 16]];
+const MOMENTS = asked.length ? asked : [[0, 15], [1, 6], [1, 15.5], [1, 23], [1, 29.8], [2, 18], [3, 6], [3, 12], [3, 21], [3, 38], [4, 20], [5, 16]];
 const t = await open({ mobile, query: "?world=cosmic" });
 if (mobile) await t.page.tap(".overlay__enter").catch(() => {});
 await t.enter().catch(() => {});
@@ -38,18 +38,24 @@ for (const [short, time] of MOMENTS) {
 
 if (!asked.length) {
  const lengths = await t.evaluate(() => window.__world.shorts.film.shorts.map((one) => one.length));
- check(lengths.length === 4 && lengths.every((one) => one >= 25 && one <= 40), `cuatro cortos de 25 a 40 s (${lengths.map((one) => one.toFixed(0)).join(", ")})`);
+ check(lengths.length === 6 && lengths.every((one) => one >= 25 && one <= 45), `seis cortos de 25 a 45 s (${lengths.map((one) => one.toFixed(0)).join(", ")})`);
  await t.evaluate(() => {
   const { clock } = window.__world.shorts;
   clock.frozen = false;
-  Object.assign(window.__world.cinema, { short: 0, time: 0, whole: true, seen: new Set() });
+  Object.assign(window.__world.cinema, { short: 0, time: 0, interval: false, whole: true, seen: new Set() });
  });
- for (const length of lengths) {
+ const programme = () => t.evaluate(() => ({ short: window.__world.cinema.short, interval: window.__world.cinema.interval }));
+ for (const [i, length] of lengths.entries()) {
   await t.evaluate((length) => (window.__world.cinema.time = length - 0.3), length);
-  await wait(900);
+  await wait(1500);
+  const now = await programme();
+  check(now.interval && now.short === i, `tras el corto ${i + 1} sale la cartela del siguiente`);
+  if (i === 0) await t.page.screenshot({ path: `${folder}proximamente${mobile ? "-movil" : ""}.jpg`, type: "jpeg", quality: 88 });
+  await t.evaluate(() => (window.__world.cinema.time = 4.4));
+  await wait(400);
  }
  const unlocked = await t.evaluate(() => Boolean(JSON.parse(localStorage.getItem("planeta-logros") ?? "{}").unlocked?.["sesion-completa"]));
- check(unlocked, "vistos los cuatro desde el coche: logro «Sesión completa»");
+ check(unlocked, "vistos los seis desde el coche: logro «Sesión completa»");
  if (mobile) await t.page.tap(".cinema__button--leave");
  else await use();
  await t.page.waitForFunction(() => window.__world.cinema.car === null, { timeout: 5000 });

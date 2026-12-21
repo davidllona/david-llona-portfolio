@@ -5,6 +5,7 @@ import { hash, sin, smoothstep, step, texture, uniform, uv, vec2, vec3 } from "t
 import { CREDITS } from "../../content/credits";
 import { unlit } from "../../experience/materials";
 import { uniforms } from "../../experience/theme";
+import { untoned } from "../../experience/untoned";
 import { FONT } from "./canvas";
 import { cinema, endCredits } from "./cinema";
 import { SCREEN } from "./layout";
@@ -78,9 +79,8 @@ function createRoll() {
  const spot = sky.fract().sub(vec2(hash(seed.add(1)), hash(seed.add(2))).mul(0.6).add(0.2)).length();
  const twinkle = sin(uniforms.uTime.mul(1.7).add(seed.mul(40))).mul(0.35).add(0.65);
  const stars = step(0.88, seed).mul(smoothstep(0.08, 0, spot)).mul(twinkle).mul(vec3(0.85, 0.85, 1));
- const material = unlit();
- material.colorNode = words.mul(1.25).add(stars.mul(words.r.oneMinus())).mul(shown);
- material.toneMapped = false;
+ const material = unlit({ fog: false });
+ material.colorNode = untoned(words.add(stars.mul(words.r.oneMinus())).mul(shown));
  const speed = (last + VIEW) / (TIMING.length - TIMING.start - TIMING.hold);
  const show = (time) => {
   scroll.value = Math.min(-VIEW + Math.max(0, time - TIMING.start) * speed, last);

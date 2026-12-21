@@ -52,7 +52,38 @@ export const WOODY_LAB = {
  antenna: "La antena. Desde aquí se le envía una señal: LinkedIn, GitHub o un correo, en esos tres terminales.",
 };
 
-export const CINEMA = { sign: "Autocine", enter: "Subir al coche", leave: "Bajar del coche" };
+export const CINEMA = {
+ sign: "Autocine",
+ enter: "Subir al coche",
+ leave: "Bajar del coche",
+ soon: "Próximamente",
+ shorts: {
+  biblioteca: { title: "La estantería infinita" },
+  trigo: { title: "Una mano en el trigo" },
+  lluvia: { title: "Al otro lado del túnel" },
+  despacho: { title: "Un hueso para Woody" },
+  cohete: {
+   title: "El cohete que no arrancaba",
+   cards: {
+    title: { over: "Woody y el astronauta en", text: "El cohete que no arrancaba", title: true },
+    push: { text: "«Habrá que empujar.»" },
+    plug: { text: "Woody ha visto algo en el suelo…" },
+    missed: { text: "Nadie se acordó de subirse." },
+    end: { text: "Fin", title: true },
+   },
+  },
+  luna: {
+   title: "La pelota de la noche",
+   cards: {
+    title: { over: "Woody en", text: "La pelota de la noche", title: true },
+    ball: { text: "«Esa pelota es mía.»" },
+    dark: { text: "Aquella noche fue la más oscura del año." },
+    back: { text: "A la noche siguiente, todo en su sitio. O casi." },
+    end: { text: "Fin", title: true },
+   },
+  },
+ },
+};
 
 // El alien habla en su idioma; los bocadillos son la traducción
 export const VISITOR = {

@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { reach } from "../../../characters/bones";
+import { randomFrom } from "../../living/kit/geometry";
+import { createCard } from "./card";
 
 export const smooth = (from, to, x) => {
  const k = THREE.MathUtils.clamp((x - from) / (to - from), 0, 1);
@@ -120,7 +122,9 @@ export function createStage({ astronaut, woody, alien }) {
  scene.add(sky, key, key.target, lamp, lamp.target, glow);
  const cast = { astronaut, woody, alien };
  Object.values(cast).forEach((one) => scene.add(one.root));
- return { scene, camera, lights: { sky, key, lamp, glow }, cast };
+ const card = createCard(camera);
+ scene.add(card.mesh);
+ return { scene, camera, lights: { sky, key, lamp, glow }, cast, card };
 }
 
 // Cada corto deja las luces, la niebla y el reparto como los quiere
@@ -144,4 +148,22 @@ export function setLights(stage, { background, fog: [near, far], sky, ground = "
 
 export function castOnly(stage, ...names) {
  for (const [name, one] of Object.entries(stage.cast)) one.root.visible = names.includes(name);
+}
+
+export const cardShot = (stage, seconds, content) => [seconds, () => {
+ castOnly(stage);
+ stage.card.show(content);
+}];
+
+export function starField(seed, count = 160) {
+ const random = randomFrom(seed);
+ const at = Array.from({ length: count }, () => {
+  const angle = random() * Math.PI * 2, up = 0.04 + random() * 0.9, far = 60;
+  return [Math.cos(angle) * Math.cos(up) * far, Math.sin(up) * far, Math.sin(angle) * Math.cos(up) * far];
+ });
+ const mesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.16, 0), new THREE.MeshBasicMaterial({ color: "#ffffff", fog: false }), count);
+ const matrix = new THREE.Matrix4();
+ at.forEach((spot, i) => mesh.setMatrixAt(i, matrix.makeTranslation(...spot)));
+ mesh.frustumCulled = false;
+ return mesh;
 }

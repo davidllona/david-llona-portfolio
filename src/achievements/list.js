@@ -31,7 +31,7 @@ export const ACHIEVEMENTS = [
  { id: "primera-vuelta", name: "Primera vuelta", description: "Completa una vuelta al circuito de The Cosmic Lab.", group: "Circuito" },
  { id: "derrape-de-cinco", name: "Derrape de 5 segundos", description: "Aguanta un derrape cinco segundos seguidos en el circuito.", group: "Circuito" },
  { id: "por-debajo-de-40", name: "Por debajo de 40", description: "Da una vuelta al circuito en menos de 40 segundos.", group: "Circuito" },
- { id: "sesion-completa", name: "Sesión completa", description: "Ve desde un coche los cuatro cortos del autocine de The Cosmic Lab.", group: "Eventos" },
+ { id: "sesion-completa", name: "Sesión completa", description: "Ve desde un coche los seis cortos del autocine de The Cosmic Lab.", group: "Eventos" },
  { id: "fotografo", name: "Fotógrafo", description: "Haz una foto en el modo foto.", group: "Eventos" },
  { id: "fin", name: "Fin", description: "Quédate a ver los créditos del autocine después de completar los tres mundos.", group: "Eventos" },
  { id: "noche-de-tanabata", name: "Noche de Tanabata", description: "Enciende de noche los faroles del jardín japonés y deja que las dos estrellas se encuentren.", group: "Secretos", secret: true, hint: "Dicen que una noche al año se cruza un puente en el cielo." },
