@@ -303,11 +303,6 @@ export const TYRE_STACKS = (() => {
  }
  return out;
 })();
-// La chicane se marca con conos en los dos vértices
-export const CONES = [CHICANE.from + 4, CHICANE.from + 10, CHICANE.to - 10, CHICANE.to - 4].flatMap((s) => {
- const one = sampleAt(s), side = Math.sign(one.curve) * (HALF - 0.6);
- return [across(one, side), across(sampleAt(s + 2), side)];
-});
 // Torres de luz por fuera, cada 30 m, donde no estorban ni a la pista ni a los muros
 export const FLOODLIGHTS = (() => {
  const out = [];

@@ -3,16 +3,16 @@ import path from "node:path";
 import { open, wait } from "./common.mjs";
 import { installPilot, placeCar, pressFor, steerPilot } from "./piloto.mjs";
 import { PIT_GATE } from "../../src/worlds/cosmic/layout.js";
-import { CONES, sampleAt } from "../../src/worlds/cosmic/circuit/track.js";
+import { across, sampleAt } from "../../src/worlds/cosmic/circuit/track.js";
 
-// Graba en fotogramas una conducción corta: salida con semáforo, derrape en la horquilla, conos y muro de la chicane y vuelco.
+// Graba en fotogramas una conducción corta: salida con semáforo, derrape en la horquilla, muro de la chicane y vuelco.
 // node tests/e2e/circuito-video.mjs carpeta; luego tools/video.py los junta en un mp4
 const [folder] = process.argv.slice(2);
 const FPS = 25;
 // La horquilla gira a la derecha entre los metros 330 y 350 de la pista: se entra lanzado a 15 m/s
 const HAIRPIN = { from: 318, speed: 15, kick: { at: 332, ms: 450, speed: 15 }, out: 356 };
-// Desde la entrada de la chicane, recto contra uno de sus conos y el muro de detrás
-const RAM = { from: { x: sampleAt(396).x, z: sampleAt(396).z }, wall: CONES[6] };
+// Desde la entrada de la chicane, recto contra el muro de detrás
+const RAM = { from: { x: sampleAt(396).x, z: sampleAt(396).z }, wall: across(sampleAt(410), 1) };
 
 const prepare = (page) => page.evaluateOnNewDocument(() => localStorage.setItem("planeta-logros", JSON.stringify({ version: 1, unlocked: { "primeros-pasos": 1 }, counts: {}, sets: {} })));
 const t = await open({ query: "?world=cosmic", prepare });
@@ -57,11 +57,8 @@ await t.evaluate(() => (window.__piloto.kick = null));
 await t.evaluate(() => window.__world.circuit.sim.resetLoose());
 await placeCar(t, { ...RAM.from, heading: Math.atan2(RAM.wall.x - RAM.from.x, RAM.wall.z - RAM.from.z) });
 await wait(500);
-const coneFrom = await t.evaluate(() => window.__world.circuit.sim.loose.cones.map((one) => one.body.translation()));
 await pressFor(t, { throttle: true }, 4200);
 await pressFor(t, { throttle: false }, 1600);
-const coneTo = await t.evaluate(() => window.__world.circuit.sim.loose.cones.map((one) => one.body.translation()));
-const knocked = coneTo.filter((one, i) => Math.hypot(one.x - coneFrom[i].x, one.z - coneFrom[i].z) > 0.5).length;
 
 const straight = sampleAt(170);
 await placeCar(t, { x: straight.x, z: straight.z, heading: straight.heading });
@@ -88,6 +85,6 @@ for (let i = 0, k = 0; first + i / FPS <= last; i++) {
  while (k + 1 < shots.length && shots[k + 1].time <= first + i / FPS) k++;
  fs.writeFileSync(path.join(folder, `${String(i).padStart(4, "0")}.jpg`), Buffer.from(shots[k].data, "base64"));
 }
-console.log(`${shots.length} fotogramas en ${(last - first).toFixed(1)} s → ${folder}; derrape de ${((most * 180) / Math.PI).toFixed(0)}° en la horquilla, ${knocked} conos movidos, ${flipped} vuelta a la pista tras el vuelco`);
+console.log(`${shots.length} fotogramas en ${(last - first).toFixed(1)} s → ${folder}; derrape de ${((most * 180) / Math.PI).toFixed(0)}° en la horquilla, ${flipped} vuelta a la pista tras el vuelco`);
 await t.browser.close();
 process.exit(0);

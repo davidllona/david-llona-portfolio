@@ -10,7 +10,7 @@ import { paintedTexture } from "../canvas";
 import { ground } from "../layout";
 import { growing } from "../materials";
 import { createPalm } from "../models";
-import { ATLAS, PALMS, ROCKS, SEARCH, SEARCHLIGHTS, SIGNS, STANDS, createArches, createBeam, createFan, createRock, createSearchlight, createSignFaces, createSignFrame, createStand, paintWords, standSeats } from "./outfield";
+import { ATLAS, PALMS, ROCKS, SEARCH, SEARCHLIGHTS, SIGNS, STANDS, createArches, createBeam, createFan, createRock, createSearchlight, createSignFaces, createSignFrames, createStand, paintAds, standSeats } from "./outfield";
 import { rig } from "../../../experience/state";
 import { race } from "./state";
 
@@ -39,18 +39,18 @@ function beamLook() {
 const flat = (list, extra = {}) => list.map((one) => ({ position: [one.x, ground(one.x, one.z) - 0.05, one.z], rotation: [0, one.turn, 0], scale: 1, ...extra }));
 
 export function Scenery() {
- const models = useMemo(() => ({ stand: createStand(), fan: createFan(), rock: createRock(), palm: createPalm(), frame: createSignFrame(), faces: createSignFaces(SIGNS), light: createSearchlight(), beam: createBeam(), arches: createArches() }), []);
- const words = useMemo(() => paintedTexture(ATLAS.columns * ATLAS.cell[0], ATLAS.rows * ATLAS.cell[1], paintWords), []);
+ const models = useMemo(() => ({ stand: createStand(), fan: createFan(), rock: createRock(), palm: createPalm(), frames: createSignFrames(SIGNS), faces: createSignFaces(SIGNS), light: createSearchlight(), beam: createBeam(), arches: createArches() }), []);
+ const ads = useMemo(() => paintedTexture(ATLAS.columns * ATLAS.cell[0], ATLAS.rows * ATLAS.cell[1], paintAds), []);
  const material = useMemo(
   () => ({
    neon: growing({ gain: 2 }),
    palm: growing({ gain: 1.3, sway: 0.12 }),
    rock: lambert(),
    fan: cheering(),
-   words: new THREE.MeshBasicMaterial({ map: words.texture, toneMapped: false }),
+   ads: new THREE.MeshBasicMaterial({ map: ads.texture, toneMapped: false }),
    beam: beamLook(),
   }),
-  [words],
+  [ads],
  );
  const items = useMemo(() => {
   const random = randomFrom(0.83);
@@ -59,15 +59,14 @@ export function Scenery() {
    fans: STANDS.flatMap((stand) => standSeats(stand, random)).map((one, i) => ({ position: [one.x, one.y, one.z], rotation: [0, one.turn, 0], scale: one.scale, color: FAN_COLORS[i % FAN_COLORS.length] })),
    rocks: ROCKS.map((one) => ({ position: [one.x, ground(one.x, one.z) - 0.25 * one.scale, one.z], rotation: [0, one.turn, 0], scale: one.scale, color: ROCK_TINTS[Math.floor(one.tint * ROCK_TINTS.length)] })),
    palms: PALMS.map((one, i) => ({ position: [one.x, ground(one.x, one.z) - 0.1, one.z], rotation: [0, one.turn + i, 0], scale: 0.9 + (i % 3) * 0.15 })),
-   signs: flat(SIGNS),
    lights: flat(SEARCHLIGHTS),
   };
  }, []);
  useEffect(
   () => () => {
-   [...Object.values(models), ...Object.values(material), words.texture].forEach((one) => one.dispose());
+   [...Object.values(models), ...Object.values(material), ads.texture].forEach((one) => one.dispose());
   },
-  [models, material, words],
+  [models, material, ads],
  );
 
  const beams = useRef(null);
@@ -95,8 +94,8 @@ export function Scenery() {
    <Instances name="aliens de las gradas" geometry={models.fan} material={material.fan} items={items.fans} colored />
    <Instances name="rocas del circuito" geometry={models.rock} material={material.rock} items={items.rocks} colored />
    <Instances name="palmeras del circuito" geometry={models.palm} material={material.palm} items={items.palms} />
-   <Instances name="carteles de neón" geometry={models.frame} material={material.neon} items={items.signs} />
-   <mesh name="letreros de los carteles" geometry={models.faces} material={material.words} />
+   <mesh name="carteles de neón" geometry={models.frames} material={material.neon} />
+   <mesh name="letreros de los carteles" geometry={models.faces} material={material.ads} />
    <Instances name="focos del circuito" geometry={models.light} material={material.neon} items={items.lights} />
    <instancedMesh ref={beams} name="haces de los focos" args={[models.beam, material.beam, SEARCHLIGHTS.length]} frustumCulled={false} renderOrder={3} />
    <mesh name="arcos de neón" geometry={models.arches} material={material.neon} />

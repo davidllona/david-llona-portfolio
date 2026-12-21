@@ -7,7 +7,7 @@ export const CHASE = { back: 3.9, high: 1.4, close: 0.012, closest: 3.3, slack: 
 // En el semáforo empieza delante del coche y le da la vuelta por el lado de la pista (el garaje queda a la izquierda) hasta quedarse detrás
 const INTRO = { turn: 2.35, time: 3, close: 0.15, low: 0.2 };
 // La carretera vibra más cuanto más rápido, y la tierra mucho más
-const ROAD = { base: 0.004, fast: 0.016, top: 50, sand: 0.03 };
+const ROAD = { base: 0, fast: 0.005, top: 50, sand: 0.012 };
 const STILL = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const eye = new THREE.Vector3(), trail = new THREE.Vector3(), look = new THREE.Vector3(), wanted = new THREE.Vector3(), forward = new THREE.Vector3(), velocity = new THREE.Vector3(), origin = new THREE.Vector3(), level = new THREE.Vector3();

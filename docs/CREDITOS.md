@@ -209,7 +209,6 @@ Igual que los anteriores: descargados de Envato con la cuenta de David, sin arch
 | Original | Autor | Para qué |
 |---|---|---|
 | «Red racecar with white stripes» | Unerispace | El coche del circuito |
-| «Orange traffic cone with black stripes» | slabdsgn | Los conos de la chicane |
 | «Car Engine Loop» | TibaSFX | El motor del coche |
 | «Tires Screeching» | Mountain Audio | El chirrido de las ruedas y los frenazos |
 | «Car Crash and Spin with Tire Screech» | Sound-Ideas | Los choques |

@@ -26,9 +26,9 @@ const DRIFT = { slip: 0.22, speed: 6, rest: 0.5, combo: 1.2, most: 5, rate: 10, 
 const CRASH = { sound: 25000, loud: 400000, spark: 140000, every: 0.25 };
 // Roce contra un muro: chispas sueltas mientras dura, sin el golpe ni el sonido de un choque
 const SCRAPE = { force: 4000, speed: 4, every: 0.06 };
-// La carrocería cuelga de muelles: cabecea al frenar y acelerar y se inclina en las curvas, con algo de rebote
-const BODY = { pitch: 0.007, roll: 0.006, most: 0.09, spring: 95, damp: 9 };
-const JOLT = { kerb: 0.2, rumble: 0.11, land: 0.08, most: 0.6 };
+// La carrocería apenas cabecea al frenar y acelerar y se inclina un poco en las curvas. El amortiguador es el justo para que llegue sin pasarse
+const BODY = { pitch: 0.0014, roll: 0.0022, most: 0.035, spring: 64, damp: 16 };
+const JOLT = { kerb: 0.07, rumble: 0.03, land: 0.04, most: 0.3 };
 const INTRO_TIME = 3;
 const BOOST_FADE = 0.4;
 const bestRace = () => {
@@ -37,33 +37,30 @@ const bestRace = () => {
 };
 const SEAT = { x: FINISH_SEAT.x, y: ground(FINISH_SEAT.x, FINISH_SEAT.z), z: FINISH_SEAT.z, facing: FINISH_SEAT.facing, clip: "Woody_SitIdle" };
 
-const scratch = new THREE.Matrix4(), spot = new THREE.Vector3(), spin = new THREE.Quaternion(), size = new THREE.Vector3();
-// Las pilas y los conos que se mueven copian su sitio de Rapier; los que duermen se quedan como estaban
-function syncLoose(loose, all) {
- const meshes = race.loose;
- if (!meshes) return;
- for (const [list, mesh, scale] of [[loose.stacks, meshes.stacks, 1], [loose.cones, meshes.cones, meshes.coneScale]]) {
-  let moved = false;
-  list.forEach((one, i) => {
-   if (!all && one.body.isSleeping()) return;
-   const at = one.body.translation(), turn = one.body.rotation();
-   // El modelo tiene la base en su origen y el cuerpo de Rapier, el centro: se baja media altura en el eje del propio objeto
-   spin.set(turn.x, turn.y, turn.z, turn.w);
-   spot.set(0, -one.shape.height / 2, 0).applyQuaternion(spin).add({ x: at.x, y: at.y, z: at.z });
-   mesh.setMatrixAt(i, scratch.compose(spot, spin, size.setScalar(scale)));
-   moved = true;
-  });
-  if (moved) mesh.instanceMatrix.needsUpdate = true;
- }
+const scratch = new THREE.Matrix4(), spot = new THREE.Vector3(), spin = new THREE.Quaternion(), size = new THREE.Vector3(1, 1, 1);
+// Las pilas que se mueven copian su sitio de Rapier; las que duermen se quedan como estaban
+function syncLoose({ stacks }, all) {
+ const mesh = race.loose?.stacks;
+ if (!mesh) return;
+ let moved = false;
+ stacks.forEach((one, i) => {
+  if (!all && one.body.isSleeping()) return;
+  const at = one.body.translation(), turn = one.body.rotation();
+  // El modelo tiene la base en su origen y el cuerpo de Rapier, el centro: se baja media altura en el eje del propio objeto
+  spin.set(turn.x, turn.y, turn.z, turn.w);
+  spot.set(0, -one.shape.height / 2, 0).applyQuaternion(spin).add({ x: at.x, y: at.y, z: at.z });
+  mesh.setMatrixAt(i, scratch.compose(spot, spin, size));
+  moved = true;
+ });
+ if (moved) mesh.instanceMatrix.needsUpdate = true;
 }
 
 // Revoluciones de 0 a 1 con la marcha de la física: suben dentro de cada una y caen al cambiar
 function revs(speed, throttle, gear) {
- const low = CAR.gears[gear - 1] ?? 0, high = CAR.gears[gear] ?? CAR.gears.at(-1) * 1.25;
+ const { at } = CAR.gears, low = at[gear - 1] ?? 0, high = at[gear] ?? at.at(-1) * 1.25;
  return Math.min(1, 0.18 + 0.72 * Math.max(0, (Math.abs(speed) - low) / (high - low)) + throttle * 0.1);
 }
 
-// Un muelle con amortiguador hacia «target»: la carrocería se pasa un poco y vuelve
 function spring(axis, target, delta) {
  axis.speed += (BODY.spring * (target - axis.value) - BODY.damp * axis.speed) * delta;
  axis.value = THREE.MathUtils.clamp(axis.value + axis.speed * delta, -BODY.most, BODY.most);

@@ -13,17 +13,15 @@ import { emit, player } from "../../../experience/state";
 import { nameplate } from "../canvas";
 import { circuitWalls, fenceRuns, ground } from "../layout";
 import { growing, night } from "../materials";
-import { preloadLabModel, useLabModel } from "../useLabModel";
 import { FLOOD, createBoundaryWalls, createFences, createFloodlight, createPit, createTrackSurface, createTrackside, createTunnel, createTurboPads, createTurntable, createTyre, createTyreWalls } from "./models";
 import { Scenery } from "./Scenery";
 import { TimingTower } from "./TimingTower";
 import { SportsCar } from "./SportsCar";
-import { CONE, HOME } from "./loose";
+import { HOME } from "./loose";
 import { race } from "./state";
 import { FLOODLIGHTS, PIT, RAILS, TYRE_WALLS } from "./track";
 
 const Drive = lazy(() => import("./Drive"));
-preloadLabModel("cono");
 
 // Rapier solo se descarga al acercarse al foso: desde el cohete quedan unos veinte metros
 const LOAD_NEAR = 15;
@@ -86,11 +84,11 @@ function useScenery() {
 }
 
 const helper = new THREE.Object3D();
-function placeHome(mesh, list, scale = 1) {
+function placeHome(mesh, list) {
  list.forEach((one, i) => {
   helper.position.set(one.x, one.y, one.z);
   helper.rotation.set(0, one.turn, 0);
-  helper.scale.setScalar(scale);
+  helper.scale.setScalar(1);
   helper.updateMatrix();
   mesh.setMatrixAt(i, helper.matrix);
  });
@@ -99,28 +97,17 @@ function placeHome(mesh, list, scale = 1) {
 }
 
 function Loose({ tyre, material }) {
- const cone = useLabModel("cono", { lit: 0 });
- const coneScale = useMemo(() => {
-  cone.computeBoundingBox();
-  return CONE.height / (cone.boundingBox.max.y - cone.boundingBox.min.y);
- }, [cone]);
  const stack = useMemo(() => mergeGeometries([0, 1, 2].map((level) => tyre.clone().translate(0, level * 0.27, 0))), [tyre]);
- const stacks = useRef(null), cones = useRef(null);
+ const stacks = useRef(null);
  useLayoutEffect(() => {
   placeHome(stacks.current, HOME.stacks);
-  placeHome(cones.current, HOME.cones, coneScale);
-  race.loose = { stacks: stacks.current, cones: cones.current, coneScale };
+  race.loose = { stacks: stacks.current };
   return () => {
    race.loose = null;
   };
- }, [coneScale]);
+ }, []);
  useEffect(() => () => stack.dispose(), [stack]);
- return (
-  <>
-   <instancedMesh ref={stacks} name="pilas de neumáticos" args={[stack, material, HOME.stacks.length]} castShadow frustumCulled={false} />
-   <instancedMesh ref={cones} name="conos" args={[cone, material, HOME.cones.length]} castShadow frustumCulled={false} />
-  </>
- );
+ return <instancedMesh ref={stacks} name="pilas de neumáticos" args={[stack, material, HOME.stacks.length]} castShadow frustumCulled={false} />;
 }
 
 // Al coche se sube por cualquier lado de la plataforma

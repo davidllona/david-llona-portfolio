@@ -1,4 +1,4 @@
-// La radio del deportivo: tres emisoras inventadas con la música con licencia del porfolio.
+// La radio del deportivo: cuatro emisoras inventadas. La primera suena con una canción hecha para el circuito y las demás, con la música con licencia del porfolio.
 // Para añadir canciones a una emisora basta con dejar el MP3 en public/audio/radio/<id>/: el título sale del nombre del archivo
 export const RADIO = {
  label: "Radio",
@@ -6,6 +6,11 @@ export const RADIO = {
  change: "Cambiar de emisora",
  dj: "Habla el locutor",
  stations: [
+  {
+   id: "bahia",
+   name: "Bahía Rosa 99.1",
+   tracks: [{ file: "musica/bahia-rosa.mp3", title: "Bahía Rosa" }],
+  },
   {
    id: "neon",
    name: "Neón 88.4",

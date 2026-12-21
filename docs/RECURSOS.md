@@ -220,24 +220,23 @@ Peso: sonido, 182 kB; música, 1.168 kB.
 ## Mundo 3 · Circuito (bloque K)
 
 Originales en `assets-externos/modelos/` y `assets-externos/sonidos/` (fuera de git; copiados de Descargas el 16-12-2026, cada ZIP con su carpeta).
-- El cono va por el canal de siempre, `tools/assets/cosmic.py`.
 - El coche tiene su propio script, `tools/assets/deportivo.py`. Las cuatro ruedas tienen que salir sueltas y con el pivote en el eje, y en el original cada eje es una sola pieza con las dos ruedas, así que el script la corta por la mitad. Además:
   - quita el suelo de la escena y dos tiras de luz que el original estira 355 m por error;
   - aclara un poco el negro puro y el cristal, que salían como agujeros;
   - reparte los triángulos por superficie.
 - Sale un GLB con cinco nodos: `carroceria` y `rueda-di`, `rueda-dd`, `rueda-ti` y `rueda-td` (delantera o trasera, izquierda o derecha). Mira a +z, con las ruedas apoyadas en y = 0.
 - Los sonidos van por `tools/assets/cosmic_sounds.py`.
-- `npm run colores` da 8 tonos en el coche y 2 en el cono.
+- `npm run colores` da 8 tonos en el coche.
 
 | Original | Archivo de partida | Triángulos | Sale | Uso | Estado |
 |---|---|---|---|---|---|
 | «Red racecar with white stripes» (Unerispace) | `Racing Car.glb` (también OBJ y FBX) | 443.776 | `public/models/cosmic/deportivo.glb` (13.616: carrocería 11.136 y cada rueda 620; 217 kB; 2,04 m de largo, radio de rueda 0,13 m) | El coche del circuito | **en uso** |
-| «Orange traffic cone with black stripes» (slabdsgn) | `12.gltf` (trae dos conos, uno de pie y otro volcado, y unas bolitas) | 74.540 el de pie | `cono.glb` (897, 15 kB) | Los conos de la chicane | **en uso** |
+| «Orange traffic cone with black stripes» (slabdsgn) | `12.gltf` (trae dos conos, uno de pie y otro volcado, y unas bolitas) | 74.540 el de pie | — | Los conos de la chicane, quitados el 21-12-2026 | retirado |
 | «Car Engine Loop» (TibaSFX) | `car engine loop.wav` (5 s, estéreo) | — | `public/sounds/cosmic/motor.mp3` (bucle de 4 s, mono, 38 kB) | El motor; el tono y el volumen siguen a las revoluciones | **en uso** |
 | «Tires Screeching» (Mountain Audio, 3 clips) | `Tires Screeching - Sound (1…3).wav` (de 1,9 a 2,3 s) | — | `chirrido.mp3` (el clip 3 en bucle de 1,4 s, 18 kB), `frenazo-1.mp3` y `frenazo-2.mp3` (16 kB cada uno) | El chirrido sigue al deslizamiento; los frenazos, a las frenadas fuertes | **en uso** |
 | «Car Crash and Spin with Tire Screech» (Sound-Ideas) | `AutoCrash CRB01_09_2.wav` (1,7 s) | — | `choque.mp3` (mono, 18 kB) | Los choques, con el volumen según el golpe | **en uso** |
 
-Peso: modelos, 232 kB (dos GLB); sonido, 107 kB.
+Peso: modelo, 217 kB; sonido, 107 kB.
 
 ## Navidad · The Living World (bloque N)
 

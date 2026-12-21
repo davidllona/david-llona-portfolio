@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { merge, piece } from "../../living/kit/geometry";
 import { METAL, withLit } from "../models";
+import { hidesSign } from "./outfield";
 import { CURVES, FLOODLIGHTS, HALF, KERB, LIFT, RAIL, RAILS, SAMPLES, STRAIGHT, TUNNEL, TURBOS, across, roadHeight, sampleAt, surfaceAt } from "./track";
 
 const ASPHALT = ["#2b2733", "#322d3b"];
@@ -247,7 +248,7 @@ export function createTurboPads() {
 
 // Lo que pasa cerca de la pista y hace notar la velocidad: balizas sobre los guardarraíles, flechas por fuera de las curvas cerradas,
 // farolas y pórticos de neón sobre el asfalto
-export const TRACKSIDE = { post: 7, chevron: 4, lamp: 24, gantries: [120, 300] };
+export const TRACKSIDE = { post: 7, chevron: 6, lamp: 24, gantries: [120, 300] };
 const outside = (one) => -Math.sign(one.curve);
 
 function markerPosts(heightAt, solid, lit) {
@@ -261,24 +262,28 @@ function markerPosts(heightAt, solid, lit) {
  );
 }
 
-// Una tabla con una flecha de neón que señala hacia dónde gira la curva, de cara a quien llega
+// Una punta de flecha de una pieza, que señala hacia +x (o hacia -x con «point» -1)
+function arrowhead(point, wide = 0.3, tall = 0.42, thick = 0.17) {
+ const shape = new THREE.Shape([[0, tall / 2], [thick, tall / 2], [wide, 0], [thick, -tall / 2], [0, -tall / 2], [wide - thick, 0]].map(([x, y]) => new THREE.Vector2((x - wide / 2) * point, y)));
+ return new THREE.ExtrudeGeometry(shape, { depth: 0.02, bevelEnabled: false });
+}
+
+// Las tablas de las curvas cerradas, de cara a quien llega: dos flechas que señalan hacia dónde gira
 function chevrons(heightAt, solid, lit) {
  CURVES.forEach((one, i) => {
   if (i % TRACKSIDE.chevron || inTunnel(one.s, 4)) return;
-  const p = across(one, outside(one) * (RAIL + 0.45)), y = heightAt(p.x, p.z), turn = one.heading + Math.PI, point = Math.sign(one.curve);
-  for (const side of [-0.4, 0.4]) solid.push(piece(box(0.06, 0.9, 0.06), { color: METAL.dark, position: [p.x + Math.cos(turn) * side, y, p.z - Math.sin(turn) * side] }));
-  solid.push(piece(box(1.1, 0.62, 0.05), { color: "#1a1330", position: [p.x, y + 0.85, p.z], rotation: [0, turn, 0] }));
-  for (const tip of [-1, 1]) {
-   const dx = point * 0.12, lean = tip * point * 0.8;
-   lit.push(piece(box(0.09, 0.36, 0.04), { color: NEON.sign, position: [p.x + Math.cos(turn) * dx - Math.sin(turn) * 0.03, y + 0.98 + tip * 0.11 - 0.18, p.z - Math.sin(turn) * dx - Math.cos(turn) * 0.03], rotation: [0, turn, lean] }));
-  }
+  const p = across(one, outside(one) * (RAIL + 0.45)), turn = one.heading + Math.PI, point = Math.sign(one.curve);
+  const put = (geometry) => geometry.rotateY(turn).translate(p.x, heightAt(p.x, p.z), p.z);
+  for (const x of [-0.42, 0.42]) solid.push(put(piece(box(0.07, 1.1, 0.07), { color: METAL.dark, position: [x, -0.1, -0.06] })));
+  solid.push(put(piece(box(1.3, 0.72, 0.06), { color: "#17102a", position: [0, 0.86, 0] })));
+  for (const x of [-0.24, 0.24]) lit.push(put(piece(arrowhead(point), { color: NEON.sign, position: [x, 1.22, 0.03] })));
  });
 }
 
 function lamps(heightAt, solid, lit) {
  for (let s = 12, k = 0; s < SAMPLES.length; s += TRACKSIDE.lamp, k++) {
   const one = sampleAt(s), side = k % 2 ? 1 : -1, p = across(one, side * (RAIL + 0.6));
-  if (!clearOfTrack(p, RAIL + 0.3) || inTunnel(s, 3)) continue;
+  if (!clearOfTrack(p, RAIL + 0.3) || inTunnel(s, 3) || hidesSign(p)) continue;
   const y = heightAt(p.x, p.z), arm = across(one, side * (RAIL - 0.5));
   solid.push(piece(drum(0.06, 0.09, 4.6, 6), { color: METAL.mid, position: [p.x, y, p.z] }));
   solid.push(piece(box(0.06, 0.06, 1.2), { color: METAL.mid, position: [(p.x + arm.x) / 2, y + 4.55, (p.z + arm.z) / 2], rotation: [0, Math.atan2(arm.x - p.x, arm.z - p.z), 0] }));

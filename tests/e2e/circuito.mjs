@@ -1,11 +1,11 @@
 // El circuito del mundo 3: Rapier solo llega cerca del foso; se entra con la E, semáforo, una vuelta entera con un piloto que sigue la línea media,
 // los rivales grabados, la torre de tiempos junto al foso, el plano que se abre desde negro con el coche ya apoyado,
-// la derecha gira a la derecha, no se sale de la pista, derrape que se acaba al soltar el freno de mano, un cono que sale despedido, vuelco y vuelta a la pista, R a mano y la pausa para salir. Con «movil», el volante y los pedales táctiles
+// la derecha gira a la derecha, no se sale de la pista, derrape que se acaba al soltar el freno de mano, la carrocería que no bota, vuelco y vuelta a la pista, R a mano y la pausa para salir. Con «movil», el volante y los pedales táctiles
 // node tests/e2e/circuito.mjs [movil] [carpeta/]
 import { check, open, wait } from "./common.mjs";
 import { installPilot, placeCar, pressFor, steerPilot } from "./piloto.mjs";
 import { PIT_GATE, TOWER, ahead } from "../../src/worlds/cosmic/layout.js";
-import { CONES, FINISH_SEAT, RAIL, across, nearest, sampleAt } from "../../src/worlds/cosmic/circuit/track.js";
+import { FINISH_SEAT, RAIL, across, nearest, sampleAt } from "../../src/worlds/cosmic/circuit/track.js";
 
 const mobile = process.argv.includes("movil");
 const folder = process.argv.slice(2).find((one) => one.includes("/"));
@@ -183,21 +183,33 @@ check(loose.left < 0.1, `al soltar el freno de mano vuelve a agarrar: ${degrees(
 check(counter.left < 0.1, `con contravolante se alinea antes: ${degrees(counter.left)}° a los 0,25 s`);
 check(points.drift + points.chain > 0, `el derrape suma puntos (${points.drift + points.chain})`);
 
-// Contra el primer cono de la chicane, de frente
-const cone = CONES[0];
-const near = nearest(cone.x, cone.z), from = across(sampleAt(near.s - 14), near.side);
-await placeCar(t, { ...from, heading: Math.atan2(cone.x - from.x, cone.z - from.z) });
-await t.evaluate(() => window.__world.circuit.sim.resetLoose());
-await wait(300);
-await pressFor(t, { throttle: true }, 1900);
-await shot("4-cono");
-await pressFor(t, { throttle: false, brake: true }, 900);
+// La carrocería se inclina poco al acelerar y al frenar, y llega a su sitio sin pasarse
+const rocking = async (keys, ms) => {
+ await t.evaluate(() => {
+  const seen = (window.__cabeceo = []), { run } = window.__world.circuit, look = () => window.__cabeceo === seen && (seen.push(run.lean.pitch.value), requestAnimationFrame(look));
+  look();
+ });
+ await pressFor(t, keys, ms);
+ return t.evaluate(() => {
+  const seen = window.__cabeceo;
+  window.__cabeceo = null;
+  // Cada vez que cambia de sentido es media oscilación
+  let turns = 0, way = 0, edge = seen[0];
+  for (const value of seen) {
+   if (Math.abs(value - edge) < 0.002) continue;
+   if (way && Math.sign(value - edge) !== way) turns += 1;
+   way = Math.sign(value - edge);
+   edge = value;
+  }
+  return { most: Math.max(...seen.map(Math.abs)), turns };
+ });
+};
+const flat = sampleAt(-5);
+await placeCar(t, { x: flat.x, z: flat.z, heading: flat.heading });
+await wait(500);
+const gas = await rocking({ throttle: true }, 1700), stop = await rocking({ throttle: false, brake: true }, 900);
 await pressFor(t, { brake: false }, 0);
-const coneNow = await t.evaluate(() => {
- const m = window.__world.circuit.sim.loose.cones[0].body.translation();
- return { x: m.x, z: m.z };
-});
-check(Math.hypot(coneNow.x - cone.x, coneNow.z - cone.z) > 0.5, `el cono sale despedido (${Math.hypot(coneNow.x - cone.x, coneNow.z - cone.z).toFixed(1)} m)`);
+check(gas.most < 0.03 && stop.most < 0.04 && gas.turns <= 1 && stop.turns <= 2, `al acelerar se inclina ${((gas.most * 180) / Math.PI).toFixed(1)}° y al frenar ${((stop.most * 180) / Math.PI).toFixed(1)}°, sin botar (${gas.turns} y ${stop.turns} cambios de sentido)`);
 
 // Volcado: patas arriba vuelve a la pista a los dos segundos
 await t.evaluate(() => {

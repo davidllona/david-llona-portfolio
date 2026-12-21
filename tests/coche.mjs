@@ -14,7 +14,7 @@ const up = () => { const q = body.rotation(); return 1 - 2 * (q.x * q.x + q.z * 
 const pitch = () => { const q = body.rotation(); return (Math.asin(Math.max(-1, Math.min(1, 2 * (q.w * q.x - q.y * q.z)))) * 180) / Math.PI; };
 const heading = () => { const q = body.rotation(); return Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y)); };
 const scrapes = () => { let touching = false; sim.world.contactPair(chassis, field, (manifold) => { for (let i = 0; i < manifold.numContacts(); i++) touching ||= manifold.contactDist(i) < 0.005; }); return touching; };
-// Contra un muro, un guardarraíl o un cono: esos frenazos son de verdad
+// Contra un muro, un guardarraíl o una pila de neumáticos: esos frenazos son de verdad
 const bumps = () => { let any = false; sim.world.contactPairsWith(chassis, (one) => (any ||= one !== field && one.handle !== field.handle)); return any; };
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const launch = (s, speed, side = 0, turn = 0) => {

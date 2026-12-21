@@ -33,7 +33,7 @@ await t.page.waitForFunction(async () => Boolean((await import("/src/worlds/cosm
 await t.evaluate(async () => (await import("/src/worlds/cosmic/circuit/state.js")).race.enter());
 await t.page.waitForFunction(() => document.querySelector(".circuit__radio b"), { timeout: 15000 }).catch(() => {});
 const station = () => t.evaluate(() => ({ name: document.querySelector(".circuit__radio b")?.textContent ?? null, off: Boolean(document.querySelector(".circuit__radio.is-off")) }));
-check((await station()).name === "Neón 88.4", `al subir suena la radio: «${(await station()).name}»`);
+check((await station()).name === "Bahía Rosa 99.1", `al subir suena la radio: «${(await station()).name}»`);
 await wait(2500);
 const heard = await t.evaluate(() => window.__radio?.playing?.meter?.() ?? 0);
 check(heard > 0.001, `la canción se oye (${heard.toFixed(4)})`);
@@ -43,12 +43,12 @@ check(music < 0.02, `la música del mundo se aparta mientras suena la radio (${m
 if (mobile) await tap(".circuit__dial");
 else await t.page.keyboard.press("KeyQ");
 await wait(600);
-check((await station()).name === "Píxel Solar 101.2", `cambiar de emisora: «${(await station()).name}»`);
-for (let i = 0; i < 2; i++) mobile ? await tap(".circuit__dial") : (await t.page.keyboard.press("KeyQ"), await wait(300));
+check((await station()).name === "Neón 88.4", `cambiar de emisora: «${(await station()).name}»`);
+for (let i = 0; i < 3; i++) mobile ? await tap(".circuit__dial") : (await t.page.keyboard.press("KeyQ"), await wait(300));
 check((await station()).off, "tras la última emisora, la radio se apaga");
 mobile ? await tap(".circuit__dial") : await t.page.keyboard.press("KeyQ");
 await wait(400);
-check((await station()).name === "Neón 88.4", "y vuelve a la primera");
+check((await station()).name === "Bahía Rosa 99.1", "y vuelve a la primera");
 
 await t.page.waitForFunction(async () => (await import("/src/worlds/cosmic/circuit/state.js")).race.hud.stage === "racing", { timeout: 10000 });
 await steerPilot(t, true);
