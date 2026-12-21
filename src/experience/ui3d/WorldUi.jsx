@@ -10,11 +10,10 @@ import { fontReady } from "../../ui/fonts";
 const TOASTS = 3;
 const TOAST_LIFE = 2.8;
 const ACHIEVEMENT_LIFE = 4.2;
-const TAN_HALF_FOV = Math.tan((40 * Math.PI) / 360);
 
 const SIZE = { hint: 0.046, toast: 0.066, achievement: 0.1, speech: 0.25 };
 const hintSize = () => SIZE.hint * Math.pow(Math.min(ZOOM.max, Math.max(ZOOM.min, rig.zoom)), -0.35);
-let boost = 1;
+let boost = 1, slope = Math.tan((40 * Math.PI) / 360);
 const sized = (base, slot, aspect) => Math.min(base * boost, (0.94 * aspect) / (slot.aspect * Math.max(0.2, slot.card.box.w)));
 const ASTRONAUT = { tall: 2.17, half: 0.24 };
 
@@ -90,7 +89,7 @@ export function WorldUi() {
   if (!mesh.visible) return 0;
   if (at) mesh.position.copy(at);
   const distance = camera.position.distanceTo(mesh.position);
-  const high = fraction * 2 * distance * TAN_HALF_FOV;
+  const high = fraction * 2 * distance * slope;
   const scale = text ? elastic(slot.k) : slot.k * slot.k;
   mesh.scale.set(high * slot.aspect * scale, high * scale, 1);
   mesh.quaternion.copy(camera.quaternion);
@@ -99,8 +98,8 @@ export function WorldUi() {
    const halfW = (card.box.w * fraction * slot.aspect) / screen, halfH = card.box.h * fraction;
    const dx = Math.max(0, -0.97 + halfW - centre.x) - Math.max(0, centre.x + halfW - 0.97);
    const dy = Math.max(0, -0.9 + halfH - centre.y) - Math.max(0, centre.y + halfH - 0.8);
-   mesh.position.x += dx * distance * TAN_HALF_FOV * screen;
-   mesh.position.addScaledVector(upward.set(0, 1, 0).applyQuaternion(camera.quaternion), dy * distance * TAN_HALF_FOV);
+   mesh.position.x += dx * distance * slope * screen;
+   mesh.position.addScaledVector(upward.set(0, 1, 0).applyQuaternion(camera.quaternion), dy * distance * slope);
   }
   return high;
  };
@@ -109,6 +108,7 @@ export function WorldUi() {
   layer.current.visible = !photo.active;
   const delta = Math.min(rawDelta, 0.05);
   const aspect = size.width / size.height;
+  slope = Math.tan((camera.fov * Math.PI) / 360);
   boost = Math.min(2.1, Math.max(1, 820 / size.height));
 
   const h = ui3d.hint;
@@ -130,7 +130,7 @@ export function WorldUi() {
     const side = anchorX >= bodyX ? 1 : -1;
     shift = side * reach - (cx - bodyX);
     const distance = camera.position.distanceTo(hint.mesh.position);
-    hint.mesh.position.x += shift * distance * TAN_HALF_FOV * aspect;
+    hint.mesh.position.x += shift * distance * slope * aspect;
    }
    if (import.meta.env.DEV) h.screen = { left: cx + shift - halfW, right: cx + shift + halfW, bottom: cy - halfH, top: cy + halfH, body: { left: bodyX - bodyHalf, right: bodyX + bodyHalf, bottom: feetY, top: headY } };
   }
@@ -177,8 +177,8 @@ export function WorldUi() {
    shiftX += Math.max(0, -0.96 + boxW / 2 - (anchor.x + shiftX)) - Math.max(0, anchor.x + shiftX + boxW / 2 - 0.96);
    shiftY -= Math.max(0, anchor.y + boxH - 0.84);
    const distance = camera.position.distanceTo(speech.mesh.position);
-   speech.mesh.position.x += shiftX * distance * TAN_HALF_FOV * aspect;
-   speech.mesh.position.addScaledVector(upward.set(0, 1, 0).applyQuaternion(camera.quaternion), shiftY * distance * TAN_HALF_FOV);
+   speech.mesh.position.x += shiftX * distance * slope * aspect;
+   speech.mesh.position.addScaledVector(upward.set(0, 1, 0).applyQuaternion(camera.quaternion), shiftY * distance * slope);
    if (import.meta.env.DEV && line) line.screen = { left: anchor.x + shiftX - boxW / 2, right: anchor.x + shiftX + boxW / 2, bottom: anchor.y + shiftY, top: anchor.y + shiftY + boxH, astronaut: [astronaut.x, astronaut.y] };
   }
  }, 0.5);

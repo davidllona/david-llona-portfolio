@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PHOTO } from "../content/photo";
+import { isSeated } from "../experience/seatCamera";
 import { emit, events, photo, player, releaseMovement, rig, ui } from "../experience/state";
 
 const TURN = { drag: 0.0065, tilt: 0.0045, key: 0.08, keyTilt: 0.05, wheel: 0.0016 };
@@ -54,7 +55,7 @@ export function PhotoMode({ touch }) {
 
  // Con un plano compuesto (al volante, en el autocine, jugando) la cámara ya es de otro: el modo foto espera
  const enter = useCallback(() => {
-  if (photo.active || ui.open || rig.focus || player.hidden) return;
+  if (photo.active || ui.open || rig.focus || player.hidden || isSeated()) return;
   Object.assign(photo, { active: true, fresh: true });
   ui.open += 1;
   releaseMovement();

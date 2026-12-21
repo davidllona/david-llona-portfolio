@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { glanceEnd, glanceMove, glanceStart, isSeated } from "./seatCamera";
 import { input, queueAction, releaseMovement, ui, zoomBy } from "./state";
 
 const ACTIONS = {
@@ -62,7 +63,7 @@ export function useDesktopControls() {
   const onWheel = (event) => {
    if (ui.open || !onScene(event.target)) return;
    event.preventDefault();
-   zoomBy(Math.exp(Math.max(-120, Math.min(120, event.deltaY)) * 0.0016));
+   if (!isSeated()) zoomBy(Math.exp(Math.max(-120, Math.min(120, event.deltaY)) * 0.0016));
   };
   let pinch = 0;
   const spread = (touches) => Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
@@ -72,16 +73,37 @@ export function useDesktopControls() {
   const onTouchMove = (event) => {
    if (!pinch || event.touches.length !== 2 || ui.open) return;
    const now = spread(event.touches);
-   if (now > 0) zoomBy(pinch / now);
+   if (now > 0 && !isSeated()) zoomBy(pinch / now);
    pinch = now;
   };
   const onTouchEnd = () => (pinch = 0);
+
+  const glance = { id: null, x: 0, y: 0 };
+  const onPointerDown = (event) => {
+   if (!isSeated() || ui.open || glance.id !== null || !onScene(event.target)) return;
+   Object.assign(glance, { id: event.pointerId, x: event.clientX, y: event.clientY });
+   glanceStart();
+  };
+  const onPointerMove = (event) => {
+   if (event.pointerId !== glance.id) return;
+   glanceMove(event.clientX - glance.x, event.clientY - glance.y);
+   Object.assign(glance, { x: event.clientX, y: event.clientY });
+  };
+  const onPointerEnd = (event) => {
+   if (event.pointerId !== glance.id) return;
+   glance.id = null;
+   glanceEnd();
+  };
 
   window.addEventListener("wheel", onWheel, { passive: false });
   window.addEventListener("touchstart", onTouchStart, { passive: true });
   window.addEventListener("touchmove", onTouchMove, { passive: true });
   window.addEventListener("touchend", onTouchEnd);
   window.addEventListener("touchcancel", onTouchEnd);
+  window.addEventListener("pointerdown", onPointerDown);
+  window.addEventListener("pointermove", onPointerMove);
+  window.addEventListener("pointerup", onPointerEnd);
+  window.addEventListener("pointercancel", onPointerEnd);
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("blur", reset);
@@ -91,6 +113,10 @@ export function useDesktopControls() {
    window.removeEventListener("touchmove", onTouchMove);
    window.removeEventListener("touchend", onTouchEnd);
    window.removeEventListener("touchcancel", onTouchEnd);
+   window.removeEventListener("pointerdown", onPointerDown);
+   window.removeEventListener("pointermove", onPointerMove);
+   window.removeEventListener("pointerup", onPointerEnd);
+   window.removeEventListener("pointercancel", onPointerEnd);
    window.removeEventListener("keydown", onKeyDown);
    window.removeEventListener("keyup", onKeyUp);
    window.removeEventListener("blur", reset);

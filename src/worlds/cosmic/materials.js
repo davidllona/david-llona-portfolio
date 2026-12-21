@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { attribute, diffuseColor, float, hash, instanceIndex, mix, normalView, positionGeometry, positionLocal, sin, step, texture, uniform, vec2, vec3 } from "three/tsl";
+import { attribute, diffuseColor, float, hash, instanceIndex, mix, normalView, positionGeometry, positionLocal, positionView, sin, smoothstep, step, texture, uniform, vec2, vec3 } from "three/tsl";
 import { noiseTexture } from "../../experience/environment/noise";
 import { withSeeThrough } from "../../experience/environment/seeThrough";
 import { withWind } from "../../experience/environment/wind";
@@ -38,12 +38,14 @@ export function floating() {
  return material;
 }
 
-export function glassy(tint = "#9ff5ee", { body = 0.1, rim = 0.62 } = {}) {
+// Con «clear», el cristal que queda a menos de esos metros de la cámara no se ve: desde dentro solo ensuciaría la vista
+export function glassy(tint = "#9ff5ee", { body = 0.1, rim = 0.62, clear = 0 } = {}) {
  const material = unlit({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
  const edge = normalView.normalize().z.abs().oneMinus();
  const colour = new THREE.Color(tint);
  material.colorNode = mix(vec3(colour.r, colour.g, colour.b), vec3(1, 1, 1), edge.pow(2));
- material.opacityNode = edge.pow(1.6).mul(rim).add(body);
+ const opacity = edge.pow(1.6).mul(rim).add(body);
+ material.opacityNode = clear ? opacity.mul(smoothstep(clear * 0.8, clear * 1.6, positionView.length())) : opacity;
  return material;
 }
 

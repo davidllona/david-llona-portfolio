@@ -6,6 +6,7 @@ import { world } from "../worlds";
 import { moveAgent } from "../worlds/collision";
 import { dust, splash } from "./effects/pools";
 import { updateSeeThrough } from "./environment/seeThrough";
+import { isSeated, placeSeat, seat } from "./seatCamera";
 import { WELCOME, emit, input, player, rig, ui, view, welcomePose } from "./state";
 
 const WALK_SPEED = 3.6;
@@ -22,7 +23,42 @@ const TURN_RESPONSE = 13;
 const CAMERA_DISTANCE = 13.4;
 const CAMERA_PITCH = (39 * Math.PI) / 180;
 const LOOKOUT = { drop: 0.8, rise: 2.4 };
-const CAMERA = { height: CAMERA_DISTANCE * Math.sin(CAMERA_PITCH), back: CAMERA_DISTANCE * Math.cos(CAMERA_PITCH), lookAhead: 0.5, lookUp: 1.0, response: 4.5, fov: 40 };
+const CAMERA = { height: CAMERA_DISTANCE * Math.sin(CAMERA_PITCH), back: CAMERA_DISTANCE * Math.cos(CAMERA_PITCH), lookAhead: 0.5, lookUp: 1.0, response: 4.5, fov: 40, near: 0.5 };
+// Más allá de este punto de la transición la cámara ya está dentro del casco del astronauta
+const HEAD_IN_VIEW = 0.6;
+
+function follow(state, dt, portrait) {
+ const { position } = player;
+ const target = rig.focus ?? position;
+ const jumped = !rig.focus && Math.hypot(target.x - state.focus.x, target.z - state.focus.z) > 10;
+ const pull = state.started && !jumped && !rig.cut ? 1 - Math.exp(-CAMERA.response * dt) : 1;
+ state.started = true;
+ const ease = rig.cut ? 1 : pull * 0.6;
+ rig.cut = false;
+ state.focus.x += (target.x - state.focus.x) * pull;
+ state.focus.y += (target.y - state.focus.y) * pull * (rig.focus ? 1 : 0.5);
+ state.focus.z += (target.z - (rig.focus ? 0 : CAMERA.lookAhead) - state.focus.z) * pull;
+ // Un plano compuesto (al volante, en un guiño) no se acerca ni se aleja con la rueda: sus cuentas suponen esta distancia
+ state.distance += (rig.distance * (rig.focus ? 1 : rig.zoom) * portrait - state.distance) * ease;
+ state.tilt += ((rig.focus ? rig.tilt ?? 0 : 0) - state.tilt) * ease;
+ const swing = (rig.focus ? rig.yaw ?? 0 : 0) - state.yaw;
+ state.yaw += Math.atan2(Math.sin(swing), Math.cos(swing)) * ease;
+ state.lift += ((rig.focus ? rig.lift ?? 1 : 1) - state.lift) * ease;
+ state.lookUp = rig.focus ? 0 : CAMERA.lookUp;
+
+ const flying = rig.focus && player.hidden ? Math.min(1, Math.max(0, (0.85 - rig.space) / 0.2)) : 0;
+ const at = rig.focus && player.hidden ? rig.focus : position;
+ const out = (!rig.focus || flying > 0) && rig.intro === 0 && world.lookout ? world.lookout(at.x, at.z) * (rig.focus ? flying : 1) : 0;
+ state.out += (out - state.out) * (state.started ? 1 - Math.exp(-(flying > 0 ? 4 : 1.6) * dt) : 1);
+}
+
+function frame(camera, state, look, shake) {
+ const { focus, distance, lift, out, tilt, yaw, lookUp } = state;
+ const rise = lookUp + CAMERA.height * distance * lift * (1 - LOOKOUT.drop * out);
+ const back = CAMERA.back * distance * (1 - tilt * 0.82);
+ camera.position.set(focus.x + Math.sin(yaw) * back + (Math.random() - 0.5) * shake, focus.y + rise + (Math.random() - 0.5) * shake, focus.z + Math.cos(yaw) * back);
+ look.set(focus.x, focus.y + lookUp + LOOKOUT.rise * out, focus.z);
+}
 
 export function Player({ active }) {
  const camera = useThree((state) => state.camera);
@@ -38,6 +74,7 @@ export function Player({ active }) {
   yaw: 0,
   lift: 1,
   out: 0,
+  lookUp: CAMERA.lookUp,
   started: false,
  });
  const reducedMotion = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
@@ -45,7 +82,7 @@ export function Player({ active }) {
  const portrait = Math.max(1, 1.15 / aspect);
 
  useEffect(() => {
-  camera.fov = CAMERA.fov;
+  Object.assign(camera, { fov: CAMERA.fov, near: CAMERA.near });
   camera.updateProjectionMatrix();
   view.camera = camera;
   if (import.meta.env.DEV) window.__world.camera = camera;
@@ -125,39 +162,15 @@ export function Player({ active }) {
   shadow.current.visible = !player.hidden && !player.seated && position.y - ground > 0.05;
   shadow.current.position.set(position.x, Math.max(ground, waterLevel) + 0.03, position.z);
 
-  const target = rig.focus ?? position;
-  const jumped = !rig.focus && Math.hypot(target.x - state.focus.x, target.z - state.focus.z) > 10;
-  const follow = state.started && !jumped && !rig.cut ? 1 - Math.exp(-CAMERA.response * dt) : 1;
-  state.started = true;
-  const ease = rig.cut ? 1 : follow * 0.6;
-  rig.cut = false;
-  state.focus.x += (target.x - state.focus.x) * follow;
-  state.focus.y += (target.y - state.focus.y) * follow * (rig.focus ? 1 : 0.5);
-  state.focus.z += (target.z - (rig.focus ? 0 : CAMERA.lookAhead) - state.focus.z) * follow;
-  // Un plano compuesto (sentado en el autocine, al volante, en un guiño) no se acerca ni se aleja con la rueda: sus cuentas suponen esta distancia
-  state.distance += (rig.distance * (rig.focus ? 1 : rig.zoom) * portrait - state.distance) * ease;
-  state.tilt += ((rig.focus ? rig.tilt ?? 0 : 0) - state.tilt) * ease;
-  let swing = (rig.focus ? rig.yaw ?? 0 : 0) - state.yaw;
-  swing = Math.atan2(Math.sin(swing), Math.cos(swing));
-  state.yaw += swing * ease;
+  if (isSeated()) {
+   if (seat.moved) {
+    state.focus.add(seat.moved);
+    seat.moved = null;
+   }
+  } else follow(state, dt, portrait);
   rig.viewYaw = state.yaw;
-  state.lift += ((rig.focus ? rig.lift ?? 1 : 1) - state.lift) * ease;
-
   rig.shake = Math.max(0, rig.shake - dt * 1.6);
-  const shake = reducedMotion ? 0 : rig.shake * rig.shake;
-  const lookUp = rig.focus ? 0 : CAMERA.lookUp;
-  const flying = rig.focus && player.hidden ? Math.min(1, Math.max(0, (0.85 - rig.space) / 0.2)) : 0;
-  const at = rig.focus && player.hidden ? rig.focus : position;
-  const out = (!rig.focus || flying > 0) && rig.intro === 0 && world.lookout ? world.lookout(at.x, at.z) * (rig.focus ? flying : 1) : 0;
-  state.out += (out - state.out) * (state.started ? 1 - Math.exp(-(flying > 0 ? 4 : 1.6) * dt) : 1);
-  const offsetY = lookUp + CAMERA.height * state.distance * state.lift * (1 - LOOKOUT.drop * state.out);
-  const offsetZ = CAMERA.back * state.distance * (1 - state.tilt * 0.82);
-  camera.position.set(
-   state.focus.x + Math.sin(state.yaw) * offsetZ + (Math.random() - 0.5) * shake,
-   state.focus.y + offsetY + (Math.random() - 0.5) * shake,
-   state.focus.z + Math.cos(state.yaw) * offsetZ,
-  );
-  look.set(state.focus.x, state.focus.y + lookUp + LOOKOUT.rise * state.out, state.focus.z);
+  frame(camera, state, look, reducedMotion || isSeated() ? 0 : rig.shake * rig.shake);
   if (rig.intro > 0) {
    const pose = welcomePose(aspect);
    const k = rig.intro * rig.intro * (3 - 2 * rig.intro);
@@ -166,6 +179,10 @@ export function Player({ active }) {
    look.lerp(introPoint.set(ox + pose.look[0], oy + pose.look[1], oz + pose.look[2]), k);
   }
   camera.lookAt(look);
+  if (isSeated()) {
+   placeSeat(camera, dt, CAMERA);
+   group.current.visible = seat.blend < HEAD_IN_VIEW;
+  }
   camera.updateMatrixWorld();
   updateSeeThrough(camera, size, dt);
  });

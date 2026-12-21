@@ -12,7 +12,7 @@ const at = new THREE.Vector3();
 export function Helmet({ head }) {
  const group = useRef(null);
  const models = useMemo(() => ({ ...createHelmet(), bow: season?.id === "estreno" ? createBowTie() : null }), []);
- const material = useMemo(() => ({ collar: powered(uniform(1)), bubble: glassy("#c8fbff", { body: 0.13, rim: 0.75 }) }), []);
+ const material = useMemo(() => ({ collar: powered(uniform(1)), bubble: glassy("#c8fbff", { body: 0.13, rim: 0.75, clear: 0.9 }) }), []);
  useEffect(() => {
   keepFlat(group.current);
   return () => {

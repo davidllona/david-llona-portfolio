@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { dot, float, fract, max, positionView, screenCoordinate, screenUV, smoothstep, step, uniform, vec2 } from "three/tsl";
+import { isSeated } from "../seatCamera";
 import { player, woody } from "../state";
 
 const CLEAR = 0.105, EDGE = 0.17;
@@ -94,9 +95,11 @@ export function updateSeeThrough(camera, size, delta) {
  frame.count += 1;
  frame.dt = delta;
  frame.camera = camera;
- view.woodyDepth.value = player.hidden ? 1e4 : project(woody.position, 0.4, camera, view.woody.value);
+ // Sentado, la cámara está dentro del coche: abrir hueco hacia el astronauta agujerearía el salpicadero
+ const covered = !player.hidden && !isSeated();
+ view.woodyDepth.value = covered ? project(woody.position, 0.4, camera, view.woody.value) : 1e4;
  point.copy(player.position).setY(player.position.y + 1).applyMatrix4(camera.matrixWorldInverse);
- view.depth.value = player.hidden ? 1e4 : point.z;
+ view.depth.value = covered ? point.z : 1e4;
  point.applyMatrix4(camera.projectionMatrix);
  view.screen.value.set(point.x * 0.5 + 0.5, 0.5 - point.y * 0.5);
  view.aspect.value = size.width / size.height;

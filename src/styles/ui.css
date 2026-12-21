@@ -687,9 +687,9 @@
  border-left: 10px solid var(--color-primary);
 }
 
-.touch--flying .touch__zone,
-.touch--flying .touch__stick,
-.touch--flying .touch__jump {
+.touch--away .touch__zone,
+.touch--away .touch__stick,
+.touch--away .touch__jump {
  display: none;
 }
 

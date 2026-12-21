@@ -8,7 +8,8 @@ import { Instances } from "../../experience/Instances";
 import { useInteractable } from "../../experience/interact";
 import { addWarmSource } from "../../experience/lightSources";
 import { unlit } from "../../experience/materials";
-import { events, player, rig, view, woody } from "../../experience/state";
+import { dropSeat, leaveSeat, standClear, takeSeat } from "../../experience/seatCamera";
+import { events, player, rig, woody } from "../../experience/state";
 import { uniforms } from "../../experience/theme";
 import { season } from "../../game/season";
 import { FONT } from "./canvas";
@@ -32,9 +33,10 @@ const SCREEN_VIEW = { ...SCREEN_MIDDLE, radius: SCREEN.width / 2 + 1 };
 const WINDOW = { y: 1.45, z: 1.24, width: 0.95, height: 0.62 };
 const SIGN = { y: 2.75, z: 1.15, width: 1.7, height: 0.46 };
 const LENS = { ...ahead(BOOTH, BOOTH.turn, WINDOW.z + 0.6), y: base(BOOTH) + WINDOW.y + 0.32 };
-// Por encima del hombro del conductor y algo más alto que el casco, para que no tape la parte de abajo de la pantalla.
-// En vertical la pantalla no cabe desde el asiento: la cámara sube y se aleja en la línea del coche, por encima de la taquilla
-const RIDE = { seat: -0.33, dog: 0.36, drop: 0.12, shoulder: { back: 0.95, side: -0.62, height: 1.75 }, tall: { far: 24, height: 7.5 } };
+// «eye» son los ojos del conductor: dentro de la cúpula, con el volante y el capó por debajo de la pantalla
+const RIDE = { seat: -0.33, dog: 0.36, drop: 0.12, eye: { front: -0.32, side: -0.31, height: 1.15 }, low: 20 };
+// Donde salen los avisos y los logros con la cámara dentro del coche
+const NOTICE = { front: 4, height: 1.9 };
 // Un cubo de verdad, de unos 35 cm, sobre una mesita alta junto a la taquilla
 const BUCKET = { size: 0.34, stand: 0.82 };
 const KERNELS = { count: 18, rest: 9, every: [1.2, 2.6], near: 12, bite: 0.8 };
@@ -161,45 +163,42 @@ function Booth() {
  );
 }
 
+const SCREEN_CORNERS = [-1, 1].flatMap((side) => [0, 1].map((up) => ({ ...ahead(SCREEN, SCREEN.turn, 0, (side * SCREEN.width) / 2), y: base(SCREEN) + SCREEN.lift + up * SCREEN.height })));
+const shotFrom = (car) => ({ eye: { ...ahead(car, car.turn, RIDE.eye.front, RIDE.eye.side), y: base(car) + RIDE.eye.height }, target: SCREEN_MIDDLE, corners: SCREEN_CORNERS, low: RIDE.low });
+
 function createRide() {
- const saved = { current: null };
- // El plano desde el coche depende de si la pantalla está en vertical: se rehace si el móvil gira estando sentado
- const aim = () => {
-  const { car, focus } = saved.current, tall = Math.max(1, 1.15 / (view.camera?.aspect ?? 1.6)), { shoulder } = RIDE;
-  const eye = tall > 1 ? { ...ahead(SCREEN, Math.atan2(car.x - SCREEN.x, car.z - SCREEN.z), RIDE.tall.far), y: base(SCREEN) + RIDE.tall.height } : { ...ahead(car, car.turn, -shoulder.back, shoulder.side), y: base(car) + shoulder.height };
-  const distance = Math.hypot(eye.x - focus.x, eye.z - focus.z) / (10.41 * tall);
-  saved.current.tall = tall;
-  Object.assign(rig, { focus, distance, tilt: 0, yaw: Math.atan2(eye.x - focus.x, eye.z - focus.z), lift: (eye.y - focus.y) / (8.43 * distance * tall) });
- };
- const turned = () => {
-  const shot = saved.current;
-  if (shot && !shot.busy && rig.focus === shot.focus && shot.tall !== Math.max(1, 1.15 / (view.camera?.aspect ?? 1.6))) aim();
+ const trip = { from: null, rising: false };
+ const settle = () => {
+  woody.pin = null;
+  rig.cards = null;
  };
  const leave = () => {
   const car = CARS[cinema.car];
-  if (!car || saved.current?.busy) return;
-  saved.current.busy = true;
+  if (!car || trip.rising) return;
+  trip.rising = true;
   standUp();
-  if (rig.focus === saved.current.focus) Object.assign(rig, saved.current.previous);
-  woody.pin = null;
+  settle();
+  const spot = { x: car.use.x, y: base(car.use), z: car.use.z };
+  leaveSeat({ x: spot.x - trip.from.x, y: spot.y - trip.from.y, z: spot.z - trip.from.z });
   (player.act?.("Astro_StandFromSit", { fade: 0.15 }) ?? Promise.resolve()).then(() => {
-   player.position.set(car.use.x, base(car.use), car.use.z);
+   player.position.copy(spot);
    Object.assign(player, { frozen: false, seated: false });
-   saved.current = null;
+   trip.rising = false;
+   standClear();
   });
  };
  const board = (car) => {
   if (cinema.car !== null || player.seated || !player.grounded) return;
+  trip.from = player.position.clone();
   const floor = base(car) + CAR.seat - RIDE.drop, facing = car.turn + Math.PI;
   const seat = ahead(car, car.turn, -0.12, RIDE.seat);
   Object.assign(player, { frozen: true, seated: true, facing });
   player.velocity.set(0, 0, 0);
   player.position.set(seat.x, floor, seat.z);
-  const dog = ahead(car, car.turn, -0.05, RIDE.dog);
+  const dog = ahead(car, car.turn, -0.34, RIDE.dog);
   woody.pin = { x: dog.x, y: floor + 0.04, z: dog.z, facing, clip: "Woody_SitIdle" };
-  const focus = { ...SCREEN_MIDDLE };
-  saved.current = { focus, car, tall: 0, busy: false, previous: { focus: rig.focus, distance: rig.distance, tilt: rig.tilt, yaw: rig.yaw, lift: rig.lift } };
-  aim();
+  rig.cards = { above: { ...ahead(car, car.turn, NOTICE.front), y: base(car) + NOTICE.height } };
+  takeSeat(shotFrom(car));
   sitIn(car.i);
   player.act?.("Astro_Sit", { fade: 0.18 });
  };
@@ -212,12 +211,12 @@ function createRide() {
  };
  const drop = () => {
   if (cinema.car === null) return;
-  if (saved.current && rig.focus === saved.current.focus) Object.assign(rig, saved.current.previous);
-  woody.pin = null;
+  settle();
+  dropSeat();
   Object.assign(player, { frozen: false, seated: false });
   standUp();
  };
- return { board, leave, drop, turned, watch };
+ return { board, leave, drop, watch };
 }
 
 function useRide() {
@@ -234,7 +233,6 @@ function useRide() {
  }, [ride]);
  useFrame(() => {
   if (cinema.car !== null && player.hidden) ride.leave();
-  ride.turned();
  });
  return ride;
 }
@@ -255,7 +253,7 @@ function CarDoor({ car, ride, doors }) {
 function Cars() {
  const model = useMemo(createBubbleCar, []);
  const speaker = useMemo(createSpeaker, []);
- const material = useMemo(() => ({ body: growing({ gain: 1.8, cut: true }), glass: glassy("#e4ccff", { body: 0.04, rim: 0.22 }) }), []);
+ const material = useMemo(() => ({ body: growing({ gain: 1.8, cut: true }), glass: glassy("#e4ccff", { body: 0.04, rim: 0.22, clear: 1.2 }) }), []);
  useEffect(() => () => [model.body, model.glass, speaker, material.body, material.glass].forEach((one) => one.dispose()), [model, speaker, material]);
  const ride = useRide();
  const doors = useRef([]).current;
