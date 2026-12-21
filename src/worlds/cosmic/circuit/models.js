@@ -97,9 +97,11 @@ export function createBoundaryWalls(lines, heightAt, { tall = 0.95, thick = 0.55
  for (const line of lines) {
   for (let i = 1; i < line.length; i++) {
    const a = { x: line[i - 1][0], z: line[i - 1][1] }, b = { x: line[i][0], z: line[i][1] };
-   const { position, rotation, length } = along(a, b, Math.min(heightAt(a.x, a.z), heightAt(b.x, b.z)) - 0.1);
-   solid.push(piece(box(thick, tall, length + 0.05), { bottom: "#2a2340", top: "#4a4068", position, rotation }));
-   lit.push(piece(box(Math.min(0.2, thick * 0.6), 0.06, length + 0.05), { color: NEON.wall, position: [position[0], position[1] + tall, position[2]], rotation }));
+   const { position, rotation, length } = along(a, b), from = heightAt(a.x, a.z) - 0.1, to = heightAt(b.x, b.z) - 0.1;
+   // En las cuestas el tramo se inclina con el suelo, sin escalones
+   const slope = new THREE.Matrix4().set(1, 0, 0, 0, 0, 1, (to - from) / length, (from + to) / 2, 0, 0, 1, 0, 0, 0, 0, 1);
+   solid.push(piece(box(thick, tall, length + 0.05).applyMatrix4(slope), { bottom: "#2a2340", top: "#4a4068", position, rotation }));
+   lit.push(piece(box(Math.min(0.2, thick * 0.6), 0.06, length + 0.05).translate(0, tall, 0).applyMatrix4(slope), { color: NEON.wall, position, rotation }));
   }
  }
  return withLit(solid, lit, 0.8);

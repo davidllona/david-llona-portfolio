@@ -4,6 +4,8 @@ export const race = {
  paused: false,
  // Segundos desde la salida: los rivales grabados se colocan con él
  clock: 0,
+ // En pleno vuelo del salto grande: aviva el aro de fuego
+ leaping: false,
  enter: null,
  car: null,
  loose: null,

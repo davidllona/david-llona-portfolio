@@ -4,7 +4,8 @@ import { STEP } from "./physics";
 // Una carrera entera grabada a 10 Hz: posición en centímetros y giro en cuaternión, cada número en 16 bits y todo en base64 (unos 25 kB por carrera)
 export const GHOST = { every: 6, values: 7, rivals: 3 };
 const FRAME = STEP * GHOST.every;
-const LOCAL_KEY = "circuito-rivales";
+// El número sube cuando cambia el relieve de la pista: las carreras grabadas antes irían por debajo del asfalto
+const LOCAL_KEY = "circuito-rivales-2";
 const SCALE = [100, 100, 100, 32767, 32767, 32767, 32767];
 
 export function encodeRun(frames) {

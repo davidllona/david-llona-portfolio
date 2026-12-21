@@ -1,7 +1,7 @@
 import RAPIER from "@dimforge/rapier3d-compat";
-import { TOWER, circuitWalls, fenceRuns, ground, pitPosts } from "../layout.js";
+import { fenceLines, ground } from "../layout.js";
 import { HOME, STACK } from "./loose.js";
-import { ARCHES, FLOODLIGHTS, GRID, GRID_SPOT, HALF, LENGTH, LIFT, RAILS, TURBOS, TYRE_WALLS, nearest, surfaceAt } from "./track.js";
+import { GRID, GRID_SPOT, HALF, LENGTH, LIFT, RAILS, SAMPLES, TUNNEL, TURBOS, TYRE_WALLS, across, nearest, sampleAt, surfaceAt } from "./track.js";
 
 export const STEP = 1 / 60;
 // El coche pesa más que el astronauta: con la gravedad baja del planeta volaría en cada piano
@@ -22,6 +22,9 @@ export const CAR = {
  // al frenar, el cabeceo se amortigua («calm», por segundo), y en el aire el coche se va poniendo derecho («level»).
  // Los despegues de menos de «after» segundos son baches y no cuentan
  landing: { fall: 3.2, spin: 0.25, calm: 1, level: 6, after: 0.15 },
+ // En un vuelo largo la marcha y el morro se van con la pista («bend» y «turn», por segundo) si iba más o menos en su dirección («most», en radianes):
+ // sin ruedas en el suelo no se puede girar, y la recta del salto no es recta del todo. «keep» es cuánto conserva de su distancia al centro
+ flight: { bend: 3, turn: 3, most: 0.5, keep: 0.6 },
  // Agarre justo: hay que frenar antes de las curvas cerradas y, si se entra pasado, la trasera se suelta un poco
  grip: { front: 1.08, rear: 1.18 },
  // Las ruedas no anulan de un paso a otro todo lo que el coche se va de lado: así gira y se endereza con algo de inercia, no como sobre raíles
@@ -64,36 +67,39 @@ function addGround(world) {
  const heights = new Float32Array(cols * rows);
  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) heights[i * rows + j] = height[j * cols + i] + LIFT;
  const desc = RAPIER.ColliderDesc.heightfield(rows - 1, cols - 1, heights, { x: cols - 1, y: 1, z: rows - 1 }, RAPIER.HeightFieldFlags.FIX_INTERNAL_EDGES).setTranslation(minX + (cols - 1) / 2, 0, minZ + (rows - 1) / 2).setFriction(1);
- world.createCollider(desc);
-}
-
-// Un tramo recto como caja, de «a» a «b», con su base en el suelo o a «from» metros de él
-function addSegment(world, a, b, { thick, tall, from = -0.2, friction = 0.4 }) {
- const length = Math.hypot(b.x - a.x, b.z - a.z), x = (a.x + b.x) / 2, z = (a.z + b.z) / 2;
- const desc = RAPIER.ColliderDesc.cuboid(thick, tall / 2, length / 2 + thick).setTranslation(x, ground(x, z) + tall / 2 + from, z).setRotation(yaw(Math.atan2(b.x - a.x, b.z - a.z))).setFriction(friction);
  return world.createCollider(desc);
 }
 
-// Lo que bordea la pista sigue hacia arriba sin que se vea: de un bote o de un salto el coche pasaba por encima y se quedaba en la explanada.
-// Devuelve esos tramos altos, que a la cámara no la tapan
-const VEIL = { from: 1.1, tall: 9, friction: 0 };
+// Lo que bordea la pista es una lámina continua que mira a la carretera, sin cantos entre tramo y tramo: con cajas en fila, a toda velocidad
+// el coche se enganchaba en las juntas y se clavaba. Sube mucho más de lo que se ve, que de un bote o de un salto pasaba por encima.
+// «thick» es cuánto sobresale hacia la pista lo que se ve. Detrás van cajas, por si a un golpe muy fuerte la lámina se le queda fina
+const EDGE = { below: 0.3, above: 10, back: 0.3 };
+function addEdge(world, run, { thick, friction }) {
+ const vertices = [], indices = [], behind = [];
+ run.forEach((p, i) => {
+  const near = SAMPLES[nearest(p.x, p.z).s], far = Math.hypot(near.x - p.x, near.z - p.z) || 1, nx = (near.x - p.x) / far, nz = (near.z - p.z) / far;
+  const x = p.x + nx * thick, z = p.z + nz * thick, y = ground(x, z);
+  vertices.push(x, y - EDGE.below, z, x, y + EDGE.above, z);
+  behind.push({ x: p.x - nx * (EDGE.back + 0.05), z: p.z - nz * (EDGE.back + 0.05) });
+  if (!i) return;
+  const [a, b, c, d] = [i * 2 - 2, i * 2 - 1, i * 2, i * 2 + 1], q = run[i - 1];
+  // Los triángulos solo paran por la cara que mira a la pista
+  indices.push(...((p.x - q.x) * nz - (p.z - q.z) * nx > 0 ? [a, c, b, b, c, d] : [a, b, c, c, b, d]));
+ });
+ world.createCollider(RAPIER.ColliderDesc.trimesh(new Float32Array(vertices), new Uint32Array(indices), RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES).setFriction(friction));
+ for (let i = 1; i < behind.length; i++) {
+  const a = behind[i - 1], b = behind[i], x = (a.x + b.x) / 2, z = (a.z + b.z) / 2, tall = (EDGE.below + EDGE.above) / 2;
+  const box = RAPIER.ColliderDesc.cuboid(EDGE.back, tall, Math.hypot(b.x - a.x, b.z - a.z) / 2 + EDGE.back).setTranslation(x, ground(x, z) + tall - EDGE.below, z);
+  world.createCollider(box.setRotation(yaw(Math.atan2(b.x - a.x, b.z - a.z))).setFriction(friction));
+ }
+}
+
+// Poco rozamiento: rozar el guardarraíl frena algo, pero no hace girar el coche. Los neumáticos son algo más pegajosos que el metal.
+// Lo que hay detrás no necesita choques, que hasta ahí no se llega
 function addScenery(world) {
- const veils = new Set();
- const edge = (a, b, look) => {
-  addSegment(world, a, b, look);
-  veils.add(addSegment(world, a, b, { ...VEIL, thick: look.thick }).handle);
- };
- for (const line of circuitWalls()) for (let i = 1; i < line.length; i++) addSegment(world, { x: line[i - 1][0], z: line[i - 1][1] }, { x: line[i][0], z: line[i][1] }, { thick: 0.3, tall: 2.4 });
- for (const [a, b] of fenceRuns()) edge(a, b, { thick: 0.1, tall: 2.6 });
- for (const one of pitPosts()) world.createCollider(RAPIER.ColliderDesc.cylinder(1.7, 0.12).setTranslation(one.x, ground(one.x, one.z) + 1.7, one.z));
- world.createCollider(RAPIER.ColliderDesc.cuboid(TOWER.width / 2, 2.5, 0.3).setTranslation(TOWER.x, ground(TOWER.x, TOWER.z) + 2.5, TOWER.z).setRotation(yaw(TOWER.turn)));
- // Poco rozamiento: rozar el guardarraíl frena algo, pero no hace girar el coche
- for (const run of RAILS) for (let i = 1; i < run.length; i++) edge(run[i - 1], run[i], { thick: 0.15, tall: 1.4, friction: 0.1 });
- // El muro de neumáticos hace de guardarraíl por fuera de las curvas: más alto que las ruedas, para no subirse a él, y algo más pegajoso que el metal
- for (const run of TYRE_WALLS) for (let i = 1; i < run.length; i++) edge(run[i - 1], run[i], { thick: 0.38, tall: 1.4, friction: 0.25 });
- for (const one of FLOODLIGHTS) world.createCollider(RAPIER.ColliderDesc.cylinder(3, 0.18).setTranslation(one.x, ground(one.x, one.z) + 3, one.z));
- for (const { feet } of ARCHES) for (const one of feet) world.createCollider(RAPIER.ColliderDesc.cylinder(3, 0.3).setTranslation(one.x, ground(one.x, one.z) + 3, one.z));
- return veils;
+ fenceLines().forEach((run) => addEdge(world, run, { thick: 0.1, friction: 0.4 }));
+ RAILS.forEach((run) => addEdge(world, run, { thick: 0.15, friction: 0.1 }));
+ TYRE_WALLS.forEach((run) => addEdge(world, run, { thick: 0.38, friction: 0.25 }));
 }
 
 function addLoose(world) {
@@ -146,8 +152,8 @@ export async function createPhysics() {
  await RAPIER.init();
  const world = new RAPIER.World({ x: 0, y: -GRAVITY, z: 0 });
  world.timestep = STEP;
- addGround(world);
- const veils = addScenery(world);
+ const terrain = addGround(world).handle;
+ addScenery(world);
  const loose = addLoose(world);
  const car = addCar(world);
  const events = new RAPIER.EventQueue(true);
@@ -253,12 +259,25 @@ export async function createPhysics() {
   if (!state.grounded) {
    // El camino más corto hacia la vertical es girar sobre el producto de «up» por ella
    if (up.y > 0.3 && state.air > landing.after) add({ x: -up.z, y: 0, z: up.x }, landing.level * STEP);
+   if (state.air > landing.after) follow(w, v);
   } else if (state.air > landing.after) {
    const yawing = turn(up);
    for (const key of ["x", "y", "z"]) w[key] = up[key] * yawing + (w[key] - up[key] * yawing) * landing.spin;
    if (v.y < -landing.fall) body.setLinvel({ x: v.x, y: -landing.fall, z: v.z }, true);
   } else if (braking) add(side, -turn(side) * Math.min(1, landing.calm * STEP));
   body.setAngvel(w, true);
+ }
+
+ function follow(w, v) {
+  const { flight } = CAR, at = car.body.translation(), flat = Math.hypot(v.x, v.z), near = nearest(at.x, at.z, state.hint);
+  state.hint = near.s;
+  if (flat < 5) return;
+  const aim = across(sampleAt(near.s + Math.max(12, flat * 0.7)), near.side * flight.keep), road = Math.atan2(aim.x - at.x, aim.z - at.z);
+  const off = (angle) => Math.atan2(Math.sin(road - angle), Math.cos(road - angle));
+  const path = off(Math.atan2(v.x, v.z)), nose = off(Math.atan2(forward.x, forward.z));
+  if (Math.abs(path) > flight.most || Math.abs(nose) > flight.most) return;
+  bendPath(path * flight.bend * STEP);
+  w.y += (nose * flight.turn - w.y) * flight.turn * STEP;
  }
 
  function boost() {
@@ -282,7 +301,7 @@ export async function createPhysics() {
   });
  }
 
- // Gira la marcha «bend» radianes hacia el morro, con la rapidez que se pida (por defecto, la que lleva)
+ // Gira la marcha «bend» radianes a la izquierda, con la rapidez que se pida (por defecto, la que lleva)
  function bendPath(bend, speed) {
   const v = car.body.linvel(), flat = Math.hypot(v.x, v.z);
   if (flat < 1) return;
@@ -362,11 +381,13 @@ export async function createPhysics() {
   }
  }
 
- // La cámara no atraviesa muros: hasta dónde llega un rayo desde el coche
+ // Hasta dónde llega un rayo desde el coche, para que la cámara no se meta en el suelo de las rampas ni en las paredes del túnel. Las demás barreras
+ // se ven bajas y mira por encima
  function reach(from, to) {
+  const walled = state.hint > TUNNEL.from && state.hint < TUNNEL.to;
   const dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z, length = Math.hypot(dx, dy, dz) || 1;
   const ray = new RAPIER.Ray(from, { x: dx / length, y: dy / length, z: dz / length });
-  const hit = world.castRay(ray, length, true, undefined, undefined, car.chassis, car.body, (collider) => !collider.parent() && !veils.has(collider.handle));
+  const hit = world.castRay(ray, length, true, undefined, undefined, car.chassis, car.body, ({ handle }) => handle === terrain || walled);
   return hit ? hit.timeOfImpact / length : 1;
  }
 

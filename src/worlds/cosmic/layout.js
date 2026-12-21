@@ -429,7 +429,7 @@ const segments = (points, r, tolerance) => {
  return line.slice(1).map((p, i) => segment(line[i], p, r));
 };
 // Los tramos de valla seguidos forman una sola línea
-const fenceLines = () => fenceRuns().reduce((lines, [a, b]) => {
+export const fenceLines = () => fenceRuns().reduce((lines, [a, b]) => {
  const last = lines.at(-1)?.at(-1);
  if (last && Math.hypot(last.x - a.x, last.z - a.z) < 1e-6) lines.at(-1).push(b);
  else lines.push([a, b]);

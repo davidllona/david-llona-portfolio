@@ -5,7 +5,7 @@
 import { check, open, wait } from "./common.mjs";
 import { installPilot, placeCar, pressFor, steerPilot } from "./piloto.mjs";
 import { PIT_GATE, TOWER, ahead } from "../../src/worlds/cosmic/layout.js";
-import { FINISH_SEAT, RAIL, SAMPLES, across, nearest, sampleAt } from "../../src/worlds/cosmic/circuit/track.js";
+import { LEAP, FINISH_SEAT, RAIL, SAMPLES, across, nearest, sampleAt } from "../../src/worlds/cosmic/circuit/track.js";
 
 const mobile = process.argv.includes("movil");
 const folder = process.argv.slice(2).find((one) => one.includes("/"));
@@ -223,6 +223,22 @@ const unlocked = await t.evaluate(() => JSON.parse(localStorage.getItem("planeta
 check(Boolean(unlocked["marcha-atras"]), "cerrar una vuelta marcha atrás da el logro «Marcha atrás»");
 await shot("5-marcha-atras");
 
+// El salto grande a buen ritmo: vuela un buen trozo, el marcador dice cuánto y el coche cae derecho
+const ramp = sampleAt(LEAP.from - 10);
+await placeCar(t, { x: ramp.x, z: ramp.z, heading: ramp.heading, speed: 34 });
+await t.evaluate(async () => {
+ window.__salto = null;
+ (await import("/src/experience/state.js")).events.addEventListener("circuit", (event) => event.detail?.type === "leap" && (window.__salto = event.detail));
+});
+await pilot(true);
+await wait(950);
+await shot("5-salto");
+const flown = await t.page.waitForFunction(() => window.__salto, { timeout: 6000 }).then((one) => one.jsonValue()).catch(() => null);
+const landed = await car();
+check(flown?.metres > 25 && landed.up > 0.9, `el salto grande vuela ${flown?.metres} m y cae derecho (arriba ${landed.up.toFixed(2)})`);
+check((await t.page.$eval(".circuit__toast", (one) => one.textContent).catch(() => "")).includes(`${flown?.metres} m`), "el marcador dice los metros del salto");
+await pilot(false);
+
 // Volcado: patas arriba vuelve a la pista a los dos segundos
 await t.evaluate(() => {
  const { sim } = window.__world.circuit, body = sim.car.body, at = body.translation();
@@ -246,6 +262,10 @@ else await t.page.keyboard.press("KeyR");
 await wait(400);
 const reset = await car();
 check(Math.hypot(reset.x - 30, reset.z - 45) > 3 && nearest(reset.x, reset.z).distance < 1, "la R lo devuelve al último punto de control");
+await placeCar(t, { x: 30, z: 45, heading: 0 });
+await wait(2200);
+const alone = await car();
+check(nearest(alone.x, alone.z).distance < 1.5, "y si se queda fuera de la barrera, vuelve solo");
 
 if (mobile) await t.page.tap(".circuit__top .cinema__button:last-child");
 else await t.page.keyboard.press("Escape");

@@ -113,7 +113,7 @@ function dives() {
  return { "chasis en el suelo (pasos)": mean("roces"), "rebotes (media/peor)": [mean("rebotes"), most("rebotes")], "pierde m/s (media/peor)": [mean("pierde"), most("pierde")], "sale a m/s": most("sube"), "inclinación peor": most("vuelca"), "se calma en s (media/peor)": [mean("quieto"), most("quieto")] };
 }
 
-// La rampa y el cambio de rasante a varias velocidades, rectos y algo cruzados
+// Los dos saltos a varias velocidades, rectos y algo cruzados
 function jumps() {
  const seen = [];
  for (const from of [446, 170]) for (const speed of [22, 30, 38, 46, 54]) for (const turn of [0, 0.06]) for (const handbrake of [false, true]) {
@@ -205,7 +205,7 @@ const report = {
  "caída de 0,3 m": drop(0.3), "caída de 1 m": drop(1), "caída de 2 m": drop(2),
  "vueltas (prudente)": laps(2, 9), "vueltas (rápido)": laps(2, 13),
  "aterrizajes torcidos (48)": dives(),
- "rampa y rasante (40)": jumps(),
+ "los dos saltos (40)": jumps(),
  "frenada desde 45 m/s (grados de cabeceo)": hardBrake(45),
  "contra el suelo a 60 m/s": plunge(60),
  "piano a 20 m/s": kerb(20), "piano a 35 m/s": kerb(35),

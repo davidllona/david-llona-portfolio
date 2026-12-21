@@ -75,12 +75,11 @@ for (const one of SAMPLES) {
 const inward = Math.sign(SAMPLES[Math.round((BANKED.from + BANKED.to) / 2)].curve);
 for (const one of SAMPLES) one.bank = inward * TRACK.bank * smooth(BANKED.from - BANKED.ramp, BANKED.from, one.s) * (1 - smooth(BANKED.to, BANKED.to + BANKED.ramp, one.s));
 
-// Relieve: un cambio de rasante en la recta del este que a fondo casi despega el coche, y en la curva larga del oeste
-// una rampa que acaba en un escalón y una bajada para aterrizar sin golpe
-export const CREST = { s: 188, half: 22, high: 1.6 };
+// Dos saltos, cada uno con su rampa, un escalón y una bajada para aterrizar sin golpe: el grande, a fondo tras el turbo de la recta del este,
+// y otro más corto en la curva larga del oeste. La bajada es suave para que también se suban al revés
+export const LEAP = { from: 172, lip: 193, land: 196, to: 238, high: 3.4, drop: 1.1 };
 export const JUMP = { from: 450, lip: 470, land: 472, to: 498, high: 2.1, drop: 0.6 };
-function jumpRise(s) {
- const { from, lip, land, to, high, drop } = JUMP;
+function jumpRise(s, { from, lip, land, to, high, drop }) {
  if (s <= from || s >= to) return 0;
  // La rampa todavía sube al llegar al borde: el coche sale algo hacia arriba
  const climb = (at) => high * smooth(from, lip + 3, at);
@@ -90,11 +89,11 @@ function jumpRise(s) {
 }
 // Altura de la línea media en el metro «s», que puede tener decimales
 export function riseAt(s) {
- const at = ((s % LENGTH) + LENGTH) % LENGTH, d = Math.abs(at - CREST.s);
- return (d < CREST.half ? (CREST.high * (1 + Math.cos((Math.PI * d) / CREST.half))) / 2 : 0) + jumpRise(at);
+ const at = ((s % LENGTH) + LENGTH) % LENGTH;
+ return jumpRise(at, LEAP) + jumpRise(at, JUMP);
 }
 
-// «side» positivo a la derecha de la marcha
+// «side» positivo a la izquierda de la marcha
 export const across = (one, side) => ({ x: one.x + one.tz * side, z: one.z - one.tx * side });
 export const sampleAt = (s) => SAMPLES[((Math.round(s) % LENGTH) + LENGTH) % LENGTH];
 // En el peralte la pista sube hacia fuera de la curva, desde el borde de dentro hasta el muro
@@ -243,9 +242,9 @@ export const START = { s: 0, grid: -9 };
 export const CHECKPOINTS = Array.from({ length: 24 }, (_, k) => Math.round((k * LENGTH) / 24));
 export const STRAIGHT = { from: -14, to: 40, fence: RAIL };
 export const CHICANE = { from: 386, to: 414 };
-// Un túnel corto a la salida de la horquilla y dos placas de turbo: antes del cambio de rasante y a la salida de la curva del oeste, camino de la recta
+// Un túnel corto a la salida de la horquilla y dos placas de turbo: antes del salto grande y a la salida de la curva del oeste, camino de la recta
 export const TUNNEL = { from: 351, to: 369, high: 4.6 };
-export const TURBOS = [168, 556];
+export const TURBOS = [162, 556];
 const outside = (one) => -Math.sign(one.curve);
 const sharp = (one) => Math.abs(one.curve) > 1 / 26;
 const clearOf = (p, reach) => SAMPLES.every((one) => Math.hypot(one.x - p.x, one.z - p.z) > reach);
@@ -318,8 +317,8 @@ export const FLOODLIGHTS = (() => {
  }
  return out;
 })();
-// Arcos de neón sobre la pista: el pie de dentro detrás del guardarraíl, el de fuera en la llanura, pasado el muro (la derecha de la marcha da siempre afuera)
-export const ARCHES = [96, 222, 300, 528].map((s) => {
+// Arcos de neón sobre la pista: el pie de dentro detrás del guardarraíl, el de fuera en la llanura, pasado el muro (la izquierda de la marcha da siempre afuera)
+export const ARCHES = [96, 163, 300, 528].map((s) => {
  const one = sampleAt(s), inner = RAIL + 0.9, outer = 13.5;
  return { s, inner, outer, feet: [across(one, -inner), across(one, outer)] };
 });

@@ -9,11 +9,12 @@ import { Instances } from "../../../experience/Instances";
 import { useInteractable } from "../../../experience/interact";
 import { addWarmSource } from "../../../experience/lightSources";
 import { lambert } from "../../../experience/materials";
-import { emit, player } from "../../../experience/state";
+import { emit, player, rig } from "../../../experience/state";
 import { nameplate } from "../canvas";
 import { circuitWalls, fenceRuns, ground } from "../layout";
 import { growing, night } from "../materials";
 import { FLOOD, createBoundaryWalls, createFences, createFloodlight, createPit, createTrackSurface, createTrackside, createTunnel, createTurboPads, createTurntable, createTyre, createTyreWalls } from "./models";
+import { createFlames, createLeap } from "./leap";
 import { Scenery } from "./Scenery";
 import { TimingTower } from "./TimingTower";
 import { SportsCar } from "./SportsCar";
@@ -63,6 +64,7 @@ function useScenery() {
    turntable: createTurntable(PIT.radius),
    tunnel: createTunnel(),
    turbos: createTurboPads(),
+   leap: createLeap(),
    tyre: createTyre(),
   }),
   [],
@@ -123,6 +125,18 @@ function Entrance() {
  return null;
 }
 
+// El aro de fuego del salto grande: arde siempre y se aviva mientras el coche lo cruza por el aire
+function Flames() {
+ const flames = useMemo(createFlames, []);
+ useEffect(() => flames.dispose, [flames]);
+ useFrame((_, delta) => {
+  const wanted = race.driving && race.leaping ? 1 : 0;
+  flames.blaze.value += (wanted - flames.blaze.value) * Math.min(1, delta * (wanted ? 9 : 1.6));
+  flames.mesh.visible = rig.space < 0.5;
+ });
+ return <primitive object={flames.mesh} />;
+}
+
 export function Circuit() {
  const { geometry, material, sign } = useScenery();
  const [near, setNear] = useState(false);
@@ -152,6 +166,8 @@ export function Circuit() {
    <Instances name="torres de luz" geometry={geometry.flood} material={material.neon} items={floods} />
    <mesh name="túnel" geometry={geometry.tunnel} material={material.neon} receiveShadow />
    <mesh name="placas de turbo" geometry={geometry.turbos} material={material.neon} receiveShadow />
+   <mesh name="rampa del salto y aro" geometry={geometry.leap} material={material.neon} />
+   <Flames />
    <group name="foso" position={[PIT.x, BASE, PIT.z]} rotation-y={PIT.turn}>
     <mesh geometry={geometry.pit} material={material.neon} receiveShadow castShadow />
     <mesh ref={table} name="plataforma giratoria" geometry={geometry.turntable} material={material.neon} position-y={0.05} receiveShadow />

@@ -16,7 +16,7 @@ import { GHOST, encodeRun, keepLocal, loadRivals, nameLocal } from "./runs";
 import { RivalCars } from "./RivalCars";
 import { radio } from "./radio";
 import { race } from "./state";
-import { FINISH_SEAT, GRID_SPOT, RAIL, nearest } from "./track";
+import { FINISH_SEAT, GRID_SPOT, LEAP, RAIL, nearest } from "./track";
 
 const SOUNDS = ["motor", "chirrido", "frenazo-1", "frenazo-2", "choque", "rayo"];
 // Tres luces rojas, una por segundo, y verde
@@ -33,11 +33,22 @@ const BODY = { pitch: 0.0014, roll: 0.0022, most: 0.035, spring: 64, damp: 16 };
 const JOLT = { kerb: 0.07, rumble: 0.03, land: 0.04, most: 0.3 };
 const INTRO_TIME = 3;
 const BOOST_FADE = 0.4;
+// El salto grande: cuenta desde que las ruedas dejan la rampa; con menos metros que «least» es caerse del escalón
+const FLIGHT = { near: 5, least: 8, wide: 0.6, key: "circuito-salto" };
 // Hasta esta velocidad (m/s) las ruedas patinan al salir a fondo
 const SPIN = 8;
 const bestRace = () => {
  const best = circuitBoard.myBest();
  return best ? best.score / 1000 : null;
+};
+// El vuelo más largo en este navegador, en metros
+const longest = {
+ get: () => Number(localStorage.getItem(FLIGHT.key)) || 0,
+ set(metres) {
+  try {
+   localStorage.setItem(FLIGHT.key, String(metres));
+  } catch {}
+ },
 };
 const SEAT = { x: FINISH_SEAT.x, y: ground(FINISH_SEAT.x, FINISH_SEAT.z), z: FINISH_SEAT.z, facing: FINISH_SEAT.facing, clip: "Woody_SitIdle" };
 
@@ -139,6 +150,7 @@ export default function Drive() {
    arm: 1,
    fov: 40,
    boost: 0,
+   leap: null,
    kerb: 0,
    scrape: 0,
    saved: null,
@@ -193,6 +205,8 @@ export default function Drive() {
   run.pose.turnFrom.set(turn.x, turn.y, turn.z, turn.w);
   run.pose.turnTo.copy(run.pose.turnFrom);
   run.flip = run.lost = 0;
+  run.leap = null;
+  race.leaping = false;
   run.eye = null;
  }
 
@@ -318,9 +332,31 @@ export default function Drive() {
    rig.shake = Math.max(rig.shake, JOLT.kerb);
    emit("circuit", { type: "turbo" });
   }
-  // El ángulo se abre de golpe con el turbo y se cierra al apagarse
-  const boost = Math.min(1, state.turbo / BOOST_FADE);
+  leap(state);
+  // El ángulo se abre de golpe con el turbo o en pleno salto y se cierra al apagarse
+  const boost = Math.max(Math.min(1, state.turbo / BOOST_FADE), race.leaping ? FLIGHT.wide : 0);
   run.boost += (boost - run.boost) * (boost > run.boost ? 0.5 : 0.05);
+ }
+
+ function leap(state) {
+  const at = sim.current.car.body.translation();
+  if (!state.grounded) {
+   if (!run.leap && state.speed > 0 && Math.abs(state.hint - LEAP.lip) < FLIGHT.near) run.leap = { x: at.x, z: at.z };
+   race.leaping = Boolean(run.leap);
+   return;
+  }
+  if (!run.leap) return;
+  const metres = Math.round(Math.hypot(at.x - run.leap.x, at.z - run.leap.z));
+  run.leap = null;
+  race.leaping = false;
+  if (metres < FLIGHT.least) return;
+  const record = metres > longest.get();
+  if (record) longest.set(metres);
+  for (const wheel of [2, 3]) {
+   const contact = sim.current.car.vehicle.wheelContactPoint(wheel);
+   if (contact) effects.particles.sparks([contact.x, contact.y + 0.1, contact.z], { x: 0, z: 0 }, 9);
+  }
+  emit("circuit", { type: "leap", metres, record });
  }
 
  function drifting(state) {
