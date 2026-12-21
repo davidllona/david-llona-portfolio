@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { invite } from "../experience/state";
+import { useMenuKeys } from "./useMenuKeys";
 import { ShipConsole } from "./ShipConsole";
 
 const Key = ({ children, wide, accent, press }) => (
@@ -145,10 +146,12 @@ export function StartOverlay({ visible, intro, ready, touch, onPointerDown, onEn
   window.addEventListener("keydown", onKey);
   return () => window.removeEventListener("keydown", onKey);
  }, [visible, onEnter]);
+ const panel = useRef(null);
+ useMenuKeys(panel, { active: visible, focus: !intro });
  if (shown.current) {
   const focusable = visible ? 0 : -1;
   return (
-   <div className={`overlay overlay--intro${visible ? "" : " overlay--hidden"}`} aria-hidden={!visible} onPointerDown={onPointerDown}>
+   <div ref={panel} className={`overlay overlay--intro${visible ? "" : " overlay--hidden"}`} aria-hidden={!visible} onPointerDown={onPointerDown}>
     <div className="intro__column">
      <header className="intro__head">
       <p className="intro__eyebrow">Desarrollador frontend</p>
@@ -183,7 +186,7 @@ export function StartOverlay({ visible, intro, ready, touch, onPointerDown, onEn
  }
 
  return (
-  <div className={`overlay${visible ? "" : " overlay--hidden"}`} aria-hidden={!visible} onPointerDown={onPointerDown} onClick={onEnter}>
+  <div ref={panel} className={`overlay${visible ? "" : " overlay--hidden"}`} aria-hidden={!visible} onPointerDown={onPointerDown} onClick={onEnter}>
    <div className="overlay__panel">
     <p className="overlay__eyebrow">En pausa</p>
     <h1 className="overlay__title">
@@ -197,7 +200,7 @@ export function StartOverlay({ visible, intro, ready, touch, onPointerDown, onEn
     </button>
 
     <Controls touch={touch} />
-    {!touch && <p className="overlay__note">Más atajos: N cambia entre día y noche, M silencia el sonido y G abre el menú de Woody.</p>}
+    {!touch && <p className="overlay__note">Más atajos: Esc o Intro para seguir, N cambia entre día y noche, M silencia el sonido, G abre el menú de Woody, L los logros, P las fotos y + y − acercan y alejan.</p>}
    </div>
   </div>
  );

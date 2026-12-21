@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { PHOTO } from "../content/photo";
 import { isSeated } from "../experience/seatCamera";
 import { emit, events, photo, player, releaseMovement, rig, ui } from "../experience/state";
+import { useMenuKeys } from "./useMenuKeys";
 
-const TURN = { drag: 0.0065, tilt: 0.0045, key: 0.08, keyTilt: 0.05, wheel: 0.0016 };
+const TURN = { drag: 0.0065, tilt: 0.0045, key: 0.08, keyTilt: 0.05, keyZoom: 0.92, wheel: 0.0016 };
 const KEYS = { ArrowLeft: [1, 0], KeyA: [1, 0], ArrowRight: [-1, 0], KeyD: [-1, 0], ArrowUp: [0, 1], KeyW: [0, 1], ArrowDown: [0, -1], KeyS: [0, -1] };
 
 const typing = (target) => target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
@@ -24,14 +25,14 @@ async function share(shot) {
 }
 
 function Preview({ shot, onAgain }) {
- const first = useRef(null);
- useEffect(() => first.current?.focus(), []);
+ const panel = useRef(null);
+ useMenuKeys(panel);
  return (
-  <div className="photo__preview" role="dialog" aria-modal="true" aria-labelledby="photo-title">
+  <div ref={panel} className="photo__preview" role="dialog" aria-modal="true" aria-labelledby="photo-title">
    <h2 id="photo-title">{PHOTO.preview}</h2>
    <img src={shot.url} alt="" width="1920" height="1080" />
    <div className="photo__actions">
-    <button ref={first} type="button" className="photo__button photo__button--main" onClick={() => save(shot)}>
+    <button type="button" className="photo__button photo__button--main" onClick={() => save(shot)}>
      {PHOTO.download}
     </button>
     <button type="button" className="photo__button" onClick={() => share(shot)}>
@@ -102,6 +103,8 @@ export function PhotoMode({ touch }) {
    if (turn) {
     photo.yaw += turn[0] * TURN.key;
     photo.pitch += turn[1] * TURN.keyTilt;
+   } else if (event.key === "+" || event.key === "-") {
+    photo.distance *= event.key === "+" ? TURN.keyZoom : 1 / TURN.keyZoom;
    } else if ((event.code === "Space" || event.code === "Enter") && !event.repeat && !event.target.closest?.("button, a")) take();
   };
   window.addEventListener("keydown", onKey, true);

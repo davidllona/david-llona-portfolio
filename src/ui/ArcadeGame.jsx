@@ -4,6 +4,7 @@ import { MACHINE } from "../content/recreativos";
 import { emit, events, ui } from "../experience/state";
 import { GAMES } from "../game/arcade";
 import soundData from "../worlds/cosmic/soundData.json";
+import { useMenuKeys } from "./useMenuKeys";
 import { ScoreForm, TopTen } from "./cards/Scores";
 
 const KEYS = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", KeyJ: "a", KeyZ: "a", Space: "a", KeyK: "b", KeyX: "b", KeyL: "c", KeyC: "c" };
@@ -131,6 +132,8 @@ export function ArcadeGame({ touch }) {
  const controls = useMemo(createControls, []);
  const game = id ? GAMES[id] : null;
  const end = useRef(null);
+ const cabinet = useRef(null);
+ useMenuKeys(cabinet, { active: Boolean(game) && phase !== "play", focus: ".arcade__action", step: phase, guard: phase === "end" });
  end.current = (points) => {
   const record = points > 0 && points > (game.board.myBest()?.score ?? 0);
   game.board.noteResult(points);
@@ -198,7 +201,7 @@ export function ArcadeGame({ touch }) {
  const record = best(game);
  return (
   <div className="arcade" role="dialog" aria-modal="true" aria-label={GAME.title}>
-   <div className="arcade__cabinet">
+   <div ref={cabinet} className="arcade__cabinet">
     <p className="arcade__marquee">{GAME.title}</p>
     <div className="arcade__deck">
      {touch && phase === "play" && <Cross controls={controls} />}

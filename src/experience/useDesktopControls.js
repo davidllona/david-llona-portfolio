@@ -30,6 +30,7 @@ export function useDesktopControls() {
   };
 
   const onKeyDown = (event) => {
+   if ((event.key === "+" || event.key === "-") && !isTyping(event) && !event.metaKey && !event.ctrlKey && !ui.open && !isSeated()) return zoomBy(event.key === "+" ? 0.92 : 1 / 0.92);
    const action = ACTIONS[event.code];
    if (!action || isTyping(event) || event.metaKey || event.ctrlKey) return;
    event.preventDefault();

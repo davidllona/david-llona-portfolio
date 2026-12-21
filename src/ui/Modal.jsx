@@ -4,6 +4,7 @@ import { WORLD_VARIANT } from "../content/cards";
 import { emit, events, input, releaseMovement, rig, ui, view } from "../experience/state";
 import { world } from "../worlds";
 import { requestVoyage } from "../worlds/travel";
+import { useMenuKeys } from "./useMenuKeys";
 import { HangingSign, LabMachine, WoodSign } from "./cards/Objects";
 
 const APPROACH = 750;
@@ -110,8 +111,6 @@ export function Modal() {
   shownAt.current = performance.now();
   document.documentElement.dataset.carta = "abierta";
   const previous = document.activeElement;
-  const focusable = () => [...(card.current?.querySelectorAll("a[href], button:not([disabled]), input, video[controls]") ?? [])];
-  focusable()[0]?.focus();
   const typing = (event) => event.target instanceof HTMLElement && /^(INPUT|TEXTAREA)$/.test(event.target.tagName);
   const onKey = (event) => {
    if (event.code === "KeyE" && !sticky.current && !typing(event) && !event.repeat && !event.metaKey && !event.ctrlKey && performance.now() - shownAt.current > E_GUARD) {
@@ -121,18 +120,6 @@ export function Modal() {
    if (browse.current && (event.key === "ArrowLeft" || event.key === "ArrowRight") && !typing(event)) {
     event.preventDefault();
     browse.current(event.key === "ArrowLeft" ? -1 : 1);
-    return;
-   }
-   if (event.key !== "Tab") return;
-   const items = focusable();
-   if (!items.length) return;
-   const first = items[0], last = items[items.length - 1];
-   if (event.shiftKey && (document.activeElement === first || !card.current.contains(document.activeElement))) {
-    event.preventDefault();
-    last.focus();
-   } else if (!event.shiftKey && (document.activeElement === last || !card.current.contains(document.activeElement))) {
-    event.preventDefault();
-    first.focus();
    }
   };
   window.addEventListener("keydown", onKey);
@@ -142,6 +129,7 @@ export function Modal() {
    previous?.focus?.();
   };
  }, [shown]);
+ useMenuKeys(card, { active: shown, sideways: !content?.browse });
 
  useLayoutEffect(() => {
   if (!shown) return undefined;

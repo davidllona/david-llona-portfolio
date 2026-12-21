@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { CINEMA } from "../content/cosmic";
-import { events } from "../experience/state";
+import { events, ui } from "../experience/state";
 import { cinema } from "../worlds/cosmic/cinema";
 
 // Sentado en el coche solo hace falta poder bajarse: los cortos van solos
@@ -14,12 +14,14 @@ export function CinemaHud({ touch }) {
  useEffect(() => {
   if (!seated) return;
   const onKey = (event) => {
-   if (event.code !== "KeyE") return;
+   if ((event.code !== "KeyE" && event.key !== "Escape") || ui.open) return;
    event.preventDefault();
+   // Esc baja del coche antes de que lo coja la pausa
+   event.stopImmediatePropagation();
    cinema.leave?.();
   };
-  window.addEventListener("keydown", onKey);
-  return () => window.removeEventListener("keydown", onKey);
+  window.addEventListener("keydown", onKey, true);
+  return () => window.removeEventListener("keydown", onKey, true);
  }, [seated]);
 
  if (!seated) return null;

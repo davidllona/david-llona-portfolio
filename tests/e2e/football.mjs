@@ -155,6 +155,21 @@ await mode("KeyR");
 s = await state();
 check(s.stats.attempts === 0 && s.stats.goals === 0 && s.stats.score === 0 && s.phase === "aim", "reiniciar pone el marcador a cero y deja el balón listo");
 await t.shot("futbol-reinicio");
+{
+ const aim = () => t.evaluate(() => {
+  const w = window.__world, { match, GOAL } = w.football, { x, y } = w.player.position.clone().set(GOAL.x, match.aim.y, match.aim.z).project(w.camera);
+  return { x, y };
+ });
+ const from = await aim();
+ for (const key of ["ArrowRight", "KeyW"]) {
+  await t.page.keyboard.down(key);
+  await wait(300);
+  await t.page.keyboard.up(key);
+ }
+ await wait(150);
+ const to = await aim();
+ check(to.x > from.x + 0.03 && to.y > from.y + 0.03, `con el teclado también se apunta (${(to.x - from.x).toFixed(2)} a la derecha y ${(to.y - from.y).toFixed(2)} arriba en pantalla)`);
+}
 r = await shoot("corto", { y: 1.0, z: cz, power: 0.06, curl: 0 }, { frames: 4, every: 450 });
 check(r.result === "corto" && r.ball[0] > GOAL.x + 1, `con poca potencia el balón no llega (resultado «${r.result}», se para a ${(r.ball[0] - GOAL.x).toFixed(1)} m de la línea)`);
 

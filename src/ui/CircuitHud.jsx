@@ -4,6 +4,7 @@ import { RADIO } from "../content/radio";
 import { events } from "../experience/state";
 import { circuitBoard, lapTime } from "../game/scores";
 import { race } from "../worlds/cosmic/circuit/state";
+import { useMenuKeys } from "./useMenuKeys";
 import { ScoreForm, TopTen } from "./cards/Scores";
 
 const clock = (seconds) => lapTime(Math.max(0, Math.round(seconds * 1000)));
@@ -76,12 +77,12 @@ function useLive(stage) {
 
 // La pausa propia de la carrera: Esc o el botón la abren y la cierran; el porfolio sigue debajo, sin su pausa
 function PauseMenu({ touch }) {
- const first = useRef(null);
- useEffect(() => first.current?.focus(), []);
+ const panel = useRef(null);
+ useMenuKeys(panel);
  return (
-  <div className="circuit__pause" role="dialog" aria-modal="true" aria-labelledby="circuit-pause-title">
+  <div ref={panel} className="circuit__pause" role="dialog" aria-modal="true" aria-labelledby="circuit-pause-title">
    <h2 id="circuit-pause-title">{CIRCUIT.pause.title}</h2>
-   <button ref={first} type="button" className="cinema__button" onClick={() => race.resume?.()}>
+   <button type="button" className="cinema__button" onClick={() => race.resume?.()}>
     {CIRCUIT.pause.resume}
     {!touch && <kbd>Esc</kbd>}
    </button>
@@ -91,6 +92,38 @@ function PauseMenu({ touch }) {
    <button type="button" className="cinema__button cinema__button--leave" onClick={() => race.exit?.()}>
     {CIRCUIT.pause.leave}
    </button>
+   {!touch && <p className="circuit__keys">{CIRCUIT.pause.keys}</p>}
+  </div>
+ );
+}
+
+function Result({ laps, game, touch }) {
+ const panel = useRef(null);
+ useMenuKeys(panel, { focus: ".circuit__actions button", guard: true });
+ const best = laps.length ? Math.min(...laps) : null, total = laps.reduce((sum, one) => sum + one, 0);
+ return (
+  <div ref={panel} className="circuit__result">
+   <h2>{CIRCUIT.finish}</h2>
+   <p>{CIRCUIT.total(clock(total))}</p>
+   <ol className="circuit__laps">
+    {laps.map((one, i) => (
+     <li key={i} className={one === best ? "is-best" : undefined}>
+      {clock(one)}
+     </li>
+    ))}
+   </ol>
+   {best !== null && <ScoreForm score={Math.round(total * 1000)} game={game} board={circuitBoard} />}
+   <TopTen board={circuitBoard} idle="" />
+   <div className="circuit__actions">
+    <button type="button" className="cinema__button" onClick={() => race.restart?.()}>
+     {CIRCUIT.again}
+    </button>
+    <button type="button" className="cinema__button cinema__button--leave" onClick={() => race.exit?.()}>
+     {CIRCUIT.leave}
+     {!touch && <kbd>Esc</kbd>}
+    </button>
+   </div>
+   {!touch && <p className="circuit__keys">{CIRCUIT.pause.keys}</p>}
   </div>
  );
 }
@@ -163,7 +196,6 @@ export function CircuitHud({ touch }) {
  }, []);
 
  if (stage === "off") return null;
- const best = laps.length ? Math.min(...laps) : null, total = laps.reduce((sum, one) => sum + one, 0);
  return (
   <div className={`circuit${touch ? " circuit--touch" : ""}`} role="group" aria-label={CIRCUIT.title}>
    <i ref={field("lines")} className="circuit__lines" aria-hidden="true" />
@@ -198,30 +230,7 @@ export function CircuitHud({ touch }) {
      {toast}
     </p>
    )}
-   {stage === "done" && (
-    <div className="circuit__result">
-     <h2>{CIRCUIT.finish}</h2>
-     <p>{CIRCUIT.total(clock(total))}</p>
-     <ol className="circuit__laps">
-      {laps.map((one, i) => (
-       <li key={i} className={one === best ? "is-best" : undefined}>
-        {clock(one)}
-       </li>
-      ))}
-     </ol>
-     {best !== null && <ScoreForm score={Math.round(total * 1000)} game={`carrera-${heat}`} board={circuitBoard} />}
-     <TopTen board={circuitBoard} idle="" />
-     <div className="circuit__actions">
-      <button type="button" className="cinema__button" onClick={() => race.restart?.()}>
-       {CIRCUIT.again}
-      </button>
-      <button type="button" className="cinema__button cinema__button--leave" onClick={() => race.exit?.()}>
-       {CIRCUIT.leave}
-       {!touch && <kbd>Esc</kbd>}
-      </button>
-     </div>
-    </div>
-   )}
+   {stage === "done" && <Result laps={laps} game={`carrera-${heat}`} touch={touch} />}
    {!touch && stage !== "done" && !paused && <p className="circuit__help">{CIRCUIT.help}</p>}
    {touch && stage !== "done" && !paused && (
     <>

@@ -72,9 +72,11 @@ function useKeys() {
   const onKey = (event) => {
    if (!race.driving) return;
    const down = event.type === "keydown";
+   // En la pausa y en la meta el teclado es del menú, y al escribir el nombre, del nombre
+   const menu = race.paused || race.hud.stage === "done";
    if (event.code === "Space") {
-    held.current.handbrake = down;
-    event.preventDefault();
+    held.current.handbrake = down && !menu;
+    if (!menu) event.preventDefault();
    }
    if (event.code === "Escape") {
     // Mantener Esc repite la tecla: sin esto, las repeticiones llegarían a la pausa del porfolio
@@ -86,7 +88,7 @@ function useKeys() {
     else race.pause?.();
     return;
    }
-   if (!down || event.repeat || race.paused) return;
+   if (!down || event.repeat || menu) return;
    if (event.code === "KeyR") race.respawn?.();
    else if (event.code === "KeyQ") radio.next();
   };

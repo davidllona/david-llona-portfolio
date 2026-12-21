@@ -10,7 +10,7 @@ import { world } from "../worlds";
 import { AboutPanel } from "./AboutPanel";
 import { AchievementsButton } from "./Achievements";
 
-export function QuickMenu({ onAchievements }) {
+export function QuickMenu({ touch, onAchievements }) {
  const [, refresh] = useState(0);
  const [about, setAbout] = useState(false);
  useEffect(() => {
@@ -74,7 +74,7 @@ export function QuickMenu({ onAchievements }) {
      </b>
     </span>
    )}
-   <AchievementsButton onOpen={onAchievements} />
+   <AchievementsButton touch={touch} onOpen={onAchievements} />
   </nav>
  );
 }

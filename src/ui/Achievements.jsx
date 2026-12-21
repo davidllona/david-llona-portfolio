@@ -74,7 +74,7 @@ function Winks() {
  );
 }
 
-export function AchievementsButton({ onOpen }) {
+export function AchievementsButton({ touch, onOpen }) {
  useProgress();
  return (
   <button type="button" className="quick__trophy" onClick={(event) => (event.currentTarget.blur(), onOpen())}>
@@ -82,6 +82,7 @@ export function AchievementsButton({ onOpen }) {
    <span>
     {unlockedCount()}/{ACHIEVEMENTS.length}
    </span>
+   {!touch && <kbd className="woody-menu__key">L</kbd>}
   </button>
  );
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { emit, events } from "../experience/state";
 import { TRIPLES, triples } from "../game/triples";
 
-export function TriplesHud() {
+export function TriplesHud({ touch }) {
  const [view, setView] = useState(null);
  const time = useRef(null);
  const count = useRef(null);
@@ -67,6 +67,7 @@ export function TriplesHud() {
      }}
     >
      Salir
+     {!touch && <kbd>Esc</kbd>}
     </button>
    </div>
    {view.phase === "count" && (
@@ -75,7 +76,7 @@ export function TriplesHud() {
     </div>
    )}
    {view.phase === "over" && <div className="triples__count triples__count--end">¡Final!</div>}
-   {view.phase !== "over" && <p className="triples__help">Mantén pulsado y suelta en lo más alto del salto · el balón azul vale 2</p>}
+   {view.phase !== "over" && <p className="triples__help">{touch ? "Mantén pulsado" : "Mantén la E o el botón"} y suelta en lo más alto del salto · el balón azul vale 2</p>}
   </div>
  );
 }

@@ -9,14 +9,15 @@
   linear-gradient(100deg, rgba(6, 7, 12, 0.94) 0%, rgba(6, 7, 12, 0.78) 45%, rgba(6, 7, 12, 0.42) 100%);
  backdrop-filter: blur(7px);
  cursor: pointer;
- transition:
-  opacity 0.35s ease,
-  visibility 0.35s;
+ transition: opacity 0.35s ease;
 }
 
 .overlay--hidden {
  opacity: 0;
  visibility: hidden;
+ transition:
+  opacity 0.35s ease,
+  visibility 0s 0.35s;
  pointer-events: none;
 }
 
@@ -1093,6 +1094,14 @@
  border-radius: 0 999px 999px 0 !important;
 }
 
+.woody-menu__list .woody-menu__key {
+ margin-left: 8px;
+}
+
+.quick__trophy kbd {
+ margin-left: 8px;
+}
+
 .quick__trophy span {
  margin-left: 4px;
  color: var(--color-primary-soft);
@@ -1370,6 +1379,13 @@
 .football button[aria-pressed="true"] {
  background: var(--color-primary);
  color: #1a0d05;
+}
+
+.football button kbd,
+.triples__exit kbd {
+ margin-left: 6px;
+ font-size: 11px;
+ opacity: 0.65;
 }
 
 .football__top {
@@ -2472,22 +2488,32 @@
  opacity: 0.75;
 }
 
-.arcade .modal__link {
+.arcade .modal__link,
+.circuit .modal__link {
+ border: 0;
  min-height: 44px;
  padding: 10px 18px;
  border-radius: 12px;
  background: #ff4fc8;
  color: #1a0820;
+ font: inherit;
  font-weight: 700;
+ cursor: pointer;
 }
 
 .arcade .score-form__label,
 .arcade .score-top,
-.arcade .modal__text {
+.arcade .score-note,
+.arcade .modal__text,
+.circuit .score-form__label,
+.circuit .score-top,
+.circuit .score-note,
+.circuit .modal__text {
  color: inherit;
 }
 
-.arcade .score-form__label span {
+.arcade .score-form__label span,
+.circuit .score-form__label span {
  opacity: 0.6;
 }
 
@@ -2842,6 +2868,22 @@
  margin: 0 0 4px;
  font-size: 24px;
  text-align: center;
+}
+
+.circuit__keys {
+ margin: 4px 0 0;
+ font-size: 13px;
+ text-align: center;
+ opacity: 0.7;
+}
+
+.cinema__button:focus-visible,
+.circuit .modal__link:focus-visible,
+.arcade__action:focus-visible,
+.arcade__exit:focus-visible {
+ border-color: #3ff2dc;
+ outline: 3px solid #3ff2dc;
+ outline-offset: 2px;
 }
 
 .circuit__help {

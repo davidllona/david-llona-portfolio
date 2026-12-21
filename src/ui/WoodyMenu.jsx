@@ -5,11 +5,14 @@ import { MENU, MENU_BUTTON, MENU_CV, MENU_FOLLOW, MENU_MUTE, MENU_TITLE, MENU_UN
 import { setTips } from "../experience/speech";
 import { emit, events, woody } from "../experience/state";
 import { world } from "../worlds";
+import { useMenuKeys } from "./useMenuKeys";
 
 export function WoodyMenu({ touch }) {
  const [open, setOpen] = useState(false);
  const [, refresh] = useState(0);
  const button = useRef(null);
+ const list = useRef(null);
+ useMenuKeys(list, { active: open, modal: false });
 
  useEffect(() => {
   const onChange = () => refresh((value) => value + 1);
@@ -78,7 +81,7 @@ export function WoodyMenu({ touch }) {
    </button>
 
    {open && (
-    <ul id="woody-menu-list" className="woody-menu__list" aria-label={MENU_TITLE}>
+    <ul ref={list} id="woody-menu-list" className="woody-menu__list" aria-label={MENU_TITLE}>
      <li className="woody-menu__title" aria-hidden="true">
       {MENU_TITLE}
      </li>

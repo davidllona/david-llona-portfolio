@@ -7,6 +7,7 @@ const SKY_WIDTH = 300;
 const VIEW = 100;
 const STEP = 34;
 const OPEN_GUARD = 450;
+const MENU_KEYS = { sideways: false };
 const BIG_DIPPER = [
  { x: 186, y: 36 },
  { x: 199, y: 31 },
@@ -46,7 +47,7 @@ function Eyepiece({ onClose }) {
  const drag = useRef(null);
  const slid = useRef(false);
  const openedAt = useRef(performance.now());
- useDialog(sheet, onClose);
+ useDialog(sheet, onClose, MENU_KEYS);
  const move = useCallback((by) => setPan((now) => Math.min(SKY_WIDTH - VIEW, Math.max(0, now + by))), []);
  useEffect(() => {
   const onKey = (event) => {

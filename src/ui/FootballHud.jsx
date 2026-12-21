@@ -49,9 +49,10 @@ export function FootballHud({ touch }) {
   <div className="football" data-phase={phase}>
    <div className="football__top">
     <div className="football__modes" role="group" aria-label="Modo de juego">
-     {Object.entries(MODES).map(([id, one]) => (
+     {Object.entries(MODES).map(([id, one], i) => (
       <button key={id} type="button" aria-pressed={id === mode} onClick={command({ command: "mode", mode: id })}>
        {one.name}
+       {!touch && <kbd>{i + 1}</kbd>}
       </button>
      ))}
     </div>
@@ -59,19 +60,28 @@ export function FootballHud({ touch }) {
      {rules.wall && (
       <button type="button" aria-pressed={wallOn} onClick={command({ command: "wall" })}>
        Barrera {wallOn ? "sí" : "no"}
+       {!touch && <kbd>B</kbd>}
       </button>
      )}
-     <button type="button" onClick={command({ command: "restart" })}>Reiniciar</button>
-     <button type="button" className="football__exit" onClick={command({ command: "exit" })}>Salir</button>
+     <button type="button" onClick={command({ command: "restart" })}>
+      Reiniciar
+      {!touch && <kbd>R</kbd>}
+     </button>
+     <button type="button" className="football__exit" onClick={command({ command: "exit" })}>
+      Salir
+      {!touch && <kbd>Esc</kbd>}
+     </button>
     </div>
    </div>
    <div className="football__bottom">
     <p className="football__help">
      {phase === "over"
-      ? "Ronda terminada. Pulsa para jugar otra."
+      ? touch
+       ? "Ronda terminada. Pulsa para jugar otra."
+       : "Ronda terminada. Pulsa Espacio para jugar otra o Esc para salir."
       : touch
         ? "Toca la portería para apuntar, mantén para cargar, desliza de lado para dar efecto y suelta."
-        : "Apunta con el ratón · mantén pulsado para cargar · mueve de lado para dar efecto · suelta para chutar"}
+        : "Apunta con las flechas o el ratón · mantén Espacio o el botón para cargar · mueve de lado para dar efecto · suelta para chutar"}
     </p>
     <div ref={bar} className="football__power" data-on="0" aria-hidden="true">
      <div className="football__sweet" />

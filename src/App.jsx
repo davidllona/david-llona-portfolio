@@ -6,7 +6,7 @@ import { Sounds } from "./audio/Sounds";
 import { unlock } from "./audio/engine";
 import { Experience } from "./experience/Experience";
 import { useDesktopControls } from "./experience/useDesktopControls";
-import { events, rig, ui } from "./experience/state";
+import { events, player, rig, ui } from "./experience/state";
 import { AchievementsPanel } from "./ui/Achievements";
 import { ErrorBoundary, Fallback } from "./ui/Fallback";
 import { stage } from "./ui/loaderControl";
@@ -105,10 +105,20 @@ function App() {
  useDesktopControls();
 
  useEffect(() => {
-  const onKey = (event) => event.key === "Escape" && !event.repeat && !event.defaultPrevented && !ui.open && !document.querySelector(".woody-menu__list") && setActive(false);
+  const onKey = (event) => {
+   if (event.key !== "Escape" || event.repeat || event.defaultPrevented || ui.open || document.querySelector(".woody-menu__list")) return;
+   setActive((now) => !now && entered);
+  };
   window.addEventListener("keydown", onKey);
   return () => window.removeEventListener("keydown", onKey);
- }, []);
+ }, [entered]);
+
+ useEffect(() => {
+  if (!hud) return undefined;
+  const onKey = (event) => event.code === "KeyL" && !event.repeat && !event.metaKey && !event.ctrlKey && !ui.open && !player.hidden && setAchievements(true);
+  window.addEventListener("keydown", onKey);
+  return () => window.removeEventListener("keydown", onKey);
+ }, [hud]);
 
  const enter = () => {
   if (!ready) return;
@@ -146,7 +156,7 @@ function App() {
     />
     {hud && touch && !ownControls && <TouchControls onPause={() => setActive(false)} />}
     {hud && <FootballHud touch={touch} />}
-    {hud && <TriplesHud />}
+    {hud && <TriplesHud touch={touch} />}
     {hud && place === "cosmic" && (
      <Suspense fallback={null}>
       <CinemaHud touch={touch} />
@@ -167,7 +177,7 @@ function App() {
     {active && <Modal />}
     {active && <SkyGuide />}
     {active && <Telescope />}
-    {hud && !achievements && <QuickMenu onAchievements={() => setAchievements(true)} />}
+    {hud && !achievements && <QuickMenu touch={touch} onAchievements={() => setAchievements(true)} />}
     {achievements && <AchievementsPanel onClose={closeAchievements} />}
     <Tracker active={active} />
     {EventsPanel && !posing && (

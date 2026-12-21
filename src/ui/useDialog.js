@@ -1,29 +1,14 @@
 import { useEffect } from "react";
 import { emit, releaseMovement, ui } from "../experience/state";
+import { useMenuKeys } from "./useMenuKeys";
 
-export function useDialog(container, onClose) {
+export function useDialog(container, onClose, keys) {
  useEffect(() => {
   releaseMovement();
   ui.open += 1;
   emit("sound", { id: "ui-open" });
   const previous = document.activeElement;
-  const focusable = () => container.current?.querySelectorAll("a[href], button:not([disabled])") ?? [];
-  focusable()[0]?.focus();
-
-  const onKey = (event) => {
-   if (event.key === "Escape") onClose();
-   if (event.key !== "Tab") return;
-   const items = focusable();
-   const first = items[0];
-   const last = items[items.length - 1];
-   if (event.shiftKey && document.activeElement === first) {
-    event.preventDefault();
-    last.focus();
-   } else if (!event.shiftKey && document.activeElement === last) {
-    event.preventDefault();
-    first.focus();
-   }
-  };
+  const onKey = (event) => event.key === "Escape" && onClose();
   window.addEventListener("keydown", onKey);
   return () => {
    ui.open -= 1;
@@ -31,5 +16,6 @@ export function useDialog(container, onClose) {
    window.removeEventListener("keydown", onKey);
    previous?.focus?.();
   };
- }, [container, onClose]);
+ }, [onClose]);
+ useMenuKeys(container, keys);
 }

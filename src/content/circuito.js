@@ -14,7 +14,7 @@ export const CIRCUIT = {
  newBest: "¡Récord!",
  help: "W/S o flechas: acelerar y frenar · A/D: girar · Espacio: freno de mano · R: volver a la pista · Q: radio · Esc: pausa",
  touch: { brake: "Freno", throttle: "Gas", handbrake: "Mano", reset: "Pista", pause: "Pausa", radio: "Radio" },
- pause: { title: "Pausa", resume: "Seguir", restart: "Reiniciar", leave: "Salir del circuito" },
+ pause: { title: "Pausa", resume: "Seguir", restart: "Reiniciar", leave: "Salir del circuito", keys: "Flechas para moverte · Intro para elegir" },
  leave: "Salir",
  again: "Otra vez",
  board: {

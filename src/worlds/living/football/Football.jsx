@@ -5,7 +5,7 @@ import { spinMesh } from "../../../game/ballPhysics";
 import { panelLines } from "../../../game/cloth";
 import { useInteractable } from "../../../experience/interact";
 import { lambert } from "../../../experience/materials";
-import { emit, events, game, player, releaseMovement, rig, woody } from "../../../experience/state";
+import { emit, events, game, input, player, releaseMovement, rig, woody } from "../../../experience/state";
 import { fitText } from "../../../experience/fitText";
 import { createLabelTexture } from "../../../experience/textures";
 import { Glow } from "../buildings/Glow";
@@ -26,6 +26,7 @@ const TROPHY = { x: PITCH.x0 + 6.2, z: PITCH.z0 - 1.9 };
 const TROPHY_PLAQUE = "ESPAÑA · CAMPEONA DEL MUNDO · 2010 · 2026";
 preloadModel("trofeo");
 const PREVIEW = 18;
+const AIM_SPEED = { y: 2.2, z: 4.4 };
 const KEEPER_X = GOAL.x + 0.5;
 
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
@@ -401,6 +402,9 @@ export function Football() {
 
  useFrame((_, rawDelta) => {
   const dt = Math.min(rawDelta, 0.05);
+  // Con las flechas o WASD también se apunta: la derecha de la pantalla es hacia -z
+  const { keys } = input, up = Number(keys.forward) - Number(keys.back), right = Number(keys.right) - Number(keys.left);
+  if (match.active && !memo.current.charging && (match.phase === "aim" || match.phase === "result") && (up || right)) setAim(match, match.aim.y + up * AIM_SPEED.y * dt, match.aim.z - right * AIM_SPEED.z * dt);
   update(match, dt);
   const b = match.ball;
 
