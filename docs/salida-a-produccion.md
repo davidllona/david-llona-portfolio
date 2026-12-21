@@ -4,8 +4,8 @@ Pasos para llevar la rama `estacion-espacial` a `main` y comprobar el despliegue
 
 ## Dónde está cada cosa
 
-- Rama de trabajo: `estacion-espacial`, 193 commits por delante de `main` (21-12-2026). `main` es antecesor directo, así que la fusión es un avance rápido, sin conflictos.
-- `main` local y `origin/main` están iguales. `estacion-espacial` tiene 19 commits sin subir, de los bloques M, N, O y P.
+- Rama de trabajo: `estacion-espacial`, 202 commits por delante de `main` (21-12-2026). `main` es antecesor directo, así que la fusión es un avance rápido, sin conflictos.
+- `main` local y `origin/main` están iguales. `estacion-espacial` tiene 28 commits sin subir, de los bloques M, N, O, P y Q.
 - La build tiene dos páginas: el planeta (`index.html`) y la versión rápida sin 3D (`cv/index.html`, servida en `/cv`).
 - Vercel despliega `main` en producción y cada rama subida en una vista previa.
 
@@ -13,9 +13,10 @@ Pasos para llevar la rama `estacion-espacial` a `main` y comprobar el despliegue
 
 ```sh
 npm ci
-npm run lint        # sin errores (quedan 3 avisos de fast refresh en Staged.jsx y OrbitSky.jsx)
+npm run lint        # sin errores (quedan 6 avisos de fast refresh)
 npm run fechas      # temporadas: Navidad y Halloween, con los bordes de cada una
 npm run escondites  # Halloween: las 13 calabazas se alcanzan andando
+npm run marcha-atras  # circuito: la vuelta marcha atrás cuenta en los dos sentidos
 npm run build       # genera dist/
 ```
 

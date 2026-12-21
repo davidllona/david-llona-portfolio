@@ -23,8 +23,24 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 ## Encargo por bloques A–G (2-12-2026)
 
-Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H, I, J, K, M, N, O y P hechos (abajo), parados hasta que David los revise.
+Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H, I, J, K, M, N, O, P y Q hechos (abajo), parados hasta que David los revise.
 
+- **Bloque Q — Ocho cambios de David** (21-12-2026; un commit local por punto, desde `773718e`; sin subir):
+  - *Q1, estreno y autocine*: los focos giran con su haz y se cruzan sobre la marquesina. En los coches hay aliens viendo la película.
+  - *Q2, créditos*: solo David, Woody y el alien. Las licencias siguen en `docs/CREDITOS.md`.
+  - *Q3, Nochevieja*: la mesa de las uvas está junto al cohete, con guirnalda y rótulo. Suenan los cuartos, una sola campana por hora, el carrillón y los fuegos.
+  - *Q4, Halloween*:
+    - Fantasmas que vuelan y andan (`halloween/Ghosts.jsx`), puertas que se abren solas (`twisted/halloween/HauntedDoor.jsx`), mecedora, escoba y libros (`halloween/Restless.jsx`).
+    - Las calabazas del suelo de The Twisted Moon salen solo en otoño y en Halloween, menos la del secreto.
+    - Murciélagos, madera y fantasmas suenan con archivos propios (`tools/assets/halloween_sonidos.py`).
+  - *Q5, carrera*: carteles y flechas nuevos, mirando a quien llega. Sin conos. El coche no bota al acelerar ni al frenar. Emisora nueva, «Bahía Rosa 99.1», con una canción original (`tools/assets/radio_bahia.py`).
+  - *Q6, logro «Marcha atrás»*: una vuelta entera marcha atrás, en cualquier sentido. Perdona 15 m hacia delante; salirse a más de 9 m del centro o reaparecer reinicia la cuenta (`circuit/laps.js`). Prueba: `npm run marcha-atras`.
+  - *Q7, teclado*:
+    - `src/ui/useMenuKeys.js` lleva todos los menús: flechas o WASD, Intro o Espacio y Tab. Esc lo pone cada uno.
+    - La L abre los logros, `+` y `−` acercan y alejan, y el fútbol se apunta con las flechas.
+    - Prueba: `teclado.mjs`.
+  - *Q8, humo*: `src/experience/smoke.js` dibuja las bocanadas de las ruedas, el polvo, el cohete, los pasos y las chimeneas. Las chispas son trazos. En móvil sale la mitad en el circuito y el 60 % en el cohete.
+  - Los sonidos y la canción se han comprobado por volumen y espectro, sin escucharlos.
 - **Bloque P — Panel de eventos, estaciones y Halloween** (21-12-2026; un commit local por apartado, desde `28d8fb1`; sin subir):
   - *P1, panel*: `?debug=eventos`, también en producción (`src/ui/EventsPanel.jsx`). Las anulaciones se leen solo en `src/game/overrides.js` y la hora solo en `src/game/clock.js`. Sin el panel, `?hora=` y `?mes=` ya no hacen nada en producción. Prueba: `panel-eventos.mjs`.
   - *P2, estaciones*:
@@ -37,7 +53,7 @@ Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-
     - La sábana de Woody se genera de su propia malla al cargar (`src/characters/sheet.js`) y se mueve con sus huesos. En The Cosmic Lab sustituye a la escafandra y en The Twisted Moon tapa el farolillo del collar.
     - Las 13 campanadas suenan a medianoche aunque nadie haya arreglado el reloj.
     - El reto es el logro `trece-calabazas`, «Truco o trato». El secreto que se llamaba así pasa a «Calabaza del revés»; su id no cambia, así que quien lo tuviera lo conserva.
-    - Faltan la música, los murciélagos y la madera (`BATS` y `CREAKS` en `halloween/HalloweenSounds.jsx`, `music` en `season.js`) y el saludo del alien (`VISITOR.halloween` en `src/content/cosmic.js`).
+    - Faltan la música (`music` en `season.js`) y el saludo del alien (`VISITOR.halloween` en `src/content/cosmic.js`).
     - Pruebas: `npm run escondites` (que todas se alcancen andando) y `halloween.mjs [movil]`.
 - **Bloque O — Autocine, coche y versión sin 3D** (21-12-2026; un commit local por apartado, desde `9a8c973`; sin subir):
   - *O1, cámara del coche*: `src/experience/seatCamera.js`. Al sentarse, el plano del jugador se guarda y la cámara pasa en 0,8 s a la altura de los ojos; al bajar vuelve al mismo plano. Prueba: `asiento.mjs [movil|vertical]`.
