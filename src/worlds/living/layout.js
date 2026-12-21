@@ -235,7 +235,7 @@ export const TRIPLES_BOARD = { x: -3.2, z: COURT.z0 + 0.7 };
 export const COURT_FENCE = { x0: COURT.x0 - 0.45, x1: COURT.x1 + 0.45, z0: COURT.z0 - 0.45, z1: COURT.z1 + 0.45, height: 3.3, gate: { x: 0, width: 1.9 } };
 export const GARDEN = {
  x: 19, z: 17,
- pond: { x: 19, z: 17.4, rx: 3.5, rz: 2.5 },
+ pond: { x: 19, z: 17.4, rx: 3.5, rz: 2.5, depth: 0.24 },
  bridge: { from: [19, 13.6], to: [19, 21.2] },
  torii: { x: 15.0, z: 13.5, turn: Math.PI / 4, size: 3.6 },
  teaHouse: { x: 24.4, z: 13.4, turn: -0.35, size: 5.0 },
@@ -784,6 +784,10 @@ const inGarden = (x, z) => inPond(x, z, 0.9) || gardenSpots.some((spot) => (spot
 }
 const gardenView = (t) => t.x > 14 && t.x < 24 && t.z > 18.5 && t.z < 29.5;
 export const SCATTER = { trees: [...trees.filter((t) => !gardenView(t)), ...meadowTrees, ...gardenTrees], ...seated, flowers: Object.values(seated.flowersByKind).flat(), lilies, lanterns };
+
+// Flores sueltas para la primavera, fuera de las matas
+export const looseFlowers = (count) =>
+ scatter(count, { margin: -1, spacing: 1.7, accept: (x, z, y) => dryLand(x, z, y) && isGrassy(x, z) && !built(x, z) && !inGarden(x, z) && ![COURT, PITCH].some((rect) => x > rect.x0 - 1 && x < rect.x1 + 1 && z > rect.z0 - 1 && z < rect.z1 + 1) });
 
 let fringes = null;
 function fringeAt(x, z, contact = false) {

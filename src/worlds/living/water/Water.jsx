@@ -6,7 +6,7 @@ import { uClosed } from "../../../experience/environment/bend";
 import { trailPush } from "../../../experience/environment/trail";
 import { unlit } from "../../../experience/materials";
 import { uniforms } from "../../../experience/theme";
-import { uTide } from "./tide";
+import { uGlitter, uTide } from "./tide";
 import { POND, RIVER, SCATTER, WATERFALL, WATER_LEVEL, groundHeight } from "../layout";
 
 function createMaterial() {
@@ -52,9 +52,9 @@ function createMaterial() {
  const ridge = waveA.add(waveB).sub(1).abs();
  const breaks = smoothstep(0.4, 0.58, noise(pos.mul(0.021).add(vec2(uTime.mul(0.004), uTime.mul(-0.003)))).g);
  const waves = smoothstep(0.02, 0.004, ridge).mul(mix(breaks, float(1), running)).mul(smoothstep(110, 70, fromCentre));
- color = color.add(mix(vec3(1), uSunColor, 0.35).mul(waves).mul(mix(0.2, 0.3, running)).mul(day));
+ color = color.add(mix(vec3(1), uSunColor, 0.35).mul(waves).mul(mix(0.2, 0.3, running)).mul(uGlitter.mul(0.4).add(0.6)).mul(day));
  const twinkle = smoothstep(0.93, 0.97, noise(pos.mul(0.43).add(vec2(uTime.mul(0.02), uTime.mul(0.015)))).r.add(noise(pos.mul(0.71).sub(vec2(uTime.mul(0.03), uTime.mul(0.011)))).g).mul(0.62));
- color = color.add(uSunColor.mul(twinkle).mul(0.22).mul(day));
+ color = color.add(uSunColor.mul(twinkle).mul(uGlitter).mul(0.22).mul(day));
  const grazing = pow(toEye.y.max(0).oneMinus(), 3);
  color = mix(color, uSkyHorizon, grazing.mul(0.35));
 

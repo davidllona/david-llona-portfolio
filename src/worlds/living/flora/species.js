@@ -8,6 +8,9 @@ export const MODELS = {
  mata: { height: 1.15, trunk: 0, crown: 0, spread: 1.06 },
 };
 
+// En invierno los árboles de hoja caduca se quedan sin copa; el pino la conserva
+export const FOLIAGE = { bare: false, evergreen: ["pine"] };
+
 export const SPECIES = {
  oak: { models: ["redondo", "frondoso", "acacia"], leaf: LEAF.oak, bark: BARK.oak },
  maple: { models: ["frutal", "redondo"], leaf: LEAF.maple, bark: BARK.oak },

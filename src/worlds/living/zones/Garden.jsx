@@ -28,7 +28,6 @@ const toSegment2 = (px, pz, [ax, az], [bx, bz]) => {
  const ex = bx - ax, ez = bz - az, k = Math.max(0, Math.min(1, ((px - ax) * ex + (pz - az) * ez) / (ex * ex + ez * ez)));
  return Math.hypot(px - ax - ex * k, pz - az - ez * k);
 };
-const WATER_DEPTH = 0.24;
 const LAMP_SIZE = 0.52;
 const dummy = new THREE.Object3D();
 
@@ -176,7 +175,7 @@ function Pond() {
     <circleGeometry args={[1, 40]} />
    </mesh>
    <instancedMesh ref={fish} name="koi" args={[koi, material.koi, kois.length + 1]} frustumCulled={false} />
-   <mesh name="agua del estanque" position={[x, y + WATER_DEPTH, z]} rotation-x={-Math.PI / 2} scale={[rx, rz, 1]} material={water} renderOrder={2}>
+   <mesh name="agua del estanque" position={[x, y + GARDEN.pond.depth, z]} rotation-x={-Math.PI / 2} scale={[rx, rz, 1]} material={water} renderOrder={2}>
     <circleGeometry args={[1, 40]} />
    </mesh>
    {rim.map((items, i) => (
@@ -196,7 +195,7 @@ function wingGeometry() {
 
 function TanabataSky() {
  const { x, z, rx } = GARDEN.pond;
- const water = groundHeight(x, z) + WATER_DEPTH;
+ const water = groundHeight(x, z) + GARDEN.pond.depth;
  const bridge = BRIDGES.find((one) => one.own);
  const river = useRef(null), pair = useRef(null), flock = useRef(null), band = useRef(null), mirror = useRef(null);
  const glow = useMemo(() => createGlowTexture(), []);

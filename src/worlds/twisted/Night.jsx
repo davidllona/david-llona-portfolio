@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
-import { cameraPosition, color, densityFogFactor, float, mix, output, positionLocal, positionWorld, reference, renderGroup, smoothstep, texture, uniform, vec2, vec3, vec4 } from "three/tsl";
+import { cameraPosition, densityFogFactor, float, mix, output, positionLocal, positionWorld, reference, renderGroup, smoothstep, texture, uniform, vec2, vec3, vec4 } from "three/tsl";
 import { noiseTexture } from "../../experience/environment/noise";
 import { unlit } from "../../experience/materials";
 import { rig } from "../../experience/state";
 import { uniforms } from "../../experience/theme";
 import { midnight } from "./midnightClock";
+import { mist } from "./mist";
 
 const MIST_TOP = 0.9;
-const MIST_TINT = "#56608f";
 function createFog(scene) {
  const tint = reference("color", "color", scene.fog).setGroup(renderGroup);
  const density = reference("density", "float", scene.fog).setGroup(renderGroup);
@@ -19,8 +19,8 @@ function createFog(scene) {
  const top = float(MIST_TOP).add(banks.sub(0.75).mul(2.6));
  const depth = top.sub(positionWorld.y).max(0);
  const through = depth.mul(positionWorld.distance(cameraPosition)).div(cameraPosition.y.sub(positionWorld.y).max(0.7));
- const low = through.mul(-0.05).exp().oneMinus().mul(0.62).mul(uSpace.oneMinus());
- return vec4(mix(mix(output.rgb, color(MIST_TINT), low), tint, densityFogFactor(density)), output.a);
+ const low = through.mul(-0.05).exp().oneMinus().mul(mist.level).mul(uSpace.oneMinus());
+ return vec4(mix(mix(output.rgb, mist.tint, low), tint, densityFogFactor(density)), output.a);
 }
 
 const MOON_FAR = 2600;

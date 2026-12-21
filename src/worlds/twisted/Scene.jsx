@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
-import { newYearsEve } from "../../game/season";
+import { loadDecor, newYearsEve } from "../../game/season";
+import { Fireflies } from "../../experience/effects/Fireflies";
 import { breathe, busy, Staged } from "../Staged";
 import { Buildings } from "./Buildings";
 import { CollarLantern } from "./CollarLantern";
@@ -9,11 +10,11 @@ import { Fixtures } from "./Fixtures";
 import { Flora } from "./Flora";
 import { prepareGround } from "./ground";
 import { House } from "./House";
-import { Bats, Fireflies, Leaves, ShootingStars } from "./Life";
+import { Bats, Leaves, ShootingStars } from "./Life";
 import { CanisMajor } from "./CanisMajor";
 import { TwistedSounds } from "./TwistedSounds";
 import { Drops, Smoke } from "./Details";
-import { LEVELS, SPRING, WATERFALLS } from "./layout";
+import { FIREFLIES, LEVELS, SPRING, WATERFALLS, height } from "./layout";
 import twisted from "./layout";
 import { Night } from "./Night";
 import { Quest } from "./ClockQuest";
@@ -26,16 +27,24 @@ import { Terrain } from "./Terrain";
 
 twisted.woodyWears = CollarLantern;
 const BUBBLING = [[SPRING.x, LEVELS[SPRING.level] - 0.14, SPRING.z]];
+const SWARM = FIREFLIES.map((one) => [one.x, height(one.x, one.z) + one.lift, one.z, one.phase]);
 const FOAM = WATERFALLS.map((fall) => [fall.x, fall.to + 0.15, fall.z]);
 const NewYear = newYearsEve ? lazy(() => import("./newYear/NewYear")) : null;
 
-export default function TwistedScene({ onBuilt }) {
+const decor = loadDecor("twisted");
+
+export default function TwistedScene({ onBuilt, quality }) {
+ const [layers, setLayers] = useState([]);
  const [ground, setGround] = useState(false);
  const working = useRef(null);
  useEffect(() => {
   let live = true;
   working.current = busy();
-  prepareGround(breathe).then(() => live && setGround(true));
+  Promise.all([decor, prepareGround(breathe)]).then(([found]) => {
+   if (!live) return;
+   setLayers(found);
+   setGround(true);
+  });
   return () => {
    live = false;
    working.current();
@@ -56,7 +65,7 @@ export default function TwistedScene({ onBuilt }) {
    <Flora />
    <Fixtures />
    <Details />
-   <Fireflies />
+   <Fireflies points={SWARM} />
    <Bats />
    <Leaves />
    <ShootingStars />
@@ -70,6 +79,9 @@ export default function TwistedScene({ onBuilt }) {
    <CanisMajor />
    <Quest />
    <TwistedSounds />
+   {layers.map((Layer, i) => (
+    <Layer key={i} quality={quality} />
+   ))}
    {NewYear && (
     <Suspense fallback={null}>
      <NewYear />

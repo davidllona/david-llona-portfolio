@@ -76,11 +76,11 @@ export const current = Object.fromEntries([
  ...NUMBER_KEYS.map((key) => [key, parsed.day[key]]),
 ]);
 
-const SUN_DAY = new THREE.Vector3(-0.42, 0.78, 0.46).normalize();
-const SUN_DUSK = new THREE.Vector3(-0.8, 0.33, 0.36).normalize();
+const SUN_FROM = { day: [-0.42, 0.78, 0.46], dusk: [-0.8, 0.33, 0.36], night: [0.38, 0.7, -0.6] };
+const SUN_DAY = new THREE.Vector3(...SUN_FROM.day).normalize();
+const SUN_DUSK = new THREE.Vector3(...SUN_FROM.dusk).normalize();
 const SUN_DAWN = new THREE.Vector3(0.8, 0.36, 0.3).normalize();
-const SUN_NIGHT_DEFAULT = new THREE.Vector3(0.38, 0.7, -0.6).normalize();
-const SUN_NIGHT = SUN_NIGHT_DEFAULT.clone();
+const SUN_NIGHT = new THREE.Vector3(...SUN_FROM.night).normalize();
 const low = new THREE.Vector3();
 const SUN_WELCOME = new THREE.Vector3(-0.46, 0.72, -0.52).normalize();
 const MOON_WELCOME = new THREE.Color("#dbe8ff");
@@ -101,9 +101,7 @@ export const uniforms = {
 
 export function setPalette(themes) {
  parsed = parse({ day: { ...THEMES.day, ...themes?.day }, dusk: { ...THEMES.dusk, ...themes?.dusk }, night: { ...THEMES.night, ...themes?.night } });
- const from = themes?.night?.sunFrom;
- if (from) SUN_NIGHT.set(...from).normalize();
- else SUN_NIGHT.copy(SUN_NIGHT_DEFAULT);
+ for (const [moment, sun] of [["day", SUN_DAY], ["dusk", SUN_DUSK], ["night", SUN_NIGHT]]) sun.set(...(themes?.[moment]?.sunFrom ?? SUN_FROM[moment])).normalize();
 }
 
 let unlit = null;

@@ -464,6 +464,8 @@ export const FERNS = [
 const TALL_MUSHROOM = 0.9;
 export const MUSHROOMS = clusters(20261132, 34, 5, 1.4, 0.25, (random) => ({ scale: 0.5 + random() * 0.9, tint: random() < 0.5 ? "#18c8ff" : "#9a4dff" })).filter(clearOfProps);
 export const FLOWERS = clusters(20261133, 46, 6, 1.8, 0.2, (random) => ({ scale: 0.7 + random() * 0.6, tint: VIOLETS[Math.floor(random() * VIOLETS.length)] })).filter(clearOfProps);
+// Las flores pálidas de la primavera
+export const paleFlowers = (count) => clusters(20261321, count, 5, 1.7, 0.2, (random) => ({ scale: 0.9 + random() * 0.7 })).filter(clearOfProps);
 export const VINES = clusters(20261134, 26, 3, 1.2, 0.3, (random) => ({ scale: 0.7 + random() * 0.8, tint: random() < 0.5 ? "#3b7c74" : "#5a4f8f" })).filter(clearOfProps);
 export const PUMPKINS = [
  [STORY_DOOR.x + 1.3, STORY_DOOR.z + 0.4],

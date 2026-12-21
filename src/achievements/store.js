@@ -23,8 +23,8 @@ function save() {
  }
 }
 
-// Lo de temporada depende de la fecha, así que con el panel de eventos, que la cambia, no se consigue
-const pretend = (id) => isPreview() && Boolean(BY_ID[id]?.season);
+// Lo que depende de la fecha no se consigue con el panel de eventos, que la cambia
+const pretend = (id) => isPreview() && Boolean(BY_ID[id]?.season || BY_ID[id]?.dated);
 
 export const isUnlocked = (id) => Boolean(state.unlocked[id]);
 export const unlockedCount = () => ACHIEVEMENTS.filter((achievement) => state.unlocked[achievement.id]).length;

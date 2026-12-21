@@ -1,71 +1,12 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
-import { useFrame } from "@react-three/fiber";
-import { abs, attribute, cameraPosition, cos, cross, float, fract, mix, positionGeometry, sin, smoothstep, step, uniform, uv, vec3 } from "three/tsl";
+import { abs, attribute, cameraPosition, cos, cross, float, fract, mix, positionGeometry, sin, smoothstep, step, uv, vec3 } from "three/tsl";
 import { MeshBasicNodeMaterial } from "three/webgpu";
+import { billboards, useCameraBasis } from "../../experience/effects/billboards";
 import { bendWorld } from "../../experience/environment/bend";
-import { createGlowTexture } from "../../experience/textures";
 import { uniforms } from "../../experience/theme";
 import { clockwork } from "./clockwork";
-import { BELL, BIG_TREES, FIREFLIES, height } from "./layout";
-
-function billboards(count, attributes) {
- const plane = new THREE.PlaneGeometry(1, 1);
- const geometry = new THREE.InstancedBufferGeometry();
- geometry.setAttribute("position", plane.attributes.position);
- geometry.setAttribute("uv", plane.attributes.uv);
- geometry.setIndex(plane.index);
- for (const [name, size, values] of attributes) geometry.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(values), size));
- geometry.instanceCount = count;
- geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
- return geometry;
-}
-
-function useCameraBasis() {
- const basis = useMemo(() => ({ right: uniform(new THREE.Vector3(1, 0, 0)), up: uniform(new THREE.Vector3(0, 1, 0)) }), []);
- useFrame(({ camera }) => {
-  basis.right.value.setFromMatrixColumn(camera.matrixWorld, 0);
-  basis.up.value.setFromMatrixColumn(camera.matrixWorld, 1);
- });
- return basis;
-}
-
-const NEAR = 3;
-export function Fireflies() {
- const glow = useMemo(() => createGlowTexture(), []);
- const basis = useCameraBasis();
- const geometry = useMemo(
-  () =>
-   billboards(FIREFLIES.length, [
-    ["origin", 3, FIREFLIES.flatMap((one) => [one.x, height(one.x, one.z) + one.lift, one.z])],
-    ["phase", 1, FIREFLIES.map((one) => one.phase)],
-   ]),
-  [],
- );
- const material = useMemo(() => {
-  const one = new MeshBasicNodeMaterial({ map: glow, color: new THREE.Color(2.0, 1.6, 0.5), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
-  one.userData.flat = true;
-  const t = uniforms.uTime.mul(0.35).add(attribute("phase", "float"));
-  const wander = vec3(sin(t.mul(1.3)).mul(0.9).add(sin(t.mul(0.47)).mul(0.6)), sin(t.mul(0.9)).mul(0.35), cos(t.mul(1.1)).mul(0.8).add(cos(t.mul(0.33)).mul(0.6)));
-  const blink = fract(t.mul(0.21));
-  const on = float(1).sub(blink.sub(0.82).max(0).mul(9).min(1)).mul(0.6).add(sin(t.mul(7)).mul(0.1)).add(0.3);
-  const size = float(0.17);
-  const centre = bendWorld(attribute("origin", "vec3").add(wander));
-  one.positionNode = centre.add(basis.right.mul(positionGeometry.x.mul(size))).add(basis.up.mul(positionGeometry.y.mul(size)));
-  const core = smoothstep(0.46, 0.1, uv().sub(0.5).length());
-  one.opacityNode = on.mul(core).mul(smoothstep(NEAR, NEAR + 2, centre.distance(cameraPosition)));
-  return one;
- }, [glow, basis]);
- useEffect(
-  () => () => {
-   glow.dispose();
-   geometry.dispose();
-   material.dispose();
-  },
-  [glow, geometry, material],
- );
- return <mesh name="luciérnagas" geometry={geometry} material={material} frustumCulled={false} renderOrder={5} />;
-}
+import { BELL, BIG_TREES, height } from "./layout";
 
 const BATS = 9;
 function createBat() {

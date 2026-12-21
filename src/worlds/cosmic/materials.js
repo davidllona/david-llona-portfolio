@@ -3,6 +3,7 @@ import { attribute, diffuseColor, float, hash, instanceIndex, mix, normalView, p
 import { noiseTexture } from "../../experience/environment/noise";
 import { withSeeThrough } from "../../experience/environment/seeThrough";
 import { withWind } from "../../experience/environment/wind";
+import { FLORA, uVigor } from "./flora";
 import { lambert, unlit } from "../../experience/materials";
 import { uniforms } from "../../experience/theme";
 
@@ -20,13 +21,19 @@ export function powered(power, { gain = 1.75, dim = 0.16 } = {}) {
  return material;
 }
 
-export function growing({ gain = 1.3, beat = false, sway = 0, cut = false, side = THREE.FrontSide } = {}) {
+export function growing({ gain = 1.3, beat = false, sway = 0, cut = false, sprout = false, side = THREE.FrontSide } = {}) {
  let material = lambert({ side });
  const lit = LIT();
  const pulse = beat ? sin(uniforms.uTime.mul(hash(instanceIndex).mul(1.1).add(1.7)).add(hash(instanceIndex.add(7)).mul(6.28))).mul(0.5).add(0.5) : float(1);
- material.emissiveNode = diffuseColor.rgb.mul(lit).mul(beat ? pulse.mul(0.9).add(0.5) : float(1)).mul(gain);
+ material.emissiveNode = diffuseColor.rgb.mul(lit).mul(beat ? pulse.mul(0.9).add(0.5) : float(1)).mul(gain).mul(uVigor);
  if (beat) material.positionNode = positionLocal.add(positionGeometry.sub(vec3(0, 0.78, 0)).mul(lit).mul(pulse.mul(0.22)));
  if (sway) material = withWind(material, { flex: sway, power: 1.8, cap: 3 });
+ // En primavera los brotes asoman, crecen y vuelven a empezar, cada uno a su ritmo
+ if (sprout && FLORA.sprouting) {
+  const k = uniforms.uTime.mul(hash(instanceIndex).mul(0.03).add(0.045)).add(hash(instanceIndex.add(3))).fract();
+  const grown = smoothstep(0, 0.45, k).mul(smoothstep(1, 0.9, k));
+  material.positionNode = (material.positionNode ?? positionLocal).sub(vec3(0, positionGeometry.y.mul(0.72).mul(grown.oneMinus()), 0));
+ }
  return cut ? withSeeThrough(material) : material;
 }
 

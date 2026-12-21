@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import { season } from "../../game/season";
-import { Staged } from "../Staged";
+import { useEffect, useRef, useState } from "react";
+import { loadDecor } from "../../game/season";
+import { Staged, busy } from "../Staged";
 import { AlienSky } from "./AlienSky";
 import { Arcade } from "./Arcade";
 import { Arrival } from "./Arrival";
@@ -21,13 +21,24 @@ import { Winks } from "./winks/Winks";
 cosmic.woodyWears = Helmet;
 cosmic.woodyPetBack = true;
 
-const festive = season?.worlds.includes("cosmic") ? season.decor.cosmic?.() : null;
+const decor = loadDecor("cosmic");
 
 export default function CosmicScene({ onBuilt, quality }) {
- const [Decor, setDecor] = useState(null);
+ const [layers, setLayers] = useState(null);
+ const working = useRef(null);
  useEffect(() => {
-  festive?.then((decor) => setDecor(() => decor.default));
+  let live = true;
+  working.current = busy();
+  decor.then((found) => live && setLayers(found));
+  return () => {
+   live = false;
+   working.current();
+  };
  }, []);
+ useEffect(() => {
+  if (layers) working.current?.();
+ }, [layers]);
+ if (!layers) return null;
  return (
   <Staged onDone={onBuilt}>
    <AlienSky />
@@ -44,7 +55,9 @@ export default function CosmicScene({ onBuilt, quality }) {
    <Arrival />
    <Orbit />
    <Winks />
-   {Decor && <Decor />}
+   {layers.map((Layer, i) => (
+    <Layer key={i} quality={quality} />
+   ))}
   </Staged>
  );
 }

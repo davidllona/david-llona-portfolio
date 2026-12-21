@@ -8,22 +8,23 @@ import { Zones } from "./Zones";
 import { useEffect, useRef, useState } from "react";
 import { breathe, busy, Staged } from "../Staged";
 import { prepareTerrain } from "./terrainData";
-import { season } from "../../game/season";
+import { loadDecor } from "../../game/season";
 
-// Los decorados de temporada (la nieve) cambian los materiales al compilarlos: el módulo tiene que estar cargado antes de que se construya el mundo
-const festive = season?.worlds.includes("living") ? season.decor.living?.() : null;
+const decor = loadDecor("living");
 
 export default function LivingScene({ quality, onBuilt }) {
  const [terrain, setTerrain] = useState(false);
- const [Decor, setDecor] = useState(null);
+ const [layers, setLayers] = useState([]);
  const working = useRef(null);
  useEffect(() => {
   let live = true;
   working.current = busy();
-  Promise.all([prepareTerrain(breathe), festive]).then(([, decor]) => {
+  // El suelo se pinta después: la estación le cambia el color a la hierba
+  decor.then(async (found) => {
    if (!live) return;
-   if (decor) setDecor(() => decor.default);
-   setTerrain(true);
+   setLayers(found);
+   await prepareTerrain(breathe);
+   if (live) setTerrain(true);
   });
   return () => {
    live = false;
@@ -43,7 +44,9 @@ export default function LivingScene({ quality, onBuilt }) {
    <Court />
    <Fauna />
    <Space />
-   {Decor && <Decor quality={quality} />}
+   {layers.map((Layer, i) => (
+    <Layer key={i} quality={quality} />
+   ))}
   </Staged>
  );
 }

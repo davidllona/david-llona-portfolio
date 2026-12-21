@@ -6,6 +6,7 @@ import { Instances } from "../../experience/Instances";
 import { rig } from "../../experience/state";
 import { stretch } from "./globe";
 import { FAR, LIQUID_LEVEL, PALMS, PLANTS, SPROUTS, STUDS, ground } from "./layout";
+import { FLORA } from "./flora";
 import { floating, glassy, growing } from "./materials";
 import { createDome, createFloater, createPalm, createStud, createTubePlant } from "./models";
 
@@ -60,8 +61,8 @@ export function Growth() {
  const models = useMemo(() => ({ plant: createTubePlant(), sprout: createTubePlant(3, 0.7, 0.17), palm: createPalm(), stud: createStud(), floater: createFloater(), dome: createDome() }), []);
  const material = useMemo(
   () => ({
-   plant: growing({ gain: 1.6, sway: 0.25, cut: true }),
-   sprout: growing({ gain: 1.5, sway: 0.35 }),
+   plant: growing({ gain: 1.6, sway: 0.25, cut: true, side: FLORA.open ? THREE.DoubleSide : THREE.FrontSide }),
+   sprout: growing({ gain: 1.5, sway: 0.35, sprout: true, side: FLORA.open ? THREE.DoubleSide : THREE.FrontSide }),
    palm: growing({ gain: 1.3, sway: 0.12, cut: true }),
    stud: growing({ gain: 2.2 }),
    floater: floating(),
@@ -82,7 +83,7 @@ export function Growth() {
   () => ({
    plants: seat(PLANTS, { sink: 0.03 }),
    sprouts: seat(SPROUTS, { sink: 0.02 }),
-   palms: seat(PALMS, { sink: 0.05 }),
+   palms: seat(PALMS.map((one) => ({ tint: "#ffffff", ...one })), { sink: 0.05 }),
    studs: STUDS.map((one) => ({ position: [one.x, ground(one.x, one.z) - 0.02, one.z], rotation: [0, 0, 0], scale: 1, color: new THREE.Color("#7ff6ff") })),
   }),
   [],
@@ -101,7 +102,7 @@ export function Growth() {
   <>
    <Instances name="planta tubular" rests={0} geometry={models.plant} material={material.plant} items={items.plants} colored castShadow />
    <Instances name="brote tubular" rests={0} geometry={models.sprout} material={material.sprout} items={items.sprouts} colored />
-   <Instances name="palmera alienígena" rests={0} geometry={models.palm} material={material.palm} items={items.palms} castShadow />
+   <Instances name="palmera alienígena" rests={0} geometry={models.palm} material={material.palm} items={items.palms} colored castShadow />
    <Instances name="baliza del camino" rests={0} geometry={models.stud} material={material.stud} items={items.studs} colored />
    <Beyond layers={layers} />
   </>

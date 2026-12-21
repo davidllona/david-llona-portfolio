@@ -5,6 +5,7 @@ import { clock } from "../../game/clock";
 import { SPIN_AT } from "./clockwork";
 import { BELL, FIREFLIES, MUSHROOMS, height } from "./layout";
 import { midnight } from "./midnightClock";
+import { station } from "../../game/season";
 import { quest } from "../../game/moonQuest";
 import soundData from "./soundData.json";
 
@@ -12,7 +13,8 @@ const asked = import.meta.env.DEV ? Number(new URLSearchParams(window.location.s
 const TRACK = [1, 2, 3].includes(asked) ? asked : 1;
 const MUSIC = `musica-${TRACK}`;
 const MUSIC_VOLUME = 0.3;
-const CRICKETS_VOLUME = 0.32;
+// En verano cantan algo más
+const CRICKETS_VOLUME = station.id === "verano" ? 0.42 : 0.32;
 const STRIKE_GAP = 2.4;
 const RECORD = { name: "disco", file: soundData["musica-3"].file, volume: 0.34, under: 0.03 };
 

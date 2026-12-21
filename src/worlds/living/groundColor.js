@@ -27,6 +27,9 @@ const LAWN = {
 };
 const lawn = Object.fromEntries(Object.entries(LAWN).map(([key, list]) => [key, list.map((c) => new THREE.Color(c))]));
 
+// Lo usa la estación antes de que se pinte el suelo; la hierba toma su color de ahí
+export const tintLawn = (hue, saturation, lightness) => Object.values(lawn).flat().forEach((tone) => tone.offsetHSL(hue, saturation, lightness));
+
 const OCCLUSION = new THREE.Color("#5d6f96");
 export function groundColor(target, x, z, options) {
  paint(target, x, z, options);

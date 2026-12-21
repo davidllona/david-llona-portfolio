@@ -3,6 +3,7 @@ import { events, player } from "../experience/state";
 import { MACHINE_ORDER } from "../content/cosmic";
 import { lab } from "../game/labQuest";
 import { GEARS, quest } from "../game/moonQuest";
+import { station } from "../game/season";
 import { TRIPLES } from "../game/triples";
 import { world } from "../worlds";
 import { ARCADE_FINISH, CIRCUIT_TARGET } from "./list";
@@ -85,6 +86,7 @@ export function Tracker({ active }) {
  useEffect(() => {
   if (!active) return undefined;
   collect("explorador-galactico", world.id);
+  collect("cuatro-estaciones", station.id);
   const start = player.position.clone();
   const timer = window.setInterval(() => {
    if (player.hidden) return;

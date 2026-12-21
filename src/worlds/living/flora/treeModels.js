@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { blade, blob, limb, merge, piece, randomFrom } from "../kit/geometry";
 import { BARK, LEAF } from "../kit/palette";
+import { FOLIAGE, MODELS } from "./species";
 
 const lean = (angle, tilt) => [Math.sin(angle) * tilt, 0, -Math.cos(angle) * tilt];
 
@@ -15,6 +16,43 @@ function roots(count, radius, length, [dark], random, lift = 0.12) {
   const angle = (i / count) * Math.PI * 2 + random() * 0.6;
   return piece(limb(radius, radius * 0.25, length, 4), { color: dark, jitter: 0.02, seed: i, position: [Math.cos(angle) * radius * 0.6, lift, Math.sin(angle) * radius * 0.6], rotation: lean(angle, 1.22) });
  });
+}
+
+const FROSTED = "#c3ccd4";
+const stem = new THREE.Vector3(), axis = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+const aim = new THREE.Quaternion(), pose = new THREE.Euler();
+
+function branch(pieces, from, towards, length, thick, [bottom, top], sides = 4) {
+ axis.copy(towards).normalize();
+ pose.setFromQuaternion(aim.setFromUnitVectors(UP, axis));
+ pieces.push(piece(limb(thick, thick * 0.55, length, sides), { bottom, top, jitter: thick * 0.12, vary: 0.05, seed: pieces.length, position: from.toArray(), rotation: [pose.x, pose.y, pose.z] }));
+ return from.clone().addScaledVector(axis, length * 0.96);
+}
+
+// Ramas que se abren en tres pasos, con las puntas escarchadas
+function boughs(pieces, from, { reach, rise, thick, count }, bark, random) {
+ for (let i = 0; i < count; i++) {
+  const angle = (i / count) * Math.PI * 2 + random() * 0.7;
+  stem.set(Math.cos(angle), 0.75 + random() * 0.7, Math.sin(angle)).normalize();
+  const main = stem.clone(), long = Math.hypot(reach, rise) * (0.45 + random() * 0.12);
+  const fork = branch(pieces, from.clone().add(new THREE.Vector3(0, -random() * rise * 0.16, 0)), main, long, thick, bark, 5);
+  for (let k = 0; k < 3; k++) {
+   const side = angle + (k - 1) * (0.75 + random() * 0.3);
+   const next = new THREE.Vector3(Math.cos(side) * 0.8, 0.55 + random() * 0.8, Math.sin(side) * 0.8);
+   const tip = branch(pieces, fork, next, long * (0.6 + random() * 0.2), thick * 0.52, [bark[0], bark[1]]);
+   for (const lean of [-0.5, 0.45]) branch(pieces, tip, new THREE.Vector3(Math.cos(side + lean), 0.5 + random() * 0.9, Math.sin(side + lean)), long * (0.34 + random() * 0.16), thick * 0.26, [bark[1], FROSTED], 3);
+  }
+ }
+}
+
+export function bareTree(name, bark, seed) {
+ const { height, trunk, crown, spread } = MODELS[name];
+ const random = randomFrom(seed), pieces = [];
+ const foot = new THREE.Vector3(0, -0.1, 0), top = crown * 1.12;
+ const neck = branch(pieces, foot, new THREE.Vector3(0.05, 1, 0.03), top, trunk, bark, 6);
+ boughs(pieces, neck, { reach: spread, rise: height - top, thick: trunk * 0.5, count: 5 }, bark, random);
+ branch(pieces, neck, new THREE.Vector3(-0.04, 1, 0.02), (height - top) * 0.62, trunk * 0.5, [bark[1], FROSTED]);
+ return merge(pieces, { ground: 0.25, groundHeight: 2 });
 }
 
 export function ancient(seed) {
@@ -47,6 +85,10 @@ export function ancient(seed) {
   const angle = i * 1.26 + 0.9;
   const reach = 2.4 + random() * 1.2;
   masses.push([top.x + Math.cos(angle) * reach, top.y + 1.9 + random() * 1.5, top.z + Math.sin(angle) * reach, 1.6 + random() * 0.7, 0.82]);
+ }
+ if (FOLIAGE.bare) {
+  boughs(pieces, top, { reach: 4.4, rise: 3.6, thick: 0.4, count: 7 }, bark, random);
+  return merge(pieces, { ground: 0.3, groundHeight: 3 });
  }
  pieces.push(...canopy(masses, LEAF.oak[2], random, { jitter: 0.19 }));
  for (let i = 0; i < 11; i++) {

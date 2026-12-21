@@ -19,7 +19,7 @@ import { Smoke } from "./Details";
 import { quest } from "../../game/moonQuest";
 import { Greenhouse } from "./Greenhouse";
 import { BUILDINGS, HOUSE, QUEST_STOPS, STORY_DOOR, ground, siteFloor } from "./layout";
-import { glass, moonlit, pool, solid } from "./materials";
+import { frosted, glass, moonlit, pool, solid } from "./materials";
 import { STONE, WARM, createGear } from "./models";
 import { TOWER, createTower } from "./tower";
 import { Halos } from "../living/props/Halos";
@@ -40,7 +40,7 @@ function createNightMaterial(veil = 1, saturation = 0.42) {
  material.colorNode = mix(night, vec3(0.05, 0.03, 0.02), window);
  // Con la luna a la espalda la lambert quedaría en negro: el mismo relleno de luna que la torre y los riscos
  moonlit(material, 0.2, 0.22);
- material.emissiveNode = material.emissiveNode.add(vec3(1.25, 0.82, 0.4).mul(window).mul(uniforms.uGlow));
+ material.emissiveNode = material.emissiveNode.add(frosted(vec3(1.25, 0.82, 0.4)).mul(window).mul(uniforms.uGlow));
  return withSeeThrough(material, { whole: true });
 }
 

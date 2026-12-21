@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { FLORA } from "./flora";
 import { blade, merge, piece, randomFrom, tube } from "../living/kit/geometry";
 
 export const SHELL = { dark: "#b3a6c9", mid: "#e4dcf0", light: "#fffaf2" };
@@ -163,7 +164,7 @@ export function createPipe(points, heightAt, radius = 0.17) {
 }
 
 // Planta tubular: tallos oscuros y una punta que brilla; el color lo pone cada copia según la zona
-export function createTubePlant(stems = 5, tall = 1.5, seed = 0.43) {
+export function createTubePlant(stems = 5, tall = 1.5, seed = 0.43, open = FLORA.open) {
  const random = randomFrom(seed);
  const solid = [], lit = [];
  for (let i = 0; i < stems; i++) {
@@ -173,6 +174,13 @@ export function createTubePlant(stems = 5, tall = 1.5, seed = 0.43) {
   solid.push(piece(tube([[c * 0.04, 0, s * 0.04], [c * out * 0.6, high * 0.5, s * out * 0.6], top], (t) => r * (1 - t * 0.35), { sides: 6, segments: 5 }), { bottom: "#1d1530", top: "#4b3a72", vary: 0.06, seed: 11 + i }));
   lit.push(piece(drum(r * 0.72, r * 0.72, 0.1, 6), { color: "#ffffff", position: [top[0], top[1] - 0.04, top[2]] }));
   lit.push(piece(ball(r * 0.9, 1), { color: "#ffffff", position: [top[0], top[1] + 0.06, top[2]], scale: [1, 0.7, 1] }));
+  // En verano cada tubo se abre en una corola
+  if (open) {
+   for (let k = 0; k < 6; k++) {
+    const b = (k / 6) * Math.PI * 2 + i, reach = r * 3.1;
+    lit.push(piece(blade([[0, 0, 0], [Math.cos(b) * reach * 0.6, r * 1.3, Math.sin(b) * reach * 0.6], [Math.cos(b) * reach, r * 0.5, Math.sin(b) * reach]], r * 1.5, { facing: b + Math.PI / 2, tipWidth: 0.01 }), { color: "#ffffff", position: [top[0], top[1] + 0.03, top[2]] }));
+   }
+  }
  }
  return withLit(solid, lit);
 }

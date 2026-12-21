@@ -324,6 +324,8 @@ function clumps(seed, count, { roots, spread, spacing, others = [], pick }) {
 }
 export const PLANTS = clumps(20261402, 46, { roots: rootFor, spread: 1.3, spacing: 1.05, others: PALMS, pick: (random) => ({ scale: 0.7 + random() * 0.7 }) }).map(tinted);
 export const SPROUTS = clumps(20261403, 90, { roots: (random) => PLANTS[Math.floor(random() * PLANTS.length)], spread: 1.5, spacing: 0.55, others: [...PALMS, ...PLANTS], pick: (random) => ({ scale: 0.5 + random() * 0.5 }) }).map(tinted);
+// Los cristales del invierno, entre las matas y nunca en medio de un camino
+export const iceSites = (count) => clumps(20261224, count, { roots: rootFor, spread: 1.9, spacing: 1.2, others: [...PALMS, ...PLANTS], pick: (random) => ({ scale: 0.55 + random() * 0.75 }) });
 export const STUDS = PATHS.flatMap((path) =>
  path.slice(1).flatMap((point, i) => {
   const [ax, az] = path[i], dx = point[0] - ax, dz = point[1] - az, length = Math.hypot(dx, dz), count = Math.floor(length / 1.5);

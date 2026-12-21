@@ -5,8 +5,8 @@ import { withSeeThrough } from "../../../experience/environment/seeThrough";
 import { WIND, withWind } from "../../../experience/environment/wind";
 import { lambert } from "../../../experience/materials";
 import { ANCIENT_TREES, SCATTER, groundHeight } from "../layout";
-import { SPECIES } from "./species";
-import { ancient } from "./treeModels";
+import { FOLIAGE, SPECIES } from "./species";
+import { ancient, bareTree } from "./treeModels";
 import { useFlora } from "./useFlora";
 
 const TINTS = ["#ffffff", "#f1fbe9", "#fff6e2", "#e9f4f0", "#fbf2ee", "#f4f1dc", "#e6f3e0"];
@@ -23,7 +23,10 @@ export function Trees() {
    const species = SPECIES[tree.kind] ?? SPECIES.oak;
    const shade = Math.floor(part(tree.seed, 997) * species.leaf.length);
    const key = `${tree.model}/${tree.kind}/${shade}`;
-   if (!byLook.has(key)) byLook.set(key, { geometry: paint(tree.model, { bark: species.bark, leaf: species.leaf[shade] }), items: [] });
+   if (!byLook.has(key)) {
+    const bare = FOLIAGE.bare && !FOLIAGE.evergreen.includes(tree.kind);
+    byLook.set(key, { geometry: bare ? bareTree(tree.model, species.bark, 0.31 + shade * 0.17) : paint(tree.model, { bark: species.bark, leaf: species.leaf[shade] }), items: [] });
+   }
    const s = tree.scale;
    byLook.get(key).items.push({
     position: [tree.x, tree.y - 0.08, tree.z],

@@ -1,11 +1,10 @@
 import { Suspense, useEffect } from "react";
-import { setPalette } from "../../../experience/theme";
-import { world } from "../../index";
 import { SCATTER, living } from "../layout";
 import { ChristmasSounds } from "./ChristmasSounds";
 import { ChristmasLights } from "./Lights";
 import { SantaFlyby } from "./Santa";
 import { SledRun } from "./Sled";
+import { relight } from "../seasons/look";
 import { Snowfall } from "./Snowfall";
 import { ChristmasTree } from "./Tree";
 import { TREE } from "./places";
@@ -13,8 +12,7 @@ import { onTrack } from "./track";
 import { uSnow } from "../../../experience/environment/snowCover";
 import { WINTER } from "./snow";
 
-for (const [moment, values] of Object.entries(WINTER)) Object.assign(living.themes[moment], values);
-if (world === living) setPalette(living.themes);
+relight(WINTER);
 const footing = living.surface;
 living.surface = (x, z) => {
  const kind = footing(x, z);

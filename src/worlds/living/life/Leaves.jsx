@@ -4,8 +4,8 @@ import { attribute, cos, fract, length, mix, positionLocal, sin, smoothstep, ste
 import { windDirection, windGust, windStrength } from "../../../experience/environment/wind";
 import { unlit } from "../../../experience/materials";
 import { uniforms } from "../../../experience/theme";
-import { MODELS } from "../flora/species";
-import { ANCIENT_TREES, SCATTER, height } from "../layout";
+import { height } from "../layout";
+import { FALL, leafyTrees } from "./fall";
 
 function seeded(seed) {
  let state = seed;
@@ -14,30 +14,6 @@ function seeded(seed) {
   return state / 4294967296;
  };
 }
-
-const CROWNS = {
- oak: { colors: ["#8fcf62", "#a3d86a", "#d6c35a"], share: 1 },
- maple: { colors: ["#f6b24a", "#f08a43", "#f8d25c"], share: 1.6 },
- poplar: { colors: ["#a8dc70", "#b7e27a", "#e2d870"], share: 1 },
- birch: { colors: ["#d6e676", "#e2ec84", "#f0dc6a"], share: 1.2 },
- cherry: { colors: ["#ffc4dc", "#ffd9e8", "#ff9fc4"], share: 2.6, petal: true },
- willow: { colors: ["#b9dc7a", "#9fcf68"], share: 1 },
- old: { top: 6.2, colors: ["#8fcf62", "#b9dc7a", "#d6c35a"], share: 3 },
-};
-
-function leafyTrees() {
- const list = [];
- for (const tree of SCATTER.trees) {
-  const crown = CROWNS[tree.kind];
-  const model = MODELS[tree.model];
-  if (crown) list.push({ x: tree.x, z: tree.z, top: model.height * 0.82 * tree.scale, spread: model.spread * 0.6 * tree.scale, crown });
- }
- for (const tree of ANCIENT_TREES) list.push({ x: tree.x, z: tree.z, top: CROWNS.old.top * tree.scale, spread: 3.2 * tree.scale, crown: CROWNS.old });
- return list;
-}
-
-const LEAVES = 900;
-const CALM = 0.4;
 
 function createLeafGeometry() {
  const shape = new THREE.Shape();
@@ -52,12 +28,12 @@ export function Leaves() {
   const random = seeded(606);
   const trees = leafyTrees();
   const total = trees.reduce((sum, tree) => sum + tree.crown.share, 0);
-  const home = new Float32Array(LEAVES * 3);
-  const shape = new Float32Array(LEAVES * 4);
-  const seed = new Float32Array(LEAVES * 3);
-  const tint = new Float32Array(LEAVES * 3);
+  const home = new Float32Array(FALL.count * 3);
+  const shape = new Float32Array(FALL.count * 4);
+  const seed = new Float32Array(FALL.count * 3);
+  const tint = new Float32Array(FALL.count * 3);
   const color = new THREE.Color();
-  for (let i = 0; i < LEAVES; i++) {
+  for (let i = 0; i < FALL.count; i++) {
    let pick = random() * total;
    let tree = trees[0];
    for (const one of trees) {
@@ -92,7 +68,7 @@ export function Leaves() {
   const distance = length(fromOrigin);
   const stormy = smoothstep(distance.sub(3), distance.add(5), windGust.z).mul(windGust.w.min(1)).mul(smoothstep(125, 70, windGust.z));
   const outward = fromOrigin.div(distance.max(0.001));
-  const shown = step(seed.z, mix(CALM, 1, stormy));
+  const shown = step(seed.z, mix(FALL.calm, 1, stormy));
 
   const cycle = fract(uTime.mul(shape.z).add(seed.x));
   const fall = cycle.div(0.86).min(1);
@@ -124,7 +100,7 @@ export function Leaves() {
   },
   [geometry, material],
  );
- return <instancedMesh args={[geometry, material, LEAVES]} frustumCulled={false} />;
+ return FALL.count > 0 && <instancedMesh name="hojas que caen" args={[geometry, material, FALL.count]} frustumCulled={false} />;
 }
 
 const POLLEN = 240;

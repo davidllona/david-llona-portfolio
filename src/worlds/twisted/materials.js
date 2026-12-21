@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { diffuseColor, normalView, vec3 } from "three/tsl";
+import { diffuseColor, materialEmissive, mix, normalView, positionWorld, smoothstep, texture, uniform, vec3 } from "three/tsl";
+import { noiseTexture } from "../../experience/environment/noise";
 import { withSeeThrough } from "../../experience/environment/seeThrough";
 import { lambert } from "../../experience/materials";
 import { createGlowTexture } from "../../experience/textures";
@@ -7,8 +8,18 @@ import { registerGlow } from "../../experience/theme";
 
 export const solid = (options) => withSeeThrough(lambert(options));
 
+// En invierno la escarcha trepa por los cristales a manchas; el resto del año vale 0 y se ven como siempre
+export const uFrost = uniform(0);
+export function frosted(light) {
+ const at = positionWorld.xy.add(positionWorld.zy);
+ const flakes = texture(noiseTexture, at.mul(0.42)).r.mul(0.65).add(texture(noiseTexture, at.mul(1.3)).g.mul(0.35));
+ const ice = smoothstep(0.42, 0.58, flakes).mul(uFrost);
+ return mix(light, vec3(0.62, 0.78, 0.95).mul(light.dot(vec3(0.34)).add(0.12)), ice.mul(0.85));
+}
+
 export function glass(color) {
- const material = new THREE.MeshLambertMaterial({ color: "#000000", emissive: color });
+ const material = lambert({ color: "#000000", emissive: color, vertexColors: false, flatShading: false });
+ material.emissiveNode = frosted(materialEmissive);
  const stop = registerGlow(material, 0.9, 1.3);
  return { material, dispose: () => (stop(), material.dispose()) };
 }
