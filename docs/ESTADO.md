@@ -25,6 +25,11 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H, I, J, K, M, N, O, P y Q hechos (abajo), parados hasta que David los revise.
 
+- **Bloque R — La carrera: pista cerrada, salto y letreros** (21-12-2026; un commit local por punto, desde `4be1806`; sin subir):
+  - R1, **no te sales de la pista**: no había huecos, el coche pasaba por encima de las barreras al botar o al saltar. Vallas, guardarraíles y neumáticos siguen ahora diez metros hacia arriba sin que se vea (`addEdge`, en `circuit/physics.js`) y son una lámina continua, no cajas en fila, en cuyas juntas el coche se clavaba a toda velocidad. Si aun así queda fuera un segundo, vuelve solo (`LOST`, en `Drive.jsx`). Prueba: `node tests/pista-cerrada.mjs` (3.204 embestidas, 0 salidas; minuto y medio).
+  - R2, **salto grande** en la recta del este, donde estaba el cambio de rasante (`LEAP`, en `circuit/track.js`): placa de turbo, rampa de 3 m, aro de fuego que se aviva al cruzarlo (`circuit/leap.js`), metros marcados en la bajada y el marcador dice cuánto se ha volado y si es récord (se guarda en el navegador, `circuito-salto`). A ritmo de carrera, unos 35-45 m. En el aire el coche se va con la curva de la pista (`CAR.flight`). El rival del alien está vuelto a grabar (1:59,17) y los rivales guardados antes en el navegador se descartan (`circuito-rivales-2`), que irían por debajo del asfalto; los récords de tiempo se conservan.
+  - R3, **letreros**: las flechas de las curvas señalaban al revés. Son nuevas, rojas y blancas, y se encienden en cadena hacia donde sigue la pista (`createArrows`, en `circuit/models.js`). Los ocho anuncios tienen su propio dibujo (`circuit/ads.js`), más grandes, con marco redondo y lámparas.
+  - R4, **humo**: ninguno al salir desde parado ni en el semáforo; el de los derrapes y las frenadas sigue igual. El polvo de la tierra empieza a partir de 25 km/h.
 - **Bloque Q — Ocho cambios de David** (21-12-2026; un commit local por punto, desde `773718e`; sin subir):
   - *Q1, estreno y autocine*: los focos giran con su haz y se cruzan sobre la marquesina. En los coches hay aliens viendo la película.
   - *Q2, créditos*: solo David, Woody y el alien. Las licencias siguen en `docs/CREDITOS.md`.
