@@ -95,7 +95,7 @@ export const WOODY_CLOCK = {
  },
  allGears: "¡Los tres! A la torre: vamos a arrancar ese reloj.",
  doorMissing: "Sin los tres engranajes no anda. Yo te llevo a por el que falta.",
- eve: "¡Faltan segundos para las campanadas! Corre, las uvas están en la mesa de la torre.",
+ eve: "¡Faltan segundos para las campanadas! Corre, las uvas están en la mesa, junto al cohete.",
  started: "¡Guau! Ya marca tu hora, la de verdad.",
  afterClock: "Queda una cosa: el observatorio. Desde allí se ve lo que viene.",
 };

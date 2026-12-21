@@ -37,8 +37,13 @@
  },
  "campanada": {
   "file": "sounds/twisted/campanada.mp3",
-  "bytes": 42624,
-  "duration": 4.2
+  "bytes": 60648,
+  "duration": 6.0
+ },
+ "cuarto": {
+  "file": "sounds/twisted/cuarto.mp3",
+  "bytes": 26689,
+  "duration": 2.6
  },
  "destello-1": {
   "file": "sounds/twisted/destello-1.mp3",

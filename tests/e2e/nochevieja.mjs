@@ -16,6 +16,7 @@ const state = (t) =>
    hour: w.towerClock.hourAngle,
    minute: w.towerClock.minuteAngle,
    strikes: w.audio.played["muestra:campanada"] ?? 0,
+   quarters: w.audio.played["muestra:cuarto"] ?? 0,
    music: loops["musica-1"]?.set ?? null,
    fireworks: w.scene.getObjectByName("fuegos artificiales")?.visible ?? false,
    x: w.player.position.x,
@@ -31,7 +32,7 @@ const year = new Date().getFullYear() + 1;
 const requests = [];
 let t = await open({ query: "?world=twisted&nochevieja=1&temporada=navidad&hora=20:30", prepare: watch(requests) });
 await t.enter();
-check(await t.evaluate(() => Boolean(window.__world.scene.getObjectByName("mesa de las uvas"))), "el 31 hay una mesa con las uvas junto a la torre");
+check(await t.evaluate(() => Boolean(window.__world.scene.getObjectByName("mesa de las uvas"))), "el 31 hay una mesa con las uvas junto al cohete");
 await t.put(TABLE.x + 1.2, TABLE.z + 0.5, { settle: 1500 });
 check((await t.hint()) === "Tomar las uvas", `junto a la mesa: «${await t.hint()}»`);
 await t.page.waitForFunction(() => window.__world.audio.extraLoops()["musica-1"]?.set > 0.2, { timeout: 20000 }).catch(() => {});
@@ -51,7 +52,7 @@ check(Math.hypot(still.x - now.x, still.z - now.z) < 0.05, "y el astronauta se q
 await t.shot("uvas-agujas");
 await wait((GRAPES.first - GRAPES.wind) * 1000);
 now = await state(t);
-check(now.strikes >= GRAPES.quarters.length && now.music < 0.1, `suenan los cuartos y la música se aparta (${now.strikes} toques; música a ${now.music})`);
+check(now.quarters === GRAPES.quarters.length && now.music < 0.1, `suenan los cuatro cuartos y la música se aparta (${now.quarters} toques; música a ${now.music})`);
 await wait(GRAPES.gap * 3 * 1000);
 now = await state(t);
 check(now.eaten >= 3 && now.eaten <= 5 && now.hud === now.eaten, `una uva por campanada: van ${now.eaten} y el marcador enseña ${now.hud}`);
@@ -60,7 +61,7 @@ await t.shot("uvas-campanadas");
 now = await until(t, "cheers", (LAST_STRIKE - GRAPES.first) * 1000 + 8000);
 await wait(1500);
 now = await state(t);
-check(now.eaten === 12 && now.hud === 12 && now.strikes >= GRAPES.quarters.length + 12, `doce campanadas, doce uvas (${now.strikes} toques de campana en total)`);
+check(now.eaten === 12 && now.hud === 12 && now.strikes === 12, `doce campanadas, doce uvas (${now.strikes} toques)`);
 check(now.cheers === `¡Feliz ${year}!`, `brindis: «${now.cheers}»`);
 check(now.fireworks, "y fuegos artificiales sobre la torre");
 await t.shot("uvas-feliz");

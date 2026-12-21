@@ -25,7 +25,7 @@ export function TwistedSounds() {
   const files = Object.fromEntries([MUSIC, "grillos-noche", "campanada", "destello-1", "destello-2", "destello-3", "destello-4", "pasos-madera", "buho"].map((name) => [name, soundData[name]]));
   const sparkle = (gain = 0.45) => playSample(`destello-${1 + Math.floor(Math.random() * 4)}`, { gain, rate: 0.94 + Math.random() * 0.12 });
   const strike = (count, gain) => {
-   for (let i = 0; i < count; i++) later(i * STRIKE_GAP * 1000, () => live && playSample("campanada", { gain, rate: 1 - i * 0.004 }));
+   for (let i = 0; i < count; i++) later(i * STRIKE_GAP * 1000, () => live && playSample("campanada", { gain }));
   };
   const begin = () => {
    started = true;

@@ -65,12 +65,11 @@ export function Fireworks({ show }) {
    const s = elapsed - rocket.at, base = r * (SPARKS + 1);
    if (s >= 0 && sound.launched <= r) {
     sound.launched = r + 1;
-    playSample("cohete-silbido", { gain: 0.1, rate: 1.7, duration: 1.4 });
+    playSample("cohete-noche", { gain: 0.16, rate: 0.9 + (r % 4) * 0.07, pan: r % 2 ? 0.45 : -0.45 });
    }
    if (s >= RISE && sound.burst <= r) {
     sound.burst = r + 1;
-    playSample("pop", { gain: 0.55, rate: 0.32 + (r % 3) * 0.04 });
-    playSample(`destello-${1 + (r % 4)}`, { gain: 0.22, rate: 0.9 });
+    playSample(`fuego-${1 + (r % 3)}`, { gain: 0.5, rate: 0.92 + (r % 5) * 0.04, pan: r % 2 ? 0.45 : -0.45 });
    }
    const rising = s >= 0 && s < RISE;
    helper.position.lerpVectors(rocket.from, rocket.burst, rising ? 1 - (1 - s / RISE) ** 2 : 0);

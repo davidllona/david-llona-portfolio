@@ -134,8 +134,12 @@ emit("grillos-noche", to_rms(data, 0.07), 64, loop=[LEAD, LEAD + 22])
 
 data = mono(read(find("classic-clock-tower-chime/*.wav")))
 marks = onsets(data, gap=0.8, share=0.4)
-start = max(0, marks[0] - int(0.01 * RATE))
-emit("campanada", fade(to_peak(data[start : start + int(4.2 * RATE)], 0.85), 0.003, 1.4), 80)
+# La última de la serie, que es la que se deja sonar hasta el final: las demás se pisan con la siguiente
+start = max(0, marks[-1] - int(0.01 * RATE))
+emit("campanada", fade(to_peak(data[start : start + int(6 * RATE)], 0.85), 0.003, 2.0), 80)
+# Los cuartos son las parejas de campanas de antes de las horas: la última tiene sitio para apagarse
+pair = marks[24] - int(0.01 * RATE)
+emit("cuarto", fade(to_peak(data[pair : pair + int(2.6 * RATE)], 0.85), 0.003, 0.9), 80)
 
 for n, path in enumerate(sorted(glob.glob(os.path.join(SOURCE, "magic-sparkle-twinkle-shimmer", "**", "*.wav"), recursive=True))[:4], 1):
     data = mono(read(path))
