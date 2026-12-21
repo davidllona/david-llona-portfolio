@@ -88,8 +88,7 @@ Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-
     - Logro «Fotógrafo».
   - *M6, créditos finales* (`worlds/cosmic/creditsRoll.js`, `content/credits.js`):
     - Cuándo: con «Explorador», «Relojero» y «Energía cósmica» conseguidos, la primera vez que se sube a un coche del autocine.
-    - Qué: 80 s de créditos sobre estrellas con el piano de los cortos. Salen David Llona, Woody «como él mismo», el alien, los autores de los recursos, las técnicas de folio-2025 y las letras.
-    - Los autores se leen de `docs/CREDITOS.md` al compilar (módulo `virtual:creditos`). Se quitan las filas «No se usa» o «Retirada» y los paquetes sin autor.
+    - Qué: 45 s de créditos sobre estrellas con el piano de los cortos. Desde el bloque Q solo salen David Llona, Woody y el alien.
     - Los cortos esperan mientras tanto. Si alguien se baja antes del final, los créditos vuelven a salir la próxima vez.
     - Al acabar se gana «Fin».
   - *M7, cierre*:

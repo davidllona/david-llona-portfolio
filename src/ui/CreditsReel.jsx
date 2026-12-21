@@ -61,11 +61,6 @@ function Reel({ onClose }) {
      <section key={i} className={block.end ? "credits__end" : "credits__block"} ref={block.end ? end : null}>
       {block.over && <p className="credits__over">{block.over}</p>}
       {block.title && (block.end ? <p className="credits__fin">{block.title}</p> : <h2 className="credits__title">{block.title}</h2>)}
-      {block.names?.map((name) => (
-       <p key={name} className="credits__name">
-        {name}
-       </p>
-      ))}
       {block.under && <p className="credits__under">{block.under}</p>}
      </section>
     ))}

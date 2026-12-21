@@ -3207,11 +3207,6 @@
  font: 800 clamp(36px, 6vw, 64px) / 1.1 var(--font-sans);
 }
 
-.credits__name {
- margin: 0;
- font: 600 clamp(20px, 2.6vw, 28px) / 1.6 var(--font-sans);
-}
-
 .credits__under {
  margin: 8px 0 0;
  color: #ffc98f;

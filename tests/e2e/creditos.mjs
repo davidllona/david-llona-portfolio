@@ -45,16 +45,16 @@ check(now.time === 0, "los cortos esperan mientras salen los créditos");
 const material = () => t.evaluate(() => window.__world.scene.getObjectByName("pantalla del autocine").material.uuid);
 const credits = await material();
 
-for (const second of [4, 12, 24, 40, 56, 77]) {
+for (const second of [4, 10, 16, 24, 32, 42]) {
  await t.evaluate((second) => (window.__world.cinema.credits = second), second);
  await wait(600);
  if (folder) await t.page.screenshot({ path: `${folder}creditos-${second}${mobile ? "-movil" : ""}.jpg`, type: "jpeg", quality: 88 });
 }
 now = await state();
-check(now.credits > 77 && now.credits < 80, `a los 77 s siguen en pantalla: duran entre 60 y 90 s (${now.credits.toFixed(1)} s)`);
+check(now.credits > 42 && now.credits < 45, `a los 42 s siguen en pantalla: duran 45 s (${now.credits.toFixed(1)} s)`);
 check(!(await unlocked("fin")), "«Fin» no se da antes de acabar");
 
-await t.evaluate(() => (window.__world.cinema.credits = 79.6));
+await t.evaluate(() => (window.__world.cinema.credits = 44.6));
 await wait(1500);
 now = await state();
 check(now.credits === null, "al acabar, la pantalla vuelve a los cortos");
@@ -95,7 +95,8 @@ await wait(1500);
 await replay(other.page);
 await other.page.waitForSelector(".credits", { timeout: 3000 });
 const text = await other.text(".credits");
-check(["David Llona", "Woody", "como él mismo", "el alien", "Inspiración", "folio-2025 de Bruno Simon", "slabdsgn", "Fin"].every((one) => text.includes(one)), "en The Living World salen encima de la escena, con todos los nombres");
+check(["David Llona", "Woody", "como él mismo", "el alien", "Fin"].every((one) => text.includes(one)), "en The Living World salen encima de la escena");
+check(!/Inspiración|folio-2025|Envato|Modelos|Letras/.test(text), "solo nombran a David, a Woody y al alien");
 await wait(9000);
 const reel = await other.evaluate(() => ({
  moved: new DOMMatrix(getComputedStyle(document.querySelector(".credits__roll")).transform).m42,

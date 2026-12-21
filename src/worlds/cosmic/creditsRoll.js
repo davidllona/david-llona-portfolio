@@ -16,7 +16,6 @@ const STYLE = {
  over: { font: `600 22px ${FONT}`, color: "#b8a4f0", line: 44, spacing: "4px" },
  title: { font: `800 60px ${FONT}`, color: "#fff3da", line: 76 },
  under: { font: `italic 400 26px ${FONT}`, color: "#ffc98f", line: 42 },
- name: { font: `600 32px ${FONT}`, color: "#fff3da", line: 46 },
  end: { font: `800 96px ${FONT}`, color: "#fff3da", line: 120 },
 };
 const GAP = 120;
@@ -27,7 +26,6 @@ function linesOf(block) {
  return [
   block.over && ["over", block.over.toUpperCase()],
   block.title && [block.end ? "end" : "title", block.title],
-  ...(block.names ?? []).map((name) => ["name", name]),
   block.under && ["under", block.under],
  ].filter(Boolean);
 }
