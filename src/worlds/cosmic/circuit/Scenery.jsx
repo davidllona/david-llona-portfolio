@@ -10,7 +10,8 @@ import { paintedTexture } from "../canvas";
 import { ground } from "../layout";
 import { growing } from "../materials";
 import { createPalm } from "../models";
-import { ATLAS, PALMS, ROCKS, SEARCH, SEARCHLIGHTS, SIGNS, STANDS, createArches, createBeam, createFan, createRock, createSearchlight, createSignFaces, createSignFrames, createStand, paintAds, standSeats } from "./outfield";
+import { ATLAS, paintAds } from "./ads";
+import { PALMS, ROCKS, SEARCH, SEARCHLIGHTS, SIGNS, STANDS, createArches, createBeam, createFan, createRock, createSearchlight, createSignFaces, createSignFrames, createStand, standSeats } from "./outfield";
 import { rig } from "../../../experience/state";
 import { race } from "./state";
 

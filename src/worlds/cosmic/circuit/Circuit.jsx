@@ -13,7 +13,7 @@ import { emit, player, rig } from "../../../experience/state";
 import { nameplate } from "../canvas";
 import { circuitWalls, fenceRuns, ground } from "../layout";
 import { growing, night } from "../materials";
-import { FLOOD, createBoundaryWalls, createFences, createFloodlight, createPit, createTrackSurface, createTrackside, createTunnel, createTurboPads, createTurntable, createTyre, createTyreWalls } from "./models";
+import { FLOOD, createArrows, createBoundaryWalls, createFences, createFloodlight, createPit, createTrackSurface, createTrackside, createTunnel, createTurboPads, createTurntable, createTyre, createTyreWalls } from "./models";
 import { createFlames, createLeap } from "./leap";
 import { Scenery } from "./Scenery";
 import { TimingTower } from "./TimingTower";
@@ -40,6 +40,14 @@ function edging() {
  return material;
 }
 
+// Las flechas de las curvas se encienden una tras otra, en el sentido de la marcha
+function running() {
+ const material = lambert();
+ const beat = attribute("phase", "float").div(-20).add(uniforms.uTime.mul(1.1)).fract().pow(3);
+ material.emissiveNode = diffuseColor.rgb.mul(mix(0.16, beat.mul(1.6).add(0.75), attribute("lit", "float")));
+ return material;
+}
+
 // El asfalto apenas devuelve luz: los charcos de los focos se suman encima, más blancos que el color de la pista.
 // Desde la órbita se tiñe del rosa del suelo para que la recta y la meta no partan el planeta con una franja negra
 function asphalt() {
@@ -59,6 +67,7 @@ function useScenery() {
    rails: createBoundaryWalls(RAILS.map((run) => run.map((p) => [p.x, p.z])), ground, { tall: 0.7, thick: 0.3 }),
    tyreWalls: createTyreWalls(TYRE_WALLS, ground),
    trackside: createTrackside(ground),
+   arrows: createArrows(ground),
    flood: createFloodlight(),
    pit: createPit(PIT),
    turntable: createTurntable(PIT.radius),
@@ -69,7 +78,7 @@ function useScenery() {
   }),
   [],
  );
- const material = useMemo(() => ({ track: asphalt(), neon: growing({ gain: 2.2 }), edging: edging(), plain: lambert() }), []);
+ const material = useMemo(() => ({ track: asphalt(), neon: growing({ gain: 2.2 }), arrows: running(), edging: edging(), plain: lambert() }), []);
  const sign = useMemo(() => {
   const plate = nameplate(CIRCUIT.sign, { color: "#ffe0f4", glow: "#ff4fb0", ratio: SIGN.width / SIGN.height });
   return { ...plate, material: new THREE.MeshBasicMaterial({ map: plate.texture, toneMapped: false }) };
@@ -162,7 +171,8 @@ export function Circuit() {
    <mesh name="vallas de la recta" geometry={geometry.fences} material={material.edging} />
    <mesh name="guardarraíles" geometry={geometry.rails} material={material.edging} receiveShadow />
    <mesh name="muros de neumáticos" geometry={geometry.tyreWalls} material={material.plain} receiveShadow />
-   <mesh name="balizas, flechas, farolas y pórticos" geometry={geometry.trackside} material={material.neon} />
+   <mesh name="balizas, farolas y pórticos" geometry={geometry.trackside} material={material.neon} />
+   <mesh name="flechas de las curvas" geometry={geometry.arrows} material={material.arrows} />
    <Instances name="torres de luz" geometry={geometry.flood} material={material.neon} items={floods} />
    <mesh name="túnel" geometry={geometry.tunnel} material={material.neon} receiveShadow />
    <mesh name="placas de turbo" geometry={geometry.turbos} material={material.neon} receiveShadow />

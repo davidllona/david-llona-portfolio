@@ -9,7 +9,7 @@ const ASPHALT = ["#2b2733", "#322d3b"];
 const KERB_COLORS = ["#e8303f", "#f2eef6"];
 const LINE = "#ece8f4";
 const TYRE = "#1d1a22";
-const NEON = { wall: "#62f6e6", fence: "#ff4fb0", pit: "#d8ff5c", sign: "#ffd84a" };
+const NEON = { wall: "#62f6e6", fence: "#ff4fb0", pit: "#d8ff5c" };
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0);
 const drum = (top, bottom, tall, sides = 12) => new THREE.CylinderGeometry(top, bottom, tall, sides, 1).translate(0, tall / 2, 0);
 const hoop = (r, thick, sides = 48) => new THREE.TorusGeometry(r, thick, 6, sides).rotateX(Math.PI / 2);
@@ -248,9 +248,8 @@ export function createTurboPads() {
  return withLit(solid, lit, 1.6);
 }
 
-// Lo que pasa cerca de la pista y hace notar la velocidad: balizas sobre los guardarraíles, flechas por fuera de las curvas cerradas,
-// farolas y pórticos de neón sobre el asfalto
-export const TRACKSIDE = { post: 7, chevron: 6, lamp: 24, gantries: [120, 300] };
+// Lo que pasa cerca de la pista y hace notar la velocidad: balizas sobre los guardarraíles, farolas y pórticos de neón sobre el asfalto
+export const TRACKSIDE = { post: 7, lamp: 24, gantries: [120, 300] };
 const outside = (one) => -Math.sign(one.curve);
 
 function markerPosts(heightAt, solid, lit) {
@@ -264,22 +263,34 @@ function markerPosts(heightAt, solid, lit) {
  );
 }
 
-// Una punta de flecha de una pieza, que señala hacia +x (o hacia -x con «point» -1)
-function arrowhead(point, wide = 0.3, tall = 0.42, thick = 0.17) {
- const shape = new THREE.Shape([[0, tall / 2], [thick, tall / 2], [wide, 0], [thick, -tall / 2], [0, -tall / 2], [wide - thick, 0]].map(([x, y]) => new THREE.Vector2((x - wide / 2) * point, y)));
- return new THREE.ExtrudeGeometry(shape, { depth: 0.02, bevelEnabled: false });
-}
-
-// Las tablas de las curvas cerradas, de cara a quien llega: dos flechas que señalan hacia dónde gira
-function chevrons(heightAt, solid, lit) {
- CURVES.forEach((one, i) => {
-  if (i % TRACKSIDE.chevron || inTunnel(one.s, 4)) return;
-  const p = across(one, outside(one) * (RAIL + 0.45)), turn = one.heading + Math.PI, point = Math.sign(one.curve);
-  const put = (geometry) => geometry.rotateY(turn).translate(p.x, heightAt(p.x, p.z), p.z);
-  for (const x of [-0.42, 0.42]) solid.push(put(piece(box(0.07, 1.1, 0.07), { color: METAL.dark, position: [x, -0.1, -0.06] })));
-  solid.push(put(piece(box(1.3, 0.72, 0.06), { color: "#17102a", position: [0, 0.86, 0] })));
-  for (const x of [-0.24, 0.24]) lit.push(put(piece(arrowhead(point), { color: NEON.sign, position: [x, 1.22, 0.03] })));
- });
+// Las tablas de las curvas cerradas, una flecha en cada una, de cara a quien llega y detrás de los neumáticos: rojas y blancas como los pianos.
+// «phase» son los metros de recorrido: la luz corre de tabla en tabla hacia donde sigue la pista
+const ARROW = { every: 4, out: 0.75, size: 1.1, lift: 0.7, thick: 0.05 };
+const rounded = (w, h, r) => {
+ const shape = new THREE.Shape(), x = w / 2, y = h / 2;
+ shape.moveTo(-x + r, -y).lineTo(x - r, -y).quadraticCurveTo(x, -y, x, -y + r).lineTo(x, y - r).quadraticCurveTo(x, y, x - r, y);
+ return shape.lineTo(-x + r, y).quadraticCurveTo(-x, y, -x, y - r).lineTo(-x, -y + r).quadraticCurveTo(-x, -y, -x + r, -y);
+};
+const slab = (shape, depth) => new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 5 });
+export function createArrows(heightAt) {
+ const { size, lift, thick } = ARROW, parts = [];
+ for (const one of CURVES) {
+  const p = across(one, outside(one) * (RAIL + ARROW.out));
+  if (one.s % ARROW.every || inTunnel(one.s, 4) || !clearOfTrack(p, RAIL + 0.4)) continue;
+  // Un rumbo que crece es una curva a la izquierda, y quien llega ve la izquierda de la tabla en -x
+  const point = -Math.sign(one.curve), y = lift + size / 2;
+  const head = new THREE.Shape([[-0.24, 0.32], [0.02, 0.32], [0.28, 0], [0.02, -0.32], [-0.24, -0.32], [0.02, 0]].map(([x, h]) => new THREE.Vector2(x * point, h)));
+  const board = withLit(
+   [piece(box(0.09, lift + 0.2, 0.06), { color: METAL.dark, position: [0, -0.1, -thick - 0.05] }), piece(slab(rounded(size, size, 0.14), 0.02), { color: METAL.dark, position: [0, y, -thick - 0.02] }), piece(slab(rounded(size, size, 0.14), thick), { color: "#f2eef6", position: [0, y, -thick] }), piece(slab(rounded(size - 0.1, size - 0.1, 0.1), 0.01), { color: "#e8303f", position: [0, y, 0] })],
+   [piece(slab(head, 0.015), { color: "#fff6e8", position: [0, y, 0.01] })],
+  );
+  board.rotateY(one.heading + Math.PI).translate(p.x, heightAt(p.x, p.z), p.z);
+  board.setAttribute("phase", new THREE.BufferAttribute(new Float32Array(board.attributes.position.count).fill(one.s), 1));
+  parts.push(board);
+ }
+ const whole = mergeGeometries(parts);
+ parts.forEach((one) => one.dispose());
+ return whole;
 }
 
 function lamps(heightAt, solid, lit) {
@@ -310,7 +321,6 @@ const clearOfTrack = (p, reach) => SAMPLES.every((one) => Math.hypot(one.x - p.x
 export function createTrackside(heightAt) {
  const solid = [], lit = [];
  markerPosts(heightAt, solid, lit);
- chevrons(heightAt, solid, lit);
  lamps(heightAt, solid, lit);
  gantries(heightAt, solid, lit);
  return withLit(solid, lit, 1.3);

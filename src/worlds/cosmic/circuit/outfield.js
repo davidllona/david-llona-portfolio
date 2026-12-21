@@ -3,8 +3,8 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { merge, piece, randomFrom } from "../../living/kit/geometry";
 import { edge, ground } from "../layout";
 import { METAL, withLit } from "../models";
-import { FONT } from "../canvas";
-import { ARCHES, FLOODLIGHTS, LENGTH, SAMPLES, TUNNEL, across, sampleAt } from "./track";
+import { ADS, ATLAS, adOf } from "./ads";
+import { ARCHES, FLOODLIGHTS, LEAP, LENGTH, SAMPLES, TUNNEL, across, sampleAt } from "./track";
 
 // Todo va por fuera del muro, en la llanura: ni el coche ni el astronauta llegan, así que nada de esto necesita choques
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0);
@@ -43,9 +43,11 @@ const awayFrom = (p, a, b) => {
 // Lo que mira quien llega: del cartel a la pista, unos metros antes. Ahí no puede haber torres, arcos ni farolas
 const READ = { before: 22, wide: 3.2, slant: 0.6 };
 const approach = (s) => sampleAt((s - READ.before + LENGTH) % LENGTH);
+// Junto al salto grande la rampa los taparía
+const byLeap = (s) => s > LEAP.from - 12 && s < LEAP.to;
 const FIXED = [...FLOODLIGHTS, ...ARCHES.flatMap((arch) => arch.feet)];
 // De tres cuartos: miran a los coches que vienen, no a la pista de lado
-export const SIGNS = along({ every: 9, offset: 8, from: 13, to: 18, spacing: 30, fits: (p, s) => [...FIXED, ...STANDS].every((q) => awayFrom(q, p, approach(s)) > READ.wide * 0.6) && STANDS.every((q) => Math.hypot(q.x - p.x, q.z - p.z) > 9) }).map((one) => {
+export const SIGNS = along({ every: 9, offset: 8, from: 13, to: 18, spacing: 30, fits: (p, s) => !byLeap(s) && [...FIXED, ...STANDS].every((q) => awayFrom(q, p, approach(s)) > READ.wide * 0.6) && STANDS.every((q) => Math.hypot(q.x - p.x, q.z - p.z) > 9) }).map((one) => {
  const back = sampleAt(one.s).heading + Math.PI, swing = Math.atan2(Math.sin(back - one.turn), Math.cos(back - one.turn));
  return { ...one, turn: one.turn + swing * READ.slant };
 });
@@ -111,86 +113,58 @@ export function createRock() {
  return merge([piece(ball(0.9, 1), { bottom: "#3a2a5c", top: "#7a63a8", jitter: 0.2, vary: 0.12, seed: 13, scale: [1.2, 0.75, 1] })]);
 }
 
-// El cartel: dos patas, una caja oscura y un tubo fino de neón alrededor, del color de su anuncio
-export const SIGN = { width: 7.4, height: 2.775, lift: 1.7 };
-const BEZEL = 0.16;
-export const ADS = [
- { text: "GLUP COLA", line: "Sabor a cráter", color: NEON.lime },
- { text: "NEÓN 88.4", line: "La radio que no duerme", color: NEON.pink },
- { text: "BAHÍA ROSA", line: "99.1 · Aquí siempre es verano", color: NEON.pink },
- { text: "HOTEL ANILLO", line: "Todas las habitaciones dan a Saturno", color: NEON.gold },
- { text: "ZORB", line: "Botas con las que se bota", color: NEON.cyan },
- { text: "PÍXEL SOLAR", line: "Tan retro que es del futuro", color: NEON.gold },
- { text: "COSMIC LAB", line: "Inventos que casi funcionan", color: NEON.cyan },
- { text: "ÓRBITA FM", line: "Música sin gravedad", color: NEON.lime },
-];
-const adOf = (i) => i % ADS.length;
+// El cartel: dos patas en celosía, una caja de cantos redondos con su tubo de neón y tres lámparas que lo alumbran desde arriba.
+// El dibujo de cada anuncio está en ads.js
+export const SIGN = { width: 8.6, height: 3.225, lift: 1.9, round: 0.32 };
+const BEZEL = 0.17;
 const standing = (geometry, one) => geometry.rotateY(one.turn).translate(one.x, ground(one.x, one.z), one.z);
+function plate(width, height, r) {
+ const x = width / 2, y = height / 2, shape = new THREE.Shape().absarc(x - r, y - r, r, 0, Math.PI / 2);
+ return shape.absarc(-x + r, y - r, r, Math.PI / 2, Math.PI).absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5).absarc(x - r, -y + r, r, Math.PI * 1.5, Math.PI * 2);
+}
+const between = (a, b, thick) => {
+ const dx = b[0] - a[0], dy = b[1] - a[1];
+ return { geometry: new THREE.BoxGeometry(thick, Math.hypot(dx, dy), thick), position: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], tilt: -Math.atan2(dx, dy) };
+};
+function signLegs(solid, one) {
+ const { width, lift } = SIGN;
+ for (const side of [-1, 1]) {
+  const x = side * width * 0.3, bars = [];
+  for (const dx of [-0.3, 0.3]) bars.push([[x + dx, -0.2], [x + dx, lift + 0.2], 0.1]);
+  for (let k = 0; k < 3; k++) bars.push([[x + (k % 2 ? 0.3 : -0.3), k * 0.65], [x + (k % 2 ? -0.3 : 0.3), (k + 1) * 0.65], 0.06]);
+  for (const [a, b, thick] of bars) {
+   const { geometry, position, tilt } = between(a, b, thick);
+   solid.push(standing(piece(geometry, { bottom: METAL.dark, top: METAL.mid, position: [...position, -0.2], rotation: [0, 0, tilt] }), one));
+  }
+ }
+}
 export function createSignFrames(list) {
- const { width, height, lift } = SIGN, solid = [], lit = [], w = width / 2 + BEZEL, h = height + BEZEL * 2, foot = lift - BEZEL;
+ const { width, height, lift, round } = SIGN, solid = [], lit = [], middle = lift + height / 2;
  list.forEach((one, i) => {
   const { color } = ADS[adOf(i)];
-  for (const x of [-width * 0.32, width * 0.32]) solid.push(standing(piece(box(0.2, lift, 0.2), { bottom: METAL.dark, top: METAL.mid, position: [x, -0.2, -0.16] }), one));
-  solid.push(standing(piece(box(w * 2, h, 0.22), { bottom: "#181128", top: "#2a2142", position: [0, foot, -0.13] }), one));
-  for (const [wide, tall, x, y] of [[w * 2 - 0.06, 0.035, 0, foot + 0.05], [w * 2 - 0.06, 0.035, 0, foot + h - 0.085], [0.035, h - 0.1, -w + 0.05, foot + 0.05], [0.035, h - 0.1, w - 0.05, foot + 0.05]]) {
-   lit.push(standing(piece(box(wide, tall, 0.04), { color, position: [x, y, 0] }), one));
+  signLegs(solid, one);
+  const back = new THREE.ExtrudeGeometry(plate(width + BEZEL * 2, height + BEZEL * 2, round + BEZEL), { depth: 0.2, bevelEnabled: false, curveSegments: 5 });
+  solid.push(standing(piece(back, { bottom: "#1c1430", top: "#3a2d5c", position: [0, middle, -0.23] }), one));
+  const outline = plate(width + BEZEL, height + BEZEL, round + BEZEL / 2).getPoints(6).map((p) => new THREE.Vector3(p.x, p.y, 0));
+  const tube = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(outline, true, "catmullrom", 0), 120, 0.045, 5, true);
+  lit.push(standing(piece(tube, { color, position: [0, middle, 0.02] }), one));
+  for (const x of [-width * 0.33, 0, width * 0.33]) {
+   const top = lift + height + BEZEL;
+   solid.push(standing(piece(new THREE.BoxGeometry(0.06, 0.06, 0.8), { color: METAL.dark, position: [x, top + 0.22, 0.28], rotation: [-0.25, 0, 0] }), one));
+   solid.push(standing(piece(new THREE.BoxGeometry(0.62, 0.12, 0.2), { color: METAL.mid, position: [x, top + 0.34, 0.68] }), one));
+   lit.push(standing(piece(new THREE.BoxGeometry(0.54, 0.03, 0.14), { color: "#fff3dc", position: [x, top + 0.27, 0.68] }), one));
   }
  });
  return withLit(solid, lit, 0.9);
 }
 
-export const ATLAS = { columns: 2, rows: 4, cell: [1024, 384] };
-// El tamaño de letra más grande que cabe en «room»
-function fit(ctx, text, weight, size, room) {
- ctx.font = `${weight} ${size}px ${FONT}`;
- const wide = ctx.measureText(text).width;
- if (wide > room) ctx.font = `${weight} ${Math.floor((size * room) / wide)}px ${FONT}`;
-}
-export function paintAds(ctx, width, height) {
- const [w, h] = ATLAS.cell;
- ctx.clearRect(0, 0, width, height);
- ctx.textAlign = "left";
- ctx.textBaseline = "alphabetic";
- ADS.forEach(({ text, line, color }, i) => {
-  ctx.save();
-  ctx.translate((i % ATLAS.columns) * w, Math.floor(i / ATLAS.columns) * h);
-  ctx.beginPath();
-  ctx.rect(0, 0, w, h);
-  ctx.clip();
-  const back = ctx.createLinearGradient(0, 0, w, h);
-  back.addColorStop(0, "#1b1233");
-  back.addColorStop(1, "#0d0819");
-  ctx.fillStyle = back;
-  ctx.fillRect(0, 0, w, h);
-  // Un planeta con su anillo asoma por la esquina, en el color de la marca
-  ctx.fillStyle = color;
-  ctx.globalAlpha = 0.2;
-  ctx.beginPath();
-  ctx.arc(w - 90, h - 40, 190, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.globalAlpha = 0.45;
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 12;
-  ctx.beginPath();
-  ctx.ellipse(w - 90, h - 40, 290, 62, -0.32, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.globalAlpha = 1;
-  ctx.fillRect(56, 292, 96, 12);
-  fit(ctx, text, 800, 210, w - 112);
-  ctx.fillText(text, 52, 226);
-  fit(ctx, line, 700, 66, w - 236);
-  ctx.fillStyle = "#f4eeff";
-  ctx.fillText(line, 176, 318);
-  ctx.restore();
- });
-}
 // Todos los paneles en una sola malla, cada uno con las coordenadas de su anuncio
 export function createSignFaces(list) {
- const { width, height, lift } = SIGN, geometries = list.map((one, i) => {
-  const plane = new THREE.PlaneGeometry(width, height), uv = plane.attributes.uv, cell = adOf(i);
+ const { width, height, lift, round } = SIGN, geometries = list.map((one, i) => {
+  const face = new THREE.ShapeGeometry(plate(width, height, round), 5), { position, uv } = face.attributes, cell = adOf(i);
   const u = (cell % ATLAS.columns) / ATLAS.columns, v = 1 - (Math.floor(cell / ATLAS.columns) + 1) / ATLAS.rows;
-  for (let k = 0; k < uv.count; k++) uv.setXY(k, u + uv.getX(k) / ATLAS.columns, v + uv.getY(k) / ATLAS.rows);
-  return standing(plane.translate(0, lift + height / 2, 0), one);
+  for (let k = 0; k < uv.count; k++) uv.setXY(k, u + (position.getX(k) / width + 0.5) / ATLAS.columns, v + (position.getY(k) / height + 0.5) / ATLAS.rows);
+  return standing(face.translate(0, lift + height / 2, 0), one);
  });
  const whole = mergeGeometries(geometries);
  geometries.forEach((one) => one.dispose());
