@@ -4,7 +4,9 @@ import { useGLTF } from "@react-three/drei";
 import { solid } from "./materials";
 import { MODEL_URL } from "./useLabModel";
 
-const PAINT = { "Light green": "#86d95b", Purple: "#5a3fd9", "Dark purple": "#1a0b33", Blue: "#43b8ff", "Light yellow": "#ffd35c" };
+// Los eventos lo visten: cambian su pintura y le ponen algo encima antes de que se construya
+export const wardrobe = { Wears: null };
+export const PAINT = { "Light green": "#86d95b", Purple: "#5a3fd9", "Dark purple": "#1a0b33", Blue: "#43b8ff", "Light yellow": "#ffd35c" };
 const ORBITING = new Set(["Blue", "Light yellow"]);
 
 // Los dos brazos son una sola pieza que cruza el cuerpo: se parte por el centro y el de la derecha cuelga de su hombro para poder saludar

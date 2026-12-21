@@ -10,7 +10,7 @@ export function bands(month) {
  return { dawn: 7 - season, day: 8 - season, dusk: 17.5 + season * 1.25, night: 20.5 + season * 1.25 };
 }
 const monthOf = (date) => date.getMonth() + 1 + date.getDate() / 31;
-const MOMENTS = { amanecer: ({ dawn }) => dawn + 0.5, mediodia: () => 13, atardecer: ({ dusk }) => dusk + 1, noche: () => 22.5 };
+const MOMENTS = { amanecer: ({ dawn }) => dawn + 0.5, mediodia: () => 13, atardecer: ({ dusk }) => dusk + 1, noche: () => 22.5, medianoche: () => 23 + 59.5 / 60 };
 
 export const today = () => new Date();
 

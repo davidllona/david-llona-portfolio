@@ -8,7 +8,7 @@ import { seeThroughGap } from "../../../experience/environment/seeThrough";
 import { createGlowTexture } from "../../../experience/textures";
 import { registerGlow } from "../../../experience/theme";
 
-export function Halos({ points, size = 1.4, color = "#ffb060", night = 0.55 }) {
+export function Halos({ points, size = 1.4, color = "#ffb060", night = 0.55, power = null }) {
  const glow = useMemo(() => createGlowTexture(), []);
  const basis = useMemo(() => ({ right: uniform(new THREE.Vector3(1, 0, 0)), up: uniform(new THREE.Vector3(0, 1, 0)) }), []);
  const geometry = useMemo(() => {
@@ -26,10 +26,10 @@ export function Halos({ points, size = 1.4, color = "#ffb060", night = 0.55 }) {
   const one = new MeshBasicNodeMaterial({ map: glow, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false });
   one.userData.flat = true;
   // La farola se aparta delante del astronauta y de Woody, pero su halo seguía ahí y, de noche, Woody parecía pegado a ella
-  one.opacityNode = materialOpacity.mul(seeThroughGap().oneMinus());
+  one.opacityNode = materialOpacity.mul(seeThroughGap().oneMinus()).mul(power ?? 1);
   one.positionNode = bendWorld(attribute("centre", "vec3")).add(basis.right.mul(positionGeometry.x.mul(size))).add(basis.up.mul(positionGeometry.y.mul(size)));
   return one;
- }, [glow, color, size, basis]);
+ }, [glow, color, size, basis, power]);
  useEffect(() => {
   const stop = registerGlow(material, 0, night, "opacity");
   return () => {

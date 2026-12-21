@@ -4,8 +4,8 @@ Pasos para llevar la rama `estacion-espacial` a `main` y comprobar el despliegue
 
 ## Dónde está cada cosa
 
-- Rama de trabajo: `estacion-espacial`, 181 commits por delante de `main` (18-12-2026). `main` es antecesor directo, así que la fusión es un avance rápido, sin conflictos.
-- `main` local y `origin/main` están iguales. `estacion-espacial` tiene 7 commits sin subir: los seis del bloque M (M1 a M6) y el cierre M7.
+- Rama de trabajo: `estacion-espacial`, 193 commits por delante de `main` (21-12-2026). `main` es antecesor directo, así que la fusión es un avance rápido, sin conflictos.
+- `main` local y `origin/main` están iguales. `estacion-espacial` tiene 19 commits sin subir, de los bloques M, N, O y P.
 - La build tiene dos páginas: el planeta (`index.html`) y la versión rápida sin 3D (`cv/index.html`, servida en `/cv`).
 - Vercel despliega `main` en producción y cada rama subida en una vista previa.
 
@@ -15,6 +15,7 @@ Pasos para llevar la rama `estacion-espacial` a `main` y comprobar el despliegue
 npm ci
 npm run lint        # sin errores (quedan 3 avisos de fast refresh en Staged.jsx y OrbitSky.jsx)
 npm run fechas      # temporadas: Navidad y Halloween, con los bordes de cada una
+npm run escondites  # Halloween: las 13 calabazas se alcanzan andando
 npm run build       # genera dist/
 ```
 
@@ -132,7 +133,7 @@ Todo esto solo funciona con `npm run dev`; en la build no existe:
 - `temporada`: `navidad`, `estreno`, `halloween` o `ninguna`.
 - `nochevieja`: `1` o `0`. Con `1`, el reloj se queda en las 23:59:30 del 31 de diciembre hasta que se aterriza.
 - `estacion`: `primavera`, `verano`, `otono` o `invierno`.
-- `hora`: `amanecer`, `mediodia`, `atardecer`, `noche` o una hora (`21:30`, `23:59:30`).
+- `hora`: `amanecer`, `mediodia`, `atardecer`, `noche`, `medianoche` (las 23:59:30) o una hora (`21:30`).
 - `mes`: del 1 al 12, con decimales.
 - `world`: `living`, `twisted` o `cosmic`.
 

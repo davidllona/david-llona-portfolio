@@ -73,9 +73,9 @@ for (const [year, month, day, expected] of STATIONS) {
  console.log(`${got === expected ? "OK   " : "FALLO"} ${String(day).padStart(2, "0")}/${String(month).padStart(2, "0")}/${year}: ${got}`);
 }
 const halloween = SEASONS.find((one) => one.id === "halloween");
-const empty = halloween && Object.keys(halloween.decor).length === 0 && halloween.music.length === 0;
-if (!empty) failures += 1;
-console.log(`${empty ? "OK   " : "FALLO"} Halloween está en la lista, sin decorados ni música todavía`);
+const everywhere = ["living", "twisted", "cosmic"].every((id) => halloween?.worlds.includes(id) && typeof halloween.decor[id] === "function");
+if (!everywhere) failures += 1;
+console.log(`${everywhere ? "OK   " : "FALLO"} Halloween decora los tres mundos`);
 const premiere = SEASONS.find((one) => one.id === "estreno");
 const onlyCosmic = premiere?.worlds.length === 1 && premiere.worlds[0] === "cosmic" && typeof premiere.decor.cosmic === "function";
 if (!onlyCosmic) failures += 1;

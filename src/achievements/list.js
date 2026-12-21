@@ -40,7 +40,7 @@ export const ACHIEVEMENTS = [
  { id: "viento-a-favor", name: "Viento a favor", description: "Toca el carillón tres veces seguidas.", group: "Secretos", secret: true, hint: "El carillón se sabe una canción." },
  { id: "paseo-por-la-orilla", name: "Paseo por la orilla", description: "Devuelve al mar las tres estrellas varadas y abre el cofre.", group: "Secretos", secret: true, hint: "Tres estrellas se han quedado varadas en la orilla." },
  { id: "siesta-en-la-meseta", name: "Siesta en la meseta", description: "Quédate en el banco de la meseta hasta que te entre el sueño.", group: "Secretos", secret: true, hint: "Un buen banco merece un descanso largo." },
- { id: "truco-o-trato", name: "Truco o trato", description: "Da la vuelta a la calabaza que está al revés.", group: "Secretos", secret: true, hint: "Una calabaza de la luna no mira como las demás." },
+ { id: "truco-o-trato", name: "Calabaza del revés", description: "Da la vuelta a la calabaza que está al revés.", group: "Secretos", secret: true, hint: "Una calabaza de la luna no mira como las demás." },
  { id: "melomano", name: "Melómano", description: "Pon un disco en el tocadiscos.", group: "Secretos", secret: true, hint: "En la luna alguien guarda un disco." },
  { id: "medianoche-magica", name: "Medianoche mágica", description: "Espera junto a la torre a que el reloj dé las doce.", group: "Secretos", secret: true, hint: "La torre guarda algo para quien sabe esperar." },
  { id: "ducha-de-luna", name: "Ducha de luna", description: "Métete debajo de una cascada de The Twisted Moon.", group: "Secretos", secret: true, hint: "En la luna, el agua cae desde muy alto." },
@@ -58,6 +58,7 @@ export const SEASONAL = [
  { id: "cuesta-abajo", name: "Cuesta abajo", description: "Baja entera la pista de trineo de The Living World.", group: "Navidad", season: "navidad" },
  { id: "alfombra-roja", name: "Alfombra roja", description: "Recorre la alfombra roja de The Cosmic Lab hasta el autocine en la noche de estreno.", group: "Noche de estreno", season: "estreno" },
  { id: "doce-uvas", name: "Las doce uvas", description: "Tómate las uvas con las campanadas de la torre de Twisted Moon. Solo el 31 de diciembre.", group: "Navidad", season: "navidad" },
+ { id: "trece-calabazas", name: "Truco o trato", description: "Encuentra las 13 calabazas escondidas: 9 en The Twisted Moon, 2 en The Living World y 2 en The Cosmic Lab.", group: "Halloween", season: "halloween", goal: 13 },
 ];
 
 // Acabar una partida en cada máquina tiene su logro

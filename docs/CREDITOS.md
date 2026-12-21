@@ -188,9 +188,9 @@ Igual que los del bloque G: descargados de Envato con la cuenta de David, sin ar
 |---|---|---|
 | «Cartoon box office ticket booth» | Krafted | La caseta del proyector del autocine, repintada con la paleta del mundo y sin el rótulo en inglés |
 | «Red carpet rope barrier» | Krafted | El cordón de la cola de la caseta |
-| «Rain and Rolling Thunders Loop» | autor: no figura en el ZIP | La tormenta del túnel |
+| «Rain and Rolling Thunders Loop» | autor: no figura en el ZIP | La tormenta del túnel y los truenos lejanos de Halloween |
 | «Old TV Switch On and Off with Hum and Buzz» | autor: no figura en el ZIP | La tele del sofá: al encenderse y su zumbido |
-| «Rustling leaves mimic walking through wheat» | autor: no figura en el ZIP | Cruzar el campo de trigo |
+| «Rustling leaves mimic walking through wheat» | autor: no figura en el ZIP | Cruzar el campo de trigo y, en otoño, la hojarasca de The Living World y los remolinos de The Twisted Moon |
 
 ### Mundo 3 · Segunda vuelta (bloque J)
 
@@ -223,7 +223,7 @@ Descargados de Envato con la cuenta de David; ningún ZIP trae archivo de licenc
 | «Cartoon Christmas Tree with Ornaments» | Krafted | El árbol de Navidad |
 | «Winter Sled with Snow» | slabdsgn | El trineo de la pista |
 | «Friendly Santa in Sleigh» | RakataStudio | Papá Noel al despegar |
-| «Cold Wind Winter Ambience Loop» | autor: no figura en el ZIP | Viento de invierno de fondo |
+| «Cold Wind Winter Ambience Loop» | autor: no figura en el ZIP | Viento de fondo en Navidad, en invierno y en Halloween |
 | «Distant Sleigh Bells» | autor: no figura en el ZIP | Cascabeles lejanos |
 | «Crunchy Snow Slide 1» | autor: no figura en el ZIP | El trineo sobre la nieve |
 | «Snow Footsteps Loop» | autor: no figura en el ZIP | Pasos en la nieve |

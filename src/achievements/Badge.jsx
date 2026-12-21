@@ -8,6 +8,7 @@ const GROUP_COLORS = {
  Eventos: "#e0568f",
  Navidad: "#c8323c",
  "Noche de estreno": "#c8323c",
+ Halloween: "#d9611c",
  Guiños: "#7a5cff",
  Recreativos: "#ff4fc8",
  Circuito: "#3ff2dc",
@@ -233,6 +234,13 @@ const GLYPHS = {
    <ellipse cx="12" cy="14" rx="9" ry="7" />
    <path d="M12 7V3l3 1" fill="none" />
    <path d="M7 12l2 2 2-2M13 12l2 2 2-2M8 17q4 3 8 0" fill="none" stroke="#3a3648" strokeWidth="1.3" />
+  </>
+ ),
+ "trece-calabazas": (
+  <>
+   <path d="M6 9h12l-1.6 11.5H7.6z" />
+   <path d="M7 9a5 5 0 0 1 10 0" fill="none" />
+   <path d="M9 12.5l1.2 1.4 1.2-1.4M12.8 12.5l1.2 1.4 1.2-1.4M9.4 16.6q2.6 2 5.2 0" fill="none" stroke="var(--badge)" strokeWidth="1.2" />
   </>
  ),
  "cuesta-abajo": (

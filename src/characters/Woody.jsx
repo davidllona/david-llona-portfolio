@@ -7,6 +7,7 @@ import { GUIDE, WELCOME, ZONE_LINES } from "../content/woody";
 import { useInteractable } from "../experience/interact";
 import { hasSaid, isSpeaking, say } from "../experience/speech";
 import { WOODY_LEAD, emit, events, game, player, rig, woody } from "../experience/state";
+import { season } from "../game/season";
 import { world } from "../worlds";
 import clipData from "./data/woody_clips.json";
 import { createBrain, startGuide, startPet, stopGuide, updateBrain } from "./WoodyBrain";
@@ -31,6 +32,7 @@ const petAt = new THREE.Vector3();
 
 const SHOW_COLLIDERS = import.meta.env.DEV && new URLSearchParams(window.location.search).get("debug") === "colisiones";
 const CollisionDebug = SHOW_COLLIDERS ? lazy(() => import("../dev/CollisionDebug").then((module) => ({ default: module.CollisionDebug }))) : null;
+const Costume = season?.costume ? lazy(season.costume) : null;
 const TIPS = ["SOCKET_mouth", "SOCKET_head_top", "head", "ear2L", "ear2R", "frontpawL", "frontpawR", "hockL", "hockR", "hindpawL", "hindpawR", "tail2", "tail3", "tail4", "tail5"];
 const tipAt = new THREE.Vector3();
 const LOOK = { aside: 1.1, settle: 0.32, behind: 1.9, rejoin: 1.5, near: 0.8, far: 14, fast: 4.5 };
@@ -347,6 +349,11 @@ export function Woody({ active }) {
    {SHOW_COLLIDERS && (
     <Suspense fallback={null}>
      <CollisionDebug brain={brain} />
+    </Suspense>
+   )}
+   {Costume && (
+    <Suspense fallback={null}>
+     <Costume body={scene} />
     </Suspense>
    )}
    {Wears && <Wears neck={bones.neck} head={bones.head} />}

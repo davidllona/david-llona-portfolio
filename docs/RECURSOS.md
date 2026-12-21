@@ -179,7 +179,7 @@ El conversor de modelos (`tools/assets/cosmic.py`) cambia en este bloque:
 |---|---|---|---|---|---|
 | «Cartoon box office ticket booth» (Krafted) | `10.Box Office.glb` | 86.338 (65.958 sin el cristal ni las letras) | `public/models/cosmic/taquilla.glb` (2.598, 43 kB) | La caseta del proyector del autocine. Sin el cristal (un plano muy subdividido que se rompía al reducirlo) ni el rótulo «BOX OFFICE»; repintada: cuerpo violeta, base y marcos violeta oscuro, adornos lima y mostrador turquesa | **en uso** |
 | «Red carpet rope barrier» (Krafted) | `13.Cinema Barrier.glb` | 39.476 | `cordon.glb` (936, 16 kB) | El cordón de la cola de la caseta | **en uso** |
-| «Rain and Rolling Thunders Loop» | `21843 rain and rolling thunders loop-full.wav` (69 s) | — | `public/sounds/cosmic/tormenta.mp3` (el tramo de los truenos, de 14 a 34 s, en bucle de 20 s, mono, 167 kB) | La tormenta del túnel | **en uso** |
+| «Rain and Rolling Thunders Loop» | `21843 rain and rolling thunders loop-full.wav` (69 s) | — | `public/sounds/cosmic/tormenta.mp3` (el tramo de los truenos, de 14 a 34 s, en bucle de 20 s, mono, 167 kB); `public/audio/halloween/trueno-1.mp3` y `trueno-2.mp3` (dos truenos sin la lluvia, 45 y 68 kB, con `tools/assets/halloween_sonidos.py`) | La tormenta del túnel; truenos lejanos en Halloween | **en uso** |
 | «Old TV Switch On and Off with Hum and Buzz» | `TELEVISION-SWITCH-ON_6EXT8-11296.wav` (20,8 s) | — | `tele-encender.mp3` (los primeros 2,6 s, 27 kB) y `tele-zumbido.mp3` (bucle de 8 s desde el segundo 6, 70 kB) | La tele del sofá | **en uso** |
 | «Rustling leaves mimic walking through wheat» | `Veg Bush Artificial Plant Shaking With Hand Rustling.wav` (5,5 s) | — | `trigo.mp3` (bucle de 2,6 s, 27 kB) | Cruzar el campo de trigo | **en uso** |
 

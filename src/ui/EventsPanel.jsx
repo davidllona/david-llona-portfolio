@@ -15,7 +15,7 @@ const EVENTS = [
  { id: "halloween", name: "Halloween", set: { temporada: "halloween", nochevieja: "0" } },
  { id: "ninguna", name: "Ninguno", set: { temporada: "ninguna", nochevieja: "0" } },
 ];
-const MOMENTS = [["", "Real"], ["amanecer", "Amanecer"], ["mediodia", "Mediodía"], ["atardecer", "Atardecer"], ["noche", "Noche"]];
+const MOMENTS = [["", "Real"], ["amanecer", "Amanecer"], ["mediodia", "Mediodía"], ["atardecer", "Atardecer"], ["noche", "Noche"], ["medianoche", "Medianoche"]];
 
 const eventId = override("nochevieja") === "1" ? "nochevieja" : (override("temporada") ?? "");
 const describe = (event, eve, quarter) => `${eve ? "Nochevieja" : (event?.name ?? "Sin evento")} · ${quarter.name}`;

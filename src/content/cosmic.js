@@ -95,4 +95,5 @@ export const VISITOR = {
   "A la izquierda, el autocine. A la derecha, los recreativos. Al fondo, el laboratorio: enciende sus cuatro máquinas.",
   "Y si quieres hablar con él, la antena está en la loma.",
  ],
+ halloween: "[saludo del alien en Halloween]",
 };

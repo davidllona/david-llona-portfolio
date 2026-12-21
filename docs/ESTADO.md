@@ -23,8 +23,22 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 ## Encargo por bloques A–G (2-12-2026)
 
-Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H, I, J, K, M, N y O hechos (abajo), parados hasta que David los revise.
+Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H, I, J, K, M, N, O y P hechos (abajo), parados hasta que David los revise.
 
+- **Bloque P — Panel de eventos, estaciones y Halloween** (21-12-2026; un commit local por apartado, desde `28d8fb1`; sin subir):
+  - *P1, panel*: `?debug=eventos`, también en producción (`src/ui/EventsPanel.jsx`). Las anulaciones se leen solo en `src/game/overrides.js` y la hora solo en `src/game/clock.js`. Sin el panel, `?hora=` y `?mes=` ya no hacen nada en producción. Prueba: `panel-eventos.mjs`.
+  - *P2, estaciones*:
+    - `STATIONS` en `src/game/season.js`; cada una se carga aparte desde `src/worlds/<mundo>/seasons/`. En Navidad, The Living World no monta la estación.
+    - Los cerezos solo florecen en primavera.
+    - Falta el sonido de las cigarras (`CICADAS.file` en `living/seasons/Summer.jsx`).
+    - Prueba: `estaciones.mjs [movil]`.
+  - *P3, Halloween* (del 25 de octubre al 2 de noviembre):
+    - Lo común está en `src/worlds/halloween/` (calabazas, reto, sonidos y escondites) y lo de cada mundo en `src/worlds/<mundo>/halloween/`.
+    - La sábana de Woody se genera de su propia malla al cargar (`src/characters/sheet.js`) y se mueve con sus huesos. En The Cosmic Lab sustituye a la escafandra y en The Twisted Moon tapa el farolillo del collar.
+    - Las 13 campanadas suenan a medianoche aunque nadie haya arreglado el reloj.
+    - El reto es el logro `trece-calabazas`, «Truco o trato». El secreto que se llamaba así pasa a «Calabaza del revés»; su id no cambia, así que quien lo tuviera lo conserva.
+    - Faltan la música, los murciélagos y la madera (`BATS` y `CREAKS` en `halloween/HalloweenSounds.jsx`, `music` en `season.js`) y el saludo del alien (`VISITOR.halloween` en `src/content/cosmic.js`).
+    - Pruebas: `npm run escondites` (que todas se alcancen andando) y `halloween.mjs [movil]`.
 - **Bloque O — Autocine, coche y versión sin 3D** (21-12-2026; un commit local por apartado, desde `9a8c973`; sin subir):
   - *O1, cámara del coche*: `src/experience/seatCamera.js`. Al sentarse, el plano del jugador se guarda y la cámara pasa en 0,8 s a la altura de los ojos; al bajar vuelve al mismo plano. Prueba: `asiento.mjs [movil|vertical]`.
   - *O2, cine*: la pantalla no recibe luz, niebla ni mapeo de tonos (`untoned.js`), va a 1280 × 720 (768 × 432 en móvil) y pone seis cortos, con «Próximamente» entre uno y otro. Prueba: `cortos.mjs`.

@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { uniform } from "three/tsl";
 import { ui } from "../state";
 
-const STILL = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const STILL = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Cuántas partículas de temporada tocan: menos en móvil y en calidad baja, y ninguna si se ha pedido menos movimiento
 export const amount = (count, quality) => (STILL ? 0 : Math.round(count * (quality === "low" ? 0.25 : ui.touch ? 0.45 : 1)));

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { loadDecor } from "../../game/season";
+import { isHalloween, loadDecor } from "../../game/season";
 import { Staged, busy } from "../Staged";
 import { AlienSky } from "./AlienSky";
 import { Arcade } from "./Arcade";
@@ -18,7 +18,8 @@ import { Terrain } from "./Terrain";
 import { Visitor } from "./Visitor";
 import { Winks } from "./winks/Winks";
 
-cosmic.woodyWears = Helmet;
+// La escafandra no cabe debajo de la sábana de fantasma
+cosmic.woodyWears = isHalloween ? null : Helmet;
 cosmic.woodyPetBack = true;
 
 const decor = loadDecor("cosmic");

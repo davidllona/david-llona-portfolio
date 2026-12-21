@@ -5,11 +5,14 @@ import { useInteractable } from "../../experience/interact";
 import { hush, isSpeaking, say, skipSpeech } from "../../experience/speech";
 import { emit, events, player, rig, ui, ui3d, voyage } from "../../experience/state";
 import { VISITOR, ground, visitorCollider } from "./layout";
-import { useAlien } from "./alien";
+import { isHalloween } from "../../game/season";
+import { useAlien, wardrobe } from "./alien";
 
 const SIZE = 0.72;
+const WELCOME = isHalloween ? [TEXT.halloween, ...TEXT.welcome.slice(1)] : TEXT.welcome;
 const HOVER = 0.3;
-const HEAD = 2.2;
+// Con el casco de Halloween, el bocadillo tiene que salir más arriba
+const HEAD = isHalloween ? 3 : 2.2;
 const SEEN_KEY = "alien-bienvenida";
 const WALK = { speed: 2.8, stop: 2.4, settle: 1.6 };
 const WAVE = { time: 1.6, near: 5, again: 25 };
@@ -36,6 +39,7 @@ const free = () => !player.hidden && !player.frozen && rig.intro < 0.05 && voyag
 const chunksOf = (text) => Math.max(2, Math.round(text.length / 16));
 
 export function Visitor() {
+ const { Wears } = wardrobe;
  const parts = useAlien(SIZE);
  const root = useRef(null);
  const spot = useMemo(() => ({ x: VISITOR.x, z: VISITOR.z }), []);
@@ -46,7 +50,7 @@ export function Visitor() {
  const talk = () => {
   remember();
   Object.assign(act.current, { phase: "talking", t: 0, wave: WAVE.time });
-  say(TEXT.welcome, { at, hold: true, now: true });
+  say(WELCOME, { at, hold: true, now: true });
  };
  const talking = () => act.current.phase === "talking";
  const use = useInteractable({
@@ -124,7 +128,9 @@ export function Visitor() {
   <group name="alien">
    <group ref={root} position={[VISITOR.x, ground(VISITOR.x, VISITOR.z) + HOVER, VISITOR.z]} {...use}>
     <group scale={SIZE} position-y={-parts.feet * SIZE}>
-     <primitive object={parts.body} />
+     <primitive object={parts.body}>
+      {Wears && <Wears />}
+     </primitive>
      <primitive object={parts.decor} />
     </group>
    </group>

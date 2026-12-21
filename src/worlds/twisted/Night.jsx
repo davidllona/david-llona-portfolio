@@ -8,6 +8,7 @@ import { rig } from "../../experience/state";
 import { uniforms } from "../../experience/theme";
 import { midnight } from "./midnightClock";
 import { mist } from "./mist";
+import { MOON_AT, MOON_FAR, MOON_RADIUS } from "./moon";
 
 const MIST_TOP = 0.9;
 function createFog(scene) {
@@ -23,9 +24,6 @@ function createFog(scene) {
  return vec4(mix(mix(output.rgb, mist.tint, low), tint, densityFogFactor(density)), output.a);
 }
 
-const MOON_FAR = 2600;
-const MOON_RADIUS = 262;
-const MOON_AT = new THREE.Vector3(0.2, 0.235, -0.95).normalize();
 const MOON_LIT = new THREE.Vector2(0.93, -0.185).normalize();
 const BITE = { radius: 0.92, away: 0.36 };
 const HORN = (() => {

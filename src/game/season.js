@@ -14,7 +14,22 @@ export const SEASONS = [
   decor: { living: () => import("../worlds/living/christmas/Christmas") },
   music: ["navidad.mp3"],
  },
- { id: "halloween", name: "Halloween", from: [10, 25], to: [11, 2], worlds: [], decor: {}, music: [] },
+ {
+  id: "halloween",
+  name: "Halloween",
+  from: [10, 25],
+  to: [11, 2],
+  worlds: ["living", "twisted", "cosmic"],
+  decor: {
+   living: () => import("../worlds/living/halloween/Halloween"),
+   twisted: () => import("../worlds/twisted/halloween/Halloween"),
+   cosmic: () => import("../worlds/cosmic/halloween/Halloween"),
+  },
+  // Lo que se pone Woody mientras dura, en cualquier mundo
+  costume: () => import("../characters/GhostSheet"),
+  // [música Halloween]: sin archivo todavía; va en public/musica/
+  music: [],
+ },
  // Alrededor de la gala de los premios de cine, que suele caer a primeros de marzo
  { id: "estreno", name: "Noche de estreno", from: [2, 25], to: [3, 15], worlds: ["cosmic"], decor: { cosmic: () => import("../worlds/cosmic/premiere/Premiere") }, music: [] },
 ];
@@ -88,6 +103,7 @@ function pickSeason() {
  return SEASONS.find((one) => one.id === forced) ?? seasonOn(today());
 }
 export const season = pickSeason();
+export const isHalloween = season?.id === "halloween";
 export const seasonMusic = SEASONS.flatMap((one) => one.music);
 
 export const station = STATIONS.find((one) => one.id === override("estacion")) ?? stationOn(today());

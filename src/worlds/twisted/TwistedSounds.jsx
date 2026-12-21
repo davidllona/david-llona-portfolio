@@ -4,8 +4,8 @@ import { events, player, voyage } from "../../experience/state";
 import { clock } from "../../game/clock";
 import { SPIN_AT } from "./clockwork";
 import { BELL, FIREFLIES, MUSHROOMS, height } from "./layout";
-import { midnight } from "./midnightClock";
-import { station } from "../../game/season";
+import { STRIKE_GAP, TOLLS, midnight } from "./midnightClock";
+import { isHalloween, station } from "../../game/season";
 import { quest } from "../../game/moonQuest";
 import soundData from "./soundData.json";
 
@@ -15,7 +15,6 @@ const MUSIC = `musica-${TRACK}`;
 const MUSIC_VOLUME = 0.3;
 // En verano cantan algo más
 const CRICKETS_VOLUME = station.id === "verano" ? 0.42 : 0.32;
-const STRIKE_GAP = 2.4;
 const RECORD = { name: "disco", file: soundData["musica-3"].file, volume: 0.34, under: 0.03 };
 
 export function TwistedSounds() {
@@ -52,7 +51,7 @@ export function TwistedSounds() {
    }
    loadExtra({ [RECORD.name]: { file: RECORD.file } }).then(() => live && startExtraLoop(RECORD.name, RECORD.volume, 1.2));
   };
-  const onMidnight = () => strike(12, 0.55);
+  const onMidnight = () => strike(TOLLS, 0.55);
   const onGrapes = (event) => {
    const phase = event.detail?.phase;
    if (phase === "start" || phase === "end") setExtraVolume(MUSIC, phase === "start" ? RECORD.under : MUSIC_VOLUME, phase === "start" ? 1.5 : 4);
@@ -76,7 +75,11 @@ export function TwistedSounds() {
    if (voyage.phase !== "idle" || player.hidden) return;
    const now = performance.now(), { x, z } = player.position;
    const hour = Math.floor(clock().hour);
-   if (lastHour !== null && hour !== lastHour && quest.running() && midnight.toll === 0) strike(hour % 12 || 12, 0.4);
+   if (lastHour !== null && hour !== lastHour && midnight.toll === 0) {
+    // La medianoche de Halloween suena aunque nadie haya arreglado el reloj
+    if (hour === 0 && isHalloween) strike(TOLLS, 0.5);
+    else if (quest.running()) strike(hour % 12 || 12, 0.4);
+   }
    lastHour = hour;
    const close = Math.hypot(x - BELL.x, z - BELL.z) < 8;
    if (close && !nearBell && now - bellAt > 60000 && quest.running()) {

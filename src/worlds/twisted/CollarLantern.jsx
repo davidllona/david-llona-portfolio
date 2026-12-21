@@ -8,10 +8,13 @@ import { addWarmSource } from "../../experience/lightSources";
 import { lambert } from "../../experience/materials";
 import { player, woody } from "../../experience/state";
 import { createGlowTexture } from "../../experience/textures";
+import { isHalloween } from "../../game/season";
 import { glass, pool } from "./materials";
 import { WARM, createCollarLantern } from "./models";
 import { height } from "./layout";
 
+// Debajo de la sábana el farolillo no se ve, solo lo que alumbra; y desde más arriba, para que no le queme la tela de la cara
+const LIGHT = isHalloween ? { power: 0.75, lift: 1.5 } : { power: 1.05, lift: 0.62 };
 const at = new THREE.Vector3();
 const moonRim = uniform(0);
 export function CollarLantern({ neck }) {
@@ -24,7 +27,7 @@ export function CollarLantern({ neck }) {
  const material = useMemo(() => ({ iron: lambert(), lit: glass(WARM), light: pool("#ff9a3c", 0.42) }), []);
  useEffect(() => {
   keepFlat(group.current);
-  const stop = addWarmSource({ x: 0, y: 0, z: 0, power: 1.05, reach: 6.5, flicker: 0.08, color: "#ffa552" });
+  const stop = addWarmSource({ x: 0, y: 0, z: 0, power: LIGHT.power, reach: 6.5, flicker: 0.08, color: "#ffa552" });
   swing.current.source = stop.source;
   return () => {
    stop();
@@ -76,12 +79,13 @@ export function CollarLantern({ neck }) {
   state.angle = Math.sin(clock.elapsedTime * 9) * Math.min(0.5, state.speed * 0.09) + Math.sin(clock.elapsedTime * 1.7) * 0.05;
   group.current.position.copy(at);
   group.current.rotation.set(state.angle * Math.cos(woody.facing), woody.facing, state.angle * Math.sin(woody.facing) + state.angle * 0.6);
-  group.current.visible = halo.current.visible = floor.current.visible = !player.hidden;
+  floor.current.visible = !player.hidden;
+  group.current.visible = halo.current.visible = !player.hidden && !isHalloween;
   halo.current.position.copy(at);
   halo.current.quaternion.copy(camera.quaternion);
   const ground = height(at.x, at.z);
   floor.current.position.set(at.x, ground + 0.06, at.z);
-  if (state.source) Object.assign(state.source, { x: at.x - Math.sin(woody.facing) * 0.25, y: at.y + 0.62, z: at.z - Math.cos(woody.facing) * 0.25 });
+  if (state.source) Object.assign(state.source, { x: at.x - Math.sin(woody.facing) * 0.25, y: at.y + LIGHT.lift, z: at.z - Math.cos(woody.facing) * 0.25 });
  });
  return (
   <>

@@ -1,6 +1,6 @@
 # Easter eggs: propuesta
 
-2 de diciembre de 2026. **Hechos en C4 (3-12-2026):** Mano caliente, Contra todo pronóstico, Explorador galáctico, Compañeros de aventura (cambiado a «acaricia a Woody en los tres mundos»), Medianoche mágica, Mitólogo, Paciencia de estanque, Viento a favor, Truco o trato, Siesta en la meseta y Melómano (sin sala secreta: tocadiscos en el taller). **Hecho en C5 (3-12-2026):** Paseo por la orilla (nuevo; ocupa la orilla norte, así que «El faro del mar» de abajo queda por replantear). **C6 (3-12-2026):** la orilla pasa a tres estrellas varadas que se devuelven al mar con la E; nuevo «Noche de Tanabata» en el jardín japonés (empezó como «El último farol»). Woody da pistas de los secretos que faltan al acariciarlo. **Más adelante:** Entre libros, Amante del arte, Las tres señales, El farolillo de Woody, El faro del mar, Salto lunar y El planeta con anillos; no salen en el panel.
+2 de diciembre de 2026. **Hechos en C4 (3-12-2026):** Mano caliente, Contra todo pronóstico, Explorador galáctico, Compañeros de aventura (cambiado a «acaricia a Woody en los tres mundos»), Medianoche mágica, Mitólogo, Paciencia de estanque, Viento a favor, Calabaza del revés (se llamó «Truco o trato» hasta el 21-12-2026; ese nombre es ahora el del reto de Halloween), Siesta en la meseta y Melómano (sin sala secreta: tocadiscos en el taller). **Hecho en C5 (3-12-2026):** Paseo por la orilla (nuevo; ocupa la orilla norte, así que «El faro del mar» de abajo queda por replantear). **C6 (3-12-2026):** la orilla pasa a tres estrellas varadas que se devuelven al mar con la E; nuevo «Noche de Tanabata» en el jardín japonés (empezó como «El último farol»). Woody da pistas de los secretos que faltan al acariciarlo. **Más adelante:** Entre libros, Amante del arte, Las tres señales, El farolillo de Woody, El faro del mar, Salto lunar y El planeta con anillos; no salen en el panel.
 
 Reglas para todos:
 
@@ -37,7 +37,7 @@ Reglas para todos:
 
 | Secreto | Dónde | Cómo se descubre | Qué pasa | Logro | Hace falta |
 |---|---|---|---|---|---|
-| **La calabaza que ríe** | Una de las calabazas (existen) | Las calabazas no se tocan; una tiene la cara al revés. Con la E se da la vuelta | Se ríe (sonido corto) y suelta luciérnagas | «Truco o trato» | Lógica y un sonido sintetizado |
+| **La calabaza que ríe** | Una de las calabazas (existen) | Las calabazas no se tocan; una tiene la cara al revés. Con la E se da la vuelta | Se ríe (sonido corto) y suelta luciérnagas | «Calabaza del revés» | Lógica y un sonido sintetizado |
 | **El farolillo de Woody** | La cama de Woody, en la casita (existe) | Acercarse con Woody ya tumbado en su hueco | Woody se levanta, coge la cama y la arrastra hasta el hueco | «Cada uno en su sitio» | Una animación nueva para Woody: hay que mirar si el rig la permite |
 | **El faro del mar** | La orilla norte, mirando al mar | Saltar tres veces seguidas en la última piedra del agua | Un barco de luz cruza el horizonte | «Luz en el mar» | Modelo sencillo del barco |
 

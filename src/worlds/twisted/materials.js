@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { diffuseColor, materialEmissive, mix, normalView, positionWorld, smoothstep, texture, uniform, vec3 } from "three/tsl";
+import { diffuseColor, materialEmissive, materialOpacity, mix, normalView, positionWorld, smoothstep, texture, uniform, vec3 } from "three/tsl";
+import { MeshBasicNodeMaterial } from "three/webgpu";
 import { noiseTexture } from "../../experience/environment/noise";
 import { withSeeThrough } from "../../experience/environment/seeThrough";
 import { lambert } from "../../experience/materials";
@@ -17,16 +18,18 @@ export function frosted(light) {
  return mix(light, vec3(0.62, 0.78, 0.95).mul(light.dot(vec3(0.34)).add(0.12)), ice.mul(0.85));
 }
 
-export function glass(color) {
+// «power» es un nodo que apaga y enciende cada copia por su cuenta
+export function glass(color, power = null) {
  const material = lambert({ color: "#000000", emissive: color, vertexColors: false, flatShading: false });
- material.emissiveNode = frosted(materialEmissive);
+ material.emissiveNode = power ? frosted(materialEmissive).mul(power) : frosted(materialEmissive);
  const stop = registerGlow(material, 0.9, 1.3);
  return { material, dispose: () => (stop(), material.dispose()) };
 }
 
-export function pool(color = "#ffa24a", strength = 0.5) {
+export function pool(color = "#ffa24a", strength = 0.5, power = null) {
  const map = createGlowTexture();
- const material = new THREE.MeshBasicMaterial({ map, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false });
+ const material = new MeshBasicNodeMaterial({ map, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false });
+ if (power) material.opacityNode = materialOpacity.mul(power);
  const stop = registerGlow(material, 0, strength, "opacity");
  return { material, dispose: () => (stop(), map.dispose(), material.dispose()) };
 }

@@ -277,7 +277,7 @@ const underBridge = (one) =>
   const along = px * bridge.ux + pz * bridge.uz, across = Math.abs(-px * bridge.uz + pz * bridge.ux);
   return along > -1 && along < bridge.length + 1 && across < bridge.width / 2 + (bridge.rope ? 1.5 : 1.1);
  });
-const clearOfProps = (one) => !Object.values(STOP_PROPS).some((prop) => Math.hypot(one.x - prop.x, one.z - prop.z) < 1.15) && !underBridge(one) && !onPorch(one, 0.5);
+export const clearOfProps = (one) => !Object.values(STOP_PROPS).some((prop) => Math.hypot(one.x - prop.x, one.z - prop.z) < 1.15) && !underBridge(one) && !onPorch(one, 0.5);
 
 export const QUEST_STOPS = {
  alquimista: { x: HOUSE_DOOR.x + 0.5, z: HOUSE_DOOR.z + 0.1, gear: [HOUSE_DOOR.x - 0.5, HOUSE_DOOR.z + 0.9], focus: [STOP_PROPS.board.x, 1.6, STOP_PROPS.board.z], node: "luna-alquimista", distance: 0.6, show: 1700 },
@@ -429,7 +429,7 @@ function open(x, z, margin = 0.5) {
  if (BIG_TREES.some((one) => Math.hypot(x - one.x, z - one.z) < 1.3 * one.scale)) return false;
  return ![...TREES, ...SHARDS].some((one) => Math.hypot(x - one.x, z - one.z) < 1.1);
 }
-function near(x, z, margin = 0.3) {
+export function near(x, z, margin = 0.3) {
  for (let r = 0; r < 3; r += 0.25) {
   for (let k = 0; k < 12; k++) {
    const px = x + Math.cos((k / 12) * TAU) * r, pz = z + Math.sin((k / 12) * TAU) * r;
