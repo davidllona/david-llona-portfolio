@@ -393,6 +393,13 @@ const GLYPHS = {
    <path d="M12 13.5V9M12 13.5l3 2M10 3h4M12 3v3" fill="none" />
   </>
  ),
+ "marcha-atras": (
+  <>
+   <path d="M20 14a8 8 0 1 1-2.5-5.8" fill="none" />
+   <path d="M20.5 4.5v5h-5z" />
+   <path d="M12 17v-3.6M9.5 17V9.5h3a2 2 0 0 1 0 3.9h-3M12.4 13.4l2.2 3.6" fill="none" />
+  </>
+ ),
  "mmm-donut": (
   <>
    <circle cx="12" cy="12" r="8.5" />

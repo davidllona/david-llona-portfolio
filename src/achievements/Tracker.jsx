@@ -50,6 +50,7 @@ export function Tracker({ active }) {
    circuit: (event) => {
     const { type, time } = event.detail ?? {};
     if (type === "drift") unlock("derrape-de-cinco");
+    if (type === "reverse") unlock("marcha-atras");
     if (type !== "lap") return;
     unlock("primera-vuelta");
     if (time < CIRCUIT_TARGET) unlock("por-debajo-de-40");

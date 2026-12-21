@@ -31,6 +31,7 @@ export const ACHIEVEMENTS = [
  { id: "primera-vuelta", name: "Primera vuelta", description: "Completa una vuelta al circuito de The Cosmic Lab.", group: "Circuito" },
  { id: "derrape-de-cinco", name: "Derrape de 5 segundos", description: "Aguanta un derrape cinco segundos seguidos en el circuito.", group: "Circuito" },
  { id: "por-debajo-de-40", name: "Por debajo de 40", description: "Da una vuelta al circuito en menos de 40 segundos.", group: "Circuito" },
+ { id: "marcha-atras", name: "Marcha atrás", description: "Da una vuelta entera al circuito marcha atrás.", group: "Circuito" },
  { id: "sesion-completa", name: "Sesión completa", description: "Ve desde un coche los seis cortos del autocine de The Cosmic Lab.", group: "Eventos" },
  { id: "cuatro-estaciones", name: "Las cuatro estaciones", description: "Visita el porfolio en dos estaciones distintas del año.", group: "Exploración", goal: 2, dated: true },
  { id: "fotografo", name: "Fotógrafo", description: "Haz una foto en el modo foto.", group: "Eventos" },

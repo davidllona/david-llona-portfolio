@@ -394,6 +394,7 @@ export default function Drive() {
   if (run.trace.length * GHOST.every <= Math.round((run.time - run.laps.run.start) / STEP)) run.trace.push([at.x, at.y, at.z, turn.x, turn.y, turn.z, turn.w]);
   const result = run.laps.update(at.x, at.z, run.time);
   if (result) lapDone(result);
+  if (run.laps.reverse(at.x, at.z, machine.state.speed)) emit("circuit", { type: "reverse" });
   race.hud.lap = run.laps.run.lap;
   race.hud.lapTime = run.time - run.laps.run.lapStart;
   race.hud.time = run.time - run.laps.run.start;

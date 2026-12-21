@@ -5,7 +5,7 @@
 import { check, open, wait } from "./common.mjs";
 import { installPilot, placeCar, pressFor, steerPilot } from "./piloto.mjs";
 import { PIT_GATE, TOWER, ahead } from "../../src/worlds/cosmic/layout.js";
-import { FINISH_SEAT, RAIL, across, nearest, sampleAt } from "../../src/worlds/cosmic/circuit/track.js";
+import { FINISH_SEAT, RAIL, SAMPLES, across, nearest, sampleAt } from "../../src/worlds/cosmic/circuit/track.js";
 
 const mobile = process.argv.includes("movil");
 const folder = process.argv.slice(2).find((one) => one.includes("/"));
@@ -210,6 +210,18 @@ await wait(500);
 const gas = await rocking({ throttle: true }, 1700), stop = await rocking({ throttle: false, brake: true }, 900);
 await pressFor(t, { brake: false }, 0);
 check(gas.most < 0.03 && stop.most < 0.04 && gas.turns <= 1 && stop.turns <= 2, `al acelerar se inclina ${((gas.most * 180) / Math.PI).toFixed(1)}° y al frenar ${((stop.most * 180) / Math.PI).toFixed(1)}°, sin botar (${gas.turns} y ${stop.turns} cambios de sentido)`);
+
+// Los últimos metros de una vuelta marcha atrás, con la tecla de frenar; la vuelta entera la da tests/marcha-atras.mjs
+await placeCar(t, { x: flat.x, z: flat.z, heading: flat.heading });
+await t.evaluate((length) => {
+ const { laps } = window.__world.circuit.run;
+ laps.run.hint = null;
+ Object.assign(laps.back, { s: null, gone: 20 - length, ahead: 0 });
+}, SAMPLES.length);
+await pressFor(t, { brake: true }, 4500);
+const unlocked = await t.evaluate(() => JSON.parse(localStorage.getItem("planeta-logros")).unlocked);
+check(Boolean(unlocked["marcha-atras"]), "cerrar una vuelta marcha atrás da el logro «Marcha atrás»");
+await shot("5-marcha-atras");
 
 // Volcado: patas arriba vuelve a la pista a los dos segundos
 await t.evaluate(() => {
