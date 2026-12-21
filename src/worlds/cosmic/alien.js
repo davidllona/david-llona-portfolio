@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { useGLTF } from "@react-three/drei";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { solid } from "./materials";
 import { MODEL_URL } from "./useLabModel";
 
@@ -64,6 +65,40 @@ export function useAlien(size) {
  const materials = useMemo(() => Object.fromEntries(Object.entries(PAINT).map(([name, color]) => [name, ORBITING.has(name) ? solid({ color, vertexColors: false, emissive: color, emissiveIntensity: 0.6 }) : solid({ color, vertexColors: false, flatShading: false })])), []);
  useEffect(() => () => Object.values(materials).forEach((one) => one.dispose()), [materials]);
  return useMemo(() => ({ ...split(scene, materials), size }), [scene, materials, size]);
+}
+
+// El mismo alien en una sola malla, con la pintura en los vértices y sin los adornos que orbitan: así caben varios en una sola llamada.
+// Mide uno de alto y tiene la base en su origen
+function whole(scene) {
+ const parts = [], at = new THREE.Vector3(), turn = new THREE.Matrix3(), color = new THREE.Color();
+ scene.updateMatrixWorld(true);
+ scene.traverse((node) => {
+  if (!node.isMesh || ORBITING.has(node.material.name)) return;
+  const { position, normal } = node.geometry.attributes, count = position.count;
+  const made = { position: new Float32Array(count * 3), normal: new Float32Array(count * 3), color: new Float32Array(count * 3) };
+  turn.getNormalMatrix(node.matrixWorld);
+  color.set(PAINT[node.material.name]);
+  for (let i = 0; i < count; i++) {
+   at.fromBufferAttribute(position, i).applyMatrix4(node.matrixWorld).toArray(made.position, i * 3);
+   at.fromBufferAttribute(normal, i).applyMatrix3(turn).normalize().toArray(made.normal, i * 3);
+   color.toArray(made.color, i * 3);
+  }
+  const part = new THREE.BufferGeometry().setIndex(Array.from(node.geometry.index.array));
+  for (const [name, values] of Object.entries(made)) part.setAttribute(name, new THREE.BufferAttribute(values, 3));
+  parts.push(part);
+ });
+ const geometry = mergeGeometries(parts);
+ parts.forEach((one) => one.dispose());
+ geometry.computeBoundingBox();
+ const { min, max } = geometry.boundingBox, size = 1 / (max.y - min.y);
+ return geometry.translate(0, -min.y, 0).scale(size, size, size);
+}
+
+export function useAlienGeometry() {
+ const { scene } = useGLTF(MODEL_URL("alien"));
+ const geometry = useMemo(() => whole(scene), [scene]);
+ useEffect(() => () => geometry.dispose(), [geometry]);
+ return geometry;
 }
 
 useGLTF.preload(MODEL_URL("alien"));

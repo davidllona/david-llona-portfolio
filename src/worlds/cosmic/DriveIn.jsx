@@ -14,6 +14,7 @@ import { uniforms } from "../../experience/theme";
 import { untoned } from "../../experience/untoned";
 import { season } from "../../game/season";
 import { FONT } from "./canvas";
+import { Audience } from "./Audience";
 import { cinema, playCredits, sitIn, standUp } from "./cinema";
 import { CREDITS_LIGHT, useCreditsRoll } from "./creditsRoll";
 import { BOOTH, CARS, GRAVITY, POPCORN, QUEUE, SCREEN, ahead, ground } from "./layout";
@@ -374,6 +375,7 @@ export function DriveIn({ quality }) {
    <Screen quality={quality} />
    <Booth />
    <Cars />
+   <Audience />
    <Popcorn />
   </group>
  );

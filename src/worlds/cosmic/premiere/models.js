@@ -47,6 +47,38 @@ export function createArchSign(span) {
  return { frame, bulbs, texture, height: height - 0.02 };
 }
 
+// El pie de los focos: una base con ruedas, el poste y la horquilla que sujeta la lámpara por los lados, a la altura de su eje
+export const STAND = { pivot: 1.35, fork: 0.56 };
+export function createSpotStand() {
+ const { pivot, fork } = STAND, low = pivot - 0.62;
+ return merge([
+  piece(drum(0.42, 0.5, 0.1, 10), { color: "#15101f" }),
+  piece(drum(0.07, 0.09, low, 8), { bottom: "#241c36", top: "#3c3156", position: [0, 0.08, 0] }),
+  piece(box(fork * 2 + 0.08, 0.08, 0.12), { color: "#241c36", position: [0, low, 0] }),
+  ...[-1, 1].map((side) => piece(box(0.06, pivot - low + 0.06, 0.12), { color: "#241c36", position: [side * fork, low, 0] })),
+  ...[-1, 1].map((side) => piece(drum(0.09, 0.09, 0.08, 8).rotateZ(Math.PI / 2), { color: GOLD.low, position: [side * fork + 0.04, pivot, 0] })),
+ ]);
+}
+
+// Del modelo del foco solo queda la lámpara, centrada en su eje y mirando a +z: el asa con la que colgaba del techo sobra,
+// y la lente se enciende
+export function createLampHead(source, scale) {
+ const { position, color, lit } = source.attributes, index = source.index.array, kept = [];
+ const handle = (i) => position.getZ(i) < -0.35 && color.getX(i) < 0.1;
+ for (let i = 0; i < index.length; i += 3) if (![0, 1, 2].every((k) => handle(index[i + k]))) kept.push(index[i], index[i + 1], index[i + 2]);
+ const glow = new Float32Array(lit.count), paint = Float32Array.from(color.array);
+ for (let i = 0; i < glow.length; i++) {
+  if (color.getX(i) < 0.4 || position.getZ(i) < 0.1) continue;
+  glow[i] = 1;
+  paint.set([1, 0.88, 0.62], i * 3);
+ }
+ const head = source.clone();
+ head.setIndex(kept);
+ head.setAttribute("color", new THREE.BufferAttribute(paint, 3));
+ head.setAttribute("lit", new THREE.BufferAttribute(glow, 1));
+ return head.translate(0, -0.395, 0.1).scale(scale, scale, scale);
+}
+
 export const createPedestal = () =>
  withLit(
   [piece(drum(0.85, 0.95, 0.9, 8), { bottom: "#1d1530", top: "#3a2c58" }), piece(drum(0.95, 1.0, 0.15, 8), { color: "#2a1e44" })],

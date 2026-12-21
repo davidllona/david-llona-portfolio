@@ -57,6 +57,7 @@ export const CINEMA = {
  enter: "Subir al coche",
  leave: "Bajar del coche",
  soon: "Próximamente",
+ shush: ["¡Chsss!", "¡Que empieza!", "¡Abajo esa escafandra!"],
  shorts: {
   biblioteca: { title: "La estantería infinita" },
   trigo: { title: "Una mano en el trigo" },

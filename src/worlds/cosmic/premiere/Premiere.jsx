@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
-import { positionGeometry, vec3 } from "three/tsl";
+import { normalView, positionGeometry, vec3 } from "three/tsl";
 import { Instances } from "../../../experience/Instances";
 import { addWarmSource } from "../../../experience/lightSources";
 import { unlit } from "../../../experience/materials";
@@ -11,13 +11,17 @@ import { emit, player } from "../../../experience/state";
 import { CARPET, PREMIERE, ahead, carpetPosts, ground } from "../layout";
 import { growing, solid } from "../materials";
 import { preloadLabModel, useLabModel } from "../useLabModel";
-import { createArchSign, createCarpet, createMic, createPedestal } from "./models";
+import { STAND, createArchSign, createCarpet, createLampHead, createMic, createPedestal, createSpotStand } from "./models";
 
 const WOODY = "/models/characters/woody.glb";
 preloadLabModel("foco");
 preloadLabModel("cordon");
 const GOLD = new THREE.Color("#ffc74a");
-const SWEEP = { speed: 0.35, reach: 0.55, tilt: 0.42, length: 60 };
+const LAMP = 1.5;
+const BEAM = { length: 46, from: 0.33, to: 2.6, lens: 0.46 };
+// Los dos focos barren el cielo a la vez y en espejo: se cruzan por encima de la marquesina y se vuelven a abrir
+const toArch = (spot) => Math.atan2(PREMIERE.arch.x - spot.x, PREMIERE.arch.z - spot.z);
+const SWEEP = { speed: 0.4, turn: 0.55, rise: 0.92, nod: 0.12, aim: PREMIERE.spots.map(toArch) };
 // En el modelo del cordón los postes están a 0,35 del centro; se estira a lo largo para ir de poste a poste
 const BARRIER = { posts: 0.7, scale: 1.4 };
 
@@ -69,31 +73,39 @@ function Arch() {
  );
 }
 
+// El haz sale de la lente hacia +z y se deshace a lo lejos; de canto se ve menos, para que no parezca un tubo
 function createBeam() {
- const geometry = new THREE.CylinderGeometry(1.6, 0.18, SWEEP.length, 16, 1, true).translate(0, SWEEP.length / 2, 0);
+ const { length, from, to } = BEAM;
+ const geometry = new THREE.CylinderGeometry(to, from, length, 28, 1, true).translate(0, length / 2, 0).rotateX(Math.PI / 2);
  const material = unlit({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
- material.colorNode = vec3(0.75, 0.85, 1.0);
- material.opacityNode = positionGeometry.y.div(SWEEP.length).oneMinus().pow(2).mul(0.08);
+ material.colorNode = vec3(1.0, 0.9, 0.68);
+ material.opacityNode = positionGeometry.z.div(length).oneMinus().pow(1.8).mul(normalView.normalize().z.abs().pow(1.4)).mul(0.17);
  return { geometry, material };
 }
 
 function Spotlights() {
  const lamp = useLabModel("foco");
- const material = useMemo(() => growing({ gain: 1.2, cut: true }), []);
+ const model = useMemo(() => ({ head: createLampHead(lamp, LAMP), stand: createSpotStand() }), [lamp]);
+ const material = useMemo(() => growing({ gain: 0.7, cut: true }), []);
+ const plain = useMemo(() => solid(), []);
  const beam = useMemo(createBeam, []);
- const heads = useRef([]);
- useEffect(() => () => [material, beam.geometry, beam.material].forEach((one) => one.dispose()), [material, beam]);
+ const lamps = useRef([]);
+ useEffect(() => () => [model.head, model.stand, material, plain, beam.geometry, beam.material].forEach((one) => one.dispose()), [model, material, plain, beam]);
  useFrame(({ clock }) => {
-  heads.current.forEach((head, i) => {
-   const t = clock.elapsedTime * SWEEP.speed + i * Math.PI;
-   head.rotation.set(Math.sin(t) * SWEEP.reach + SWEEP.tilt * (i ? 1 : -1) * 0.4, t * 0.6, Math.cos(t * 1.3) * SWEEP.reach * 0.6);
+  lamps.current.forEach(({ base, head }, i) => {
+   const t = clock.elapsedTime * SWEEP.speed, side = i ? -1 : 1;
+   base.rotation.y = SWEEP.aim[i] + side * Math.sin(t) * SWEEP.turn;
+   head.rotation.x = -(SWEEP.rise + Math.sin(t * 1.7 + i) * SWEEP.nod);
   });
  });
  return PREMIERE.spots.map((spot, i) => (
   <group key={i} name="foco del estreno" position={[spot.x, ground(spot.x, spot.z), spot.z]}>
-   <mesh geometry={lamp} material={material} scale={1.6} castShadow />
-   <group ref={(node) => (heads.current[i] = node)} position-y={1.3}>
-    <mesh geometry={beam.geometry} material={beam.material} renderOrder={5} />
+   <group ref={(node) => node && (lamps.current[i] = { base: node, head: node.children[1] })}>
+    <mesh geometry={model.stand} material={plain} castShadow />
+    <group position-y={STAND.pivot}>
+     <mesh geometry={model.head} material={material} castShadow />
+     <mesh geometry={beam.geometry} material={beam.material} position-z={BEAM.lens} renderOrder={5} />
+    </group>
    </group>
   </group>
  ));
