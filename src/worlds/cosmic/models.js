@@ -285,7 +285,8 @@ export function createTerminal(color) {
 }
 
 // Coche del autocine: un descapotable de los 50 a lo alienígena, con aletas, cromados, ruedas gordas con tapacubos y la cúpula solo sobre los asientos
-export const CAR = { seat: 0.55, width: 1.6, long: 2.8 };
+// «wheel» es el centro del volante: la cámara de dentro se pone justo detrás
+export const CAR = { seat: 0.55, width: 1.6, long: 2.8, wheel: { x: -0.33, z: 0.28 } };
 const PAINT = { low: "#3a1a66", high: "#8a4ad8", cream: "#f1e6ff", chrome: "#dfe3ee", tyre: "#16121f", seat: "#d0c4e8" };
 const rounded = (w, h, d, r) => new RoundedBoxGeometry(w, h, d, 2, r);
 
@@ -321,7 +322,7 @@ export function createBubbleCar() {
    ...[-0.21, -0.07, 0.07, 0.21].map((x) => piece(box(0.025, 0.14, 0.03), { color: PAINT.chrome, position: [x, 0.48, 1.44] })),
    ...[-0.33, 0.33].flatMap((x) => [piece(box(0.48, 0.12, 0.46), { color: PAINT.seat, position: [x, 0.43, -0.2] }), piece(box(0.48, 0.5, 0.1), { color: PAINT.seat, position: [x, 0.5, -0.47], rotation: [-0.15, 0, 0] })]),
    piece(rounded(1.2, 0.1, 0.16, 0.04), { color: "#2a1a48", position: [0, 0.78, 0.35] }),
-   piece(new THREE.TorusGeometry(0.13, 0.02, 4, 12), { color: PAINT.chrome, position: [-0.33, 0.86, 0.28], rotation: [-0.5, 0, 0] }),
+   piece(new THREE.TorusGeometry(0.13, 0.02, 4, 12), { color: PAINT.chrome, position: [CAR.wheel.x, 0.86, CAR.wheel.z], rotation: [-0.5, 0, 0] }),
    ...[-1, 1].map((x) => piece(new THREE.TorusGeometry(0.1, 0.025, 4, 12), { color: PAINT.chrome, position: [x * 0.6, 0.6, 1.3] })),
    piece(drum(0.012, 0.012, 0.5, 4), { color: PAINT.chrome, position: [0.5, 0.78, -0.9] }),
   ],

@@ -35,8 +35,9 @@ const SCREEN_VIEW = { ...SCREEN_MIDDLE, radius: SCREEN.width / 2 + 1 };
 const WINDOW = { y: 1.45, z: 1.24, width: 0.95, height: 0.62 };
 const SIGN = { y: 2.75, z: 1.15, width: 1.7, height: 0.46 };
 const LENS = { ...ahead(BOOTH, BOOTH.turn, WINDOW.z + 0.6), y: base(BOOTH) + WINDOW.y + 0.32 };
-// «eye» son los ojos del conductor: dentro de la cúpula, con el volante y el capó por debajo de la pantalla
-const RIDE = { seat: -0.33, dog: 0.36, drop: 0.12, eye: { front: -0.32, side: -0.31, height: 1.15 }, low: 20 };
+// «eye» son los ojos del conductor: dentro de la cúpula y en la línea que va del volante a la pantalla, a «back» metros por detrás de él.
+// «low» deja ver el aro del volante y el principio del capó, no más
+const RIDE = { seat: -0.33, dog: 0.36, drop: 0.12, eye: { back: 0.62, height: 1.15 }, low: 17 };
 // Donde salen los avisos y los logros con la cámara dentro del coche
 const NOTICE = { front: 4, height: 1.9 };
 // Un cubo de verdad, de unos 35 cm, sobre una mesita alta junto a la taquilla
@@ -167,7 +168,11 @@ function Booth() {
 }
 
 const SCREEN_CORNERS = [-1, 1].flatMap((side) => [0, 1].map((up) => ({ ...ahead(SCREEN, SCREEN.turn, 0, (side * SCREEN.width) / 2), y: base(SCREEN) + SCREEN.lift + up * SCREEN.height })));
-const shotFrom = (car) => ({ eye: { ...ahead(car, car.turn, RIDE.eye.front, RIDE.eye.side), y: base(car) + RIDE.eye.height }, target: SCREEN_MIDDLE, corners: SCREEN_CORNERS, low: RIDE.low });
+function shotFrom(car) {
+ const wheel = ahead(car, car.turn, CAR.wheel.z, CAR.wheel.x), far = Math.hypot(SCREEN_MIDDLE.x - wheel.x, SCREEN_MIDDLE.z - wheel.z);
+ const eye = { x: wheel.x - ((SCREEN_MIDDLE.x - wheel.x) / far) * RIDE.eye.back, y: base(car) + RIDE.eye.height, z: wheel.z - ((SCREEN_MIDDLE.z - wheel.z) / far) * RIDE.eye.back };
+ return { eye, target: SCREEN_MIDDLE, corners: SCREEN_CORNERS, low: RIDE.low };
+}
 
 function createRide() {
  const trip = { from: null, rising: false };

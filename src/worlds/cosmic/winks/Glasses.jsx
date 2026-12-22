@@ -10,8 +10,8 @@ import { CARS, ahead, ground } from "../layout";
 import { glassy } from "../materials";
 import { shot } from "./shared";
 
-// En el salpicadero, delante del asiento del copiloto
-const CUP = { side: 0.3, front: 0.55, y: 0.8, r: 0.085, tall: 0.2, water: 0.13 };
+// En la esquina del salpicadero, por el lado del copiloto: viendo la película queda fuera del plano
+const CUP = { side: 0.52, front: 0.38, y: 0.8, r: 0.085, tall: 0.2, water: 0.13 };
 const QUAKE = { reach: 10, decay: 0.55, seen: 2.4 };
 
 function createWater(quake) {
