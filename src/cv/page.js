@@ -89,7 +89,7 @@ const sheet = ({ file, title, tags, lead, paragraphs, role, extra = "" }) => `<a
    ${tags ? chips(tags) : ""}
    ${lead ? `<p class="prose__lead">${escape(lead)}</p>` : ""}
    ${each(paragraphs, (text) => `<p>${escape(text)}</p>`)}
-   <p class="mine">${escape(role)}</p>
+   ${role ? `<p class="mine">${escape(role)}</p>` : ""}
    ${extra}
   </div>
  </div>
@@ -99,7 +99,7 @@ function project(file) {
  const card = projectCard(PROJECTS.find((one) => one.id === file.project));
  const extra = each(card.visuals, (one) => (one.kind === "flow" ? `<ol class="flow" aria-label="Recorrido">${each(one.steps, (step) => `<li>${escape(step)}</li>`)}</ol>` : picture(one)));
  const link = card.link ? `<p><a href="${card.link}"${outward(card.link)}>${card.linkLabel} ↗</a></p>` : "";
- return sheet({ file: file.name, title: card.title, tags: [...card.tags, card.badge].filter(Boolean), lead: card.tagline, paragraphs: card.paragraphs, role: card.role ?? "[qué hice yo en este proyecto]", extra: `${link}<div class="shots">${extra}</div>` });
+ return sheet({ file: file.name, title: card.title, tags: [...card.tags, card.badge].filter(Boolean), lead: card.tagline, paragraphs: card.paragraphs, role: card.role, extra: `${link}<div class="shots">${extra}</div>` });
 }
 
 function woody() {

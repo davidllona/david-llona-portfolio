@@ -12,7 +12,7 @@ export const PROJECTS = [
    { src: "/images/projects/nenelandia-inicio.webp", alt: "Portada de la tienda de Nenelandia, con el menú de categorías y un banner de sacos para silla de paseo", ratio: "1600 / 704" },
    { src: "/images/projects/nenelandia-destacados.webp", alt: "Novedades y productos de bebé destacados en la tienda de Nenelandia, con sus precios y descuentos", ratio: "1600 / 704" },
   ],
-  link: "https://www.nenenelandia.com/",
+  link: "https://nenelandia.es/",
  },
  {
   id: "staging",
@@ -50,7 +50,7 @@ export const PROJECTS = [
   tagline: "Simulador visual de alfombras a medida",
   description:
    "Configurador visual donde el cliente elige medidas, color y diseño de alfombra y obtiene en tiempo real una vista realista del producto antes de pedir presupuesto. Pensado para reducir dudas y agilizar el cierre de venta.",
-  role: null,
+  role: "Monté yo todo el configurador de alfombras.",
   tags: ["Canvas 2D", "Configurador", "E-commerce"],
   color: "#c97a36",
   images: [
@@ -78,14 +78,15 @@ export const PROJECTS = [
   year: "2026",
   tagline: "Generación dinámica de diplomas en 3D",
   description:
-   "Sistema que genera diplomas personalizados en 3D combinando textura, tipografía y firma digital. Cada diploma se renderiza al vuelo según los datos del estudiante, listo para descargar o imprimir.",
-  role: null,
-  tags: ["Three.js", "Procedural", "Plantillas"],
+   "Configurador online donde los centros de formación diseñan sus diplomas: añaden firmas, sello y logo, fecha y título, y suben un Excel con los nombres de los alumnos para recibirlos ya personalizados. Con elementos en 3D e integrado con WordPress y WooCommerce.",
+  role: "Lo desarrollé con Three.js.",
+  tags: ["Three.js", "Configurador", "WooCommerce"],
   color: "#5b8cff",
   images: [
    { src: "/images/projects/diplomas-configurador.webp", alt: "Web de Diplomas Personalizados y su configurador, con la vista previa de un diploma de ejemplo", ratio: "1300 / 1002" },
    { src: "/images/projects/diplomas-proceso.webp", alt: "Los cuatro pasos del servicio: diseñar el diploma, personalizarlo, importar la lista de alumnos y recibirlos impresos", ratio: "750 / 688" },
   ],
-  link: null,
+  link: "https://www.adraba.com/web-y-configurador-online-de-diplomas-personalizados/",
+  linkLabel: "Ver el caso",
  },
 ];

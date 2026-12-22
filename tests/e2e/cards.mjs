@@ -73,7 +73,7 @@ const sign = await t.evaluate(() => {
 check(sign.border[0] === "rgb(125, 67, 34)" && sign.border[1] === "rgb(62, 28, 10)" && sign.width === "16px" && sign.screws === 4 && sign.planks > 20 && sign.nails > 10, `marco marrón grueso con relieve (claro arriba, oscuro abajo), cuatro tornillos y cara de tablones con vetas (${sign.planks}) y clavos (${sign.nails})`);
 check(near(card.turns.paperTop, -4.5) && sign.papers === 2 && sign.pins.join() === "1,2" && sign.fold === 1, `dos capturas clavadas, la de arriba con una chincheta y girada ${card.turns.paperTop}°, la de abajo con dos y la esquina doblada`);
 check((await fontReady(t, '1em "Titan One"')) && card.font === "Titan One" && (sign.badge ?? null) === project.year && sign.tags.join() === project.tags.join(), `título en ${card.font}, placa del año (${sign.badge}) y etiquetas como plaquitas (${sign.tags.join(", ")})`);
-check(card.buttons.length === 1 && /^Ver proyecto/i.test(card.buttons[0]) && sign.href === project.link && sign.words.includes(`Mi papel: ${project.role}`) && !/Código/.test(sign.words) && !card.pending, "un solo botón, «Ver proyecto», con su enlace real; «Mi papel» con su texto y sin ningún «[PENDIENTE]»");
+check(card.buttons.length === 1 && card.buttons[0].startsWith(project.linkLabel ?? "Ver proyecto") && sign.href === project.link && sign.words.includes(`Mi papel: ${project.role}`) && !/Código/.test(sign.words) && !card.pending, "un solo botón, «Ver proyecto», con su enlace real; «Mi papel» con su texto y sin ningún «[PENDIENTE]»");
 let inside = true;
 for (let i = 0; i < 5; i++) {
  await t.page.keyboard.press("Tab");

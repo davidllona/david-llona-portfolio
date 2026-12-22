@@ -1,11 +1,11 @@
-// El rincón de la consola junto a los recreativos. Mientras una saga no tenga su texto, su caja no se puede abrir
+// El rincón de la consola junto a los recreativos
 export const ARCADE = {
  title: "A qué juego",
  intro: "Juego un poco a todo, pero lo que más me gusta son los juegos con historia.",
  sagas: [
-  { id: "assassins", name: "Assassin's Creed", why: [] },
-  { id: "resident", name: "Resident Evil", why: [] },
-  { id: "red-dead", name: "Red Dead Redemption", why: [] },
+  { id: "assassins", name: "Assassin's Creed", why: ["Por la historia, la jugabilidad y la música."] },
+  { id: "resident", name: "Resident Evil", why: ["Por la historia, la jugabilidad y la música."] },
+  { id: "red-dead", name: "Red Dead Redemption", why: ["Por la historia, la jugabilidad y la música."] },
  ],
  on: "Encender la consola",
  off: "Apagar la consola",

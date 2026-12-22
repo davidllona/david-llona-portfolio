@@ -14,7 +14,7 @@ export function projectCard(project, index, total) {
   color: project.color,
   visuals: projectVisuals(project),
   link: project.link,
-  linkLabel: "Ver proyecto",
+  linkLabel: project.linkLabel ?? "Ver proyecto",
  };
 }
 
