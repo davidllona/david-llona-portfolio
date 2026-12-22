@@ -1,6 +1,6 @@
 # Estado del universo de tres planetas
 
-Actualizado: 21 de diciembre de 2026 · rama `estacion-espacial`.
+Actualizado: 22 de diciembre de 2026 · rama `estacion-espacial`.
 
 Encargo completo: estaba en `Porfolio_3D_David_Llona/`, carpeta fuera de git que David borró el 22-12-2026. Texto íntegro del objetivo 16: `docs/historial/OBJETIVO-16.md`.
 **Objetivo 29 — varios cambios (pantalla de entrada y mundo 1)** (`docs/historial/OBJETIVO-29.md`): **hecho** (30-11 y 1-12-2026), los doce puntos. Pendiente de que David lo revise. Ver «Objetivo 29» abajo.
@@ -19,12 +19,22 @@ Encargo completo: estaba en `Porfolio_3D_David_Llona/`, carpeta fuera de git que
 Decidido por David el 13-11-2026: los pesos reales de los modelos mandan sobre la ficha (reducir «Japan Lamp», puente, observatorio y cabaña hasta que no bajen los fps y dar el número final de triángulos de cada uno); los pasos fuera de la hierba y los sonidos de baloncesto se quedan sintetizados hasta que él avise.
 Inventario de recursos descargados y su estado: `docs/RECURSOS.md`.
 Árboles de slabdsgn: aceptados (13-11-2026, commit `4e53c5e`). Objetivo 8 (fútbol jugable) cerrado.
-Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Contents/MacOS/Blender -b` (5.0.1). No hay ffmpeg: el audio también se convierte con Blender.
+Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Contents/MacOS/Blender -b` (5.0.1). ffmpeg 9.1 instalado con Homebrew el 22-12-2026; los sonidos de Envato se convierten con `tools/assets/envato_sonidos.mjs`.
 
 ## Encargo por bloques A–G (2-12-2026)
 
 Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H, I, J, K, M, N, O, P y Q hechos (abajo), parados hasta que David los revise.
 
+- **Bloque S — Cierre antes de producción** (22-12-2026; un commit y un push por apartado, de `90473d8` en adelante):
+  - **S1, textos y enlaces**: enlaces y papeles de Nenelandia, Temyplast y Diplomas; el porqué de las sagas del rincón de consolas; saludo del alien en Halloween. La `/cv` esconde la línea del papel si falta: no queda ningún hueco entre corchetes.
+  - **S2, sonidos de Envato**: vals de Halloween (gramola de la casa del árbol en temporada), cigarras, hojas secas, murciélagos, puerta y fantasma. Conversor en `tools/assets/envato_sonidos.mjs`, licencias en `docs/CREDITOS.md`, originales en `originales/envato/` (fuera de git).
+  - **S3, el salto**: fuera el turbo del 162 (queda el del 556). La distancia sale solo de la velocidad; en el aire W/S mueven el morro y A/D giran. Aterrizaje limpio (menos de 20°) conserva la velocidad y lo anuncia; torcido la pierde sin rebotar ni clavarse; boca abajo se endereza en 1,5 s. El aro arde si se cruza. El récord guarda si fue limpio. Alien regrabado (124,38 s).
+  - **S4, el coche no se hunde**: tope a 4 cm bajo el asfalto y sin rebote al asentar. Dos saltos: rebotes 6 → 0, peor inclinación 43° → 23°, bajo el asfalto 26 → 4 cm. Cabeceo en vuelta 3,5° y 4,4°, medido respecto a la pendiente (antes 14,5° en absoluto, con la rampa dentro).
+  - **S5, autocine**: la cámara va en la línea volante–pantalla, 0,62 m detrás del volante. El «vaso de agua» era el vaso del guiño «Algo se acerca»; sigue ahí, fuera del plano sentado.
+  - **S6**: `sitemap.xml` enlazado desde `robots.txt`, canonical en `/` y `/cv`, `404.html` propia (Vercel la sirve sola desde la raíz de `dist`; sin comprobar en la vista previa). En invierno, uno de cada tres cristales de hielo de The Cosmic Lab es grande y sólido; los pequeños no pasan de 0,42 m.
+  - **S7, revisión**: build sin avisos. Lighthouse (rendimiento / accesibilidad / buenas prácticas / SEO): `/cv` 100 en todo en móvil y escritorio; `/` 95 / 100 / 96 / 100 en escritorio y 49 / 100 / 96 / 100 en móvil (LCP 5,6 s, TBT 1,97 s: es el arranque del 3D). axe sin fallos en `/` (portada y los tres mundos) y en `/cv`, en móvil y escritorio; para eso la raíz de React es `<main>` y el botón de Woody se llama como su texto. Recorrido por los tres mundos, con y sin `?debug=eventos&temporada=halloween`, en móvil y escritorio: sin excepciones ni avisos en consola.
+  - Pruebas nuevas o cambiadas: `tests/coche.mjs` (matriz de saltos a 20, 30, 40 y 51 m/s), `tests/e2e/hielo.mjs`, `tests/e2e/circuito.mjs`, `tests/e2e/sounds.mjs` (15 muestras).
+  - Siguen fallando por entorno: `triples-remoto.mjs` (sin claves de Firebase en `.env.local`) y `collisions.mjs` (sólidos horneados del mundo 1 cerca de 34, −7,8).
 - **Orden del proyecto** (22-12-2026; un commit local por paso, desde `c838f1b`; sin subir). Pedido por David: carpetas y código ordenados, funcionando exactamente igual:
   - Raíz: el alien original, las fotos de proyectos y las imágenes de juegos que ya no usa la web pasan a `originales/` (con su `LEEME.md`); fuera `Curriculum.pdf`, idéntico a `public/cv/CV_David_Llona_ES.pdf`. Los objetivos antiguos y la auditoría, a `docs/historial/`.
   - Pruebas: los 30 guiones que solo sacan capturas pasan a `tests/capturas/`; en `tests/e2e/` quedan las que comprueban.

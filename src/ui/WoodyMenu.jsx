@@ -62,7 +62,6 @@ export function WoodyMenu({ touch }) {
     className="woody-menu__button"
     aria-expanded={open}
     aria-controls="woody-menu-list"
-    aria-label={`${MENU_TITLE}: abrir el menú`}
     title={`${MENU_TITLE} (G)`}
     onClick={() => setOpen((value) => !value)}
    >
@@ -74,7 +73,7 @@ export function WoodyMenu({ touch }) {
      <ellipse cx="18.4" cy="10.6" rx="1.9" ry="2.5" />
     </svg>
     {MENU_BUTTON}
-    {!touch && <kbd className="woody-menu__key">G</kbd>}
+    {!touch && <kbd className="woody-menu__key" aria-hidden="true">G</kbd>}
     <svg className="woody-menu__chevron" viewBox="0 0 24 24" aria-hidden="true">
      <path d="M7 10l5 5 5-5" />
     </svg>
