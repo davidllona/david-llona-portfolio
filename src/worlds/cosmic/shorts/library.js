@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { lambert } from "../../../experience/materials";
-import { merge, piece, randomFrom } from "../../living/kit/geometry";
+import { box, merge, piece, randomFrom } from "../../../kit/geometry";
 import { castOnly, lerp, look, setLights, smooth, timeline } from "./stage";
 
 // Corto 1: flotando entre estanterías sin fin, el astronauta empuja un libro y al otro lado Woody lo caza al vuelo
@@ -12,7 +12,6 @@ const FALL = { start: 13.6, gravity: 6, drift: 0.55 };
 const CATCH = 18.75;
 const JUMP = { start: 18.1, air: 1.3, height: 0.42 };
 const DOG = { x: 0.32, z: 1.2 };
-const box = (w, h, d) => new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0);
 
 function createBookcase(random, { detailed, gap = false }) {
  const { width, height, depth, rows } = CASE;

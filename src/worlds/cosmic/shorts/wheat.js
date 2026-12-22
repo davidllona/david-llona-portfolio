@@ -3,7 +3,7 @@ import { attribute, cameraPosition, float, max, mix, normalize, positionLocal, p
 import { MeshBasicNodeMaterial } from "three/webgpu";
 import { lambert } from "../../../experience/materials";
 import { uniforms } from "../../../experience/theme";
-import { merge, piece, randomFrom } from "../../living/kit/geometry";
+import { merge, piece, randomFrom } from "../../../kit/geometry";
 import { castOnly, look, setLights, timeline } from "./stage";
 
 // Corto 2: una mano roza las espigas a contraluz dorado

@@ -1,15 +1,13 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { merge, piece, randomFrom } from "../../living/kit/geometry";
+import { ball, box, merge, piece, randomFrom } from "../../../kit/geometry";
 import { edge, ground } from "../layout";
 import { METAL, withLit } from "../models";
 import { ADS, ATLAS, adOf } from "./ads";
 import { ARCHES, FLOODLIGHTS, LEAP, LENGTH, SAMPLES, TUNNEL, across, sampleAt } from "./track";
 
 // Todo va por fuera del muro, en la llanura: ni el coche ni el astronauta llegan, así que nada de esto necesita choques
-const box = (w, h, d) => new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0);
 const drum = (top, bottom, tall, sides = 10) => new THREE.CylinderGeometry(top, bottom, tall, sides, 1).translate(0, tall / 2, 0);
-const ball = (r, detail = 1) => new THREE.IcosahedronGeometry(r, detail);
 const NEON = { pink: "#ff4fb0", cyan: "#62f6e6", lime: "#d8ff5c", gold: "#ffd84a" };
 
 const outsideWall = (p, margin = 1.2) => edge(p.x, p.z) < -margin;

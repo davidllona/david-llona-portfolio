@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { FLORA } from "./flora";
-import { blade, merge, piece, randomFrom, tube } from "../living/kit/geometry";
+import { ball, blade, box, merge, piece, randomFrom, tube } from "../../kit/geometry";
 
 export const SHELL = { dark: "#b3a6c9", mid: "#e4dcf0", light: "#fffaf2" };
 export const METAL = { dark: "#33285a", mid: "#55468a", light: "#7a69b8" };
@@ -21,10 +21,8 @@ export function withLit(solid, lit, amount = 1) {
  whole.computeBoundingSphere();
  return whole;
 }
-const ball = (r, detail = 1) => new THREE.IcosahedronGeometry(r, detail);
 const drum = (top, bottom, tall, sides = 12) => new THREE.CylinderGeometry(top, bottom, tall, sides, 1).translate(0, tall / 2, 0);
 const ring = (r, thick, sides = 14) => new THREE.TorusGeometry(r, thick, 5, sides).rotateX(Math.PI / 2);
-const box = (w, h, d) => new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0);
 const half = (r, up = true, around = 12, rows = 5) => new THREE.SphereGeometry(r, around, rows, 0, Math.PI * 2, up ? 0 : Math.PI / 2, Math.PI / 2);
 
 // La mesita alta de las palomitas: un pie fino y un tablero a la altura de la cintura

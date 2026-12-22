@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { blade, blob, merge, piece, randomFrom, tube } from "../living/kit/geometry";
+import { blade, blob, merge, piece, randomFrom, tube } from "../../kit/geometry";
 import { BARK, IRON, ROOF, STONE, WALL, WARM } from "./models";
 
 const FOLIAGE = { low: "#9d97ad", high: "#e6e1ef" };

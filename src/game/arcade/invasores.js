@@ -1,3 +1,4 @@
+import { TAU, clamp } from "../../kit/math.js";
 export const GAME = {
  id: "invasores",
  title: "Invasores",
@@ -9,7 +10,6 @@ export const GAME = {
 };
 
 const { width: WIDTH, height: HEIGHT } = GAME.field;
-const TAU = Math.PI * 2;
 const ROWS = 5, COLS = 8, GAP = { x: 1.1, y: 0.8 }, STRIDE = 0.25, DROP = 0.3;
 const ROW_POINTS = [50, 40, 30, 20, 10];
 const LOOKS = [0, 1, 1, 2, 2];
@@ -21,7 +21,6 @@ const BLOCK = 0.18, SHIELD_TOP = 6.55;
 const SHIELD = [".######.", "########", "########", "###..###", "##....##"];
 const STARS = Array.from({ length: 60 }, (_, i) => ({ x: (i * 7.31) % WIDTH, y: 0.8 + ((i * 3.77) % (HEIGHT - 0.8)), size: 0.03 + (i % 3) * 0.02, phase: i * 1.7 }));
 
-const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const spot = (troop, alien) => ({ x: troop.x + alien.col * GAP.x, y: troop.y + alien.row * GAP.y });
 const addScore = (state, points) => (state.score = Math.min(GAME.max, state.score + points));
 const boom = (state, x, y, color) => state.blasts.push({ x, y, color, age: 0 });

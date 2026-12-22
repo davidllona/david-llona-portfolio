@@ -3,7 +3,7 @@ import { attribute, float, mix, positionGeometry, sin, smoothstep, texture, vec2
 import { withSeeThrough } from "../../experience/environment/seeThrough";
 import { lambert } from "../../experience/materials";
 import { uniforms } from "../../experience/theme";
-import { merge, piece, tube } from "../living/kit/geometry";
+import { merge, piece, tube } from "../../kit/geometry";
 
 export const PUMPKIN = { radius: 0.42, tall: 0.8 };
 const RIBS = 8;

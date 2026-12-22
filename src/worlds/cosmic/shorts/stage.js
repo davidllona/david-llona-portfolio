@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { reach } from "../../../characters/bones";
-import { randomFrom } from "../../living/kit/geometry";
+import { randomFrom } from "../../../kit/geometry";
 import { createCard } from "./card";
 
 export const smooth = (from, to, x) => {

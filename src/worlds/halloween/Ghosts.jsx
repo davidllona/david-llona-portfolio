@@ -6,6 +6,7 @@ import { HAUNT } from "../../content/halloween";
 import { emit, player, voyage } from "../../experience/state";
 import { createGhost, createGhostMaterial } from "./ghost";
 import { haunt } from "./sounds";
+import { wrapAngle as wrap } from "../../kit/math.js";
 
 const FLY = { speed: 0.85, high: 0.85, bob: 0.22, sway: 0.7 };
 const WALK = { speed: 0.62, hop: 0.035, pace: 6.4 };
@@ -36,7 +37,6 @@ function along(route, distance) {
  }
  return null;
 }
-const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 const between = ([least, most]) => least + Math.random() * (most - least);
 
 // Rondan por los caminos, unos flotando y otros a pie; si te acercas te dan el susto y se desvanecen

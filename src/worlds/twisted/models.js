@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { limb, merge, piece, randomFrom, tube } from "../living/kit/geometry";
+import { limb, merge, piece, randomFrom, tube } from "../../kit/geometry";
 
 export const INK = "#161422";
 export const IRON = "#1d1c2b";

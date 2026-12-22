@@ -24,7 +24,7 @@ import { STONE, WARM, createGear } from "./models";
 import { Door } from "./Door";
 import { TOWER, createTower } from "./tower";
 import { Halos } from "../living/props/Halos";
-import { merge, piece } from "../living/kit/geometry";
+import { merge, piece } from "../../kit/geometry";
 import { clock } from "../../game/clock";
 import { MIDNIGHT, ease, midnight } from "./midnightClock";
 

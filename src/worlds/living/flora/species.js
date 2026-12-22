@@ -1,4 +1,4 @@
-import { BARK, LEAF } from "../kit/palette.js";
+import { BARK, LEAF } from "../../../kit/palette.js";
 
 export const MODELS = {
  frutal: { height: 4.7, trunk: 0.24, crown: 1.84, spread: 1.21 },

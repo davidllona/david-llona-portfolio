@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { MeshBasicNodeMaterial } from "three/webgpu";
 import { useFrame } from "@react-three/fiber";
 import { playSample } from "../../../audio/engine";
-import { randomFrom } from "../../living/kit/geometry";
+import { randomFrom } from "../../../kit/geometry";
 import { BELL } from "../layout";
 import { TABLE } from "./grapes";
 

@@ -4,7 +4,7 @@ import { Instances } from "../../../experience/Instances";
 import { WIND, withWind } from "../../../experience/environment/wind";
 import { withSeeThrough } from "../../../experience/environment/seeThrough";
 import { lambert } from "../../../experience/materials";
-import { randomFrom } from "../kit/geometry";
+import { randomFrom } from "../../../kit/geometry";
 import { ANCIENT_TREES, POND, SCATTER, WATER_LEVEL, groundHeight, settle, surface } from "../layout";
 import { createPlantModels } from "./plantModels";
 import { BUSH_LEAF } from "./species";

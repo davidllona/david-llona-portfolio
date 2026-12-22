@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { merge, piece, randomFrom, tube } from "../living/kit/geometry";
+import { merge, piece, randomFrom, tube } from "../../kit/geometry";
 import { INK, IRON } from "./models";
 
 const SLATE = ["#7f7b98", "#908ca8", "#6d6986", "#a09cb8", "#5f5c76"];

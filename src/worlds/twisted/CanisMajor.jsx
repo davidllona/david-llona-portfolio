@@ -6,7 +6,7 @@ import { solid } from "./materials";
 import { emit, events, input, rig } from "../../experience/state";
 import { createGlowTexture } from "../../experience/textures";
 import { quest } from "../../game/moonQuest";
-import { merge, piece } from "../living/kit/geometry";
+import { merge, piece } from "../../kit/geometry";
 import { IRON } from "./models";
 import { STOP_PROPS, ground } from "./layout";
 

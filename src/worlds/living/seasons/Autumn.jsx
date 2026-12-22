@@ -9,7 +9,7 @@ import { player } from "../../../experience/state";
 import { uniforms } from "../../../experience/theme";
 import { BUSH_LEAF } from "../flora/species";
 import { tintLawn } from "../groundColor";
-import { randomFrom } from "../kit/geometry";
+import { randomFrom } from "../../../kit/geometry";
 import { FALL, leafyTrees } from "../life/fall";
 import { WATER_LEVEL, grassAmount, groundHeight, isGrassy, living } from "../layout";
 import { recolor, relight } from "./look";

@@ -20,7 +20,7 @@ import { COURT, COURT_FENCE, WATER_LEVEL, blockerCollider, markerCollider, heigh
 import { fontReady } from "../../ui/fonts";
 import { shotChance, shotWindow, triples } from "../../game/triples";
 import { Triples } from "./Triples";
-import { merge, piece } from "./kit/geometry";
+import { merge, piece } from "../../kit/geometry";
 import { Halos } from "./props/Halos";
 
 function Ball() {

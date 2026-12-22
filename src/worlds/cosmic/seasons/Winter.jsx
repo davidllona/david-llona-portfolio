@@ -6,7 +6,7 @@ import { amount } from "../../../experience/effects/billboards";
 import { Instances } from "../../../experience/Instances";
 import { lambert } from "../../../experience/materials";
 import { ui } from "../../../experience/state";
-import { merge, piece, randomFrom } from "../../living/kit/geometry";
+import { merge, piece, randomFrom } from "../../../kit/geometry";
 import { uVigor } from "../flora";
 import { DOME, ground, iceSites, pocket } from "../layout";
 

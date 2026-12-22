@@ -3,7 +3,7 @@ import { atan, cos, exp, mix, positionLocal, sin, smoothstep, texture, uniform, 
 import { unlit } from "../../../experience/materials";
 import { noiseTexture } from "../../../experience/environment/noise";
 import { uniforms } from "../../../experience/theme";
-import { piece } from "../../living/kit/geometry";
+import { piece } from "../../../kit/geometry";
 import { withLit } from "../models";
 import { HALF, LEAP, LIFT, across, riseAt, roadHeight, sampleAt } from "./track";
 

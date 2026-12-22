@@ -13,6 +13,7 @@ import clipData from "./data/woody_clips.json";
 import { createBrain, startGuide, startPet, stopGuide, updateBrain } from "./WoodyBrain";
 import { WOODY_PALETTE, WOODY_SCALE } from "./looks";
 import { useRiggedModel } from "./useRiggedModel";
+import { wrapAngle } from "../kit/math.js";
 
 const URL = "/models/characters/woody.glb";
 const SCALE = WOODY_SCALE;
@@ -36,7 +37,6 @@ const Costume = season?.costume ? lazy(season.costume) : null;
 const TIPS = ["SOCKET_mouth", "SOCKET_head_top", "head", "ear2L", "ear2R", "frontpawL", "frontpawR", "hockL", "hockR", "hindpawL", "hindpawR", "tail2", "tail3", "tail4", "tail5"];
 const tipAt = new THREE.Vector3();
 const LOOK = { aside: 1.1, settle: 0.32, behind: 1.9, rejoin: 1.5, near: 0.8, far: 14, fast: 4.5 };
-const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 // Amortiguación crítica exacta: da el mismo recorrido a 30 que a 120 fps y no se pasa de largo con un tirón
 function damp(gaze, target, time, dt) {

@@ -9,8 +9,8 @@ import { emit, events, game, input, player, releaseMovement, rig, woody } from "
 import { fitText } from "../../../experience/fitText";
 import { createLabelTexture } from "../../../experience/textures";
 import { Glow } from "../buildings/Glow";
-import { merge, piece } from "../kit/geometry";
-import { CREAM, STONE, WOOD } from "../kit/palette";
+import { merge, piece } from "../../../kit/geometry";
+import { CREAM, STONE, WOOD } from "../../../kit/palette";
 import { PITCH, SCOREBOARD as BOARD, placeScoreboard } from "../layout";
 import { createModelMaterial, preloadModel, useModel } from "../buildings/useModel";
 import { BALL_RADIUS, GOAL, MODES, SWEET, TARGET_PLANE, TURF, createMatch, enter, leave, netBulge, preview, release, setAim, setKeeper, startCharge, startMode, strike, toggleWall, update } from "./match";

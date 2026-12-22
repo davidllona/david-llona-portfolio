@@ -5,7 +5,7 @@ import { attribute, color, mix, positionLocal, smoothstep, texture } from "three
 import { MeshLambertNodeMaterial } from "three/webgpu";
 import { Instances } from "../../experience/Instances";
 import { groundColor } from "./groundColor";
-import { randomFrom } from "./kit/geometry";
+import { randomFrom } from "../../kit/geometry";
 import { BRIDGES, PAD, PATHS, bridgeArc, bridgeSlope, groundHeight, noise2, settle, surface } from "./layout";
 import { ConvexGeometry } from "three/examples/jsm/geometries/ConvexGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";

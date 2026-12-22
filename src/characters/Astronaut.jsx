@@ -10,6 +10,7 @@ import { GAITS, createGaitClip, gaitEvents } from "./gait";
 import { JUMP_SHOT, createJumpShotClip } from "./jumpShot";
 import { ASTRONAUT_PALETTE, ASTRONAUT_SCALE } from "./looks";
 import { useRiggedModel } from "./useRiggedModel";
+import { smoothstep as smooth } from "../kit/math.js";
 
 const URL = "/models/characters/astronauta.glb";
 const WALK_CLIP_SPEED = 0.55 * ASTRONAUT_SCALE;
@@ -19,10 +20,6 @@ const JOG_FROM = 1.7;
 const RUN_FROM = 4.9;
 const GAIT_CLIPS = [createGaitClip(GAITS.jog), createGaitClip(GAITS.run), createJumpShotClip()];
 const PET = { clip: "Astro_PetWoody", reach: [0.05, 0.2], leave: [0.8, 0.95], restY: 0.385, palm: 0.04 };
-const smooth = (from, to, x) => {
- const k = Math.min(1, Math.max(0, (x - from) / (to - from)));
- return k * k * (3 - 2 * k);
-};
 const petTarget = new THREE.Vector3(), wrist = new THREE.Vector3(), fingers = new THREE.Vector3(), start = new THREE.Vector3();
 const GAIT_EVENTS = [...eventData.events.filter((event) => event.clip !== GAITS.run.name), ...gaitEvents(GAITS.jog), ...gaitEvents(GAITS.run)];
 

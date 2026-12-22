@@ -4,7 +4,7 @@ import { uniform } from "three/tsl";
 import { useFrame } from "@react-three/fiber";
 import { dust } from "../../experience/effects/pools";
 import { emit, player } from "../../experience/state";
-import { merge, piece } from "../living/kit/geometry";
+import { merge, piece } from "../../kit/geometry";
 import { beam, solid } from "./materials";
 import { GEYSERS, ground } from "./layout";
 

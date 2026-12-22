@@ -3,7 +3,7 @@ import { attribute, fract, positionLocal, vec3 } from "three/tsl";
 import { MeshBasicNodeMaterial } from "three/webgpu";
 import { lambert } from "../../../experience/materials";
 import { uniforms } from "../../../experience/theme";
-import { merge, piece, randomFrom } from "../../living/kit/geometry";
+import { box, merge, piece, randomFrom } from "../../../kit/geometry";
 import { castOnly, lerp, look, setLights, smooth, timeline } from "./stage";
 
 // Corto 3: el astronauta sale reptando de un túnel, se pone de pie bajo la lluvia y abre los brazos
@@ -12,7 +12,6 @@ const PIPE = { r: 0.78, length: 11 };
 const DROPS = { count: 1400, box: [14, 9, 9], center: [0, 0, 4.8], fall: 0.85 };
 const STRIKES = [2.6, 6.2, 13.4, 19.6, 22.1, 27];
 const NIGHT = { background: "#0a1018", fog: [6, 24], sky: "#7a90b8", ground: "#10141c", ambient: 0.5, key: "#b8ccff", keyFrom: [-3, 6, 5], keyPower: 0.6, glow: 0, glowColor: "#c8dcff" };
-const box = (w, h, d) => new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0);
 
 function createSet() {
  const pipe = piece(new THREE.CylinderGeometry(PIPE.r, PIPE.r, PIPE.length, 14, 1, true).rotateX(Math.PI / 2).translate(0, PIPE.r, -PIPE.length / 2), { color: "#6a645a", jitter: 0.02 });

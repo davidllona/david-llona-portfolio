@@ -8,15 +8,12 @@ import { GRID, RAISED, raisedAt } from "./circuit/track";
 import { REACH, noiseAt, onSphere } from "./globe";
 import { LIQUID_LEVEL, NEAR, PLAZA, edge, ground, pathDistance } from "./layout";
 import { liquid, night } from "./materials";
+import { smoothstep as smooth } from "../../kit/math.js";
 
 const COARSE = { coarse: true };
 const tones = (list) => list.map((c) => new THREE.Color(c));
 const PLAIN = tones(["#8c4a77", "#985684", "#7e416c"]);
 const TEAL = new THREE.Color("#16a394"), MAGENTA = new THREE.Color("#c13fa6"), LIME = new THREE.Color("#b7e84e"), INK = new THREE.Color("#4f2a86"), BED = new THREE.Color("#0f8a88");
-const smooth = (a, b, x) => {
- const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
- return t * t * (3 - 2 * t);
-};
 
 function createLand() {
  const AROUND = 156, FINE = 52, WIDE = 27;

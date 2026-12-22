@@ -1,10 +1,9 @@
 import * as THREE from "three";
-import { merge, piece, tube } from "../../living/kit/geometry";
+import { box, merge, piece, tube } from "../../../kit/geometry";
 import { withLit } from "../models";
 
 const GOLD = { low: "#a8741c", high: "#ffd76a" };
 const RED = { low: "#7a0c1c", high: "#c81e34" };
-const box = (w, h, d) => new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0);
 const drum = (top, bottom, tall, sides = 10) => new THREE.CylinderGeometry(top, bottom, tall, sides, 1).translate(0, tall / 2, 0);
 
 // Una cinta sobre el suelo que sigue los tramos de la alfombra, pegada al terreno en cada punto

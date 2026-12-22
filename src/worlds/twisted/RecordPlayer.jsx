@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { useInteractable } from "../../experience/interact";
 import { emit, player, woody } from "../../experience/state";
-import { merge, piece } from "../living/kit/geometry";
+import { merge, piece } from "../../kit/geometry";
 import { RECORD_PLAYER, height } from "./layout";
 import { solid } from "./materials";
 

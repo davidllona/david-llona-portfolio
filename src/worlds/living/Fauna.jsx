@@ -8,7 +8,7 @@ import { unlit } from "../../experience/materials";
 import { emit, events } from "../../experience/state";
 import { startGust, uniforms } from "../../experience/theme";
 import { ring, splash } from "../../experience/effects/pools";
-import { merge, piece } from "./kit/geometry";
+import { merge, piece } from "../../kit/geometry";
 import { POND, SCATTER, WATER_LEVEL, height } from "./layout";
 import { Birds } from "./life/Birds";
 import { Dandelions } from "./life/Dandelions";

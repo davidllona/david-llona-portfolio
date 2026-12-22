@@ -1,13 +1,9 @@
 import { PLANET } from "../../experience/state";
 import { ISLETS, SEA_BED, STEP, WATER_LEVEL, createRandom, islandEdge } from "./layout";
+import { smoothstep as smooth, TAU } from "../../kit/math.js";
 
 const R = PLANET.radius;
 const REACH = Math.PI * R;
-const TAU = Math.PI * 2;
-const smooth = (edge0, edge1, value) => {
- const t = Math.min(1, Math.max(0, (value - edge0) / (edge1 - edge0)));
- return t * t * (3 - 2 * t);
-};
 
 function onSphere(x, z, out = [0, 0, 0]) {
  const flat = Math.hypot(x, z), d = Math.min(flat, REACH), a = d / R, s = flat > 1e-6 ? (Math.sin(a) * R) / flat : 0;

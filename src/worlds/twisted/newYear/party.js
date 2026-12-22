@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { merge, piece, randomFrom, tube } from "../../living/kit/geometry";
+import { merge, piece, randomFrom, tube } from "../../../kit/geometry";
 
 const drum = (top, bottom, height, sides = 16) => new THREE.CylinderGeometry(top, bottom, height, sides, 1).translate(0, height / 2, 0);
 const TOP = 0.8;

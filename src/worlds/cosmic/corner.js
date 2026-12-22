@@ -1,8 +1,7 @@
 import * as THREE from "three";
-import { merge, piece } from "../living/kit/geometry";
+import { box, merge, piece } from "../../kit/geometry";
 import { withLit } from "./models";
 
-const box = (w, h, d) => new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0);
 const drum = (top, bottom, tall, sides = 14) => new THREE.CylinderGeometry(top, bottom, tall, sides, 1).translate(0, tall / 2, 0);
 const WOOD = { dark: "#3a2418", mid: "#5e3a24" };
 // Para el material que lee «lit»: piezas sin ninguna parte encendida

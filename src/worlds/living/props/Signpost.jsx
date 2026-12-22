@@ -4,8 +4,8 @@ import * as THREE from "three";
 import { lambert } from "../../../experience/materials";
 import { createSignTexture } from "../../../experience/textures";
 import { registerGlow } from "../../../experience/theme";
-import { limb, merge, piece } from "../kit/geometry";
-import { ROCK, WOOD } from "../kit/palette";
+import { limb, merge, piece } from "../../../kit/geometry";
+import { ROCK, WOOD } from "../../../kit/palette";
 import { SIGNPOSTS, SIGN_BOARD as BOARD, SIGN_SPAN, height } from "../layout";
 import { Halos } from "./Halos";
 

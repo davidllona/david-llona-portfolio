@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { merge, piece, randomFrom, tube } from "../living/kit/geometry";
+import { merge, piece, randomFrom, tube } from "../../kit/geometry";
 import { IRON, STONE } from "./models";
 
 export const GLASSHOUSE = { base: 0.55, eave: 2.05, ridge: 3.35 };

@@ -11,8 +11,8 @@ import { restoreTheme, setTheme, theme } from "../../../experience/theme";
 import { lambert } from "../../../experience/materials";
 import { Glow } from "../buildings/Glow";
 import { createModelMaterial, preloadModel, useModel } from "../buildings/useModel";
-import { blob, merge, piece } from "../kit/geometry";
-import { STONE, WOOD } from "../kit/palette";
+import { blob, merge, piece } from "../../../kit/geometry";
+import { STONE, WOOD } from "../../../kit/palette";
 import { PLATEAU, TREEHOUSE } from "../layout";
 
 const TREEHOUSE_SIZE = 8.2;

@@ -3,7 +3,7 @@
 import { LIFT, SAMPLES, across, nearest, sampleAt, HALF } from "../src/worlds/cosmic/circuit/track.js";
 import { ground } from "../src/worlds/cosmic/layout.js";
 import { STEP, createPhysics } from "../src/worlds/cosmic/circuit/physics.js";
-import { randomFrom } from "../src/worlds/living/kit/geometry.js";
+import { randomFrom } from "../src/kit/geometry.js";
 
 const sim = await createPhysics();
 const { body, chassis } = sim.car;

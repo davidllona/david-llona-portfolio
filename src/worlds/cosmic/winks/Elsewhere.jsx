@@ -6,7 +6,7 @@ import { MeshBasicNodeMaterial } from "three/webgpu";
 import { addWarmSource } from "../../../experience/lightSources";
 import { lambert } from "../../../experience/materials";
 import { emit } from "../../../experience/state";
-import { merge, piece } from "../../living/kit/geometry";
+import { box, merge, piece } from "../../../kit/geometry";
 import { createBentLamp, createHouse } from "../../twisted/models";
 import { createTower } from "../../twisted/tower";
 import { AWAY } from "../layout";
@@ -16,7 +16,6 @@ const RIM = { radius: 0.37, y: 3, z: -5.6 };
 const BALL = { r: 0.2, from: [-0.2, 3.1, -5.6], speed: [0.3, 4.8, 4.0], at: 0.9, gravity: 9.8 };
 // El respaldo del sofá en su sitio; contra él rebota el balón
 const BACKREST = { x: 1.15, y: [0, 0.88], z: [-0.475, -0.235] };
-const box = (w, h, d) => new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0);
 
 // Un cielo de fondo en degradado para que el rincón no flote en el vacío
 function createBackdrop(top, bottom) {

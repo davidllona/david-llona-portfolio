@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { registerGlow } from "../../../experience/theme";
 import { addWarmSource } from "../../../experience/lightSources";
-import { WARM_LIGHT } from "../kit/palette";
+import { WARM_LIGHT } from "../../../kit/palette";
 
 export function Glow({ children, color = WARM_LIGHT, emissive = "#ffb24a", day = 0.2, night = 2.8, light = true, power = 0.55, reach = 8, forward = 1.4, drop = 0, ...props }) {
  const mesh = useRef(null);

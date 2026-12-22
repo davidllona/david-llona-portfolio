@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { merge, piece } from "../../living/kit/geometry";
+import { merge, piece } from "../../../kit/geometry";
 
 const WHITE = "#f1f2f6", GREY = "#a9adbd", ORANGE = "#ff8a2a";
 const HELMET = { y: 1.32, z: 0.06, radius: 0.98, open: 1.05, tilt: 0.12 };

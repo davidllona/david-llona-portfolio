@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { blade, blob, merge, piece, randomFrom, tube } from "../living/kit/geometry";
+import { blade, blob, merge, piece, randomFrom, tube } from "../../kit/geometry";
 import { BARK, BONE, INK, IRON, STONE } from "./models";
 
 const FOLIAGE = { low: "#9d97ad", high: "#e6e1ef" };

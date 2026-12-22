@@ -4,7 +4,7 @@ import { Fireflies } from "../../../experience/effects/Fireflies";
 import { amount } from "../../../experience/effects/billboards";
 import { theme, uniforms } from "../../../experience/theme";
 import { tintLawn } from "../groundColor";
-import { randomFrom } from "../kit/geometry";
+import { randomFrom } from "../../../kit/geometry";
 import { FALL } from "../life/fall";
 import { SCATTER, WATER_LEVEL, height } from "../layout";
 import { uGlitter } from "../water/tide";

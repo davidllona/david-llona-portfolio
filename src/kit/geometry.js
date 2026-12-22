@@ -99,6 +99,9 @@ export function blade(points, width, { facing = 0, tipWidth = 0 } = {}) {
  return geometry;
 }
 
+// Una caja apoyada en el suelo y una bola de caras planas: las piezas que más se usan
+export const box = (w, h, d) => new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0);
+export const ball = (r, detail = 1) => new THREE.IcosahedronGeometry(r, detail);
 export const blob = (detail = 1) => new THREE.IcosahedronGeometry(1, detail);
 export const limb = (bottomRadius, topRadius, length, sides = 6) => new THREE.CylinderGeometry(topRadius, bottomRadius, length, sides, 1).translate(0, length / 2, 0);
 

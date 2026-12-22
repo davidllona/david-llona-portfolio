@@ -1,4 +1,5 @@
 import { isHalloween, station } from "../../game/season.js";
+import { smoothstep as smooth, TAU } from "../../kit/math.js";
 
 export const WATER_LEVEL = -3.0;
 export const SEA_BED = -6.2;
@@ -6,11 +7,6 @@ const MAX_SLOPE = 1.15;
 export const STEP = 3.6;
 export const LEVELS = [0, STEP, STEP * 2, STEP * 3];
 
-const smooth = (edge0, edge1, value) => {
- const t = Math.min(1, Math.max(0, (value - edge0) / (edge1 - edge0)));
- return t * t * (3 - 2 * t);
-};
-const TAU = Math.PI * 2;
 
 export function noise2(x, z) {
  const hash = (ix, iz) => {

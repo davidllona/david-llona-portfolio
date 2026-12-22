@@ -3,7 +3,7 @@ import { attribute, float, positionGeometry, sin, vec3 } from "three/tsl";
 import { withSeeThrough } from "../../experience/environment/seeThrough";
 import { lambert } from "../../experience/materials";
 import { uniforms } from "../../experience/theme";
-import { merge, piece, tube } from "../living/kit/geometry";
+import { merge, piece, tube } from "../../kit/geometry";
 
 const TIMBER = { dark: "#4a3140", mid: "#6d4a4c", light: "#94695a" };
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { smoothstep as smooth } from "../kit/math.js";
 
 // Todo en las medidas del modelo de Woody: el suelo está a -0,64 y la punta de las orejas a 0,64
 const CELL = 0.036;
@@ -15,10 +16,6 @@ const SHARE = 0.5;
 // Lo que cuelga de la cabeza se queda con el pecho: al agacharla a olfatear, el vuelo no se levanta por detrás
 const HANG = { from: 0.12, to: 0.42 };
 
-const smooth = (a, b, v) => {
- const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
- return t * t * (3 - 2 * t);
-};
 
 function readBody(meshes) {
  const bones = meshes[0].skeleton.bones.map((bone) => bone.name);

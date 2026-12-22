@@ -13,16 +13,13 @@ import { unlit } from "../../experience/materials";
 import { ORBIT_VIEW, rig, voyage } from "../../experience/state";
 import { fontReady } from "../../ui/fonts";
 import { WORLD_NAMES } from "../index";
-import { randomFrom } from "../living/kit/geometry";
+import { randomFrom } from "../../kit/geometry";
 import { travelTo } from "../travel";
+import { smoothstep as smooth } from "../../kit/math.js";
 
 const FLAT = { flat: true };
 // Fotos de cada mundo desde su órbita (tools/assets/planetas.mjs); el disco recoge también el halo, un 6 % más ancho que el planeta
 const PHOTO = { size: 2.12, url: (id) => `/images/planetas/${id === "living" && season?.worlds.includes("living") ? "living-nieve" : id}.webp` };
-const smooth = (a, b, x) => {
- const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
- return t * t * (3 - 2 * t);
-};
 
 export const SPOTS = {
  moon: { right: -22, up: 10.5, far: 1500, radius: 58 },

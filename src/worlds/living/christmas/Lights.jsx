@@ -4,7 +4,7 @@ import { attribute, float, mix, sin, uv } from "three/tsl";
 import { withSeeThrough } from "../../../experience/environment/seeThrough";
 import { lambert } from "../../../experience/materials";
 import { uniforms } from "../../../experience/theme";
-import { merge, piece, tube } from "../kit/geometry";
+import { merge, piece, tube } from "../../../kit/geometry";
 import { BULB_COLORS, lightStrings } from "./lightStrings";
 
 const BULB = { radius: 0.06, stretch: 1.3 };

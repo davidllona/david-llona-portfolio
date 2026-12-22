@@ -7,7 +7,7 @@ import { attribute, mix, positionLocal, sin, smoothstep, step, texture, uv, vec2
 import { noiseTexture } from "../../../experience/environment/noise";
 import { lambert, unlit } from "../../../experience/materials";
 import { current, uniforms } from "../../../experience/theme";
-import { merge } from "../kit/geometry";
+import { merge } from "../../../kit/geometry";
 import { STREAM, STREAM_LEVEL, WATERFALL, WATER_LEVEL } from "../layout";
 
 function flowMaterial({ speed, length, width, fall = 0, white = 0, seed = 0 }) {

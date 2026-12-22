@@ -8,8 +8,8 @@ import { lambert } from "../../../experience/materials";
 import { emit, events } from "../../../experience/state";
 import { fontReady } from "../../../ui/fonts";
 import { Glow } from "../buildings/Glow";
-import { limb, merge, piece } from "../kit/geometry";
-import { STONE, WOOD } from "../kit/palette";
+import { limb, merge, piece } from "../../../kit/geometry";
+import { STONE, WOOD } from "../../../kit/palette";
 import { TROPHIES, height } from "../layout";
 
 const BOARD = { width: 6.0, height: 2.95, y: 0.7, z: -1.0 };

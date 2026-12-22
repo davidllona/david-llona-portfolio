@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { blade, merge, piece, randomFrom, tube } from "../living/kit/geometry";
+import { blade, merge, piece, randomFrom, tube } from "../../kit/geometry";
 import { BONE, INK, IRON, WOOD } from "./models";
 
 const TIMBER = { dark: "#2a2130", mid: "#4a3a4e", light: "#6b566a" };

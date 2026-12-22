@@ -7,6 +7,7 @@ import { useAlienGeometry } from "./alien";
 import { cinema } from "./cinema";
 import { CARS, ahead, ground } from "./layout";
 import { solid } from "./materials";
+import { wrapAngle as wrap } from "../../kit/math.js";
 
 // Quién ocupa cada coche: el del centro de la primera fila se queda libre, y si te subes a otro, los suyos te dejan el sitio
 const SEATS = { 0: [-1, 1], 2: [-1, 1], 3: [-1], 4: [-1, 1] };
@@ -18,7 +19,6 @@ const LAUGH = { every: [5, 14], time: 1.1, hop: 0.045 };
 const NOISY = { near: 2.6, speed: 3.2, again: 14, stare: 2.4 };
 
 const between = ([low, high]) => low + Math.random() * (high - low);
-const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
 function crowd() {
  return Object.entries(SEATS).flatMap(([car, sides]) =>

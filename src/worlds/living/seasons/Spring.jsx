@@ -4,7 +4,7 @@ import { attribute, cos, mix, positionLocal, sin, vec3 } from "three/tsl";
 import { amount } from "../../../experience/effects/billboards";
 import { unlit } from "../../../experience/materials";
 import { uniforms } from "../../../experience/theme";
-import { randomFrom } from "../kit/geometry";
+import { randomFrom } from "../../../kit/geometry";
 import { tintLawn } from "../groundColor";
 import { GARDEN, SCATTER, groundHeight, looseFlowers } from "../layout";
 import { FALL } from "../life/fall";

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { attribute, fract, positionLocal, sin, vec3 } from "three/tsl";
 import { MeshBasicNodeMaterial } from "three/webgpu";
 import { uniforms } from "../../../experience/theme";
-import { merge, piece, randomFrom } from "../../living/kit/geometry";
+import { merge, piece, randomFrom } from "../../../kit/geometry";
 
 // Una nube pequeña que nieva solo encima del sofá; cada copo baja oscilando y vuelve a salir arriba
 const FLAKES = { count: 260, box: [3, 2.6, 1.8], fall: 0.22 };

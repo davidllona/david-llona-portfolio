@@ -19,6 +19,7 @@ import { createBarbell, createCore, createCoreLamp, createDispenser, createMachi
 import { nameplate } from "./canvas";
 import { Signal } from "./Signal";
 import { preloadLabModel, useLabModel } from "./useLabModel";
+import { smoothstep as smooth } from "../../kit/math.js";
 
 const SEQUENCE = { lights: 0.9, fill: 1.9, panel: 3.0 };
 // El amanecer dura varios segundos: la onda sale del núcleo y detrás va la luz
@@ -26,10 +27,6 @@ const FINALE = { wave: [0.4, 3.2], light: [1.0, 7.5], antenna: 3.0, done: 7.6, r
 const WAVE_REACH = 30;
 const litFor = () => (lab.flag("lit") ? 1 : 0);
 const STATUS_TINT = { published: new THREE.Color(0.86, 1.3, 0.22), building: new THREE.Color(1.42, 0.62, 0.08) };
-const smooth = (a, b, x) => {
- const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
- return t * t * (3 - 2 * t);
-};
 const coreLevel = (count) => (count ? 0.22 + (0.78 * (count - 1)) / (MACHINE_ORDER.length - 1) : 0);
 const pipeLength = (points) => new THREE.CatmullRomCurve3(points.map(([x, z]) => new THREE.Vector3(x, 0, z))).getLength();
 

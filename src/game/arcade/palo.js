@@ -1,3 +1,4 @@
+import { clamp } from "../../kit/math.js";
 export const GAME = {
  id: "palo",
  title: "Palo a palo",
@@ -24,7 +25,6 @@ const MOVES = {
 };
 const STARS = Array.from({ length: 46 }, (_, i) => ({ x: (i * 7.31) % GAME.field.width, y: (i * 2.17) % 5.5 + 0.2, size: (i % 3) * 0.025 + 0.03 }));
 
-const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const mix = (a, b, k) => a.map((value, i) => value + (b[i] - value) * k);
 
 const makeFighter = (side, round) => ({ side, x: side ? 11.5 : 4.5, y: 0, vx: 0, vy: 0, face: side ? -1 : 1, health: 100, ghost: 100, action: "idle", time: 0, stun: 0, flash: 0, hit: false, cooldown: 0, downAt: -9, forwardAt: -10, speed: side ? SPEED * (0.8 + round * 0.06) : SPEED });

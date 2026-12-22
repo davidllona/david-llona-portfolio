@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { CINEMA } from "../../../content/cosmic";
 import { lambert, unlit } from "../../../experience/materials";
-import { merge, piece, randomFrom } from "../../living/kit/geometry";
+import { merge, piece, randomFrom } from "../../../kit/geometry";
 import { cardShot, castOnly, lerp, look, setLights, smooth, starField, timeline } from "./stage";
 
 // Corto 6: Woody confunde la luna con su pelota y se la lleva

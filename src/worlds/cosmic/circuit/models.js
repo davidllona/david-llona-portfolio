@@ -1,22 +1,18 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { merge, piece } from "../../living/kit/geometry";
+import { box, merge, piece } from "../../../kit/geometry";
 import { METAL, withLit } from "../models";
 import { hidesSign } from "./outfield";
 import { CURVES, FLOODLIGHTS, HALF, KERB, LIFT, RAIL, RAILS, SAMPLES, STRAIGHT, TUNNEL, TURBOS, across, roadHeight, sampleAt, surfaceAt } from "./track";
+import { smoothstep as smooth } from "../../../kit/math.js";
 
 const ASPHALT = ["#2b2733", "#322d3b"];
 const KERB_COLORS = ["#e8303f", "#f2eef6"];
 const LINE = "#ece8f4";
 const TYRE = "#1d1a22";
 const NEON = { wall: "#62f6e6", fence: "#ff4fb0", pit: "#d8ff5c" };
-const box = (w, h, d) => new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0);
 const drum = (top, bottom, tall, sides = 12) => new THREE.CylinderGeometry(top, bottom, tall, sides, 1).translate(0, tall / 2, 0);
 const hoop = (r, thick, sides = 48) => new THREE.TorusGeometry(r, thick, 6, sides).rotateX(Math.PI / 2);
-const smooth = (a, b, x) => {
- const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
- return t * t * (3 - 2 * t);
-};
 
 // Cada torre alumbra un charco unos metros dentro de la pista; donde se pisan dos, manda el más fuerte
 const POOLS = FLOODLIGHTS.map((one) => ({ x: one.x + Math.sin(one.toward) * 6.5, z: one.z + Math.cos(one.toward) * 6.5 }));

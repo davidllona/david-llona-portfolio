@@ -1,16 +1,13 @@
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { attribute, materialOpacity, normalView, normalWorld, smoothstep, vec3 } from "three/tsl";
-import { randomFrom } from "../../worlds/living/kit/geometry";
+import { randomFrom } from "../../kit/geometry";
 import { unlit } from "../materials";
+import { smoothstep as smooth } from "../../kit/math.js";
 
 const wobble = (p, scale, seed = 0) => {
  const x = p.x * scale + seed, y = p.y * scale + seed * 1.7, z = p.z * scale - seed;
  return (Math.sin(x * 1.3 + y * 0.7) + Math.sin(y * 1.9 - z * 1.1 + 1.3) + Math.sin(z * 1.6 + x * 0.9 + 2.1) + Math.sin((x + y + z) * 0.8)) / 4;
-};
-const smooth = (a, b, x) => {
- const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
- return t * t * (3 - 2 * t);
 };
 
 export function celestial(light, { ambient = 0.2, strength = 0.85, contrast = 1, rim = null, air = 0.6, clouds = false } = {}) {

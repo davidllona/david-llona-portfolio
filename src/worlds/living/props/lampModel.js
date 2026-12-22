@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { limb, merge, piece, tube } from "../kit/geometry";
-import { ROCK, WOOD } from "../kit/palette";
+import { limb, merge, piece, tube } from "../../../kit/geometry";
+import { ROCK, WOOD } from "../../../kit/palette";
 
 export const LAMP_GLASS = [-0.62, 2.82, 0];
 export function createLamp() {

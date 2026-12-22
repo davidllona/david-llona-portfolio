@@ -11,8 +11,8 @@ import { noteResult, peekTop } from "../../game/scores";
 import { TRIPLES, triples } from "../../game/triples";
 import { fontReady } from "../../ui/fonts";
 import { BALL_RADIUS, MONEY_COLOR, RIM, court, guard, marker, play, rim, stepBall } from "./courtPhysics";
-import { merge, piece } from "./kit/geometry";
-import { WOOD } from "./kit/palette";
+import { merge, piece } from "../../kit/geometry";
+import { WOOD } from "../../kit/palette";
 import { TRIPLES_BOARD, TRIPLES_SIGN } from "./layout";
 
 const ARC = 6.2;

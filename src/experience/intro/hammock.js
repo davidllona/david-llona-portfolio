@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { merge, piece, tube } from "../../worlds/living/kit/geometry";
-import { CREAM, WOOD } from "../../worlds/living/kit/palette";
+import { merge, piece, tube } from "../../kit/geometry";
+import { CREAM, WOOD } from "../../kit/palette";
 
 export const HAMMOCK = {
  tree: [-0.52, 1.35, -0.92],

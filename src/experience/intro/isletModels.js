@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { blade, blob, merge, piece, randomFrom, tube } from "../../worlds/living/kit/geometry";
-import { BARK, WOOD } from "../../worlds/living/kit/palette";
+import { blade, blob, merge, piece, randomFrom, tube } from "../../kit/geometry";
+import { BARK, WOOD } from "../../kit/palette";
 
 export const ISLET = { rx: 3.0, rz: 3.4, depth: 3.0 };
 const lobes = (angle) => 1 + 0.13 * Math.sin(angle * 2 + 0.7) + 0.09 * Math.sin(angle * 3 + 2.2) + 0.05 * Math.sin(angle * 5 + 4.1) + 0.03 * Math.sin(angle * 9 + 1.3);

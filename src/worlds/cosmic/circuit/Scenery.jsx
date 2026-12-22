@@ -5,7 +5,7 @@ import { attribute, diffuseColor, float, hash, instanceIndex, positionLocal, sin
 import { Instances } from "../../../experience/Instances";
 import { lambert, unlit } from "../../../experience/materials";
 import { uniforms } from "../../../experience/theme";
-import { randomFrom } from "../../living/kit/geometry";
+import { randomFrom } from "../../../kit/geometry";
 import { paintedTexture } from "../canvas";
 import { ground } from "../layout";
 import { growing } from "../materials";

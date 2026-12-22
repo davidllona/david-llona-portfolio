@@ -1,3 +1,4 @@
+import { smoothstep as smooth, wrapAngle as wrap } from "../../../kit/math.js";
 // El circuito rodea la isla por el sur, el este y el oeste: una línea media cerrada de unos 620 m y su explanada alrededor.
 // Va sin depender del resto del mundo para que el terreno (layout.js) pueda preguntarle dónde está
 const POINTS = [
@@ -52,11 +53,6 @@ function resample(dense) {
  return out;
 }
 
-const smooth = (a, b, x) => {
- const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
- return t * t * (3 - 2 * t);
-};
-const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 const raw = resample(spline(POINTS, 0.25));
 export const LENGTH = raw.length;

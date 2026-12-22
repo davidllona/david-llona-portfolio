@@ -1,4 +1,5 @@
 import { distanceTo, moveAgent, pushOut, within } from "../worlds/collision";
+import { wrapAngle } from "../kit/math.js";
 
 export const WOODY_RADIUS = 0.36;
 const AGENT = { dog: true };
@@ -33,7 +34,6 @@ const HEAD_TIPS = 5;
 const TAIL_TIPS = 4;
 const leading = [];
 const swung = Array.from({ length: HEAD_TIPS + TAIL_TIPS }, () => ({ x: 0, z: 0 }));
-const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 const REACH = [0.5, 0.75, 1];
 

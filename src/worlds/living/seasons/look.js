@@ -1,6 +1,6 @@
 import { setPalette } from "../../../experience/theme";
 import { world } from "../../index";
-import { LEAF } from "../kit/palette";
+import { LEAF } from "../../../kit/palette";
 import { living } from "../layout";
 
 export function relight(themes) {

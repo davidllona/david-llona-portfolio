@@ -1,7 +1,7 @@
 import { ROCK_SHAPES, createRock } from "../props/rockModel";
 import * as THREE from "three";
-import { blade, limb, merge, piece, randomFrom } from "../kit/geometry";
-import { GRASS } from "../kit/palette";
+import { blade, limb, merge, piece, randomFrom } from "../../../kit/geometry";
+import { GRASS } from "../../../kit/palette";
 
 const lean = (angle, tilt) => [Math.sin(angle) * tilt, 0, -Math.cos(angle) * tilt];
 

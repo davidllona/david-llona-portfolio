@@ -9,13 +9,10 @@ import { createGlowTexture } from "../../experience/textures";
 import { sunDirection } from "../../experience/theme";
 import { WORLD_NAMES } from "../index";
 import { OrbitSky, SPOTS } from "../orbit/OrbitSky";
+import { smoothstep as smooth } from "../../kit/math.js";
 
 const AIR = 12;
 const FLAT = { flat: true };
-const smooth = (a, b, x) => {
- const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
- return t * t * (3 - 2 * t);
-};
 const DESTINATIONS = [
  { id: "living", spot: SPOTS.upperRight, open: true },
  { id: "cosmic", spot: SPOTS.lowerLeft, open: true, hotkey: "B" },

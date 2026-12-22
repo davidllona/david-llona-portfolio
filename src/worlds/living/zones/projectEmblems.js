@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { merge, piece } from "../kit/geometry";
+import { merge, piece } from "../../../kit/geometry";
 
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 const rod = (radius, length, sides = 8) => new THREE.CylinderGeometry(radius, radius, length, sides);

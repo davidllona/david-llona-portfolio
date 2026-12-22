@@ -1,11 +1,9 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { merge, piece, randomFrom } from "../../living/kit/geometry";
+import { ball, box, merge, piece, randomFrom } from "../../../kit/geometry";
 import { withLit } from "../models";
 
-const ball = (r, detail = 1) => new THREE.IcosahedronGeometry(r, detail);
 const drum = (top, bottom, tall, sides = 10) => new THREE.CylinderGeometry(top, bottom, tall, sides, 1).translate(0, tall / 2, 0);
-const box = (w, h, d) => new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0);
 // Para los materiales que leen «lit»: piezas sin ninguna parte encendida
 function unlitParts(pieces) {
  const geometry = merge(pieces);

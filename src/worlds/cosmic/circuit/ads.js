@@ -1,5 +1,5 @@
 import { FONT } from "../canvas";
-import { randomFrom } from "../../living/kit/geometry";
+import { randomFrom } from "../../../kit/geometry";
 
 // Los anuncios de la pista: marcas inventadas, cada una con su dibujo a todo el panel. «color» es el del tubo de neón del marco
 const W = 1024, H = 384, TAU = Math.PI * 2;

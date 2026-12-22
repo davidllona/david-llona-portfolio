@@ -13,7 +13,7 @@ import { createIslet } from "../../../experience/intro/isletModels";
 import { addWarmSource } from "../../../experience/lightSources";
 import { lambert, unlit } from "../../../experience/materials";
 import { emit } from "../../../experience/state";
-import { merge, piece, randomFrom } from "../../living/kit/geometry";
+import { merge, piece, randomFrom } from "../../../kit/geometry";
 import { POCKET } from "../layout";
 
 const CELL = 3.2;

@@ -1,15 +1,12 @@
 import { MODELS as TREE_MODELS, modelOf } from "./flora/species.js";
 import { SOLIDS } from "./solids.js";
 import { distanceTo } from "../collision.js";
+import { smoothstep as smooth } from "../../kit/math.js";
 
 export const WATER_LEVEL = -0.25;
 const MAX_WADE = -0.85;
 const MAX_SLOPE = 1.25;
 
-const smooth = (edge0, edge1, value) => {
- const t = Math.min(1, Math.max(0, (value - edge0) / (edge1 - edge0)));
- return t * t * (3 - 2 * t);
-};
 const distance = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
 
 function toSegment(x, z, ax, az, bx, bz) {

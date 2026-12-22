@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { lambert } from "../../../experience/materials";
-import { merge } from "../../living/kit/geometry";
+import { merge } from "../../../kit/geometry";
 import { OFFICE_ROOM, createBone, createOfficeFurniture, createOfficeWalls, createOrange } from "../winks/models";
 import { castOnly, lerp, look, setLights, smooth, timeline } from "./stage";
 

@@ -9,6 +9,7 @@ import { createGlowTexture } from "../../experience/textures";
 import { current, sunDirection, uniforms } from "../../experience/theme";
 import { WORLD_NAMES } from "../index";
 import { OrbitSky, SPOTS } from "../orbit/OrbitSky";
+import { smoothstep as smooth } from "../../kit/math.js";
 
 const SEA_FLOOR = -4.7;
 const SEA_REACH = 150;
@@ -16,10 +17,6 @@ const AIR = 11;
 const FLAT = { flat: true };
 const COARSE = { coarse: true };
 
-const smooth = (a, b, x) => {
- const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
- return t * t * (3 - 2 * t);
-};
 
 function createSeaBed() {
  return new THREE.RingGeometry(34, SEA_REACH, 96, 30).rotateX(-Math.PI / 2);

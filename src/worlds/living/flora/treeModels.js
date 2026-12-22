@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { blade, blob, limb, merge, piece, randomFrom } from "../kit/geometry";
-import { BARK, LEAF } from "../kit/palette";
+import { blade, blob, limb, merge, piece, randomFrom } from "../../../kit/geometry";
+import { BARK, LEAF } from "../../../kit/palette";
 import { FOLIAGE, MODELS } from "./species";
 
 const lean = (angle, tilt) => [Math.sin(angle) * tilt, 0, -Math.cos(angle) * tilt];

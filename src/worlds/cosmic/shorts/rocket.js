@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { CINEMA } from "../../../content/cosmic";
 import { lambert } from "../../../experience/materials";
 import { createFin, createHull, createNose, hullRadius } from "../../../experience/rocketShape";
-import { merge, piece, randomFrom } from "../../living/kit/geometry";
+import { box, merge, piece, randomFrom } from "../../../kit/geometry";
 import { cardShot, castOnly, lerp, look, setLights, smooth, starField, timeline } from "./stage";
 
 // Corto 5: el cohete no arranca ni empujando, hasta que Woody ve el enchufe
@@ -13,7 +13,6 @@ const POST = { x: 1.9, z: 0.9, socket: 0.5 };
 const CABLE = { from: [0.55, 0.22, 0.45], links: 26, sag: 0.22 };
 const PUFFS = 9;
 const PUSH = { x: -0.98, z: 0.35 };
-const box = (w, h, d) => new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0);
 
 function createShip() {
  const fins = [0, 1, 2].map((i) => piece(createFin(), { color: i ? "#c8501c" : "#f07028", rotation: [0, (i * Math.PI * 2) / 3 + Math.PI / 2, 0] }));
