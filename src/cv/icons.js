@@ -14,15 +14,7 @@ export const ICONS = {
  person: icon('<circle cx="8" cy="5.2" r="2.6"/><path d="M2.8 13.8c.5-2.8 2.5-4.2 5.2-4.2s4.7 1.4 5.2 4.2"/>'),
 };
 
-export const PLANET = `<svg class="logo" viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
- <g transform="rotate(-24 20 20)" fill="none" stroke-linecap="round">
-  <path d="M2.5 20a17.5 5.6 0 0 1 35 0" stroke="#ffa77a" stroke-width="2.2"/>
-  <circle cx="20" cy="20" r="11" fill="#f2743c"/>
-  <path d="M10.6 15.5c5 1.700 13.5 1.700 18.8 0" stroke="#c9531f" stroke-width="1.8"/>
-  <path d="M2.5 20a17.5 5.6 0 0 0 35 0" stroke="#070a1c" stroke-width="5.5" stroke-linecap="butt"/>
-  <path d="M2.5 20a17.5 5.6 0 0 0 35 0" stroke="#ffa77a" stroke-width="2.2"/>
- </g>
-</svg>`;
+export const LOGO = `<img class="logo" src="/logo.svg" width="40" height="36" alt="" aria-hidden="true">`;
 
 export const DOG = `<svg class="dog" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
  <circle cx="24" cy="24" r="24" fill="#1c2350"/>

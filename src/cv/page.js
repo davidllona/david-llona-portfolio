@@ -4,7 +4,7 @@ import { MACHINES } from "../content/cosmic.js";
 import { CV } from "../content/cv.js";
 import { PROJECTS } from "../content/projects.js";
 import { ABOUT, FILES, HISTORY, LANGUAGES, LAST_CHANGE, README, RELEASES, TEAM, WOODY_FILE } from "../content/repository.js";
-import { DOG, ICONS, PLANET } from "./icons.js";
+import { DOG, ICONS, LOGO } from "./icons.js";
 
 const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const each = (items, draw) => items.map(draw).join("");
@@ -34,7 +34,7 @@ const tab = ({ id, label, icon, href, count }, i) =>
 
 export const header = () => `<header class="top">
  <div class="top__bar">
-  <p class="repo">${PLANET}<span class="repo__path"><span class="repo__owner">davidllona</span> / <strong>porfolio</strong></span><span class="repo__badge">Público</span></p>
+  <p class="repo">${LOGO}<span class="repo__path"><span class="repo__owner">davidllona</span> / <strong>porfolio</strong></span><span class="repo__badge">Público</span></p>
   <nav class="top__actions" aria-label="Accesos directos">
    <a class="button" href="${CV.file}" download>Descargar CV</a>
    <a class="button button--main" href="/">Ver los tres mundos en 3D ↗</a>

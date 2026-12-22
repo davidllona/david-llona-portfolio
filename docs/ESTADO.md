@@ -25,6 +25,7 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H, I, J, K, M, N, O, P y Q hechos (abajo), parados hasta que David los revise.
 
+- **Bloque U — El logo nuevo** (22-12-2026): la D con forma de casco de astronauta. Originales en `originales/logo/`. En `public/`: `favicon.svg` y `logo.svg` (pasados por svgo, mismo dibujo píxel a píxel), `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` y `site.webmanifest`. `/`, `/cv` y la 404 enlazan los cuatro; `/antiguo` no se toca. La cabecera de la `/cv` lleva `logo.svg` en vez del planeta con anillo. `og-image.png` y `.webp` (1200 × 630) son ahora el logo con «David Llona» en Bricolage Grotesque y «Frontend y martech · Madrid», capturados sin ventana desde una página temporal que no queda en el repo.
 - **Bloque T — La versión antigua en `/antiguo`** (22-12-2026):
   - `public/antiguo/` es la web de mayo (commit `3ed5041`, rama `version-anterior`, que no se toca) ya construida con base `/antiguo/`: 204 MB, casi todo modelos. La build de la web nueva la copia tal cual.
   - Respecto a aquel commit solo cambia `tools/antiguo/rutas.patch`: rutas de recursos colgando de `import.meta.env.BASE_URL`, sin Speed Insights y con `noindex`. Cómo regenerarla: `public/antiguo/README.md`.
