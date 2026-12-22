@@ -1,35 +1,32 @@
 # davidllona.com — Portfolio 3D
 
-Mi portfolio personal como un pequeño planeta alienígena que se explora con un astronauta, en lugar de una web tradicional.
+Mi portfolio personal: en vez de una web tradicional, tres pequeños mundos que se recorren con un astronauta y con Woody detrás.
 
-🌍 **Live**: https://davidllona.com
+🌍 **Live**: https://davidllona.com · versión sin 3D en https://davidllona.com/cv
 
 ---
 
 ## Qué hay
 
-- **Un planeta propio**, hecho entero con formas simples (sin modelos comprados): isla de arena naranja, árboles de colores que se mecen, hierba, rocas, un lago y el mar con espuma animada.
-- **Vista elevada** que sigue al astronauta. El ratón queda libre para hacer clic en las cosas.
-- **Día y noche**: se cambia con el botón de arriba a la izquierda o con `N`. De noche se encienden farolas y cristales. Se recuerda entre visitas.
-- **Cuatro zonas** unidas por caminos desde la plaza central:
-  - **Proyectos** (norte): un cartel por proyecto; al pulsarlo se abre su ficha con el enlace.
-  - **Lab** (este): tres pedestales con los experimentos.
-  - **Sobre mí** (sur): media pista de baloncesto (se coge el balón y se tira a canasta), Woody en holograma y un cartel con el texto.
-  - **Contacto** (oeste): antena y un terminal por enlace.
-- **Una nave**: subes, despega y ves el planeta entero desde órbita; luego aterrizas.
-- **Cosas con las que jugar**: cajas que se empujan y barriles que explotan (y se hacen estallar en cadena). Se puede vadear el agua.
-- **Ordenador:** `WASD` o flechas para moverte, `Espacio` saltar, `Shift` correr, `E` usar lo que tengas cerca, `N` día/noche, `Esc` pausa. Y clic en los objetos.
-- **Móvil:** joystick con el pulgar izquierdo, botones de salto y de usar, y toques sobre los objetos.
+- **Tres mundos**, cada uno con su planeta y su órbita: **The Living World**, **The Twisted Moon** y **The Cosmic Lab**. Se sube al cohete, se sale a la órbita y desde ahí se viaja de uno a otro.
+- **Proyectos, apps, recorrido y contacto** repartidos por los mundos, en cartas que se abren al acercarse.
+- **Cosas con las que jugar**: baloncesto, fútbol, recreativos, una carrera con coche y rivales grabados, logros, secretos y modo foto.
+- **Día y noche, estaciones y fechas** (Navidad, Nochevieja, Halloween), según la hora y el día de quien visita.
+- **Ordenador:** `WASD` o flechas para moverse, `Espacio` saltar, `Shift` correr, `E` usar lo que tengas cerca, `L` logros, `Esc` pausa. Los menús se llevan con el teclado.
+- **Móvil:** joystick, botones de salto y de usar, y toques sobre los objetos.
 
 ---
 
 ## Stack
 
-- **React + Vite**
-- **Three.js** con **react-three-fiber** y **drei**
-- **postprocessing** para el resplandor (bloom) y el tone mapping
-- **CSS normal**, sin frameworks de estilos; tipografía **Bricolage Grotesque**
-- **Vercel** — hosting, Analytics y Speed Insights
+- **React 18 + Vite 5**
+- **Three.js** (WebGPU con nodos TSL) con **react-three-fiber** y **drei**
+- **Rapier** para la física del coche
+- **Firebase** (Firestore) para los marcadores compartidos
+- **CSS normal**, sin frameworks de estilos
+- **Vercel**: hosting, Analytics y Speed Insights
+
+Los modelos, la música y los sonidos están hechos para el proyecto (Blender en modo consola y scripts de `tools/`). Las licencias de lo de fuera están en `docs/CREDITOS.md`.
 
 ---
 
@@ -37,44 +34,28 @@ Mi portfolio personal como un pequeño planeta alienígena que se explora con un
 
 ```
 src/
-├── App.jsx                    → lienzo 3D + interfaz
-├── content/                   → proyectos, lab, contacto y textos como datos
-├── experience/
-│   ├── world.js               → forma de la isla, zonas, reparto de árboles y colisiones
-│   ├── state.js               → entrada, jugador, cámara e interacciones (fuera de React)
-│   ├── theme.js               → día y noche; vaivén del viento
-│   ├── Experience.jsx         → <Canvas>, calidad y postprocesado
-│   ├── Lights.jsx             → luz ambiente y sol con sombras; aplica el tema
-│   ├── Terrain.jsx            → suelo, agua, caminos y rocas
-│   ├── Nature.jsx             → árboles, arbustos, hierba, cristales y farolas
-│   ├── Player.jsx             → el astronauta, su movimiento y la cámara
-│   ├── Props.jsx              → cajas, barriles y explosiones
-│   ├── Ship.jsx               → la nave y el viaje a órbita
-│   ├── Cables.jsx             → cables por el suelo
-│   ├── interact.js            → clic y tecla E sobre objetos
-│   ├── Interactions.jsx       → elige la interacción más cercana
-│   ├── Instances.jsx          → muchas copias de una pieza en una llamada de dibujo
-│   ├── Label.jsx              → rótulos
-│   ├── textures.js            → texturas generadas en canvas
-│   └── zones/                 → Plaza, Projects, Lab, About, Contact
-├── ui/                        → carga, inicio, HUD, fichas, controles táctiles
-└── styles/                    → CSS global y de la interfaz
+├── main.jsx, App.jsx   → arranque: lienzo 3D e interfaz
+├── experience/         → lo común a los mundos: lienzo, cámara, jugador, luz, día y noche, materiales, efectos y estado
+├── worlds/             → un mundo por carpeta: living, twisted y cosmic; halloween y orbit, que se montan en los tres
+├── characters/         → el astronauta y Woody: modelos, animaciones y el cerebro de Woody
+├── kit/                → piezas de modelado (cajas, cilindros, tubos), colores y cuentas que usan todos
+├── game/               → reglas: reloj, temporadas, marcadores, recreativos y misiones
+├── achievements/       → logros
+├── audio/              → motor de sonido, ambiente y efectos
+├── content/            → todos los textos y datos: proyectos, cartas, contacto, CV
+├── ui/                 → la interfaz HTML: menús, marcadores, cartas, controles táctiles
+├── cv/                 → la versión rápida sin 3D (/cv), montada en el HTML al compilar
+├── styles/             → CSS
+└── dev/                → ayudas de depuración que solo se cargan en desarrollo
+public/                 → modelos, imágenes, música, sonidos y el CV en PDF
+tests/                  → pruebas sin navegador (física del coche, fechas…)
+├── e2e/                → pruebas en el navegador, que dicen OK o MAL
+├── capturas/           → scripts que solo sacan capturas y vídeos para revisar a ojo
+└── perf/               → medidas de carga y fps
+tools/                  → scripts que generan modelos, sonidos e imágenes
+originales/             → los archivos de partida que aporto yo (no se sirven en la web)
+docs/                   → estado del proyecto, recursos, créditos y encargos anteriores
 ```
-
-### Cómo cambiar el planeta
-
-Casi todo sale de `src/experience/world.js`: la forma de la orilla, dónde está cada zona, los caminos y los claros donde no crece nada. Los árboles, rocas y hierba se reparten solos con una semilla fija, así que el planeta sale igual en cada visita. Para que algo sea un obstáculo basta con añadir un círculo a `colliders`.
-
-Para que un objeto se pueda usar (con `E` o con clic) se llama a `useInteractable` con su posición, el texto que debe mostrarse y la acción.
-
-### Rendimiento
-
-- Todo lo repetido (árboles, hierba, rocas, losas, farolas) va con instancias: unas pocas llamadas de dibujo para miles de piezas.
-- Solo hay dos luces: la ambiente y el sol, cuyo mapa de sombras sigue al jugador.
-- El viento, el agua y las partículas se calculan en la tarjeta gráfica.
-- En móvil se baja la resolución y el suavizado de bordes; si aun así no se mantienen los fps, se baja más.
-
-En desarrollo se pueden aislar costes con parámetros en la URL, por ejemplo `?fx=0&dpr=1&aa=0&shadows=0`.
 
 ---
 
@@ -82,27 +63,32 @@ En desarrollo se pueden aislar costes con parámetros en la URL, por ejemplo `?f
 
 ```bash
 npm install
-npm run dev
+npm run dev        # http://localhost:5173
+npm run lint       # revisar el código
+npm run build      # versión de producción
 ```
 
-Abre http://localhost:5173
+Pruebas:
 
 ```bash
-npm run lint    # revisar el código
-npm run build   # versión de producción
+npm run coche          # física del coche, sin navegador
+npm run pista-cerrada  # el coche contra las barreras en toda la vuelta
+npm run fechas         # temporadas y fechas especiales
+npx vite --port 5199   # y en otra terminal:
+npm run e2e            # pruebas en el navegador (Chrome)
 ```
 
 ---
 
 ## Créditos
 
-- **[Bruno Simon](https://bruno-simon.com/)** — su portfolio y su curso Three.js Journey son la inspiración directa
+- **[Bruno Simon](https://bruno-simon.com/)**: su portfolio y su curso Three.js Journey son la inspiración directa
 - **Three.js** y toda su comunidad
 
 ---
 
 ## Autor
 
-**David Llona** — Frontend developer
+**David Llona**, frontend developer
 
 🌐 [davidllona.com](https://davidllona.com)
