@@ -239,7 +239,7 @@ export const CHECKPOINTS = Array.from({ length: 24 }, (_, k) => Math.round((k * 
 export const STRAIGHT = { from: -14, to: 40, fence: RAIL };
 // Un túnel corto a la salida de la horquilla y dos placas de turbo: antes del salto grande y a la salida de la curva del oeste, camino de la recta
 export const TUNNEL = { from: 351, to: 369, high: 4.6 };
-export const TURBOS = [162, 556];
+export const TURBOS = [556];
 const outside = (one) => -Math.sign(one.curve);
 const sharp = (one) => Math.abs(one.curve) > 1 / 26;
 const clearOf = (p, reach) => SAMPLES.every((one) => Math.hypot(one.x - p.x, one.z - p.z) > reach);

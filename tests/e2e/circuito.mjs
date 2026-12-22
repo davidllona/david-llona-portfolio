@@ -223,9 +223,9 @@ const unlocked = await t.evaluate(() => JSON.parse(localStorage.getItem("planeta
 check(Boolean(unlocked["marcha-atras"]), "cerrar una vuelta marcha atrás da el logro «Marcha atrás»");
 await shot("5-marcha-atras");
 
-// El salto grande a buen ritmo: vuela un buen trozo, el marcador dice cuánto y el coche cae derecho
+// El salto grande a buen ritmo, sin turbo que empuje: vuela lo que da la velocidad, el marcador dice cuánto y el coche cae derecho
 const ramp = sampleAt(LEAP.from - 10);
-await placeCar(t, { x: ramp.x, z: ramp.z, heading: ramp.heading, speed: 34 });
+await placeCar(t, { x: ramp.x, z: ramp.z, heading: ramp.heading, speed: 30 });
 await t.evaluate(async () => {
  window.__salto = null;
  (await import("/src/experience/state.js")).events.addEventListener("circuit", (event) => event.detail?.type === "leap" && (window.__salto = event.detail));
@@ -233,13 +233,15 @@ await t.evaluate(async () => {
 await pilot(true);
 await wait(950);
 await shot("5-salto");
+await wait(450);
+await shot("5-salto-aire");
 const flown = await t.page.waitForFunction(() => window.__salto, { timeout: 6000 }).then((one) => one.jsonValue()).catch(() => null);
 const landed = await car();
-check(flown?.metres > 25 && landed.up > 0.9, `el salto grande vuela ${flown?.metres} m y cae derecho (arriba ${landed.up.toFixed(2)})`);
+check(flown?.metres > 12 && landed.up > 0.9, `el salto grande vuela ${flown?.metres} m y cae derecho (arriba ${landed.up.toFixed(2)})`);
 check((await t.page.$eval(".circuit__toast", (one) => one.textContent).catch(() => "")).includes(`${flown?.metres} m`), "el marcador dice los metros del salto");
 await pilot(false);
 
-// Volcado: patas arriba vuelve a la pista a los dos segundos
+// Volcado: patas arriba se pone de pie solo al segundo y medio
 await t.evaluate(() => {
  const { sim } = window.__world.circuit, body = sim.car.body, at = body.translation();
  body.setTranslation({ x: at.x, y: at.y + 1.2, z: at.z }, true);
@@ -251,7 +253,7 @@ await shot("5-volcado");
 check((await car()).up < 0, "el coche queda patas arriba");
 await wait(2600);
 const back = await car();
-check(back.up > 0.9, `a los dos segundos vuelve derecho a la pista (arriba ${back.up.toFixed(2)})`);
+check(back.up > 0.9, `al segundo y medio se pone de pie solo (arriba ${back.up.toFixed(2)})`);
 
 // R lo devuelve a mano desde donde sea
 // En medio de la explanada, lejos de cualquier tramo de pista

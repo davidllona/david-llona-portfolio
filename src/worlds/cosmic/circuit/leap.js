@@ -7,9 +7,10 @@ import { piece } from "../../../kit/geometry";
 import { withLit } from "../models";
 import { HALF, LEAP, LIFT, across, riseAt, roadHeight, sampleAt } from "./track";
 
-// El aro va por donde pasa el coche a media altura del vuelo, y su parte de abajo se entierra en la bajada
-const HOOP = { s: LEAP.lip + 13, radius: 6, thick: 0.24, y: 2.9, reach: 1.7 };
-const MARKS = [10, 20, 30, 40];
+// El aro abraza la bajada, con su parte de abajo enterrada, a una distancia a la que solo se llega volando si se sale deprisa del borde
+// o se levanta el morro
+export const HOOP = { s: LEAP.lip + 18, radius: 6, thick: 0.24, y: 1.9, reach: 1.7 };
+const MARKS = [10, 20, 30];
 const COLORS = { hoop: "#ff7a2e", ramp: "#ff4fb0", marks: "#62f6e6" };
 
 const slopeAt = (s) => Math.atan(riseAt(s + 0.5) - riseAt(s - 0.5));

@@ -134,12 +134,12 @@ function Entrance() {
  return null;
 }
 
-// El aro de fuego del salto grande: arde siempre y se aviva mientras el coche lo cruza por el aire
+// El aro de fuego del salto grande: arde siempre y se aviva cuando el coche lo cruza por el aire
 function Flames() {
  const flames = useMemo(createFlames, []);
  useEffect(() => flames.dispose, [flames]);
  useFrame((_, delta) => {
-  const wanted = race.driving && race.leaping ? 1 : 0;
+  const wanted = race.driving && race.hoop ? 1 : 0;
   flames.blaze.value += (wanted - flames.blaze.value) * Math.min(1, delta * (wanted ? 9 : 1.6));
   flames.mesh.visible = rig.space < 0.5;
  });

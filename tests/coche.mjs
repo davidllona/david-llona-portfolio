@@ -1,6 +1,6 @@
 // El coche sin navegador, a pasos fijos: cómo asienta al caer, si el chasis toca el suelo, cuánto cabecea y si se clava en alguna parte
 // node tests/coche.mjs [--json]
-import { LIFT, SAMPLES, across, nearest, sampleAt, HALF } from "../src/worlds/cosmic/circuit/track.js";
+import { LEAP, LIFT, SAMPLES, across, nearest, sampleAt, HALF } from "../src/worlds/cosmic/circuit/track.js";
 import { ground } from "../src/worlds/cosmic/layout.js";
 import { STEP, createPhysics } from "../src/worlds/cosmic/circuit/physics.js";
 import { randomFrom } from "../src/kit/geometry.js";
@@ -12,6 +12,8 @@ sim.world.forEachCollider((one) => (field ??= one.parent() ? null : one));
 const idle = { throttle: 0, brake: 0, right: 0, handbrake: false };
 const up = () => { const q = body.rotation(); return 1 - 2 * (q.x * q.x + q.z * q.z); };
 const pitch = () => { const q = body.rotation(); return (Math.asin(Math.max(-1, Math.min(1, 2 * (q.w * q.x - q.y * q.z)))) * 180) / Math.PI; };
+// El cabeceo que cuenta es el del coche sobre la cuesta que pisa: en una rampa, ir inclinado es ir bien
+const lean = () => { const p = body.translation(), h = heading(), reach = 1.3, rise = ground(p.x + Math.sin(h) * reach, p.z + Math.cos(h) * reach) - ground(p.x - Math.sin(h) * reach, p.z - Math.cos(h) * reach); return pitch() + (Math.atan2(rise, reach * 2) * 180) / Math.PI; };
 const heading = () => { const q = body.rotation(); return Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y)); };
 const scrapes = () => { let touching = false; sim.world.contactPair(chassis, field, (manifold) => { for (let i = 0; i < manifold.numContacts(); i++) touching ||= manifold.contactDist(i) < 0.005; }); return touching; };
 // Contra un muro, un guardarraíl o una pila de neumáticos: esos frenazos son de verdad
@@ -61,7 +63,7 @@ function laps(count, grip) {
   sim.step(pilot(grip));
   time += STEP;
   if (scrapes()) out.roces += 1;
-  out.cabeceo = Math.max(out.cabeceo, sim.state.grounded ? Math.abs(pitch()) : 0);
+  out.cabeceo = Math.max(out.cabeceo, sim.state.grounded === 4 ? Math.abs(lean()) : 0);
   still = sim.state.speed < 1.5 && time > 3 ? still + STEP : 0;
   // Contra un muro no sabe salir: cuenta como salida de pista y sigue desde ahí
   if (still > 2) { out.salidas.push(hint); launch(hint, 5); still = 0; }
@@ -123,7 +125,9 @@ function jumps() {
   let landed = false, wasUp = false;
   for (let i = 0; i < 200; i++) {
    sim.step({ ...idle, throttle: handbrake ? 0 : 1, handbrake: handbrake && i > 20 && i < 50 });
-   if (nearest(body.translation().x, body.translation().z).distance > 4) break;
+   const near = nearest(body.translation().x, body.translation().z);
+   // Más allá de la bajada empieza otra cosa (el peralte, la curva): ya no es el salto
+   if (near.distance > 4 || (near.s - from + SAMPLES.length) % SAMPLES.length > 72) break;
    if (scrapes()) one.roces += 1;
    if (sim.state.landed) landed = true;
    else if (landed && !sim.state.grounded && !wasUp) one.rebotes += 1;
@@ -137,10 +141,57 @@ function jumps() {
  return { "chasis en el suelo (pasos)": seen.reduce((sum, one) => sum + one.roces, 0), "rebotes": seen.reduce((sum, one) => sum + one.rebotes, 0), "inclinación peor": +((Math.acos(Math.min(...seen.map((one) => one.tilt))) * 180) / Math.PI).toFixed(0), "bajo el asfalto (cm)": +(100 * Math.max(...seen.map((one) => one.below))).toFixed(0) };
 }
 
+// El salto grande como lo hace quien conduce: apunta desde la rampa a donde va a caer y en el aire toca lo que diga «air».
+// Clavarse es perder de golpe más de la mitad de la velocidad al tocar suelo
+const TOP = 51;
+function leap(speed, air) {
+ const from = sampleAt(LEAP.from + 4), to = sampleAt(LEAP.lip + Math.max(6, Math.min(34, speed * 0.62))), aim = Math.atan2(to.x - from.x, to.z - from.z);
+ sim.place({ x: from.x, z: from.z, heading: aim });
+ body.setLinvel({ x: Math.sin(aim) * speed, y: 0, z: Math.cos(aim) * speed }, true);
+ hint = LEAP.from;
+ const seen = { metros: 0, limpio: false, lado: 0, rebotes: 0, clavado: false, bajo: 0 };
+ let off = null, landed = null, wasUp = false;
+ for (let i = 0; i < 300; i++) {
+  const p = body.translation(), v = body.linvel(), near = nearest(p.x, p.z), flat = Math.hypot(v.x, v.z);
+  if (landed !== null && near.s > LEAP.to) break;
+  const flying = !sim.state.grounded && near.s >= LEAP.lip - 2;
+  if (flying && !off) off = { x: p.x, z: p.z };
+  sim.step(flying ? { ...idle, ...air } : landed === null ? { ...idle, throttle: Number(flat < speed) } : { ...pilot(13), throttle: 0.5, brake: 0 });
+  const at = body.translation(), after = body.linvel();
+  seen.bajo = Math.max(seen.bajo, ground(at.x, at.z) + LIFT - at.y);
+  if (off && landed === null && sim.state.touch) {
+   landed = i;
+   Object.assign(seen, { metros: +Math.hypot(at.x - off.x, at.z - off.z).toFixed(1), limpio: sim.state.touch > 0, lado: +nearest(at.x, at.z).side.toFixed(1), sale: flat });
+  }
+  if (landed === null) continue;
+  if (!sim.state.grounded && !wasUp) seen.rebotes += 1;
+  wasUp = !sim.state.grounded;
+  if (i - landed < 30) seen.clavado ||= Math.hypot(after.x, after.z) < seen.sale * 0.5;
+ }
+ seen.bajo = +(seen.bajo * 100).toFixed(0);
+ delete seen.sale;
+ return seen;
+}
+const AIR = { "sin tocar nada": {}, "morro arriba": { throttle: 1 }, "morro abajo": { brake: 1 } };
+const leaps = () => Object.fromEntries([20, 30, 40, TOP].flatMap((speed) => Object.entries(AIR).map(([name, air]) => [`${speed === TOP ? "a tope" : `${speed} m/s`}, ${name}`, leap(speed, air)])));
+
+// Boca abajo y quieto: cuánto tarda en ponerse de pie él solo
+function upturned() {
+ launch(20, 0);
+ for (let i = 0; i < 30; i++) sim.step(idle);
+ const p = body.translation();
+ body.setTranslation({ ...p, y: p.y + 1.2 }, true);
+ body.setRotation({ x: 0, y: 0, z: 1, w: 0 }, true);
+ let time = 0, under = false;
+ while (time < 6 && !(under && up() > 0.9)) { sim.step(idle); time += STEP; under ||= up() < 0; }
+ return +time.toFixed(2);
+}
+
+// Desde el principio de la recta de meta, que es la única donde cabe la frenada entera sin llegar a la curva
 function hardBrake(speed) {
- launch(4, speed);
+ launch(-26, speed);
  let nose = 0;
- for (let i = 0; i < 40; i++) sim.step({ ...idle, brake: 0 });
+ for (let i = 0; i < 20; i++) sim.step({ ...idle, brake: 0 });
  const flat = pitch();
  for (let i = 0; i < 150; i++) { sim.step({ ...idle, brake: 1 }); nose = Math.max(nose, Math.abs(pitch() - flat)); }
  return +nose.toFixed(1);
@@ -206,10 +257,15 @@ const report = {
  "vueltas (prudente)": laps(2, 9), "vueltas (rápido)": laps(2, 13),
  "aterrizajes torcidos (48)": dives(),
  "los dos saltos (40)": jumps(),
+ "salto grande": leaps(),
+ "boca abajo, se endereza en s": upturned(),
  "frenada desde 45 m/s (grados de cabeceo)": hardBrake(45),
  "contra el suelo a 60 m/s": plunge(60),
  "piano a 20 m/s": kerb(20), "piano a 35 m/s": kerb(35),
  "al azar, 10 min": [0.11, 0.37, 0.59, 0.83].map((seed) => monkey(2.5, seed)),
 };
 if (process.argv.includes("--json")) process.stdout.write(JSON.stringify(report));
-else for (const [name, value] of Object.entries(report)) console.log(name.padEnd(42), JSON.stringify(value));
+else for (const [name, value] of Object.entries(report)) {
+ if (name !== "salto grande") console.log(name.padEnd(42), JSON.stringify(value));
+ else for (const [each, seen] of Object.entries(value)) console.log(`salto grande, ${each}`.padEnd(42), JSON.stringify(seen));
+}

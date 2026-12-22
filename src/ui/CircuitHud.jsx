@@ -166,7 +166,7 @@ export function CircuitHud({ touch }) {
    timer = setTimeout(() => setToast(null), 1800);
   };
   const onCircuit = (event) => {
-   const { type, time, record, finish, metres } = event.detail ?? {};
+   const { type, time, record, finish, metres, clean } = event.detail ?? {};
    // Subir al coche, volver a empezar o reaparecer cambian de plano de golpe: se abre desde negro
    if (["enter", "lights", "respawn"].includes(type)) setDip((count) => count + 1);
    if (type === "enter" || type === "lights") {
@@ -180,7 +180,7 @@ export function CircuitHud({ touch }) {
     setLaps((list) => [...list, time]);
     if (finish !== null) setStage("done");
     say(record ? `${CIRCUIT.newBest} ${clock(finish)}` : clock(time));
-   } else if (type === "leap") say(record ? `${CIRCUIT.leap(metres)} · ${CIRCUIT.newBest}` : CIRCUIT.leap(metres));
+   } else if (type === "leap") say([clean && CIRCUIT.clean, CIRCUIT.leap(metres), record && CIRCUIT.newBest].filter(Boolean).join(" · "));
    else if (type === "turbo") setFlash((count) => count + 1);
    else if (type === "exit") setStage("off");
    if (type === "pause") setPaused(true);

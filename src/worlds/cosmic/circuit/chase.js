@@ -4,6 +4,8 @@ import { rig, view } from "../../../experience/state";
 // Baja y cerca, mirando por encima del alerón. Con la velocidad se acerca un poco y el campo de visión se abre:
 // la sensación la dan el ángulo, la vibración y lo que pasa al lado, no un coche que encoge en pantalla
 export const CHASE = { back: 3.9, high: 1.4, close: 0.012, closest: 3.3, slack: 0.35, rise: 0.004, ahead: 4, lead: 0.12, look: 0.95, spring: 10, turn: 3.4, fov: 52, wide: 0.4, most: 18, boost: 10 };
+// En el salto grande sube y mira más lejos y más abajo: se ve dónde se va a caer
+const FLIGHT = { high: 0.6, ahead: 4, down: 0.3 };
 // En el semáforo empieza delante del coche y le da la vuelta por el lado de la pista (el garaje queda a la izquierda) hasta quedarse detrás
 const INTRO = { turn: 2.35, time: 3, close: 0.15, low: 0.2 };
 // La carretera vibra más cuanto más rápido, y la tierra mucho más
@@ -19,7 +21,7 @@ function rumble(time, speed, sand) {
 }
 
 // «run» guarda el ojo, el rumbo y el brazo de un fotograma al siguiente; con run.eye a null la cámara salta a su sitio sin barrido
-export function chase(run, { at, turn, linvel, speed, delta, intro, reach, boost, sand, time }) {
+export function chase(run, { at, turn, linvel, speed, delta, intro, reach, boost, air, sand, time }) {
  velocity.set(linvel.x, 0, linvel.z);
  forward.set(0, 0, 1).applyQuaternion(turn).setY(0).normalize();
  if (velocity.length() > 4 && speed > 0) forward.lerp(velocity.normalize(), 0.5).normalize();
@@ -28,8 +30,8 @@ export function chase(run, { at, turn, linvel, speed, delta, intro, reach, boost
  run.heading = run.eye ? run.heading + swing * (1 - Math.exp(-CHASE.turn * delta)) : heading;
  forward.set(Math.sin(run.heading), 0, Math.cos(run.heading));
  const fast = Math.abs(speed), around = run.heading + INTRO.turn * intro;
- const back = Math.max(CHASE.closest, CHASE.back - fast * CHASE.close) * (1 - INTRO.close * intro), high = (CHASE.high + fast * CHASE.rise) * (1 - INTRO.low * intro);
- look.copy(at).addScaledVector(forward, (CHASE.ahead + fast * CHASE.lead) * (1 - intro)).setY(at.y + CHASE.look);
+ const back = Math.max(CHASE.closest, CHASE.back - fast * CHASE.close) * (1 - INTRO.close * intro), high = (CHASE.high + fast * CHASE.rise + air * FLIGHT.high) * (1 - INTRO.low * intro);
+ look.copy(at).addScaledVector(forward, (CHASE.ahead + fast * CHASE.lead + air * FLIGHT.ahead) * (1 - intro)).setY(at.y + CHASE.look - air * FLIGHT.down);
  wanted.set(at.x - Math.sin(around) * back, at.y + high, at.z - Math.cos(around) * back);
  if (!run.eye) run.eye = wanted.clone();
  run.eye.lerp(wanted, 1 - Math.exp(-CHASE.spring * delta));

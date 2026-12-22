@@ -16,6 +16,7 @@ import { GHOST, encodeRun, keepLocal, loadRivals, nameLocal } from "./runs";
 import { RivalCars } from "./RivalCars";
 import { radio } from "./radio";
 import { race } from "./state";
+import { HOOP } from "./leap";
 import { FINISH_SEAT, GRID_SPOT, LEAP, RAIL, nearest } from "./track";
 
 const SOUNDS = ["motor", "chirrido", "frenazo-1", "frenazo-2", "choque", "rayo"];
@@ -33,20 +34,28 @@ const BODY = { pitch: 0.0014, roll: 0.0022, most: 0.035, spring: 64, damp: 16 };
 const JOLT = { kerb: 0.07, rumble: 0.03, land: 0.04, most: 0.3 };
 const INTRO_TIME = 3;
 const BOOST_FADE = 0.4;
-// El salto grande: cuenta desde que las ruedas dejan la rampa; con menos metros que «least» es caerse del escalón
-const FLIGHT = { near: 5, least: 8, wide: 0.6, key: "circuito-salto" };
+// El salto grande: cuenta desde que las ruedas dejan la rampa; con menos metros que «least» es caerse del escalón.
+// El aro sigue avivado «blaze» segundos después de cruzarlo
+const FLIGHT = { near: 5, least: 8, wide: 0.15, blaze: 1.2, key: "circuito-salto" };
 // El polvo de la tierra empieza a verse a partir de esta velocidad (m/s)
 const DUST = 7;
 const bestRace = () => {
  const best = circuitBoard.myBest();
  return best ? best.score / 1000 : null;
 };
-// El vuelo más largo en este navegador, en metros
+// El mejor salto en este navegador: los metros y si se cayó limpio, que a igual distancia vale más
 const longest = {
- get: () => Number(localStorage.getItem(FLIGHT.key)) || 0,
- set(metres) {
+ get() {
   try {
-   localStorage.setItem(FLIGHT.key, String(metres));
+   const kept = JSON.parse(localStorage.getItem(FLIGHT.key));
+   return typeof kept === "number" ? { metres: kept, clean: false } : { metres: Number(kept?.metres) || 0, clean: Boolean(kept?.clean) };
+  } catch {
+   return { metres: 0, clean: false };
+  }
+ },
+ set(best) {
+  try {
+   localStorage.setItem(FLIGHT.key, JSON.stringify(best));
   } catch {}
  },
 };
@@ -150,7 +159,9 @@ export default function Drive() {
    arm: 1,
    fov: 40,
    boost: 0,
+   air: 0,
    leap: null,
+   hoop: 0,
    kerb: 0,
    scrape: 0,
    saved: null,
@@ -206,7 +217,7 @@ export default function Drive() {
   run.pose.turnTo.copy(run.pose.turnFrom);
   run.flip = run.lost = 0;
   run.leap = null;
-  race.leaping = false;
+  race.leaping = race.hoop = false;
   run.eye = null;
  }
 
@@ -336,6 +347,7 @@ export default function Drive() {
   // El ángulo se abre de golpe con el turbo o en pleno salto y se cierra al apagarse
   const boost = Math.max(Math.min(1, state.turbo / BOOST_FADE), race.leaping ? FLIGHT.wide : 0);
   run.boost += (boost - run.boost) * (boost > run.boost ? 0.5 : 0.05);
+  run.air += ((race.leaping ? 1 : 0) - run.air) * (race.leaping ? 0.12 : 0.06);
  }
 
  function leap(state) {
@@ -343,20 +355,24 @@ export default function Drive() {
   if (!state.grounded) {
    if (!run.leap && state.speed > 0 && Math.abs(state.hint - LEAP.lip) < FLIGHT.near) run.leap = { x: at.x, z: at.z };
    race.leaping = Boolean(run.leap);
+   if (run.leap && state.hint >= HOOP.s && state.hint < HOOP.s + FLIGHT.near) run.hoop = FLIGHT.blaze;
+   race.hoop = run.hoop > 0;
    return;
   }
+  run.hoop = Math.max(0, run.hoop - STEP);
+  race.hoop = run.hoop > 0;
   if (!run.leap) return;
-  const metres = Math.round(Math.hypot(at.x - run.leap.x, at.z - run.leap.z));
+  const metres = Math.round(Math.hypot(at.x - run.leap.x, at.z - run.leap.z)), clean = state.touch > 0;
   run.leap = null;
   race.leaping = false;
   if (metres < FLIGHT.least) return;
-  const record = metres > longest.get();
-  if (record) longest.set(metres);
+  const best = longest.get(), record = metres > best.metres || (metres === best.metres && clean && !best.clean);
+  if (record) longest.set({ metres, clean });
   for (const wheel of [2, 3]) {
    const contact = sim.current.car.vehicle.wheelContactPoint(wheel);
    if (contact) effects.particles.sparks([contact.x, contact.y + 0.1, contact.z], { x: 0, z: 0 }, 9);
   }
-  emit("circuit", { type: "leap", metres, record });
+  emit("circuit", { type: "leap", metres, record, clean });
  }
 
  function drifting(state) {
@@ -512,7 +528,7 @@ export default function Drive() {
   const at = draw(run.left / STEP, delta);
   syncLoose(machine.loose, false);
   const speed = machine.state.speed;
-  chase(run, { at, turn: local.turn, linvel: machine.car.body.linvel(), speed, delta, intro: run.stage === "lights" ? 1 - THREE.MathUtils.smootherstep(run.clock + run.left, 0, INTRO_TIME) : 0, reach: machine.reach, boost: run.boost, sand: machine.state.sand, time: run.time + run.left });
+  chase(run, { at, turn: local.turn, linvel: machine.car.body.linvel(), speed, delta, intro: run.stage === "lights" ? 1 - THREE.MathUtils.smootherstep(run.clock + run.left, 0, INTRO_TIME) : 0, reach: machine.reach, boost: run.boost, air: run.air, sand: machine.state.sand, time: run.time + run.left });
   sound(speed, pad, machine.state);
   race.clock = run.stage === "racing" ? run.time + run.left - run.laps.run.start : run.stage === "lights" ? 0 : race.clock;
   Object.assign(race.hud, { speed: Math.abs(speed) * 3.6, chain: Math.round(run.chain.points), combo: run.chain.combo });

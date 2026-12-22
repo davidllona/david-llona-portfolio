@@ -1,7 +1,7 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import { fenceLines, ground } from "../layout.js";
 import { HOME, STACK } from "./loose.js";
-import { GRID, GRID_SPOT, HALF, LENGTH, LIFT, RAILS, SAMPLES, TUNNEL, TURBOS, TYRE_WALLS, across, nearest, sampleAt, surfaceAt } from "./track.js";
+import { GRID, GRID_SPOT, HALF, LENGTH, LIFT, RAILS, SAMPLES, TUNNEL, TURBOS, TYRE_WALLS, nearest, surfaceAt } from "./track.js";
 
 export const STEP = 1 / 60;
 // El coche pesa más que el astronauta: con la gravedad baja del planeta volaría en cada piano
@@ -18,13 +18,19 @@ export const CAR = {
  // Delante izquierda, delante derecha, detrás izquierda, detrás derecha, como en el modelo
  wheels: [[0.62, 0.92], [-0.62, 0.92], [0.62, -0.94], [-0.62, -0.94]],
  suspension: { stiffness: 58, compression: 8.6, relaxation: 10, travel: 0.3, force: 90000 },
- // Al tocar suelo tras un salto la caída se queda en «fall» m/s y el giro que trae de cabeceo y vuelco, en la fracción «spin»;
- // al frenar, el cabeceo se amortigua («calm», por segundo), y en el aire el coche se va poniendo derecho («level»).
- // Los despegues de menos de «after» segundos son baches y no cuentan
- landing: { fall: 3.2, spin: 0.25, calm: 1, level: 6, after: 0.15 },
- // En un vuelo largo la marcha y el morro se van con la pista («bend» y «turn», por segundo) si iba más o menos en su dirección («most», en radianes):
- // sin ruedas en el suelo no se puede girar, y la recta del salto no es recta del todo. «keep» es cuánto conserva de su distancia al centro
- flight: { bend: 3, turn: 3, most: 0.5, keep: 0.6 },
+ // En el aire manda quien conduce: gas y freno suben y bajan el morro («pitch», rad/s, hasta «most», frenando en los últimos «soft») y el volante gira el coche sobre sí mismo
+ // («yaw», sin cruzarlo más de «slip»); la marcha no cambia. Sin tocar nada el morro vuelve a la horizontal («trim») y el balanceo se corrige («roll»).
+ // El alerón sigue apretando en el vuelo («wing») y el morro sustenta o hunde («lift», m/s² con el morro a tope): arriba se llega más lejos
+ air: { pitch: 1.6, yaw: 0.7, most: 0.34, soft: 0.12, slip: 0.4, trim: 2.2, roll: 6, ease: 10, wing: 6.5, lift: 12 },
+ // Al tocar suelo tras un salto, lo que el coche trae contra el asfalto se queda en «fall» m/s. Con menos de «clean» radianes de inclinación y de
+ // cruce el aterrizaje es limpio y conserva «keep» de la velocidad; torcido pierde entre las dos fracciones de «lose» (la mayor, a «worst» radianes).
+ // Durante «settle» segundos el coche se asienta sobre la cuesta («level», por segundo) y no vuelve a despegar.
+ // Al frenar, el cabeceo se amortigua («calm», por segundo). Los despegues de menos de «after» segundos son baches y no cuentan
+ landing: { fall: 2, clean: 0.35, keep: 0.97, lose: [0.12, 0.45], worst: 1.2, settle: 0.6, level: 9, calm: 1, after: 0.15 },
+ // El chasis no baja de aquí por mucho que se comprima la suspensión (metros bajo el asfalto)
+ floor: 0.04,
+ // Boca abajo, se pone de pie solo
+ flip: { up: 0.25, wait: 1.5 },
  // Agarre justo: hay que frenar antes de las curvas cerradas y, si se entra pasado, la trasera se suelta un poco
  grip: { front: 1.08, rear: 1.18 },
  // Las ruedas no anulan de un paso a otro todo lo que el coche se va de lado: así gira y se endereza con algo de inercia, no como sobre raíles
@@ -157,9 +163,10 @@ export async function createPhysics() {
  const loose = addLoose(world);
  const car = addCar(world);
  const events = new RAPIER.EventQueue(true);
- const state = { input: 0, steer: 0, slip: 0, speed: 0, grounded: 0, handbrake: false, drift: 0, recover: 0, side: 0, keep: 0, gear: 0, gas: 0, stop: 0, kerb: 0, sand: 0, air: 0, fall: 0, landed: 0, turbo: 0, boosted: 0, hint: null };
+ const state = { input: 0, steer: 0, slip: 0, speed: 0, grounded: 0, handbrake: false, drift: 0, recover: 0, side: 0, keep: 0, gear: 0, gas: 0, stop: 0, kerb: 0, sand: 0, air: 0, fall: 0, landed: 0, touch: 0, tilt: 0, settle: 0, over: 0, turbo: 0, boosted: 0, hint: null };
  const armed = TURBOS.map(() => true);
  const forward = { x: 0, y: 0, z: 0 };
+ const normal = { x: 0, y: 1, z: 0 };
  const under = ["road", "road", "road", "road"];
 
  function gearbox(speed) {
@@ -213,10 +220,10 @@ export async function createPhysics() {
   if (state.side && guide > 0.05) hold(steer, throttle, state.handbrake ? loose : guide);
   else steady();
   boost();
-  poise(braking > 0);
+  const nose = poise(braking > 0, gas - stop, steer);
   // Resistencia del aire, que marca la punta, y la de la tierra bajo las ruedas que van fuera
   const v = body.linvel(), drag = CAR.drag * Math.hypot(v.x, v.y, v.z) + state.sand * CAR.sand.drag;
-  const press = state.grounded ? CAR.wing * (v.x * v.x + v.z * v.z) : 0;
+  const press = (state.grounded ? CAR.wing : CAR.air.wing) * (v.x * v.x + v.z * v.z) - CAR.mass * CAR.air.lift * nose;
   body.addForce({ x: -v.x * drag, y: -v.y * drag - press, z: -v.z * drag }, true);
  }
 
@@ -248,36 +255,81 @@ export async function createPhysics() {
   if (Math.sign(w.y) === Math.sign(state.slip)) car.body.setAngvel({ x: w.x, y: w.y * (1 - assist.damp * k * STEP), z: w.z }, true);
  }
 
- // La guiñada es cosa de las ruedas: aquí solo se tocan el cabeceo y, en el aire o al caer, también el balanceo.
- // Rodando no se frena nada: el coche no seguiría la entrada del peralte y saldría volando. El cabeceo, solo con el freno pisado
- function poise(braking) {
-  const { landing } = CAR, { body } = car, q = body.rotation(), w = body.angvel(), v = body.linvel();
+ // La guiñada es cosa de las ruedas: rodando solo se toca el cabeceo, y solo con el freno pisado, que si no el coche no seguiría la entrada
+ // del peralte. En el aire lo lleva quien conduce, y recién aterrizado se asienta. Devuelve cuánto va el morro hacia arriba, de -1 a 1
+ function poise(braking, pedals, steer) {
+  const { landing, air } = CAR, { body } = car, q = body.rotation(), w = body.angvel();
   const up = { x: 2 * (q.x * q.y - q.w * q.z), y: 1 - 2 * (q.x * q.x + q.z * q.z), z: 2 * (q.y * q.z + q.w * q.x) };
   const side = { x: 1 - 2 * (q.y * q.y + q.z * q.z), y: 2 * (q.x * q.y + q.w * q.z), z: 2 * (q.x * q.z - q.w * q.y) };
+  const nose = { x: forward.x, y: 2 * (q.y * q.z - q.w * q.x), z: forward.z };
   const turn = (axis) => w.x * axis.x + w.y * axis.y + w.z * axis.z;
-  const add = (axis, amount) => ["x", "y", "z"].forEach((key) => (w[key] += axis[key] * amount));
-  if (!state.grounded) {
-   // El camino más corto hacia la vertical es girar sobre el producto de «up» por ella
-   if (up.y > 0.3 && state.air > landing.after) add({ x: -up.z, y: 0, z: up.x }, landing.level * STEP);
-   if (state.air > landing.after) follow(w, v);
-  } else if (state.air > landing.after) {
-   const yawing = turn(up);
-   for (const key of ["x", "y", "z"]) w[key] = up[key] * yawing + (w[key] - up[key] * yawing) * landing.spin;
-   if (v.y < -landing.fall) body.setLinvel({ x: v.x, y: -landing.fall, z: v.z }, true);
-  } else if (braking) add(side, -turn(side) * Math.min(1, landing.calm * STEP));
+  let raised = 0;
+  if (state.settle > 0) {
+   state.settle -= STEP;
+   // Solo queda el giro sobre la cuesta; lo demás lleva el techo hacia su normal por el camino más corto
+   const yawing = turn(normal);
+   const lean = { x: up.y * normal.z - up.z * normal.y, y: up.z * normal.x - up.x * normal.z, z: up.x * normal.y - up.y * normal.x };
+   for (const key of ["x", "y", "z"]) w[key] = normal[key] * yawing + lean[key] * landing.level;
+  } else if (!state.grounded && state.air > landing.after && up.y > 0.3) {
+   const lifted = Math.asin(Math.max(-1, Math.min(1, nose.y)));
+   raised = Math.max(-1, Math.min(1, lifted / air.most));
+   // Girar sobre el eje de las ruedas en positivo baja el morro
+   // Cerca del tope el mando se va quedando sin fuerza: llega sin pasarse
+   const room = Math.min(1, Math.max(0, (air.most - Math.sign(pedals) * lifted) / air.soft));
+   const pitching = pedals ? pedals * air.pitch * room : Math.max(-air.pitch, Math.min(air.pitch, -lifted * air.trim));
+   const crossed = steer * state.slip < 0 || Math.abs(state.slip) < air.slip;
+   const yawing = crossed ? steer * air.yaw : 0, rolling = -side.y * air.roll, k = Math.min(1, air.ease * STEP);
+   for (const key of ["x", "y", "z"]) w[key] += (-side[key] * pitching + (key === "y" ? yawing : 0) + nose[key] * rolling - w[key]) * k;
+  } else if (state.grounded && braking) {
+   const pitching = turn(side) * Math.min(1, landing.calm * STEP);
+   for (const key of ["x", "y", "z"]) w[key] -= side[key] * pitching;
+  }
   body.setAngvel(w, true);
+  return raised;
  }
 
- function follow(w, v) {
-  const { flight } = CAR, at = car.body.translation(), flat = Math.hypot(v.x, v.z), near = nearest(at.x, at.z, state.hint);
-  state.hint = near.s;
-  if (flat < 5) return;
-  const aim = across(sampleAt(near.s + Math.max(12, flat * 0.7)), near.side * flight.keep), road = Math.atan2(aim.x - at.x, aim.z - at.z);
-  const off = (angle) => Math.atan2(Math.sin(road - angle), Math.cos(road - angle));
-  const path = off(Math.atan2(v.x, v.z)), nose = off(Math.atan2(forward.x, forward.z));
-  if (Math.abs(path) > flight.most || Math.abs(nose) > flight.most) return;
-  bendPath(path * flight.bend * STEP);
-  w.y += (nose * flight.turn - w.y) * flight.turn * STEP;
+ // La cuesta bajo el coche, que no siempre es la que pisa cada rueda
+ function slope(x, z) {
+  const reach = 0.6, dx = (ground(x + reach, z) - ground(x - reach, z)) / (reach * 2), dz = (ground(x, z + reach) - ground(x, z - reach)) / (reach * 2), length = Math.hypot(dx, 1, dz);
+  Object.assign(normal, { x: -dx / length, y: 1 / length, z: -dz / length });
+ }
+
+ // El momento de tocar suelo: se mide cómo llega, se le quita el golpe y, si viene torcido, parte de la velocidad
+ function touchdown() {
+  const { landing } = CAR, { body } = car, q = body.rotation(), v = body.linvel(), w = body.angvel(), at = body.translation();
+  slope(at.x, at.z);
+  const up = { x: 2 * (q.x * q.y - q.w * q.z), y: 1 - 2 * (q.x * q.x + q.z * q.z), z: 2 * (q.y * q.z + q.w * q.x) };
+  state.tilt = Math.acos(Math.max(-1, Math.min(1, up.x * normal.x + up.y * normal.y + up.z * normal.z)));
+  const clean = state.tilt < landing.clean && Math.abs(state.slip) < landing.clean;
+  state.touch = clean ? 1 : -1;
+  state.settle = landing.settle;
+  const into = v.x * normal.x + v.y * normal.y + v.z * normal.z, kept = Math.max(into, -landing.fall);
+  const rough = Math.min(1, Math.max(0, (Math.max(state.tilt, Math.abs(state.slip)) - landing.clean) / (landing.worst - landing.clean)));
+  const keep = clean ? landing.keep : 1 - (landing.lose[0] + (landing.lose[1] - landing.lose[0]) * rough);
+  for (const key of ["x", "y", "z"]) v[key] = (v[key] - normal[key] * into) * keep + normal[key] * kept;
+  body.setLinvel(v, true);
+  const yawing = (w.x * normal.x + w.y * normal.y + w.z * normal.z) * (clean ? 1 : 0.4);
+  body.setAngvel({ x: normal.x * yawing, y: normal.y * yawing, z: normal.z * yawing }, true);
+ }
+
+ // Lo que no puede pasar por mucho que se fuerce: el chasis bajo el asfalto, un bote después de aterrizar o quedarse boca abajo
+ function keepUp() {
+  const { body } = car, at = body.translation(), v = body.linvel(), floor = ground(at.x, at.z) + LIFT - CAR.floor;
+  const sunk = at.y < floor, settling = state.settle > 0;
+  if (sunk || settling) {
+   slope(at.x, at.z);
+   const into = v.x * normal.x + v.y * normal.y + v.z * normal.z;
+   if (sunk) body.setTranslation({ x: at.x, y: floor, z: at.z }, true);
+   if ((sunk && into < 0) || (settling && into > 0)) body.setLinvel({ x: v.x - normal.x * into, y: v.y - normal.y * into, z: v.z - normal.z * into }, true);
+  }
+  const q = body.rotation();
+  state.over = 1 - 2 * (q.x * q.x + q.z * q.z) < CAR.flip.up ? state.over + STEP : 0;
+  if (state.over < CAR.flip.wait) return;
+  state.over = 0;
+  body.setTranslation({ x: at.x, y: ground(at.x, at.z) + LIFT + rest + 0.2, z: at.z }, true);
+  body.setRotation(yaw(Math.atan2(forward.x, forward.z)), true);
+  body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+  body.setLinvel({ x: v.x * 0.5, y: 0, z: v.z * 0.5 }, true);
  }
 
  function boost() {
@@ -329,6 +381,9 @@ export async function createPhysics() {
   state.speed = vehicle.currentVehicleSpeed();
   state.slip = flat > 2 ? Math.asin(Math.max(-1, Math.min(1, (forward.x * v.z - forward.z * v.x) / (flat * (Math.hypot(forward.x, forward.z) || 1))))) : 0;
   state.grounded = [0, 1, 2, 3].filter((i) => vehicle.wheelIsInContact(i)).length;
+  state.touch = 0;
+  if (state.grounded && state.air > CAR.landing.after) touchdown();
+  keepUp();
   feel(vehicle, v);
   pads(body.translation());
   return hits;
@@ -364,7 +419,7 @@ export async function createPhysics() {
   body.setRotation(yaw(heading), true);
   body.setLinvel({ x: 0, y: 0, z: 0 }, true);
   body.setAngvel({ x: 0, y: 0, z: 0 }, true);
-  Object.assign(state, { input: 0, steer: 0, hint: null, gear: 0, gas: 0, stop: 0, air: 0, turbo: 0 });
+  Object.assign(state, { input: 0, steer: 0, hint: null, gear: 0, gas: 0, stop: 0, air: 0, turbo: 0, settle: 0, over: 0, touch: 0 });
   armed.fill(true);
  }
  place(GRID_SPOT);
