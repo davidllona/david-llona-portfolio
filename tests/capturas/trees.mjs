@@ -1,4 +1,4 @@
-import { open, wait } from "./common.mjs";
+import { open, wait } from "../e2e/common.mjs";
 
 const tag = process.argv[2] ?? "ahora";
 const all = process.argv[3] === "todo";

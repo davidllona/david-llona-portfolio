@@ -1,7 +1,7 @@
 // Fotos del circuito al volante en varios puntos de la vuelta, con el coche lanzado: para ver el decorado y la cámara
-// node tests/e2e/circuito-vistas.mjs carpeta/ [movil]
-import { open, wait } from "./common.mjs";
-import { installPilot, placeCar, steerPilot } from "./piloto.mjs";
+// node tests/capturas/circuito-vistas.mjs carpeta/ [movil]
+import { open, wait } from "../e2e/common.mjs";
+import { installPilot, placeCar, steerPilot } from "../e2e/piloto.mjs";
 import { PIT_GATE } from "../../src/worlds/cosmic/layout.js";
 import { sampleAt } from "../../src/worlds/cosmic/circuit/track.js";
 

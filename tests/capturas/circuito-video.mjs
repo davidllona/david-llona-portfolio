@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import { open, wait } from "./common.mjs";
-import { installPilot, placeCar, pressFor, steerPilot } from "./piloto.mjs";
+import { open, wait } from "../e2e/common.mjs";
+import { installPilot, placeCar, pressFor, steerPilot } from "../e2e/piloto.mjs";
 import { PIT_GATE } from "../../src/worlds/cosmic/layout.js";
 import { across, sampleAt } from "../../src/worlds/cosmic/circuit/track.js";
 
 // Graba en fotogramas una conducción corta: salida con semáforo, derrape en la horquilla, muro de la chicane y vuelco.
-// node tests/e2e/circuito-video.mjs carpeta; luego tools/video.py los junta en un mp4
+// node tests/capturas/circuito-video.mjs carpeta; luego tools/video.py los junta en un mp4
 const [folder] = process.argv.slice(2);
 const FPS = 25;
 // La horquilla gira a la derecha entre los metros 330 y 350 de la pista: se entra lanzado a 15 m/s

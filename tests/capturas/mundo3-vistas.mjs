@@ -1,6 +1,6 @@
-// Capturas del mundo 3 para revisar a ojo: node tests/e2e/mundo3-vistas.mjs [movil] [amanecer] [carpeta/] [vista…]
+// Capturas del mundo 3 para revisar a ojo: node tests/capturas/mundo3-vistas.mjs [movil] [amanecer] [carpeta/] [vista…]
 // Con «amanecer» se encienden las cuatro máquinas antes de las capturas
-import { open, wait } from "./common.mjs";
+import { open, wait } from "../e2e/common.mjs";
 import { ANTENNA, BOOTH, CARS, CORE, DOME, MACHINES, OFFICE, OFFICE_PROPS, POPCORN, SCREEN, ahead, ground } from "../../src/worlds/cosmic/layout.js";
 
 const mobile = process.argv.includes("movil");

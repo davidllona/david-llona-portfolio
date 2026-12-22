@@ -1,4 +1,4 @@
-import { open, wait } from "./common.mjs";
+import { open, wait } from "../e2e/common.mjs";
 import { LAB_TOTEMS, PAD, PLAZA, PROJECT_CABINS, TREEHOUSE } from "../../src/worlds/living/layout.js";
 
 const tag = process.argv[2] ?? "ahora";

@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { open, wait } from "./common.mjs";
+import { open, wait } from "../e2e/common.mjs";
 import { BUILDINGS, STORY_DOOR } from "../../src/worlds/twisted/layout.js";
 
 const POINTS = {

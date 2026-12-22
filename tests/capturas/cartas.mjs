@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { open, wait } from "./common.mjs";
+import { open, wait } from "../e2e/common.mjs";
 import { CONTACT, CV_KIOSK, LAB_TOTEMS, PROJECT_CABINS, cabinFront } from "../../src/worlds/living/layout.js";
 import { QUEST_STOPS, STORY_DOOR, TELESCOPE, TOWER_DOOR } from "../../src/worlds/twisted/layout.js";
 import { ANTENNA, CORE, MACHINES } from "../../src/worlds/cosmic/layout.js";

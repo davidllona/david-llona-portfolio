@@ -1,5 +1,5 @@
-// Cómo se ve The Cosmic Lab con la cámara de siempre al llegar y desde la órbita: node tests/e2e/mundo3-orbita.mjs carpeta/ [movil] [amanecer]
-import { open, wait } from "./common.mjs";
+// Cómo se ve The Cosmic Lab con la cámara de siempre al llegar y desde la órbita: node tests/capturas/mundo3-orbita.mjs carpeta/ [movil] [amanecer]
+import { open, wait } from "../e2e/common.mjs";
 import { PAD, SPAWN } from "../../src/worlds/cosmic/layout.js";
 
 const folder = process.argv.slice(2).find((one) => one.includes("/")) ?? "./";

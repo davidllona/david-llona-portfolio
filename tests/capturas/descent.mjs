@@ -1,4 +1,4 @@
-import { open, out, wait } from "./common.mjs";
+import { open, out, wait } from "../e2e/common.mjs";
 
 const tag = process.argv[2] ?? "ahora";
 const t = await open({ viewport: { width: 1440, height: 900 } });

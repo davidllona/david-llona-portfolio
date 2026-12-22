@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { open, wait } from "./common.mjs";
+import { open, wait } from "../e2e/common.mjs";
 
 const folder = (process.argv[2] ?? "capturas/36-cambios/despues") + "/";
 const pick = process.argv[3]?.split(",");

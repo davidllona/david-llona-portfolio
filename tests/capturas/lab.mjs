@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { open, wait } from "./common.mjs";
+import { open, wait } from "../e2e/common.mjs";
 import { ANTENNA, CORE, MACHINES, POOLS } from "../../src/worlds/cosmic/layout.js";
 
 const POINTS = {

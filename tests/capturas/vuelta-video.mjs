@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import { open, wait } from "./common.mjs";
-import { installPilot, steerPilot } from "./piloto.mjs";
+import { open, wait } from "../e2e/common.mjs";
+import { installPilot, steerPilot } from "../e2e/piloto.mjs";
 import { PIT_GATE } from "../../src/worlds/cosmic/layout.js";
 
 // Graba en fotogramas una vuelta entera con el piloto de pruebas, desde el semáforo hasta cruzar la meta.
-// node tests/e2e/vuelta-video.mjs carpeta; luego tools/video.py los junta en un mp4
+// node tests/capturas/vuelta-video.mjs carpeta; luego tools/video.py los junta en un mp4
 const [folder] = process.argv.slice(2);
 const FPS = 25;
 const state = "/src/worlds/cosmic/circuit/state.js";

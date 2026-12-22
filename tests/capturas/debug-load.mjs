@@ -1,6 +1,6 @@
 import puppeteer from "puppeteer-core";
 import { CHROME, GPU_ARGS } from "../chrome.mjs";
-import { BASE, wait } from "./common.mjs";
+import { BASE, wait } from "../e2e/common.mjs";
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: "new", args: GPU_ARGS });
 const page = await browser.newPage();

@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { open, wait } from "./common.mjs";
+import { open, wait } from "../e2e/common.mjs";
 import { STOP_ORDER } from "../../src/content/twisted.js";
 import { QUEST_STOPS, STOP_PROPS, TELESCOPE, TOWER_DOOR } from "../../src/worlds/twisted/layout.js";
 

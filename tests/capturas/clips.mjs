@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { open, wait } from "./common.mjs";
+import { open, wait } from "../e2e/common.mjs";
 
 const [, , outFile = "clips.jpg", names = "Astro_Basket_Throw", points = "0,0.33,0.66,1", facing = "2.4"] = process.argv;
 const clips = names.split(",");
@@ -28,5 +28,5 @@ for (const name of clips) {
  }
 }
 await t.browser.close();
-execFileSync(process.execPath, ["tests/e2e/sheet.mjs", outFile, String(at.length), "300", ...files]);
+execFileSync(process.execPath, ["tests/capturas/sheet.mjs", outFile, String(at.length), "300", ...files]);
 console.log("hecho", outFile);

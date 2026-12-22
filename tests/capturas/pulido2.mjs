@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { open, wait } from "./common.mjs";
+import { open, wait } from "../e2e/common.mjs";
 import { BUILDINGS, GREENHOUSE, LEVELS, WATER_LEVEL } from "../../src/worlds/twisted/layout.js";
 
 const T = BUILDINGS.torre, top = LEVELS[3];

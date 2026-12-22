@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import { open, wait } from "./common.mjs";
-import { installPilot, placeCar, steerPilot } from "./piloto.mjs";
+import { open, wait } from "../e2e/common.mjs";
+import { installPilot, placeCar, steerPilot } from "../e2e/piloto.mjs";
 import { PIT_GATE } from "../../src/worlds/cosmic/layout.js";
 import { sampleAt } from "../../src/worlds/cosmic/circuit/track.js";
 
 // Graba en fotogramas un derrape con el freno de mano en la horquilla y dice cuánto tarda en agarrar al soltarlo.
-// node tests/e2e/derrape-video.mjs carpeta; luego tools/video.py junta el antes y el después en un mp4
+// node tests/capturas/derrape-video.mjs carpeta; luego tools/video.py junta el antes y el después en un mp4
 const [folder] = process.argv.slice(2);
 const FPS = 25;
 const HAIRPIN = { from: 316, speed: 16, kick: { at: 332, ms: 600, speed: 16 }, out: 362 };

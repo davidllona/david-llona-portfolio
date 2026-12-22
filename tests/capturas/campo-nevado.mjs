@@ -1,5 +1,5 @@
-// El campo de fútbol en Navidad, desde la banda: node tests/e2e/campo-nevado.mjs carpeta/
-import { open } from "./common.mjs";
+// El campo de fútbol en Navidad, desde la banda: node tests/capturas/campo-nevado.mjs carpeta/
+import { open } from "../e2e/common.mjs";
 import { PITCH } from "../../src/worlds/living/layout.js";
 
 const folder = process.argv.slice(2).find((one) => one.includes("/")) ?? "./";

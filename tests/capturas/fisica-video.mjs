@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { open } from "./common.mjs";
+import { open } from "../e2e/common.mjs";
 
 // Graba en fotogramas un caso de la revisión de física del mundo 3: node fisica-video.mjs caso carpeta
 const [name, folder] = process.argv.slice(2);

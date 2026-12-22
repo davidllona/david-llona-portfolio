@@ -1,5 +1,5 @@
-// El astronauta detrás de las casas y árboles del pueblo: node tests/e2e/pueblo-tapado.mjs carpeta/ [navidad]
-import { open, wait } from "./common.mjs";
+// El astronauta detrás de las casas y árboles del pueblo: node tests/capturas/pueblo-tapado.mjs carpeta/ [navidad]
+import { open, wait } from "../e2e/common.mjs";
 import { PROJECT_CABINS } from "../../src/worlds/living/layout.js";
 
 const folder = process.argv.slice(2).find((one) => one.includes("/")) ?? "./";

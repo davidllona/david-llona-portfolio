@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { open, wait } from "./common.mjs";
+import { open, wait } from "../e2e/common.mjs";
 
 const source = process.argv[2] ?? "[]";
 const fromFile = source.endsWith(".json");

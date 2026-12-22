@@ -155,7 +155,7 @@ Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-
   - *K4, cierre*:
     - Pruebas:
       - `tests/e2e/circuito.mjs [movil]`: Rapier sin cargar lejos del garaje; entrar, semáforo, vuelta entera, fantasma, «Primera vuelta», derrape con puntos, cono despedido, vuelco y vuelta a la pista, R, Esc. Verde en escritorio y móvil, a 60 fps conduciendo.
-      - El piloto de pruebas pasa a `tests/e2e/piloto.mjs`. `tests/e2e/circuito-video.mjs` graba el vídeo.
+      - El piloto de pruebas pasa a `tests/e2e/piloto.mjs`. `tests/capturas/circuito-video.mjs` graba el vídeo.
     - Arreglos del cierre:
       - La cámara quedaba al otro lado del muro bajo tras un choque, porque el rayo pasaba por encima. Ahora va a ras del techo y, pegada al muro, la cámara sube.
       - El paseo por el mundo 3 bajaba de unos 195 a 77 fps en la antena. Woody recorre todos los choques en cada paso, y el circuito añadía 376.
@@ -275,7 +275,7 @@ Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-
       | Derecha | 311 → 292 | 366 → 331 |
       | Fondo | 319 → 298 | 371 → 349 |
       | Antena | 305 → 278 | 389 → 367 |
-  - *Capturas*: `tests/e2e/mundo3-vistas.mjs [movil] [amanecer] [carpeta/] [vistas…]`. Hace antes y después de noche y al amanecer, en escritorio y en móvil, de la llegada, desde arriba, el autocine desde un coche, los recreativos por fuera y por dentro, el despacho, el laboratorio y la antena; y una vista de cada modelo de Envato en el juego.
+  - *Capturas*: `tests/capturas/mundo3-vistas.mjs [movil] [amanecer] [carpeta/] [vistas…]`. Hace antes y después de noche y al amanecer, en escritorio y en móvil, de la llegada, desde arriba, el autocine desde un coche, los recreativos por fuera y por dentro, el despacho, el laboratorio y la antena; y una vista de cada modelo de Envato en el juego.
   - *Lo que no se ha hecho o queda a medias*:
     - La taquilla pierde el cristal y las letras «BOX OFFICE»: al reducirla se rompían.
     - Por la ventana del despacho se ve luz cálida, no el interior. El interior se ve en penumbra cuando las paredes se desvanecen al tapar al astronauta.
@@ -283,7 +283,7 @@ Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-
     - En la llegada en vertical la pantalla entra solo por el borde.
     - Las placas de las máquinas tiran a turquesa de lejos al amanecer, por la bruma del suelo.
     - «Una sola familia de plantas» se ha leído como solo plantas tubulares (en dos tamaños); las palmeras se quedan como árboles.
-    - `tests/e2e/lab.mjs` guarda sus capturas en `capturas/30-mundo3/B/` y las sobrescribió; esa carpeta no está en git.
+    - `tests/capturas/lab.mjs` guarda sus capturas en `capturas/30-mundo3/B/` y las sobrescribió; esa carpeta no está en git.
 
 - **Bloque G — The Cosmic Lab pasa a ser «Lo que me apasiona»** (15-12-2026; un commit por bloque, de `99fc061` a `0d012d3`; parado hasta que David lo revise):
   - *G0–G1*: seis modelos, cinco sonidos y dos pistas synthwave nuevas (`docs/RECURSOS.md`). En la casa del árbol queda una consola desenchufada; el engranaje de G1 sigue en la consola.
@@ -556,7 +556,7 @@ Pedido por David: quitar todos los comentarios del código y optimizarlo sin per
 
 ## Objetivo 29 — Varios cambios: pantalla de entrada y mundo 1
 
-Encargo: `docs/historial/OBJETIVO-29.md` (30-11-2026). Commit y push por punto. Capturas antes/después: `capturas/36-cambios/` (`node tests/e2e/cambios.mjs <carpeta> [qué]`; hoja, `node tests/e2e/hoja29.mjs`). Prueba nueva: `tests/e2e/cambios29.mjs` (en `npm run e2e`).
+Encargo: `docs/historial/OBJETIVO-29.md` (30-11-2026). Commit y push por punto. Capturas antes/después: `capturas/36-cambios/` (`node tests/capturas/cambios.mjs <carpeta> [qué]`; hoja, `node tests/capturas/hoja29.mjs`). Prueba nueva: `tests/e2e/cambios29.mjs` (en `npm run e2e`).
 
 **Entrada**
 - **Hamaca** (`experience/Welcome.jsx`): la pierna que colgaba atravesaba la tela. Ahora van las dos estiradas, cruzadas por el tobillo, y el cuerpo 10 cm más alto: medido vértice a vértice, nada del astronauta queda bajo la tela (`isla.mjs` lo comprueba).
@@ -583,7 +583,7 @@ Encargo: `docs/historial/OBJETIVO-29.md` (30-11-2026). Commit y push por punto. 
 
 ## Objetivo 28 — Pulido de The Twisted Moon: cinco detalles
 
-Encargo: `docs/historial/OBJETIVO-28.md` (24-11-2026). Cinco puntos, commit y push en cada uno; parada solo al final. Solo mundo 2. Capturas antes/después con el mismo encuadre: `capturas/35-pulido-mundo2/` (`antes/`, `despues/` y `hoja-final.jpg`); las saca `node tests/e2e/pulido2.mjs <carpeta> [1,2,3,4,5,nave,postal]` y la hoja, `node tests/e2e/hoja28.mjs`.
+Encargo: `docs/historial/OBJETIVO-28.md` (24-11-2026). Cinco puntos, commit y push en cada uno; parada solo al final. Solo mundo 2. Capturas antes/después con el mismo encuadre: `capturas/35-pulido-mundo2/` (`antes/`, `despues/` y `hoja-final.jpg`); las saca `node tests/capturas/pulido2.mjs <carpeta> [1,2,3,4,5,nave,postal]` y la hoja, `node tests/capturas/hoja28.mjs`.
 
 | Punto | Estado |
 |---|---|
@@ -659,7 +659,7 @@ Encargo: `docs/historial/OBJETIVO-27.md` (22-11-2026). Tres bloques, commit y pu
 - **B4 · Carteles del contacto** (`zones/Contact.jsx`): las plaquitas LINKEDIN, GITHUB y EMAIL iban casi tumbadas con el canto metido en la plataforma; ahora están de pie sobre dos patas, inclinadas 29° hacia atrás.
 - **B5 · Cabeza de Woody** (`characters/Woody.jsx`, `AnimationController.js`): la mirada se calculaba cada fotograma sin suavizar y, cuando el balón pasaba por detrás, saltaba de +63° a −63°. Ahora (`LOOK`): muelle amortiguado sin rebote, **giro máximo 2,6 rad/s (149°/s)**, **máximo 63° respecto al cuerpo**, **zona muerta de 3,4°**; si lo mirado va a más de 4,5 m/s o está a más de 14 m, mira al astronauta al menos 0,8 s (o al frente si le queda detrás). Lo aplicado (mirada × atención) también va limitado. Además: (1) al acabar un clip de una vez con `hold: false`, three apagaba el clip y el esqueleto volvía un fotograma a la pose de reposo (otra sacudida): ahora siempre se queda en su última pose hasta el fundido al siguiente; (2) mientras mira un juego (fútbol, concurso) no hace gestos de espera (olfatear, ladear la cabeza), que peleaban con la mirada. **Medido en 10 s de fútbol**: antes, saltos de 48,6° entre dos fotogramas y picos de ~4.000°/s; después, 0,8° y 69°/s.
 
-*Pruebas nuevas*: `carteles.mjs` (todo lo encajado cabe en los tres mundos; títulos de las cartas, reales y de prueba, en las tres variantes), `concurso.mjs` (números, sin barra, lo decidido = lo que pasa, reglas de Firestore), `puente.mjs` (por encima del agua, orillas, centro alto, kois debajo, se cruza andando) y `mirada.mjs` (10 s de fútbol y 10 s de concurso: sin saltos, giro y ángulo máximos); las cuatro, en `npm run e2e`. Gráficas de la mirada: `node tests/e2e/grafica-mirada.mjs`. **Batería al cerrar el bloque: veintinueve pruebas, 737 comprobaciones, 0 fallos.** `npm run build` pasa.
+*Pruebas nuevas*: `carteles.mjs` (todo lo encajado cabe en los tres mundos; títulos de las cartas, reales y de prueba, en las tres variantes), `concurso.mjs` (números, sin barra, lo decidido = lo que pasa, reglas de Firestore), `puente.mjs` (por encima del agua, orillas, centro alto, kois debajo, se cruza andando) y `mirada.mjs` (10 s de fútbol y 10 s de concurso: sin saltos, giro y ángulo máximos); las cuatro, en `npm run e2e`. Gráficas de la mirada: `node tests/capturas/grafica-mirada.mjs`. **Batería al cerrar el bloque: veintinueve pruebas, 737 comprobaciones, 0 fallos.** `npm run build` pasa.
 
 *Sin comprobar / pendiente*: el concurso jugado por una persona (los 60–80 ms de error típico son una estimación: hay que jugarlo para ver si la dificultad se siente bien); al acabar la celebración del gol (`Woody_CelebrateGoal`) el paso a respirar aún da un salto de cabeza en algunas pasadas (la prueba lo excluye y lo anota); el clip `Woody_TailWag_Slow` parece girar la cabeza muy deprisa por sí mismo (no se ha tocado); `woody.mjs` falló una vez en «sin tirones» subiendo la rampa (52 cm entre muestras) y pasó en las dos repeticiones (37–38 cm, límite 45).
 
@@ -689,7 +689,7 @@ Encargo: `docs/historial/OBJETIVO-26.md` (21-11-2026). **Sustituye al bloque 2 d
 | 2. Baloncesto: tiro en suspensión y segundo defensa | **Hecho** (21-11-2026). Capturas: `capturas/33-baloncesto/` |
 | 3. Concurso de triples y tablón de puntuaciones (Firebase) | **Hecho** (21-11-2026). Capturas: `capturas/33-baloncesto/` |
 
-**Bloque 1, lo que hay.** Maquetas de referencia: `docs/referencias/cartas/` (las cuatro estaban; se capturan con `node tests/e2e/maquetas.mjs`).
+**Bloque 1, lo que hay.** Maquetas de referencia: `docs/referencias/cartas/` (las cuatro estaban; se capturan con `node tests/capturas/maquetas.mjs`).
 
 *Las cartas* (`ui/Modal.jsx` (la base), `ui/cards/Objects.jsx` (los tres objetos), `Parts.jsx` (X, botón), `Markers.jsx` (marcadores dibujados), `styles/cards.css`, `content/cards.js`):
 - **Cada carta es un objeto de su mundo**, con las medidas, colores, sombras, giros y `clip-path` de su maqueta, en px; el objeto entero se encoge a escala para caber en la ventana (en móvil, hasta caber a lo ancho: lo demás se desplaza). Lo común se mantiene: velo sin desenfoque, crece desde el objeto, E o Esc, una sola X, foco atrapado, «reducir movimiento», menú de arriba oculto.
@@ -728,7 +728,7 @@ Encargo: `docs/historial/OBJETIVO-26.md` (21-11-2026). **Sustituye al bloque 2 d
 
 *Sin comprobar*: nada visto ni oído por una persona (las animaciones, el sonido del mundo 3 y los volúmenes «muy bajos»); un teléfono de verdad; un lector de pantalla; las cartas con fotos, capturas o vídeo reales; que Google Fonts cargue en la red del visitante (si falla, las cartas caen a Nunito o a la letra del sistema).
 
-Capturas (`capturas/32-cartas/`): `hoja-referencia-mundo1.jpg`, `-mundo1-movil.jpg`, `-mundo2.jpg` y `-mundo3.jpg` (la maqueta a la izquierda, la carta real a la derecha), `hoja-movil.jpg` y las 28 sueltas (22 de escritorio y 6 de móvil); las maquetas, en `referencias/`. Se rehacen con `node tests/e2e/cartas.mjs`.
+Capturas (`capturas/32-cartas/`): `hoja-referencia-mundo1.jpg`, `-mundo1-movil.jpg`, `-mundo2.jpg` y `-mundo3.jpg` (la maqueta a la izquierda, la carta real a la derecha), `hoja-movil.jpg` y las 28 sueltas (22 de escritorio y 6 de móvil); las maquetas, en `referencias/`. Se rehacen con `node tests/capturas/cartas.mjs`.
 
 **Bloque 2, lo que hay** (`worlds/living/Court.jsx`, `courtPhysics.js`, `characters/jumpShot.js`):
 - **Tiro en suspensión**: con el balón y a tiro, al mantener la E (o el dedo, o el ratón) el astronauta se agacha un instante (0,16 s), **salta con su salto de siempre** (el mismo impulso y el mismo sonido) y sube el balón; al soltar, el balón sale de sus manos. Mientras tira no anda. Si llega al suelo sin soltar, el balón sale tarde y mal.
@@ -744,7 +744,7 @@ Capturas (`capturas/32-cartas/`): `hoja-referencia-mundo1.jpg`, `-mundo1-movil.j
 
 *Sin comprobar*: cómo se siente el tiro en la mano de una persona (el margen del perfecto, el retraso del defensa) y en un teléfono de verdad.
 
-Capturas (`capturas/33-baloncesto/`): `hoja-tiro.jpg` (los seis fotogramas: anticipación, subida, arriba, suelta, cae, entra) y sus seis sueltas, `defensas.jpg` y `defensas-saltan.jpg`. Se rehacen con `node tests/e2e/tiro.mjs`. (`node tests/e2e/clips.mjs` saca una hoja de poses de cualquier clip del astronauta.)
+Capturas (`capturas/33-baloncesto/`): `hoja-tiro.jpg` (los seis fotogramas: anticipación, subida, arriba, suelta, cae, entra) y sus seis sueltas, `defensas.jpg` y `defensas-saltan.jpg`. Se rehacen con `node tests/capturas/tiro.mjs`. (`node tests/capturas/clips.mjs` saca una hoja de poses de cualquier clip del astronauta.)
 
 **Bloque 3, lo que hay** (`worlds/living/Triples.jsx`, `courtPhysics.js` (la física y el estado de la pista, sacados de `Court.jsx`), `game/triples.js`, `game/scores.js`, `game/scoresRemote.js`, `content/triples.jsx`, `ui/cards/Scores.jsx`, `ui/TriplesHud.jsx`; `firestore.rules`, `.env.example`, `docs/firebase.md`):
 - **Concurso de triples**, opcional como el reto de fútbol: cartel «Concurso de triples» dentro de la pista, a la derecha de la puerta; con la E empieza. Los dos defensas se van a la banda. Cinco carros de cinco balones alrededor de la **línea de tres** (nueva: arco de 6,2 m con sus rectas de esquina): las dos esquinas, las dos alas y el centro. Cada canasta, 1 punto; el último balón de cada carro (azul), 2: máximo 30. **60 s**. El tiro es el de siempre (salto y medidor del bloque 2). Al vaciar un carro, el astronauta va solo, corriendo, al siguiente; mientras dura el concurso no anda (sí salta y tira). Puede haber varios balones en el aire a la vez.
@@ -857,7 +857,7 @@ Archivos: `worlds/cosmic/` entero (nuevo: `layout.js`, `globe.js`, `models.js`, 
 
 *Peso del mundo 3* (lo que se descarga al viajar a él): datos 8,0 kB (3,9 comprimido) + escena 30,0 kB (11,2 comprimido) = **38 kB (15 comprimido)**. Sin modelos, texturas ni sonido. El trozo principal: 2.020,7 kB (2.023,3 antes: se va el planeta de prueba). La escena del mundo 2 sube de 128,7 a 132,2 kB por la tierra lejana.
 
-*Pruebas*: `tests/e2e/cosmic.mjs` (nueva, 39 comprobaciones: viaje con la tecla B, carga bajo demanda, planeta entero en la órbita, gravedad, escafandra, reborde, encendido de la máquina paso a paso, panel con el texto tal cual, núcleo, logro, guardado, vuelta, y 0 pipelines en caliente); `twisted-quest.mjs` sube a 51 (el botón del observatorio lleva de verdad); `travel.mjs`, `rocket.mjs` y `progress.mjs` se adaptan a que The Cosmic Lab está abierto. `npm run e2e` pasa a diecinueve pruebas. **Batería al cerrar el bloque: diecinueve pruebas, 510 comprobaciones, 0 fallos.** `npm run build` pasa y el servidor de desarrollo arranca limpio. Capturas: `node tests/e2e/lab.mjs`.
+*Pruebas*: `tests/e2e/cosmic.mjs` (nueva, 39 comprobaciones: viaje con la tecla B, carga bajo demanda, planeta entero en la órbita, gravedad, escafandra, reborde, encendido de la máquina paso a paso, panel con el texto tal cual, núcleo, logro, guardado, vuelta, y 0 pipelines en caliente); `twisted-quest.mjs` sube a 51 (el botón del observatorio lleva de verdad); `travel.mjs`, `rocket.mjs` y `progress.mjs` se adaptan a que The Cosmic Lab está abierto. `npm run e2e` pasa a diecinueve pruebas. **Batería al cerrar el bloque: diecinueve pruebas, 510 comprobaciones, 0 fallos.** `npm run build` pasa y el servidor de desarrollo arranca limpio. Capturas: `node tests/capturas/lab.mjs`.
 
 *Tropiezos*: (1) el servidor de desarrollo siguió sirviendo una copia vieja de `worlds/cosmic/layout.js` tras editarlo (no vio el cambio): hubo que reiniciarlo. Si algo «no cambia» tras un parche, mirar eso antes que el código. (2) `layout.js` importa `./globe.js` con la extensión puesta: las pruebas lo leen con Node, que no la supone.
 
@@ -877,7 +877,7 @@ Capturas (`capturas/30-mundo3/B/`): `postal.jpg` y `postal-este.jpg` (tres cuart
 - **Ojo en Windows, otra vez**: el componente se llamó primero `Farland.jsx` junto a `farland.js` y la carga no terminaba (`./Farland` se resolvía a `farland.js`). Ahora es `FarScene.jsx`. Lo vio la carga en el navegador, no el linter.
 - **Lo que cambia a pie**: desde las terrazas, los picos y los miradores, al otro lado del agua hay orilla, árboles y algún farolillo; abajo, junto al cohete, nada.
 - Prueba: `twisted.mjs` gana tres comprobaciones (a pie no se dibuja; en el mirador de la torre, solo lo cercano; en órbita, todo). Batería al cerrar el bloque: dieciocho pruebas, 469 comprobaciones, 0 fallos. `npm run build` pasa (sigue el aviso antiguo de `hint` en `TouchControls.jsx`, que no es de este objetivo).
-- Capturas: `orbita-antes-despues.jpg` (cuatro lados; arriba antes, abajo después), `subida.jpg` (tres fotogramas), `a-pie-antes-despues.jpg`; las sueltas en `antes/` y `despues/`. Utilidades nuevas: `tests/perf/fps-mundos.mjs` (fps de uno o de los tres mundos) y `tests/e2e/debug-load.mjs` (vuelca los errores de la página cuando la carga no termina).
+- Capturas: `orbita-antes-despues.jpg` (cuatro lados; arriba antes, abajo después), `subida.jpg` (tres fotogramas), `a-pie-antes-despues.jpg`; las sueltas en `antes/` y `despues/`. Utilidades nuevas: `tests/perf/fps-mundos.mjs` (fps de uno o de los tres mundos) y `tests/capturas/debug-load.mjs` (vuelca los errores de la página cuando la carga no termina).
 - Sin comprobar: nada visto en movimiento por una persona (el ensanchado de las copias durante la subida solo se ha visto en fotogramas); un teléfono de verdad; el respaldo WebGL2. La cámara de la órbita rodea el planeta siempre a la misma latitud: el antípoda (la sexta laguna) no llega a verse de frente.
 
 ## Objetivo 23 — The Twisted Moon: contenido («arranca el reloj y conóceme»)
@@ -899,7 +899,7 @@ Antes de empezar, el retoque pendiente: borde frío de la roca clara del primer 
 - **Woody**: al llegar cuenta que el reloj está parado y echa a andar hacia la parada más cercana; tras cada engranaje, hacia la siguiente; con los cuatro, a la torre; después, al observatorio. Solo si no se le han silenciado los consejos. Su red de caminos gana once nudos (casa del alquimista, casita, invernadero y los dos puentes colgantes hasta el observatorio y la casa del árbol) y su menú, cinco destinos.
 - **Interfaz**: contador «Engranajes n/4» junto a los logros, solo en este mundo. El panel (`Modal.jsx`) sabe pintar una línea de tiempo y un botón apagado.
 - **Logros**: de 22 a 24: «Cuatro engranajes» (uno por parada, con progreso) y «Relojero» (arrancar el reloj). Un logro por parada no encajaba (serían cuatro insignias casi iguales): va como uno con progreso de 4.
-- **Prueba nueva**: `tests/e2e/twisted-quest.mjs` (40 comprobaciones): reloj parado, las cuatro paradas con su texto tal cual, engranajes, secuencia, campanadas, línea de tiempo, logros, guardado en la visita, almacenamiento roto y 0 pipelines en caliente. `npm run e2e` pasa a dieciocho pruebas. Capturas del juego: `node tests/e2e/luna-juego.mjs`.
+- **Prueba nueva**: `tests/e2e/twisted-quest.mjs` (40 comprobaciones): reloj parado, las cuatro paradas con su texto tal cual, engranajes, secuencia, campanadas, línea de tiempo, logros, guardado en la visita, almacenamiento roto y 0 pipelines en caliente. `npm run e2e` pasa a dieciocho pruebas. Capturas del juego: `node tests/capturas/luna-juego.mjs`.
 - Batería al cerrar D1: dieciocho pruebas, 456 comprobaciones, 0 fallos.
 
 **Bloque D2, lo que hay** (`worlds/twisted/stops.js` (modelos), `StopsScene.jsx` (escena), `ClockQuest.jsx`, `layout.js` (`STOP_PROPS`); `ui/AboutPanel.jsx`, `QuickMenu.jsx`, `Modal.jsx`):
@@ -917,7 +917,7 @@ Antes de empezar, el retoque pendiente: borde frío de la roca clara del primer 
 
 Encargo: `docs/historial/OBJETIVO-22.md` (16-11-2026). Solo aspecto, sin contenido nuevo: lo que manda es la cámara de juego. Tres bloques con commit y push cada uno; parada solo al cierre.
 
-Capturas: `capturas/27-pulido-mundo2/` (fuera de git). **Las diez de siempre**, con la cámara de juego: `node tests/e2e/luna.mjs <carpeta> diez,postal,orbita juego` (llegada, plataforma, río, escalera, puente colgante, invernadero, casa sobre tronco, alquimista, observatorio y torre; más postal y órbita). `antes/` es el punto de partida (commit `732f6cf`).
+Capturas: `capturas/27-pulido-mundo2/` (fuera de git). **Las diez de siempre**, con la cámara de juego: `node tests/capturas/luna.mjs <carpeta> diez,postal,orbita juego` (llegada, plataforma, río, escalera, puente colgante, invernadero, casa sobre tronco, alquimista, observatorio y torre; más postal y órbita). `antes/` es el punto de partida (commit `732f6cf`).
 
 | Bloque | Estado |
 |---|---|
@@ -1101,7 +1101,7 @@ Encargo: `docs/historial/OBJETIVO-21.md` (15-11-2026). **Sustituye al bloque C d
 - **Lo que NO se parece todavía a las imágenes** (se ve en `hoja-comparativa.jpg`): falta toda la vegetación (sauces, copas moradas, helechos, setas, enredaderas: es el C2), los edificios están sin pulir y la torre es un Big Ben liso, sin el aire torcido de las referencias; el río es una cinta recta y demasiado encendida; la isla de las referencias es más abrupta y apretada que esta, que tiene que dejar sitio para andar; la postal usa un objetivo más abierto que el del juego (58° en vez de 40°) porque con el del juego no caben a la vez la isla vista desde arriba y la luna, y aun así la luna asoma solo por abajo.
 - **Fallo intermitente sin identificar**: una pasada de `twisted.mjs` de ocho dio un fallo que no llegué a ver cuál era (solo contaba fallos); las cuatro siguientes, limpias. Además, la comprobación del guiado de Woody falló una vez por culpa de la propia prueba (iba en línea recta contra el costado de la escalera) y está corregida.
 - Sin comprobar: nada visto en movimiento por una persona; un teléfono y la calidad baja; el respaldo WebGL2; los miradores con el zoom al máximo.
-- Capturas: `capturas/26-mundo2/C1/` — `hoja-comparativa.jpg` (la postal junto a ref-1, ref-2 y ref-3), `hoja-postales.jpg` (tres ángulos), `hoja-juego.jpg` (diez puntos con la cámara de juego), `hoja-orbita.jpg` y las sueltas (también cada punto desde arriba). `node tests/e2e/luna.mjs` las rehace.
+- Capturas: `capturas/26-mundo2/C1/` — `hoja-comparativa.jpg` (la postal junto a ref-1, ref-2 y ref-3), `hoja-postales.jpg` (tres ángulos), `hoja-juego.jpg` (diez puntos con la cámara de juego), `hoja-orbita.jpg` y las sueltas (también cada punto desde arriba). `node tests/capturas/luna.mjs` las rehace.
 
 **Batería completa tras el bloque C1** (15-11-2026, en primer plano, en tandas de cinco, Chrome sin ventana, servidor de desarrollo en el 5199):
 
@@ -1170,7 +1170,7 @@ Encargo: `docs/historial/OBJETIVO-20.md` (15-11-2026). Cinco bloques (A–E), co
 - **Arreglado por el camino**: al cambiar de mundo el anterior no se desmontaba (dos hijos de React con la misma clave); se vio en la primera captura de la órbita, con los dos planetas superpuestos.
 - Sin comprobar: el viaje visto en movimiento por una persona (solo en fotogramas y por estado); un teléfono (el toque sobre el astro); el respaldo WebGL2; qué pasa sin conexión (el viaje se cancela y la nave se queda en órbita con un aviso: escrito, no probado).
 
-**Bloque B, lo que hay** — muestra de estilo, **parada: pendiente del visto bueno de David** (`worlds/twisted/`: `layout.js`, `ground.js`, `Terrain.jsx`, `Night.jsx`, `models.js`, `materials.js`, `Flora.jsx`, `Fixtures.jsx`, `House.jsx`, `CollarLantern.jsx`, `Space.jsx`, `Scene.jsx`; `characters/Woody.jsx`; `tests/e2e/twisted.mjs`, `tests/e2e/luna.mjs`):
+**Bloque B, lo que hay** — muestra de estilo, **parada: pendiente del visto bueno de David** (`worlds/twisted/`: `layout.js`, `ground.js`, `Terrain.jsx`, `Night.jsx`, `models.js`, `materials.js`, `Flora.jsx`, `Fixtures.jsx`, `House.jsx`, `CollarLantern.jsx`, `Space.jsx`, `Scene.jsx`; `characters/Woody.jsx`; `tests/e2e/twisted.mjs`, `tests/capturas/luna.mjs`):
 - **Todo hecho a mano** con el kit low-poly del proyecto (`living/kit/geometry.js`); no se ha descargado ningún modelo, textura ni sonido. Es una inspiración de estilo (cuento gótico): no hay personajes, escenarios ni diseños de ninguna película.
 - **Noche fija**: luna fría y baja por el noroeste (la luz viene de 25° sobre el horizonte: sombras largas, hacia la cámara), cielo azul tinta arriba y morado en el horizonte, relleno violeta. Paleta en `layout.js` (`NIGHT`).
 - **Luna enorme** (`Night.jsx`): un astro facetado con cráteres, 11° de radio en el cielo, a 13° sobre el horizonte, al norte: la colina y la casa se recortan contra ella. Desde la cámara de juego (que mira hacia abajo) no entra en cuadro; se ve en el descenso de la nave, a la altura del jugador y en su reflejo en la laguna. Desde la órbita se retira y queda la luna del cielo orbital.
@@ -1189,7 +1189,7 @@ Encargo: `docs/historial/OBJETIVO-20.md` (15-11-2026). Cinco bloques (A–E), co
 - **Peso** (build de producción): datos del mundo 2, 5,9 kB (2,9 comprimido); escena, 29,9 kB (11,9 comprimido). Ningún recurso descargado. El trozo principal no cambia (2.011 kB).
 - **Pendiente del bloque B (para decidir en la parada)**: el nombre «The Twisted Moon» es provisional; el tono del suelo y del cielo (más azul o más gris); si la luna debe verse también con la cámara de juego (habría que bajarla, y eso cambia cómo se juega).
 - Sin comprobar: todo en movimiento visto por una persona (solo capturas y medidas); un teléfono y la calidad baja; el respaldo WebGL2 (la niebla baja es un nodo: debería valer igual, no probado); el balanceo del farolillo de Woody (solo en capturas, quieto).
-- Capturas: `capturas/25-mundo2/B/` — `hoja-arriba.jpg` (desde arriba: llegada, casa, colina, vista), `hoja-jugador.jpg` (a la altura del jugador: seis vistas), `hoja-juego.jpg` (cámara de juego) y `hoja-orbita.jpg` (la subida y la órbita); debajo, las 24 sueltas. `node tests/e2e/luna.mjs` las rehace.
+- Capturas: `capturas/25-mundo2/B/` — `hoja-arriba.jpg` (desde arriba: llegada, casa, colina, vista), `hoja-jugador.jpg` (a la altura del jugador: seis vistas), `hoja-juego.jpg` (cámara de juego) y `hoja-orbita.jpg` (la subida y la órbita); debajo, las 24 sueltas. `node tests/capturas/luna.mjs` las rehace.
 
 **Batería completa tras el bloque B** (15-11-2026, en primer plano, por tandas, Chrome sin ventana, servidor de desarrollo en el 5199):
 
@@ -1493,14 +1493,14 @@ Fps de partida (2880 × 1620 sin límite, Chrome sin ventana, este equipo Window
 | 7. Edificios | **Hecho.** Fps después: 109 · 112 · 112 · 113 · 110. Capturas: `capturas/23-pulido/7-edificios/` (`hoja.jpg`, `hoja-noche.jpg`; los modelos sueltos, en `modelos/hoja.jpg`) |
 | 8. Jardín japonés | **Hecho** (commit `790fc53`). Fps después: 71 · 76 · 71 · 67 · 72. Capturas: `capturas/23-pulido/parada-8/` (ocho hojas: apartados 5 a 8, de día y de noche). **Parada: pendiente de visto bueno** |
 
-**Apartado 1, lo que hay** (`flora/Grass.jsx`, `layout.js`, `terrainData.js`, `groundColor.js`, `tests/e2e/motion.mjs`, `tests/e2e/pulido.mjs`):
+**Apartado 1, lo que hay** (`flora/Grass.jsx`, `layout.js`, `terrainData.js`, `groundColor.js`, `tests/e2e/motion.mjs`, `tests/capturas/pulido.mjs`):
 - Una sola brizna (7 vértices, 4 alturas: base ancha, punta fina) dibujada con instancias: ~217.000 en calidad alta (20.736 matas en abanico de ~9 briznas más 30.000 sueltas), una llamada de dibujo. Antes: una malla de 113.000 briznas de 3 triángulos. El centro de la mata es más alto y más oscuro; las briznas caen hacia fuera.
 - **Densidad por máscara** (`grassDensity` en `layout.js`, canal B de la textura de datos del terreno): tupida junto a caminos, edificios, rocas, pies de árbol, farolas, carteles, orillas y donde empieza la arena; a campo abierto, manchas tupidas y claros de césped ralo. Cada mata nace o no entera.
 - Tres verdes por mata (hondo, fresco, lima); cuál abunda depende de la zona (lima al sol, hondo bajo los árboles). Base oscura, punta clara.
 - Viento con rachas, ráfaga y rastro del astronauta y de Woody: los mismos campos de antes (`wind.js`, `trail.js`).
 - Suelo de hierba con manchas suaves y continuas de verde claro y oscuro (antes, un tono por triángulo).
 - **Ninguna brizna sobre lo construido**: la hierba empieza a 0,75 m de pistas, plataforma, plaza y zócalos. Lo comprueba `motion.mjs` leyendo la máscara como la lee la GPU (máximo 0,000 en pista, campo, plataforma, plaza y eje de los caminos).
-- `node tests/e2e/pulido.mjs <carpeta> [puntos] [vistas] [momentos]`: capturas de cada punto con la cámara de juego, a ras y desde arriba, de día y de noche.
+- `node tests/capturas/pulido.mjs <carpeta> [puntos] [vistas] [momentos]`: capturas de cada punto con la cámara de juego, a ras y desde arriba, de día y de noche.
 - Pruebas: `motion` 11 de 11, `errors` bien, `entrada.mjs` 0 pipelines en caliente al entrar y al despegar, consola sin errores.
 - El respaldo WebGL2 dibuja y mueve el césped instanciado (`motion.mjs "?backend=webgl"`). Sin comprobar: la calidad baja (`low`).
 
@@ -1732,23 +1732,23 @@ node tests/e2e/twisted.mjs     # mundo 2: noche fija, luna creciente, edificios 
 node tests/e2e/twisted-sound.mjs # mundo 2: música (?musica=1, 2, 3), grillos propios, mar y cascada, destello, pasos de madera, campanadas, silencio y fundido al irse (incluida en e2e)
 "C:/Program Files/Blender Foundation/Blender 5.0/blender.exe" -b -P tools/assets/twisted_sounds.py   # convierte los sonidos del mundo 2 (assets-externos/mundo2/ → public/sounds/twisted/)
 node tests/e2e/twisted-walk.mjs # mundo 2, sin navegador: desde la llegada se alcanza andando cada sitio de la isla; «mapa» la dibuja en texto (incluida en e2e)
-node tests/e2e/pulido2.mjs     # objetivo 28: las capturas de cada punto del pulido del mundo 2 (luna, torre, puentes, cascadas, invernadero), siempre con el mismo encuadre; no comprueba nada
-node tests/e2e/hoja28.mjs      # objetivo 28: monta la hoja final (antes y después, y la postal junto a las referencias)
-node tests/e2e/luna.mjs        # capturas del mundo 2: la vista postal (como las referencias), cada punto con la cámara de juego y desde arriba, y la órbita; no comprueba nada
+node tests/capturas/pulido2.mjs     # objetivo 28: las capturas de cada punto del pulido del mundo 2 (luna, torre, puentes, cascadas, invernadero), siempre con el mismo encuadre; no comprueba nada
+node tests/capturas/hoja28.mjs      # objetivo 28: monta la hoja final (antes y después, y la postal junto a las referencias)
+node tests/capturas/luna.mjs        # capturas del mundo 2: la vista postal (como las referencias), cada punto con la cámara de juego y desde arriba, y la órbita; no comprueba nada
 "C:/Program Files/Blender Foundation/Blender 5.0/blender.exe" -b -P tools/assets/twisted.py   # convierte los modelos del mundo 2 (assets-externos/mundo2/ → public/models/twisted/); «-- mirar» solo dice qué trae cada uno
 node tests/e2e/hora.mjs        # la hora del mundo: cada hora su momento, atardecer propio, franjas por mes, cambio gradual, botón y tecla N; «capturas» saca la misma vista a cuatro horas
 node tests/e2e/welcome.mjs     # pantalla previa al aterrizaje: la carga espera al planeta, indicación, ms del clic al descenso, luna, planeta, fugaces; capturas y secuencia
-node tests/e2e/descent.mjs     # el descenso tras el clic, una captura cada 200 ms
+node tests/capturas/descent.mjs     # el descenso tras el clic, una captura cada 200 ms
 node tests/e2e/loader.mjs      # pantalla de carga: peso, primer pintado, pies sin patinar, móvil; fotogramas del bucle y del fundido
-node tests/e2e/sheet.mjs       # monta varias capturas en una hoja: salida.jpg columnas ancho img1 img2 …
-node tests/e2e/trees.mjs       # capturas de los árboles; no comprueba nada
+node tests/capturas/sheet.mjs       # monta varias capturas en una hoja: salida.jpg columnas ancho img1 img2 …
+node tests/capturas/trees.mjs       # capturas de los árboles; no comprueba nada
 node tests/e2e/basket.mjs      # baloncesto: tiro con carga, racha, barrera, valla y puerta; capturas
 node tests/e2e/garden.mjs      # jardín japonés: torii, casa de té, puente (se cruza andando), faroles, kois, cartel
 node tests/e2e/run.mjs         # trote y carrera: pies sin patinar, vuelo, brazos en oposición, pisadas con su sonido; «capturas» saca 12 fotogramas de perfil
 node tests/e2e/hill.mjs        # cuestas: rampa, colinas y puente, andando y corriendo; pies pegados, sin atascos ni tirones
 node tests/e2e/collisions.mjs  # nada atraviesa nada; «hornear» rehace solids.js
 node tests/e2e/birds.mjs       # pájaros: posados en suelo y en alto, despegue al acercarse, bandada; capturas
-node tests/e2e/pulido.mjs      # objetivo 18: capturas de cada punto (juego, a ras, desde arriba; día y noche)
+node tests/capturas/pulido.mjs      # objetivo 18: capturas de cada punto (juego, a ras, desde arriba; día y noche)
 node tests/perf/carga.mjs      # pantalla de carga: tiempo hasta poder entrar, tareas largas y parones VISIBLES (traza de Chrome); [url] [pasadas=N] [perfil]
 node tests/perf/peso.mjs       # peso descargado en la primera visita (build de producción en el 5198)
 node tests/perf/fps.mjs        # fps en cinco puntos
@@ -1762,11 +1762,11 @@ node tests/e2e/rocket.mjs      # despegue: escala, empuje, cámara, aceleración
 node tests/e2e/terrain.mjs     # objetos que flotan, hundidos o bajo el agua (incluida en e2e); «lista» y «capturas» como argumento
 node tests/perf/entrada.mjs    # tirones y pipelines compilados en caliente al entrar y al despegar
 node tests/e2e/life.mjs        # polvo, salpicaduras, hojas, polen, luciérnagas y «El bosque despierta»; saca fotogramas (incluida en e2e)
-node tests/e2e/water.mjs       # capturas del río, el estanque, la cascada, la costa y el mar, de día y de noche; no comprueba nada
-node tests/e2e/buildings.mjs   # capturas de cada edificio (cerca y cámara de juego, día y noche) y llamadas de dibujo; no comprueba nada
+node tests/capturas/water.mjs       # capturas del río, el estanque, la cascada, la costa y el mar, de día y de noche; no comprueba nada
+node tests/capturas/buildings.mjs   # capturas de cada edificio (cerca y cámara de juego, día y noche) y llamadas de dibujo; no comprueba nada
 node tests/e2e/living.mjs fps  # además mide fps a 2880 × 1620 sin límite
 node tests/e2e/motion.mjs      # viento, ráfaga y rastro en la hierba; guarda fotogramas
-node tests/e2e/look.mjs tests/e2e/views.json   # las 12 vistas fijas, de día y de noche
+node tests/capturas/look.mjs tests/e2e/views.json   # las 12 vistas fijas, de día y de noche
 ```
 
 **Windows**: las pruebas buscan Chrome solas en Mac, Windows y Linux (`tests/chrome.mjs`; la variable `CHROME` manda) y lanzan WebGPU sobre Direct3D. Las capturas van a la carpeta temporal salvo que se indique `E2E_SHOTS`; `E2E_HEADFUL=1` abre Chrome con ventana. Blender no está en el PATH: `"C:/Program Files/Blender Foundation/Blender 5.0/blender.exe" -b` (5.0.1). Git: `.gitattributes` fija LF en todo el texto y marca los binarios; en la copia de Windows, `core.autocrlf=false` y `core.filemode=false` (los `.glb` «modificados» tras copiar desde el Mac eran solo el bit de permisos).

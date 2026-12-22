@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
-import { open, wait } from "./common.mjs";
+import { open, wait } from "../e2e/common.mjs";
 import { BASKET } from "../../src/worlds/living/layout.js";
 
 const folder = (process.argv[2] ?? "capturas/33-baloncesto") + "/";
@@ -47,7 +47,7 @@ for (const [name, release, moment] of FRAMES) {
  await page.keyboard.up("KeyE");
  await wait(2600);
 }
-execFileSync(process.execPath, ["tests/e2e/sheet.mjs", `${folder}hoja-tiro.jpg`, "3", "640", ...FRAMES.map(([name]) => `${folder}tiro-${name}.jpg`)]);
+execFileSync(process.execPath, ["tests/capturas/sheet.mjs", `${folder}hoja-tiro.jpg`, "3", "640", ...FRAMES.map(([name]) => `${folder}tiro-${name}.jpg`)]);
 
 await t.evaluate(() => { const c = window.__world.court; c.blocker.active = c.marker.active = true; window.__world.scene.traverse((o) => /barrera|defensa que/.test(o.name) && (o.visible = true)); });
 await t.evaluate(() => Object.assign(window.__world.rig, { zoom: 0.8 }));
