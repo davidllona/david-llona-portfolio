@@ -506,13 +506,13 @@ const ALIEN = {
 
 // El planeta apagado: penumbra violeta en la que todavía se ve por dónde se anda. `depth` deja pasar algo de la hora del día
 const ALIEN_UNLIT = {
- hemiSky: "#5a52b4",
- hemiGround: "#2a1846",
- hemiPower: 0.8,
- sun: "#8a78ff",
- sunPower: 0.8,
- fog: "#1b1035",
- fogDensity: 0.006,
+ hemiSky: "#8a80e0",
+ hemiGround: "#3c2666",
+ hemiPower: 1.5,
+ sun: "#a898ff",
+ sunPower: 1.6,
+ fog: "#2a1b52",
+ fogDensity: 0.004,
  background: "#0a0716",
  skyTop: "#04030b",
  skyHorizon: "#3a1646",
@@ -521,7 +521,7 @@ const ALIEN_UNLIT = {
  glow: 1,
  bloom: 0.95,
  shadow: 0.55,
- depth: 0.8,
+ depth: 0.65,
 };
 // El atardecer y la noche que se eligen con el botón. La noche es algo más clara que el planeta apagado, para que encender el laboratorio se siga notando
 const ALIEN_DUSK = {
