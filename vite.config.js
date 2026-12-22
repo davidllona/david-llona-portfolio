@@ -81,7 +81,7 @@ const looseWasm = () => ({
  },
 });
 
-const OUTSIDE = ["folio-2025-main", "Porfolio_3D_David_Llona", "assets-externos", "capturas", "dist"];
+const OUTSIDE = ["folio-2025-main", "assets-externos", "capturas", "dist"];
 
 export default defineConfig({
  plugins: [react(), jukebox(), radio(), quickPage(), paintFirst(), looseWasm()],

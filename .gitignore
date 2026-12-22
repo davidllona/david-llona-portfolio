@@ -35,13 +35,10 @@ public/modelos/**/*.mtl
 .vercel
 .env*.local
 # Material de referencia y originales: se quedan en local, no van al repositorio.
-Porfolio_3D_David_Llona/
 Ultimate Modular Sci-Fi*/
 Ultimate Modular Sci-Fi*.zip
 /astronauta.glb
 /woody.glb
-skills-lock.json
-.claude/
 
 # Capturas de revisión visual (antes/después)
 capturas/
