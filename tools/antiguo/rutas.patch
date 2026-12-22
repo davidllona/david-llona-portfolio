@@ -1,0 +1,323 @@
+diff --git a/index.html b/index.html
+index 9368f6b..36b57ad 100644
+--- a/index.html
++++ b/index.html
+@@ -9,6 +9,7 @@
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+   <meta name="description"
+     content="David Llona - Creative Developer crafting refined digital experiences with precision and care." />
++  <meta name="robots" content="noindex" />
+   <meta name="theme-color" content="#0d0d0d" />
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+diff --git a/src/3d/RobotPopupScene.jsx b/src/3d/RobotPopupScene.jsx
+index 8f37cf8..b7d6f46 100644
+--- a/src/3d/RobotPopupScene.jsx
++++ b/src/3d/RobotPopupScene.jsx
+@@ -4,14 +4,14 @@ import { useEffect, useMemo, useRef } from "react";
+ import * as THREE from "three";
+ 
+ const ROBOT_MODEL_BY_SKILL = {
+-  javascript: "/modelos/robot_js.glb",
+-  html: "/modelos/robot_html.glb",
+-  css: "/modelos/robot_css.glb",
+-  typescript: "/modelos/robot_ts.glb",
+-  aem: "/modelos/robot_aem.glb",
++  javascript: `${import.meta.env.BASE_URL}modelos/robot_js.glb`,
++  html: `${import.meta.env.BASE_URL}modelos/robot_html.glb`,
++  css: `${import.meta.env.BASE_URL}modelos/robot_css.glb`,
++  typescript: `${import.meta.env.BASE_URL}modelos/robot_ts.glb`,
++  aem: `${import.meta.env.BASE_URL}modelos/robot_aem.glb`,
+ };
+ 
+-const DEFAULT_ROBOT_MODEL = "/modelos/robot_buscando.glb";
++const DEFAULT_ROBOT_MODEL = `${import.meta.env.BASE_URL}modelos/robot_buscando.glb`;
+ 
+ function findFirstByNames(root, names) {
+   for (const name of names) {
+@@ -544,12 +544,12 @@ function RobotModel({ modelPath }) {
+   );
+ }
+ 
+-useGLTF.preload("/modelos/robot_js.glb");
+-useGLTF.preload("/modelos/robot_html.glb");
+-useGLTF.preload("/modelos/robot_css.glb");
+-useGLTF.preload("/modelos/robot_ts.glb");
+-useGLTF.preload("/modelos/robot_aem.glb");
+-useGLTF.preload("/modelos/robot_buscando.glb");
++useGLTF.preload(`${import.meta.env.BASE_URL}modelos/robot_js.glb`);
++useGLTF.preload(`${import.meta.env.BASE_URL}modelos/robot_html.glb`);
++useGLTF.preload(`${import.meta.env.BASE_URL}modelos/robot_css.glb`);
++useGLTF.preload(`${import.meta.env.BASE_URL}modelos/robot_ts.glb`);
++useGLTF.preload(`${import.meta.env.BASE_URL}modelos/robot_aem.glb`);
++useGLTF.preload(`${import.meta.env.BASE_URL}modelos/robot_buscando.glb`);
+ 
+ export function RobotPopupScene({ activeMainSkill }) {
+   const modelPath = ROBOT_MODEL_BY_SKILL[activeMainSkill] || DEFAULT_ROBOT_MODEL;
+diff --git a/src/3d/assetPreloader.js b/src/3d/assetPreloader.js
+index 2831651..a182c75 100644
+--- a/src/3d/assetPreloader.js
++++ b/src/3d/assetPreloader.js
+@@ -2,18 +2,18 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+ import { loadingManager, loadSharedTexture } from "./loadingManager";
+ 
+ const CRITICAL_GLBS = [
+- "/modelos/desk.glb",
+- "/modelos/monitor.glb",
+- "/modelos/astronauta_silla_2.glb",
+- "/modelos/astronauta.glb",
+- "/modelos/lampara.glb",
+- "/modelos/teclado.glb",
+- "/modelos/raton.glb",
+- "/modelos/dog.glb",
+- "/modelos/neon_22.glb",
++ `${import.meta.env.BASE_URL}modelos/desk.glb`,
++ `${import.meta.env.BASE_URL}modelos/monitor.glb`,
++ `${import.meta.env.BASE_URL}modelos/astronauta_silla_2.glb`,
++ `${import.meta.env.BASE_URL}modelos/astronauta.glb`,
++ `${import.meta.env.BASE_URL}modelos/lampara.glb`,
++ `${import.meta.env.BASE_URL}modelos/teclado.glb`,
++ `${import.meta.env.BASE_URL}modelos/raton.glb`,
++ `${import.meta.env.BASE_URL}modelos/dog.glb`,
++ `${import.meta.env.BASE_URL}modelos/neon_22.glb`,
+ ];
+ 
+-const CRITICAL_TEXTURES = ["/textures/moon.jpg"];
++const CRITICAL_TEXTURES = [`${import.meta.env.BASE_URL}textures/moon.jpg`];
+ 
+ let started = false;
+ 
+diff --git a/src/3d/contact.js b/src/3d/contact.js
+index 7e79f06..d359584 100644
+--- a/src/3d/contact.js
++++ b/src/3d/contact.js
+@@ -3,8 +3,8 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+ import { createVisibilityGate } from "./visibilityGate";
+ 
+ export const SCENE_CONFIG = {
+- astronautPath: "modelos/contacto.glb",
+- moonTexturePath: "textures/moon.jpg",
++ astronautPath: `${import.meta.env.BASE_URL}modelos/contacto.glb`,
++ moonTexturePath: `${import.meta.env.BASE_URL}textures/moon.jpg`,
+ };
+ 
+ function makeRadialTexture(innerColor, outerColor = "rgba(0,0,0,0)", size = 128) {
+diff --git a/src/3d/hero/desk.js b/src/3d/hero/desk.js
+index c4a5979..44c0636 100644
+--- a/src/3d/hero/desk.js
++++ b/src/3d/hero/desk.js
+@@ -796,7 +796,7 @@ export function buildDesk({ scene, requestRender, onDeskReady }) {
+   if (monitorLeftAnchor || monitorRightAnchor) return;
+ 
+   monitorLoader.load(
+-   "/modelos/monitor.glb",
++   `${import.meta.env.BASE_URL}modelos/monitor.glb`,
+    (gltf) => {
+     monitorLeftRoot = gltf.scene;
+     monitorLeftAnchor = new THREE.Group();
+@@ -811,7 +811,7 @@ export function buildDesk({ scene, requestRender, onDeskReady }) {
+     centerMonitorRoot(monitorLeftRoot);
+ 
+     monitorLoader.load(
+-     "/modelos/monitor.glb",
++     `${import.meta.env.BASE_URL}modelos/monitor.glb`,
+      (gltf2) => {
+       monitorRightRoot = gltf2.scene;
+       monitorRightAnchor = new THREE.Group();
+@@ -969,7 +969,7 @@ export function buildDesk({ scene, requestRender, onDeskReady }) {
+  // CARGA DEL ESCRITORIO — callback completo
+  // ════════════════════════════════════════════════════════════════════════
+  deskLoader.load(
+-  "/modelos/desk.glb",
++  `${import.meta.env.BASE_URL}modelos/desk.glb`,
+   (gltf) => {
+    deskRoot = gltf.scene;
+ 
+diff --git a/src/3d/hero/exterior.js b/src/3d/hero/exterior.js
+index c8173cd..101b51b 100644
+--- a/src/3d/hero/exterior.js
++++ b/src/3d/hero/exterior.js
+@@ -309,7 +309,7 @@ export function buildExterior({ scene, camera, renderer, isMobile, atmospherePar
+  extMoon.visible = false;
+  scene.add(extMoon);
+ 
+- extMoonLoader.load("/textures/moon.jpg", (tex) => {
++ extMoonLoader.load(`${import.meta.env.BASE_URL}textures/moon.jpg`, (tex) => {
+   tex.colorSpace = THREE.SRGBColorSpace;
+   extMoonMat.map = tex;
+   extMoonMat.color.set(moonParams.tint);
+@@ -807,7 +807,7 @@ export function buildExterior({ scene, camera, renderer, isMobile, atmospherePar
+  if (!isMobile) {
+   const ufoGLTFLoader = new GLTFLoader(loadingManager);
+   ufoGLTFLoader.load(
+-   "/modelos/Ufo.glb",
++   `${import.meta.env.BASE_URL}modelos/Ufo.glb`,
+    (gltf) => {
+     ufoRoot = gltf.scene;
+     ufoRoot.scale.setScalar(ufoParams.scale);
+diff --git a/src/3d/hero/interactives.js b/src/3d/hero/interactives.js
+index ee64036..5006a17 100644
+--- a/src/3d/hero/interactives.js
++++ b/src/3d/hero/interactives.js
+@@ -62,7 +62,7 @@ export function buildNeon({ scene, requestRender }) {
+ 
+  const loader = new GLTFLoader(loadingManager); // ambas líneas, mismo cambio
+  loader.load(
+-  "/modelos/neon_22.glb",
++  `${import.meta.env.BASE_URL}modelos/neon_22.glb`,
+   (gltf) => {
+    model = gltf.scene;
+ 
+@@ -243,7 +243,7 @@ export function buildDogHologram({ attachToDesk, getDeskTopSupport, requestRende
+ 
+  const loader = new GLTFLoader(loadingManager); // ambas líneas, mismo cambio
+  loader.load(
+-  "/modelos/dog.glb",
++  `${import.meta.env.BASE_URL}modelos/dog.glb`,
+   (gltf) => {
+    const model = gltf.scene;
+ 
+@@ -561,7 +561,7 @@ export function buildDogHologram({ attachToDesk, getDeskTopSupport, requestRende
+    .woody-modal__close:hover { background: rgba(200,168,112,0.14); color: #fff; }
+ 
+    .woody-modal__photo {
+-    background-image: url('/images/woody.jpg');
++    background-image: url('${import.meta.env.BASE_URL}images/woody.jpg');
+     background-size: cover; background-position: center;
+     min-height: 320px;
+     border-right: 1px solid rgba(200, 168, 112, 0.12);
+diff --git a/src/3d/hero/props.js b/src/3d/hero/props.js
+index ec4d98b..2b81feb 100644
+--- a/src/3d/hero/props.js
++++ b/src/3d/hero/props.js
+@@ -183,7 +183,7 @@ export function buildProps({
+   rotZ: 0,
+  };
+ 
+- chairLoader.load("/modelos/astronauta_silla_2.glb", (gltf) => {
++ chairLoader.load(`${import.meta.env.BASE_URL}modelos/astronauta_silla_2.glb`, (gltf) => {
+   chair = gltf.scene;
+ 
+   if (isMobile) {
+@@ -309,7 +309,7 @@ export function buildProps({
+ 
+  const lamparaLoader = new GLTFLoader(loadingManager);
+  lamparaLoader.load(
+-  "/modelos/lampara.glb",
++  `${import.meta.env.BASE_URL}modelos/lampara.glb`,
+   (gltf) => {
+    lamparaRoot = gltf.scene;
+    lamparaAnchor = new THREE.Group();
+@@ -408,7 +408,7 @@ export function buildProps({
+ 
+  const tecladoLoader = new GLTFLoader(loadingManager);
+  tecladoLoader.load(
+-  "/modelos/teclado.glb",
++  `${import.meta.env.BASE_URL}modelos/teclado.glb`,
+   (gltf) => {
+    tecladoRoot = gltf.scene;
+    tecladoAnchor = new THREE.Group();
+@@ -472,7 +472,7 @@ export function buildProps({
+  if (!isMobile) {
+   const ratonLoader = new GLTFLoader(loadingManager);
+   ratonLoader.load(
+-   "/modelos/raton.glb",
++   `${import.meta.env.BASE_URL}modelos/raton.glb`,
+    (gltf) => {
+     ratonRoot = gltf.scene;
+     ratonAnchor = new THREE.Group();
+@@ -537,7 +537,7 @@ export function buildProps({
+ 
+  const astronautLoader = new GLTFLoader(loadingManager);
+  astronautLoader.load(
+-  "/modelos/astronauta.glb",
++  `${import.meta.env.BASE_URL}modelos/astronauta.glb`,
+   (gltf) => {
+    astronautRoot = gltf.scene;
+ 
+diff --git a/src/3d/hero/room.js b/src/3d/hero/room.js
+index 5113e92..ffc67fa 100644
+--- a/src/3d/hero/room.js
++++ b/src/3d/hero/room.js
+@@ -413,7 +413,7 @@ export function buildRoom({
+   const photoLoader = new THREE.ImageLoader(loadingManager);
+   photoLoader.setCrossOrigin("anonymous");
+   photoLoader.load(
+-   "/images/Yo.png",
++   `${import.meta.env.BASE_URL}images/Yo.png`,
+    (img) => {
+     paintPortraitBackground();
+ 
+diff --git a/src/3d/heroScene.js b/src/3d/heroScene.js
+index c4e810c..c6f5d1d 100644
+--- a/src/3d/heroScene.js
++++ b/src/3d/heroScene.js
+@@ -451,7 +451,7 @@ export function initHeroScene(wrapperEl) {
+   emissive: new THREE.Color("#2a3a7a"),
+   emissiveIntensity: 0.2, // glow muy suave, no foco frontal
+  });
+- moonTextureLoader.load("textures/moon.jpg", (tex) => {
++ moonTextureLoader.load(`${import.meta.env.BASE_URL}textures/moon.jpg`, (tex) => {
+   tex.colorSpace = THREE.SRGBColorSpace;
+   moonMaterial.map = tex;
+   moonMaterial.needsUpdate = true;
+diff --git a/src/3d/projectsScene.js b/src/3d/projectsScene.js
+index a6d9952..cf88c09 100644
+--- a/src/3d/projectsScene.js
++++ b/src/3d/projectsScene.js
+@@ -12,7 +12,7 @@ export const PROJECTS = [
+    "Configurador 3D donde el cliente elige medidas, color y diseño de alfombra y obtiene en tiempo real una vista realista del producto antes de pedir presupuesto. Pensado para reducir dudas y agilizar el cierre de venta.",
+   tags: ["3D Web", "Configurador", "E-commerce"],
+   color: "#c97a36",
+-  images: ["/images/projects/configurador-alfombras.png"],
++  images: [`${import.meta.env.BASE_URL}images/projects/configurador-alfombras.png`],
+   link: "https://adrabadev.com/configurador-alfombras/",
+  },
+  {
+@@ -24,7 +24,7 @@ export const PROJECTS = [
+    "Sistema que genera diplomas personalizados en 3D combinando textura, tipografía y firma digital. Cada diploma se renderiza al vuelo según los datos del estudiante, listo para descargar o imprimir.",
+   tags: ["Three.js", "Procedural", "Plantillas"],
+   color: "#5b8cff",
+-  images: ["/images/projects/diploma3d.png"],
++  images: [`${import.meta.env.BASE_URL}images/projects/diploma3d.png`],
+   link: "https://diplomaspersonalizados.com/configurador-de-diplomas/",
+  },
+  {
+@@ -36,7 +36,7 @@ export const PROJECTS = [
+    "Este mismo portfolio. Una narrativa espacial donde cada sección es una escena: laboratorio, archivo de transmisión, contacto. Iluminación, scroll y profundidad como lenguaje en lugar de texto.",
+   tags: ["Three.js", "Narrativa", "Cinemático"],
+   color: "#ff6b4a",
+-  images: ["/images/projects/portfolio.png"],
++  images: [`${import.meta.env.BASE_URL}images/projects/portfolio.png`],
+   link: "https://www.davidllona.com/",
+  },
+  {
+@@ -48,7 +48,7 @@ export const PROJECTS = [
+    "Diseño y desarrollo de una web app para la gestión de maquinaria, pensada para ofrecer una experiencia cercana a una aplicación móvil sin abandonar el entorno web. Incluye acceso de usuarios, solicitud de registro, navegación por secciones, paneles informativos y una interfaz visual orientada a la claridad y control",
+   tags: ["React", "Node.js", "MySQL"],
+   color: "#12c4a3",
+-  images: ["/images/projects/aio.png"],
++  images: [`${import.meta.env.BASE_URL}images/projects/aio.png`],
+   link: "https://adrabadev.com/app-aio/",
+  },
+ ];
+diff --git a/src/App.jsx b/src/App.jsx
+index 58ec108..3a0cfcf 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -8,7 +8,6 @@ import { Contact } from './components/Contact'
+ import { LoadingDoor } from './components/LoadingDoor'
+ import { LazyMount } from './components/LazyMount'
+ import { preloadCriticalAssets } from './3d/assetPreloader'
+-import { SpeedInsights } from "@vercel/speed-insights/react"
+    import { Analytics } from "@vercel/analytics/react";
+ 
+ 
+@@ -35,7 +34,6 @@ function App() {
+           <LazyMount><Contact /></LazyMount>
+         </main>
+       )}
+-      <SpeedInsights />
+       <Analytics />
+     </div>
+   )

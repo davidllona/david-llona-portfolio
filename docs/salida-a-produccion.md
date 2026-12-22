@@ -6,7 +6,7 @@ Pasos para llevar la rama `estacion-espacial` a `main` y comprobar el despliegue
 
 - Rama de trabajo: `estacion-espacial`, 223 commits por delante de `main` (22-12-2026). `main` es antecesor directo, así que la fusión es un avance rápido, sin conflictos.
 - `main` local y `origin/main` están iguales. `estacion-espacial` está subida entera a GitHub (22-12-2026), con los bloques M a S y el orden del proyecto.
-- La build tiene dos páginas: el planeta (`index.html`) y la versión rápida sin 3D (`cv/index.html`, servida en `/cv`).
+- La build tiene dos páginas: el planeta (`index.html`) y la versión rápida sin 3D (`cv/index.html`, servida en `/cv`). Además copia `public/antiguo/`, la web de mayo ya construida, que se sirve en `/antiguo`.
 - Vercel despliega `main` en producción y cada rama subida en una vista previa.
 
 ## 1. Antes de fusionar, en local
@@ -107,6 +107,7 @@ En escritorio y en el móvil:
 - [ ] La portada carga y la consola escribe; «aterrizar» entra en The Living World.
 - [ ] «Versión rápida (sin 3D)», en la portada, abre `/cv` (también `/cv/`): archivos, fichas de proyecto, apps y recorrido, sin descargar three.js. `/cv?p=diplomas-3d` y `/cv?tab=apps` se abren directamente y «Ver los tres mundos en 3D» vuelve a la portada.
 - [ ] `/robots.txt` responde, deja indexar todo y enlaza `/sitemap.xml`, que también responde.
+- [ ] `/antiguo` y `/antiguo/` abren la web de mayo entera, sin 404 en la pestaña de red.
 - [ ] Una dirección que no existe (`/no-existe`) enseña la página 404 propia, con sus dos enlaces.
 - [ ] El modo foto (P o el menú de Woody) descarga una foto de 1920 × 1080 con davidllona.com en la esquina; en el móvil, «Compartir» abre el menú del sistema.
 - [ ] Circuito: con Esc sale la pausa de la carrera, la Q cambia de emisora y los rivales grabados de otros navegadores aparecen con su nombre (eso confirma la colección `fantasmas`).

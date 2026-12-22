@@ -25,6 +25,11 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H, I, J, K, M, N, O, P y Q hechos (abajo), parados hasta que David los revise.
 
+- **Bloque T — La versión antigua en `/antiguo`** (22-12-2026):
+  - `public/antiguo/` es la web de mayo (commit `3ed5041`, rama `version-anterior`, que no se toca) ya construida con base `/antiguo/`: 204 MB, casi todo modelos. La build de la web nueva la copia tal cual.
+  - Respecto a aquel commit solo cambia `tools/antiguo/rutas.patch`: rutas de recursos colgando de `import.meta.env.BASE_URL`, sin Speed Insights y con `noindex`. Cómo regenerarla: `public/antiguo/README.md`.
+  - `robots.txt` lleva `Disallow: /antiguo/`; el sitemap no cambia y la web nueva no la enlaza. No hace falta `vercel.json`: Vercel sirve `antiguo/index.html` igual que `cv/index.html`.
+  - En local (`vite preview`), escritorio y móvil: carga, escritorio, proyectos, laboratorio, contacto y robots, con todos los recursos saliendo de `/antiguo/`. Solo fallan `/_vercel/insights/script.js` (existe en Vercel) y los vídeos de las releases de GitHub cuando se cierra la página a medio descargar.
 - **Bloque S — Cierre antes de producción** (22-12-2026; un commit y un push por apartado, de `90473d8` en adelante):
   - **S1, textos y enlaces**: enlaces y papeles de Nenelandia, Temyplast y Diplomas; el porqué de las sagas del rincón de consolas; saludo del alien en Halloween. La `/cv` esconde la línea del papel si falta: no queda ningún hueco entre corchetes.
   - **S2, sonidos de Envato**: vals de Halloween (gramola de la casa del árbol en temporada), cigarras, hojas secas, murciélagos, puerta y fantasma. Conversor en `tools/assets/envato_sonidos.mjs`, licencias en `docs/CREDITOS.md`, originales en `originales/envato/` (fuera de git).

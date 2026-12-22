@@ -31,13 +31,13 @@ const radio = () => ({
  },
 });
 
-// La versión rápida es otra página (cv/index.html): sin esto, /cv sin barra final caería en la del planeta.
+// La versión rápida es otra página (cv/index.html), y la web de mayo, una copia ya construida en public/antiguo: sin esto, /cv y /antiguo sin barra final caerían en la del planeta.
 // Su contenido va ya montado en el HTML: se pinta, se lee y se indexa sin esperar al JavaScript
 const quickPage = () => {
  let load = () => import(pathToFileURL(resolve("src/cv/page.js")).href);
  const rewrite = (server) => {
   server.middlewares.use((request, _response, next) => {
-   if (request.url === "/cv" || request.url.startsWith("/cv?")) request.url = request.url.replace("/cv", "/cv/");
+   for (const page of ["/cv", "/antiguo"]) if (request.url === page || request.url.startsWith(`${page}?`)) request.url = request.url.replace(page, `${page}/`);
    next();
   });
  };

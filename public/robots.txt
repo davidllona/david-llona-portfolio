@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /antiguo/
 
 Sitemap: https://davidllona.com/sitemap.xml
