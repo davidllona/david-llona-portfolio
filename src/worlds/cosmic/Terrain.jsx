@@ -118,7 +118,7 @@ function createSoil() {
  const stone = smoothstep(1.22, 1.08, way), rim = stone.mul(smoothstep(0.62, 0.98, way));
  const shade = day.dot(vec3(0.3, 0.55, 0.15)).mul(0.5).add(0.55);
  const paving = mix(mix(vec3(0.62, 0.57, 0.7), vec3(0.4, 0.34, 0.5), square), mix(vec3(0.3, 0.24, 0.38), vec3(0.12, 0.08, 0.2), square), rim);
- const dark = mix(vec3(0.075, 0.032, 0.13).mul(shade), mix(vec3(0.19, 0.16, 0.28), vec3(0.07, 0.055, 0.12), rim), stone);
+ const dark = mix(vec3(0.19, 0.1, 0.3).mul(shade), mix(vec3(0.19, 0.16, 0.28), vec3(0.07, 0.055, 0.12), rim), stone);
  material.colorNode = mix(mix(day, paving, stone), dark, night);
  material.emissiveNode = vec3(0.04, 0.035, 0.08).mul(stone.sub(rim)).mul(night);
  return material;

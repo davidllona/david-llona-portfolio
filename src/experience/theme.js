@@ -206,8 +206,9 @@ export function updateTheme(delta, elapsed) {
  }
 
  if (unlit && darkness.level > 0) {
-  for (const key of COLOR_KEYS) current[key].lerp(unlit[key], darkness.level);
-  for (const key of NUMBER_KEYS) current[key] += (unlit[key] - current[key]) * darkness.level;
+  const deep = darkness.level * (unlit.depth ?? 1);
+  for (const key of COLOR_KEYS) current[key].lerp(unlit[key], deep);
+  for (const key of NUMBER_KEYS) current[key] += (unlit[key] - current[key]) * deep;
  }
 
  const space = Math.max(rig.space, rig.intro);

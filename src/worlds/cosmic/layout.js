@@ -504,15 +504,15 @@ const ALIEN = {
  shadow: 1,
 };
 
-// La noche de neón: suelo violeta muy oscuro, cielo casi negro y el brillo rosa y cian del horizonte lo pone el cielo
+// El planeta apagado: penumbra violeta en la que todavía se ve por dónde se anda. `depth` deja pasar algo de la hora del día
 const ALIEN_UNLIT = {
- hemiSky: "#2e2260",
- hemiGround: "#12081e",
- hemiPower: 0.3,
+ hemiSky: "#5a52b4",
+ hemiGround: "#2a1846",
+ hemiPower: 0.8,
  sun: "#8a78ff",
- sunPower: 0.3,
+ sunPower: 0.8,
  fog: "#1b1035",
- fogDensity: 0.0105,
+ fogDensity: 0.006,
  background: "#0a0716",
  skyTop: "#04030b",
  skyHorizon: "#3a1646",
@@ -521,6 +521,7 @@ const ALIEN_UNLIT = {
  glow: 1,
  bloom: 0.95,
  shadow: 0.55,
+ depth: 0.8,
 };
 // El atardecer y la noche que se eligen con el botón. La noche es algo más clara que el planeta apagado, para que encender el laboratorio se siga notando
 const ALIEN_DUSK = {
