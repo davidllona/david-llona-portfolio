@@ -14,7 +14,7 @@ const point = new THREE.Vector3();
 const box = new THREE.Box3(), caster = new THREE.Raycaster(), aim = new THREE.Vector3();
 // Una casa que tapa al astronauta se desvanece entera con un tramado fino: con un círculo difuminado se le verían las paredes por dentro
 const WHOLE = { gone: 0.85, rate: 7, lifts: [0.35, 1, 1.6], every: 4 };
-const frame = { count: 0, dt: 0, camera: null };
+const frame = { count: 0, dt: 0, camera: null, open: true };
 
 const holeAt = (screen, depth, clear, edge, from = 0.35, to = 1.5) => {
  const away = screenUV.sub(screen).mul(vec2(view.aspect, 1)).length();
@@ -23,7 +23,7 @@ const holeAt = (screen, depth, clear, edge, from = 0.35, to = 1.5) => {
 
 // Primero la caja y, si la cruza, la malla: la caja de un edificio grande tapa mucho más que el edificio
 function hides(object) {
- if (player.hidden) return false;
+ if (player.hidden || !frame.open) return false;
  if (!object.geometry.boundingBox) object.geometry.computeBoundingBox();
  box.copy(object.geometry.boundingBox).applyMatrix4(object.matrixWorld);
  const covers = (target, lift) => {
@@ -91,12 +91,13 @@ function project(target, lift, camera, screen) {
  return depth;
 }
 
-export function updateSeeThrough(camera, size, delta) {
+export function updateSeeThrough(camera, size, delta, open = true) {
  frame.count += 1;
  frame.dt = delta;
  frame.camera = camera;
+ frame.open = open;
  // Sentado, la cámara está dentro del coche: abrir hueco hacia el astronauta agujerearía el salpicadero
- const covered = !player.hidden && !isSeated();
+ const covered = open && !player.hidden && !isSeated();
  view.woodyDepth.value = covered ? project(woody.position, 0.4, camera, view.woody.value) : 1e4;
  point.copy(player.position).setY(player.position.y + 1).applyMatrix4(camera.matrixWorldInverse);
  view.depth.value = covered ? point.z : 1e4;

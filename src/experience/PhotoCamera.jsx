@@ -12,6 +12,19 @@ export function PhotoCamera() {
  const aim = useMemo(() => new THREE.Vector3(), []);
  const now = useMemo(() => ({ yaw: 0, pitch: 0, distance: 0 }), []);
  useFrame(({ camera, size }, delta) => {
+  // El rodaje del teaser (tools/teaser) trae su propia cámara y no quiere huecos abiertos hacia el astronauta
+  if (import.meta.env.DEV && window.__world.film) {
+   const { position, look, fov } = window.__world.film;
+   camera.position.fromArray(position);
+   if (camera.fov !== fov) {
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+   }
+   camera.lookAt(aim.fromArray(look));
+   camera.updateMatrixWorld();
+   updateSeeThrough(camera, size, delta, false);
+   return;
+  }
   if (!photo.active) return;
   const target = player.position;
   aim.set(target.x, target.y + ORBIT.lift, target.z);

@@ -344,7 +344,7 @@ function Pipeline({ quality, effects }) {
 
 export function Experience({ active, lowPower, onReady }) {
  const preset = lowPower ? QUALITY.low : QUALITY.high;
- const quality = useMemo(() => ({ ...preset, pixelRatio: flag("dpr", preset.pixelRatio) }), [preset]);
+ const quality = useMemo(() => ({ ...preset, pixelRatio: flag("dpr", preset.pixelRatio), shadowMapSize: import.meta.env.DEV ? flag("sombras", preset.shadowMapSize) : preset.shadowMapSize }), [preset]);
  const [pixelRatio, setPixelRatio] = useState(quality.pixelRatio);
  const [gpuReady, setGpuReady] = useState(false);
  const [tier, setTier] = useState(0);

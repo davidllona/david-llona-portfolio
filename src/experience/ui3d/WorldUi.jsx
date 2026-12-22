@@ -105,7 +105,7 @@ export function WorldUi() {
  };
 
  useFrame(({ camera, size }, rawDelta) => {
-  layer.current.visible = !photo.active;
+  layer.current.visible = !photo.active && !(import.meta.env.DEV && window.__world.film);
   const delta = Math.min(rawDelta, 0.05);
   const aspect = size.width / size.height;
   slope = Math.tan((camera.fov * Math.PI) / 360);

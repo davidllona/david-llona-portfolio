@@ -72,7 +72,9 @@ export function useShorts(screen, quality) {
   look.light = (interval ? INTERVAL.light : short.light) * look.iris.value;
   matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
   frustum.setFromProjectionMatrix(matrix);
-  const seen = !player.hidden && (cinema.car !== null || (frustum.intersectsSphere(sphere) && camera.position.distanceTo(sphere.center) < REACH));
+  // En el rodaje del teaser la cámara de cine se coloca después de este paso: aquí todavía es la del juego
+  const filming = import.meta.env.DEV && Boolean(window.__world.film);
+  const seen = filming || (!player.hidden && (cinema.car !== null || (frustum.intersectsSphere(sphere) && camera.position.distanceTo(sphere.center) < REACH)));
   clock.wait -= dt;
   if (!clock.first && (!seen || clock.wait > 0)) return;
   clock.wait = RATE;
