@@ -1,7 +1,8 @@
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { loadDecor, newYearsEve } from "../../game/season";
 import { Fireflies } from "../../experience/effects/Fireflies";
-import { breathe, busy, Staged } from "../Staged";
+import { Staged } from "../Staged";
+import { breathe, busy } from "../stagingQueue";
 import { Buildings } from "./Buildings";
 import { CollarLantern } from "./CollarLantern";
 import { Details } from "./Details";

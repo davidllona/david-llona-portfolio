@@ -8,7 +8,8 @@ import { rig } from "../../experience/state";
 import { createGlowTexture } from "../../experience/textures";
 import { current, sunDirection, uniforms } from "../../experience/theme";
 import { WORLD_NAMES } from "../index";
-import { OrbitSky, SPOTS } from "../orbit/OrbitSky";
+import { OrbitSky } from "../orbit/OrbitSky";
+import { SPOTS } from "../orbit/worldModels";
 import { smoothstep as smooth } from "../../kit/math.js";
 
 const SEA_FLOOR = -4.7;

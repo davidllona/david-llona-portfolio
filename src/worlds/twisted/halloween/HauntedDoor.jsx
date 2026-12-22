@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { float, mix, positionGeometry, smoothstep, uniform, vec2, vec3 } from "three/tsl";
 import { unlit } from "../../../experience/materials";
 import { player } from "../../../experience/state";
-import { boo } from "../../halloween/Ghosts";
+import { boo } from "../../halloween/scare";
 import { createGhost, createGhostMaterial } from "../../halloween/ghost";
 import { haunt } from "../../halloween/sounds";
 

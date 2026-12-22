@@ -14,6 +14,7 @@ import { ORBIT_VIEW, rig, voyage } from "../../experience/state";
 import { fontReady } from "../../ui/fonts";
 import { WORLD_NAMES } from "../index";
 import { randomFrom } from "../../kit/geometry";
+import { SPOTS } from "./worldModels";
 import { travelTo } from "../travel";
 import { smoothstep as smooth } from "../../kit/math.js";
 
@@ -21,11 +22,6 @@ const FLAT = { flat: true };
 // Fotos de cada mundo desde su órbita (tools/assets/planetas.mjs); el disco recoge también el halo, un 6 % más ancho que el planeta
 const PHOTO = { size: 2.12, url: (id) => `/images/planetas/${id === "living" && season?.worlds.includes("living") ? "living-nieve" : id}.webp` };
 
-export const SPOTS = {
- moon: { right: -22, up: 10.5, far: 1500, radius: 58 },
- upperRight: { right: 23.5, up: 8.5, far: 1750, radius: 66, tall: { right: 4.5, up: 14, far: 1750, radius: 66 } },
- lowerLeft: { right: -21, up: -11.5, far: 1650, radius: 60, tall: { right: -5.5, up: -7.5, far: 1650, radius: 60 } },
-};
 const VIEW = (() => {
  const camera = new THREE.Vector3(...ORBIT_VIEW.camera);
  const forward = new THREE.Vector3(...ORBIT_VIEW.focus).sub(camera).normalize();

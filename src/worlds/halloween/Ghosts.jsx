@@ -2,30 +2,15 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { attribute } from "three/tsl";
-import { HAUNT } from "../../content/halloween";
-import { emit, player, voyage } from "../../experience/state";
+import { player, voyage } from "../../experience/state";
 import { createGhost, createGhostMaterial } from "./ghost";
-import { haunt } from "./sounds";
+import { SCARE, boo } from "./scare";
 import { wrapAngle as wrap } from "../../kit/math.js";
 
 const FLY = { speed: 0.85, high: 0.85, bob: 0.22, sway: 0.7 };
 const WALK = { speed: 0.62, hop: 0.035, pace: 6.4 };
-const SCARE = { near: 2.7, time: 1.5, grow: 0.32, again: 9, away: 9, gone: [6, 14] };
 const FADE = 1.1;
 const LONG = 5;
-
-let lastBoo = -SCARE.again;
-let line = 0;
-// Los de las puertas y los sueltos se turnan: dos sustos seguidos cansan
-export function boo(time, { x, y, z }) {
- if (time - lastBoo < SCARE.again) return false;
- lastBoo = time;
- line = (line + 1) % HAUNT.boo.length;
- emit("toast", { text: HAUNT.boo[line], at: { x, y, z } });
- emit("woody-react", { clip: "Woody_ReactSurprised" });
- haunt(`fantasma-${1 + (line % 2)}`, { x, z }, { gain: 0.55 });
- return true;
-}
 
 const lengthOf = (route) => route.slice(1).reduce((sum, [x, z], i) => sum + Math.hypot(x - route[i][0], z - route[i][1]), 0);
 function along(route, distance) {

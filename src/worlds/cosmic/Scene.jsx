@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { isHalloween, loadDecor } from "../../game/season";
-import { Staged, busy } from "../Staged";
+import { Staged } from "../Staged";
+import { busy } from "../stagingQueue";
 import { AlienSky } from "./AlienSky";
 import { Arcade } from "./Arcade";
 import { Arrival } from "./Arrival";

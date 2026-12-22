@@ -6,7 +6,8 @@ import { Space } from "./Space";
 import { Terrain } from "./Terrain";
 import { Zones } from "./Zones";
 import { useEffect, useRef, useState } from "react";
-import { breathe, busy, Staged } from "../Staged";
+import { Staged } from "../Staged";
+import { breathe, busy } from "../stagingQueue";
 import { prepareTerrain } from "./terrainData";
 import { loadDecor } from "../../game/season";
 

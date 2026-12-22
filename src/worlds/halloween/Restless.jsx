@@ -11,8 +11,6 @@ const TOMES = { ring: 1.05, pace: 0.55, high: 1.75 };
 const COVERS = ["#8c2f45", "#2f5f7a", "#5a3f8c", "#3f6f4a"];
 const away = ({ x, z }) => (player.hidden ? Infinity : Math.hypot(player.position.x - x, player.position.z - z));
 
-export const restlessColliders = ({ chairs = [], brooms = [] }) => [...chairs.map(({ x, z }) => ({ x, z, r: 0.42 })), ...brooms.map(({ x, z }) => ({ x, z, r: 0.14 }))];
-
 // Se mece sola y se para en seco en cuanto te acercas
 function RockingChair({ x, y, z, turn, geometry, material }) {
  const body = useRef(null);

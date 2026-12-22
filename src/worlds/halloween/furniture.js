@@ -70,3 +70,6 @@ export const createWoodMaterial = () => {
  material.emissiveNode = attribute("color", "vec3").mul(vec3(0.1, 0.12, 0.2));
  return material;
 };
+
+// Lo que choca de las mecedoras y las escobas
+export const restlessColliders = ({ chairs = [], brooms = [] }) => [...chairs.map(({ x, z }) => ({ x, z, r: 0.42 })), ...brooms.map(({ x, z }) => ({ x, z, r: 0.14 }))];

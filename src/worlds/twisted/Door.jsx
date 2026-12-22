@@ -1,7 +1,5 @@
 import { useRef } from "react";
-
-// Lo que se monta en cada puerta cuando toca: en Halloween se abren solas
-export const doorway = { Haunt: null };
+import { doorway } from "./doorway";
 
 // Una hoja con su bisagra a la izquierda. «rest» es lo abierta que está de normal
 export function Door({ name, door, size = 1, children }) {

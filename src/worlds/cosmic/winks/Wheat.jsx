@@ -8,7 +8,7 @@ import { addWarmSource } from "../../../experience/lightSources";
 import { lambert } from "../../../experience/materials";
 import { emit, input, player, rig } from "../../../experience/state";
 import { merge, piece, randomFrom } from "../../../kit/geometry";
-import { ARCHED, ARENA, ARENA_STONES, FIELD, ahead, ground, inField } from "../layout";
+import { ARENA, ARENA_STONES, FIELD, ahead, ground, inField } from "../layout";
 import { solid } from "../materials";
 import { withLit } from "../models";
 

@@ -8,7 +8,8 @@ import { rig } from "../../experience/state";
 import { createGlowTexture } from "../../experience/textures";
 import { sunDirection } from "../../experience/theme";
 import { WORLD_NAMES } from "../index";
-import { OrbitSky, SPOTS } from "../orbit/OrbitSky";
+import { OrbitSky } from "../orbit/OrbitSky";
+import { SPOTS } from "../orbit/worldModels";
 import { smoothstep as smooth } from "../../kit/math.js";
 
 const AIR = 11;
