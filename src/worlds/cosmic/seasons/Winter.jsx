@@ -8,9 +8,17 @@ import { lambert } from "../../../experience/materials";
 import { ui } from "../../../experience/state";
 import { merge, piece, randomFrom } from "../../../kit/geometry";
 import { uVigor } from "../flora";
-import { DOME, ground, iceSites, pocket } from "../layout";
+import cosmic, { DOME, ground, iceSites, pocket } from "../layout";
 
 const TINTS = ["#ffffff", "#c9f7ff", "#f3d4ff"];
+// El cristal mide 1,13 m a escala 1. Uno de cada tres es grande y no se atraviesa; el resto se queda por debajo de la rodilla y se pisa
+const ICE = { tall: 1.13, big: [0.75, 1.05], small: [0.24, 0.38], radius: 0.26 };
+function iceField(count) {
+ return iceSites(count).map((one, i) => {
+  const [least, most] = i % 3 === 0 ? ICE.big : ICE.small, k = (one.scale - 0.55) / 0.75;
+  return { ...one, size: least + (most - least) * k, solid: i % 3 === 0 };
+ });
+}
 
 function createIce() {
  const random = randomFrom(0.52), pieces = [];
@@ -35,7 +43,15 @@ function createIceMaterial() {
 export default function Winter({ quality }) {
  const geometry = useMemo(createIce, []);
  const material = useMemo(createIceMaterial, []);
- const items = useMemo(() => iceSites(quality === "low" ? 34 : ui.touch ? 48 : 74).map((one, i) => ({ position: [one.x, ground(one.x, one.z), one.z], rotation: [0, one.turn, 0], scale: one.scale * 0.8, color: TINTS[i % TINTS.length] })), [quality]);
+ const field = useMemo(() => iceField(quality === "low" ? 34 : ui.touch ? 48 : 74), [quality]);
+ const items = useMemo(() => field.map((one, i) => ({ position: [one.x, ground(one.x, one.z), one.z], rotation: [0, one.turn, 0], scale: one.size, color: TINTS[i % TINTS.length] })), [field]);
+ useEffect(() => {
+  const walls = field.filter((one) => one.solid).map((one) => ({ x: one.x, z: one.z, r: ICE.radius * one.size }));
+  cosmic.colliders.push(...walls);
+  return () => {
+   for (const wall of walls) cosmic.colliders.splice(cosmic.colliders.indexOf(wall), 1);
+  };
+ }, [field]);
  useEffect(() => {
   uVigor.value = 0.8;
   return () => {

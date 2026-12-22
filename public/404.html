@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+ <title>David Llona | Esta página no existe</title>
+ <meta name="robots" content="noindex" />
+ <meta name="theme-color" content="#070a1c" />
+ <link rel="icon" type="image/png" href="/images/favicon.png" />
+ <style>
+  :root {
+   --night: #070a1c;
+   --panel: #0a0e26;
+   --head: #0c1130;
+   --line: #1c2350;
+   --text: #e6e8f5;
+   --soft: #c3c7e2;
+   --muted: #8a90b8;
+   --orange: #f2743c;
+   --orange-hover: #ffa77a;
+   --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+   --mono: "Martian Mono", ui-monospace, Menlo, monospace;
+   color-scheme: dark;
+  }
+
+  *,
+  *::before,
+  *::after {
+   box-sizing: border-box;
+  }
+
+  body {
+   margin: 0;
+   min-height: 100vh;
+   display: grid;
+   place-items: center;
+   padding: 24px;
+   background-color: var(--night);
+   background-image:
+    radial-gradient(1px 1px at 40px 60px, #fff, transparent 1.5px),
+    radial-gradient(1px 1px at 190px 310px, var(--soft), transparent 1.5px),
+    radial-gradient(1px 1px at 330px 150px, #fff, transparent 1.5px);
+   background-size: 420px 420px;
+   color: var(--text);
+   font: 400 16px/1.6 var(--sans);
+  }
+
+  main {
+   width: min(100%, 560px);
+   border: 1px solid var(--line);
+   border-radius: 12px;
+   background: var(--panel);
+   overflow: hidden;
+  }
+
+  header {
+   padding: 10px 16px;
+   border-bottom: 1px solid var(--line);
+   background: var(--head);
+   color: var(--muted);
+   font: 500 13px/1.6 var(--mono);
+  }
+
+  section {
+   padding: 28px 24px 32px;
+  }
+
+  h1 {
+   margin: 0 0 8px;
+   font: 700 28px/1.2 var(--sans);
+  }
+
+  p {
+   margin: 0 0 24px;
+   color: var(--soft);
+  }
+
+  nav {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 12px;
+  }
+
+  a {
+   display: inline-flex;
+   align-items: center;
+   min-height: 44px;
+   padding: 0 18px;
+   border: 1px solid var(--line);
+   border-radius: 8px;
+   color: var(--text);
+   font-weight: 600;
+   text-decoration: none;
+  }
+
+  a:first-child {
+   border-color: var(--orange);
+   background: var(--orange);
+   color: #1a0d05;
+  }
+
+  a:hover {
+   border-color: var(--orange-hover);
+  }
+
+  a:focus-visible {
+   outline: 2px solid var(--orange-hover);
+   outline-offset: 3px;
+  }
+ </style>
+</head>
+
+<body>
+ <main>
+  <header>404 · ruta no encontrada</header>
+  <section>
+   <h1>Esta página no existe</h1>
+   <p>Puede que el enlace esté mal escrito o que la página se haya movido. El porfolio sigue en su sitio:</p>
+   <nav aria-label="Volver al porfolio">
+    <a href="/">Ir al planeta 3D</a>
+    <a href="/cv">Ver la versión sin 3D</a>
+   </nav>
+  </section>
+ </main>
+</body>
+
+</html>
