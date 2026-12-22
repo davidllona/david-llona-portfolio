@@ -4,8 +4,8 @@ Pasos para llevar la rama `estacion-espacial` a `main` y comprobar el despliegue
 
 ## Dónde está cada cosa
 
-- Rama de trabajo: `estacion-espacial`, 207 commits por delante de `main` (21-12-2026). `main` es antecesor directo, así que la fusión es un avance rápido, sin conflictos.
-- `main` local y `origin/main` están iguales. `estacion-espacial` tiene 33 commits sin subir, de los bloques M a R.
+- Rama de trabajo: `estacion-espacial`, 215 commits por delante de `main` (22-12-2026). `main` es antecesor directo, así que la fusión es un avance rápido, sin conflictos.
+- `main` local y `origin/main` están iguales. `estacion-espacial` tiene 41 commits sin subir, de los bloques M a R y el orden del proyecto.
 - La build tiene dos páginas: el planeta (`index.html`) y la versión rápida sin 3D (`cv/index.html`, servida en `/cv`).
 - Vercel despliega `main` en producción y cada rama subida en una vista previa.
 
