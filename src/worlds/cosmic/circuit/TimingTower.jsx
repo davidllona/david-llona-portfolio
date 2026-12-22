@@ -73,9 +73,8 @@ function paint(ctx, width, height, top) {
 }
 
 const card = () => ({
- variant: "cartel",
+ variant: "maquina",
  kind: "circuito-top",
- wide: true,
  eyebrow: CIRCUIT.title,
  title: CIRCUIT.board.card,
  body: <TopTen board={circuitBoard} idle={CIRCUIT.board.idle} />,

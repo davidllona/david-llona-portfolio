@@ -161,9 +161,9 @@ export const AWAY = { court: { x: 150, y: 60, z: 0 }, house: { x: -150, y: 60, z
 // Donde acaba el camino del foso, por el lado de la isla: ahí se deja al astronauta al bajar del coche
 export const PIT_GATE = ahead(PIT, PIT.turn, -PIT.radius - 1.3);
 const PIT_PATH = { x: -6, z: 7.6 };
-// La torre de tiempos, al otro lado del foso según se llega por el camino: queda de fondo y no tapa el coche
+// La torre de tiempos, al otro lado del foso según se llega por el camino: queda de fondo y no tapa el coche. Mira hacia la cámara, que si no se ve de canto
 const TOWER_SPOT = ahead(PIT, PIT.turn, -PIT.radius - 1, -PIT.radius - 2.8);
-export const TOWER = { ...TOWER_SPOT, turn: facing(TOWER_SPOT, PIT_PATH), width: 1.5 };
+export const TOWER = { ...TOWER_SPOT, turn: -0.35, width: 1.5 };
 export const pitPosts = () => Array.from({ length: PIT.posts }, (_, k) => ahead(PIT, PIT.turn + (k * Math.PI * 2) / PIT.posts, PIT.radius + 0.3));
 export const PATHS = [
  [[SPAWN.x, SPAWN.z - 0.6], [1.6, 2], [PLAZA.x + 0.6, PLAZA.z + PLAZA.r - 0.4]],

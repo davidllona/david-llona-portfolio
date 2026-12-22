@@ -394,6 +394,7 @@ export function LabMachine({ content, close, act }) {
       <FitTitle className={titleClass(content.title)}>{content.title}</FitTitle>
       {content.tagline && <p className="maquina__tagline">{content.tagline}</p>}
       <Paragraphs list={content.paragraphs} />
+      {content.body}
       <Features list={content.features} />
       <Timeline items={content.timeline} />
       <Toolbox groups={content.toolbox} title={content.toolboxTitle} />
