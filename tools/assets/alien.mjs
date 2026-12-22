@@ -6,7 +6,7 @@ import { dedup, meshopt, prune, quantize, simplify, weld } from "@gltf-transform
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const SOURCE = path.join(root, "25 Alien.glb");
+const SOURCE = path.join(root, "originales/alien/25 Alien.glb");
 const TARGET = path.join(root, "public/models/cosmic/alien.glb");
 
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);

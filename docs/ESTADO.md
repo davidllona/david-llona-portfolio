@@ -2,20 +2,20 @@
 
 Actualizado: 21 de diciembre de 2026 · rama `estacion-espacial`.
 
-Encargo completo: `Porfolio_3D_David_Llona/01_PROMPTS/03_CLAUDE_CODE_PORFOLIO_3D_COMPLETO.txt` (carpeta fuera de git). Texto íntegro del objetivo 16: `docs/OBJETIVO-16.md`.
-**Objetivo 29 — varios cambios (pantalla de entrada y mundo 1)** (`docs/OBJETIVO-29.md`): **hecho** (30-11 y 1-12-2026), los doce puntos. Pendiente de que David lo revise. Ver «Objetivo 29» abajo.
-**Objetivo 28 — pulido del mundo 2: cinco detalles** (`docs/OBJETIVO-28.md`): **hecho** (24-11-2026), los cinco puntos. Parado, pendiente de que David lo revise. Ver «Objetivo 28» abajo.
-**Objetivo 27 — pulido: carga, entrada, mundo 1 y contacto al mundo 3** (`docs/OBJETIVO-27.md`): **hecho** (22-11-2026), los tres bloques. Parado, pendiente de que David lo revise. Ver «Objetivo 27» abajo.
-**Objetivo 26 — cartas aprobadas y baloncesto nuevo** (`docs/OBJETIVO-26.md`): **hecho** (21-11-2026), los tres bloques. Parado, pendiente de que David lo revise. Ver «Objetivo 26» abajo.
-**Objetivo 25** (`docs/OBJETIVO-25.md`): su muestra de cartas no se aprobó; lo sustituye el 26.
-**Objetivo 24 — órbita del mundo 2 y arranque del mundo 3** (`docs/OBJETIVO-24.md`): los dos bloques hechos; **estilo del mundo 3 aprobado por David (21-11-2026)**. Ver «Objetivo 24» abajo.
-**En curso: objetivo 23 — The Twisted Moon: contenido («arranca el reloj y conóceme»)** (`docs/OBJETIVO-23.md`; sustituye al bloque D del objetivo 20): bloques D1 (mecánica) y D2 (las paradas) hechos; **parado tras el D2 por indicación de David: el D3 (cierre) no se ha empezado.** Ver «Objetivo 23» abajo.
-**Objetivo 22 — pulido visual de The Twisted Moon** (`docs/OBJETIVO-22.md`; C2 y C3 del objetivo 21 aprobados como base): los tres bloques hechos (color y luz, piezas que no se leen, órbita); órbita: David eligió la opción B. **Retoque de luz hecho (16-11-2026); parada, pendiente de su visto bueno.** Ver «Objetivo 22» abajo.
-**Objetivo 21 — The Twisted Moon, que se parezca a las imágenes de referencia** (`docs/OBJETIVO-21.md`; sustituye al bloque C del objetivo 20): bloques C1 (aprobado), C2 y C3 hechos; **parada del C3, pendiente del visto bueno de David** (informe en «Objetivo 21»). Ver «Objetivo 21».
-**Objetivo 20 — mundo 2, The Twisted Moon** (`docs/OBJETIVO-20.md`): bloques A (viaje entre mundos) y B (muestra de estilo) hechos; **parada del bloque B, pendiente del visto bueno de David**. Los bloques C, D y E no se empiezan hasta entonces. Ver «Objetivo 20».
+Encargo completo: `Porfolio_3D_David_Llona/01_PROMPTS/03_CLAUDE_CODE_PORFOLIO_3D_COMPLETO.txt` (carpeta fuera de git). Texto íntegro del objetivo 16: `docs/historial/OBJETIVO-16.md`.
+**Objetivo 29 — varios cambios (pantalla de entrada y mundo 1)** (`docs/historial/OBJETIVO-29.md`): **hecho** (30-11 y 1-12-2026), los doce puntos. Pendiente de que David lo revise. Ver «Objetivo 29» abajo.
+**Objetivo 28 — pulido del mundo 2: cinco detalles** (`docs/historial/OBJETIVO-28.md`): **hecho** (24-11-2026), los cinco puntos. Parado, pendiente de que David lo revise. Ver «Objetivo 28» abajo.
+**Objetivo 27 — pulido: carga, entrada, mundo 1 y contacto al mundo 3** (`docs/historial/OBJETIVO-27.md`): **hecho** (22-11-2026), los tres bloques. Parado, pendiente de que David lo revise. Ver «Objetivo 27» abajo.
+**Objetivo 26 — cartas aprobadas y baloncesto nuevo** (`docs/historial/OBJETIVO-26.md`): **hecho** (21-11-2026), los tres bloques. Parado, pendiente de que David lo revise. Ver «Objetivo 26» abajo.
+**Objetivo 25** (`docs/historial/OBJETIVO-25.md`): su muestra de cartas no se aprobó; lo sustituye el 26.
+**Objetivo 24 — órbita del mundo 2 y arranque del mundo 3** (`docs/historial/OBJETIVO-24.md`): los dos bloques hechos; **estilo del mundo 3 aprobado por David (21-11-2026)**. Ver «Objetivo 24» abajo.
+**En curso: objetivo 23 — The Twisted Moon: contenido («arranca el reloj y conóceme»)** (`docs/historial/OBJETIVO-23.md`; sustituye al bloque D del objetivo 20): bloques D1 (mecánica) y D2 (las paradas) hechos; **parado tras el D2 por indicación de David: el D3 (cierre) no se ha empezado.** Ver «Objetivo 23» abajo.
+**Objetivo 22 — pulido visual de The Twisted Moon** (`docs/historial/OBJETIVO-22.md`; C2 y C3 del objetivo 21 aprobados como base): los tres bloques hechos (color y luz, piezas que no se leen, órbita); órbita: David eligió la opción B. **Retoque de luz hecho (16-11-2026); parada, pendiente de su visto bueno.** Ver «Objetivo 22» abajo.
+**Objetivo 21 — The Twisted Moon, que se parezca a las imágenes de referencia** (`docs/historial/OBJETIVO-21.md`; sustituye al bloque C del objetivo 20): bloques C1 (aprobado), C2 y C3 hechos; **parada del C3, pendiente del visto bueno de David** (informe en «Objetivo 21»). Ver «Objetivo 21».
+**Objetivo 20 — mundo 2, The Twisted Moon** (`docs/historial/OBJETIVO-20.md`): bloques A (viaje entre mundos) y B (muestra de estilo) hechos; **parada del bloque B, pendiente del visto bueno de David**. Los bloques C, D y E no se empiezan hasta entonces. Ver «Objetivo 20».
 **En curso: objetivo 16 — todo lo que falta para cerrar el mundo 1** (nueve bloques, 0–8; cada uno con commit, capturas, informe de tres listas y parada hasta el visto bueno). **Sustituye a los bloques 3–6 del objetivo 15.** Bloques 0 (inventario y sonidos), 1 (pantalla de carga) y 2 (pantalla previa al aterrizaje): **hechos y aprobados** (13-11-2026). **En curso: bloque 3** (errores de juego), a medias: ver su fila y «Bloque 3, lo que queda».
-**En curso: objetivo 19 — pulido final del mundo 1** (`docs/OBJETIVO-19.md`): los cuatro bloques (A, B, C y D) están hechos. David pidió rehacer la vista de planeta del bloque D («el planeta es la isla»): **retoque hecho, pendiente de su visto bueno** (ver «Retoque del bloque D»). Ver «Objetivo 19».
-**Objetivo 18 — pulido del mundo 1** (`docs/OBJETIVO-18.md`, 14-11-2026). **Sustituye a los bloques 4 a 7 del objetivo 16.** Ocho apartados, commit y push por apartado; paradas solo tras el 4 y tras el 8. **Los ocho están hechos: parada del apartado 8, pendiente del visto bueno de David** (batería completa y capturas en «Parada del apartado 8»). Ver «Objetivo 18».
+**En curso: objetivo 19 — pulido final del mundo 1** (`docs/historial/OBJETIVO-19.md`): los cuatro bloques (A, B, C y D) están hechos. David pidió rehacer la vista de planeta del bloque D («el planeta es la isla»): **retoque hecho, pendiente de su visto bueno** (ver «Retoque del bloque D»). Ver «Objetivo 19».
+**Objetivo 18 — pulido del mundo 1** (`docs/historial/OBJETIVO-18.md`, 14-11-2026). **Sustituye a los bloques 4 a 7 del objetivo 16.** Ocho apartados, commit y push por apartado; paradas solo tras el 4 y tras el 8. **Los ocho están hechos: parada del apartado 8, pendiente del visto bueno de David** (batería completa y capturas en «Parada del apartado 8»). Ver «Objetivo 18».
 Decidido por David el 13-11-2026: los pesos reales de los modelos mandan sobre la ficha (reducir «Japan Lamp», puente, observatorio y cabaña hasta que no bajen los fps y dar el número final de triángulos de cada uno); los pasos fuera de la hierba y los sonidos de baloncesto se quedan sintetizados hasta que él avise.
 Inventario de recursos descargados y su estado: `docs/RECURSOS.md`.
 Árboles de slabdsgn: aceptados (13-11-2026, commit `4e53c5e`). Objetivo 8 (fútbol jugable) cerrado.
@@ -492,7 +492,7 @@ Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-
   - *«Noche de Tanabata»* (sustituye al logro «El último farol», mismo hueco, sigue habiendo 28): de noche los cuatro faroles están apagados y se encienden uno a uno con la E. Con el último, sobre el estanque aparece un río de estrellas que corre a ras del agua y pasa bajo el puente; dos estrellas, una rosada y otra azul, salen de cada extremo del puente y se encuentran en lo alto del arco (11 s); antes cruza una bandada de urracas de luz, y los koi se juntan en corro bajo el puente unos 25 s. Sin destellos: todo entra y sale con fundidos. De día se apaga y el logro queda. Pista del panel: «Dicen que una noche al año se cruza un puente en el cielo.» Se quitan los pétalos del cerezo.
   - *Pistas de Woody*: al acariciarlo (clic, toque o E) dice una pista de algún secreto que aún no tengas, primero los del mundo en el que estás y sin repetir seguidas (`achievements/hints.js`, textos en `content/woody.js`). Si ya están todos, lo dice. El panel de logros lo cuenta. Como antes, con el bocadillo abierto la E lo pasa y la siguiente acaricia.
   - *Reiniciar desde cero*: «Reiniciar progreso» → «Sí, empezar de cero» borra logros, misiones de la luna y del laboratorio, lo que Woody ya ha dicho, los avisos de una sola vez y los récords locales de triples, y recarga la página. Se conservan sonido, tema y «Silenciar consejos». El botón ya no se desactiva con 0 logros.
-  - *Imágenes de proyectos*: de `imagenes proyectos/` salen dos por proyecto en `public/images/projects/` (WebP, 1600 px como mucho): Nenelandia, staging, Temyplast y diplomas. A las capturas de pantalla se les ha recortado la barra de macOS, las pestañas del navegador y el Dock; a la del editor de staging, también la barra lateral de WordPress. Banca y Alborada siguen con su esquema. El escaparate 3D de cada casa recorta la imagen como `object-fit: cover` para no deformarla. Fuera el hueco de «Captura pendiente», que ya no usa nadie. `configurador-alfombras.jpg` queda sin usar (la sustituyen las capturas nuevas de Temyplast).
+  - *Imágenes de proyectos*: de `originales/proyectos/` salen dos por proyecto en `public/images/projects/` (WebP, 1600 px como mucho): Nenelandia, staging, Temyplast y diplomas. A las capturas de pantalla se les ha recortado la barra de macOS, las pestañas del navegador y el Dock; a la del editor de staging, también la barra lateral de WordPress. Banca y Alborada siguen con su esquema. El escaparate 3D de cada casa recorta la imagen como `object-fit: cover` para no deformarla. Fuera el hueco de «Captura pendiente», que ya no usa nadie. `configurador-alfombras.jpg` queda sin usar (la sustituyen las capturas nuevas de Temyplast).
   - *Pruebas*: `secretos-c6` ancho y móvil, entera (partes nuevas: `tale`, `silentTale`, `garden`, `hints`; la del cuento sirve una voz de prueba hecha con `say` frase a frase, así que se sabe dónde empieza cada una: el cálculo automático se desvía 0,09 s como mucho); `woody-farolas` mundo a mundo; `apoyo` en los tres; `collisions` mundo 1; `woody`, `caricia`, `progress`, `garden`, `sounds`, `cards`, `proyectos-c2 proyectos|aldea` y `secretos-c4 garden|siesta`; build y ESLint (3 avisos que ya estaban). `woody-tour` falla en 5 puntos del recorrido, igual que antes de este bloque: la ruta es anterior al cambio de las casas del C3. Capturas nuevas en `capturas/44-c6b/`.
   - *Sin comprobar*: el sonido de la gramola, del jardín y de la narración de verdad (sin ventana no se oye; `tanabata.mp3` aún no está) y nada en un teléfono real.
 
@@ -556,7 +556,7 @@ Pedido por David: quitar todos los comentarios del código y optimizarlo sin per
 
 ## Objetivo 29 — Varios cambios: pantalla de entrada y mundo 1
 
-Encargo: `docs/OBJETIVO-29.md` (30-11-2026). Commit y push por punto. Capturas antes/después: `capturas/36-cambios/` (`node tests/e2e/cambios.mjs <carpeta> [qué]`; hoja, `node tests/e2e/hoja29.mjs`). Prueba nueva: `tests/e2e/cambios29.mjs` (en `npm run e2e`).
+Encargo: `docs/historial/OBJETIVO-29.md` (30-11-2026). Commit y push por punto. Capturas antes/después: `capturas/36-cambios/` (`node tests/e2e/cambios.mjs <carpeta> [qué]`; hoja, `node tests/e2e/hoja29.mjs`). Prueba nueva: `tests/e2e/cambios29.mjs` (en `npm run e2e`).
 
 **Entrada**
 - **Hamaca** (`experience/Welcome.jsx`): la pierna que colgaba atravesaba la tela. Ahora van las dos estiradas, cruzadas por el tobillo, y el cuerpo 10 cm más alto: medido vértice a vértice, nada del astronauta queda bajo la tela (`isla.mjs` lo comprueba).
@@ -583,7 +583,7 @@ Encargo: `docs/OBJETIVO-29.md` (30-11-2026). Commit y push por punto. Capturas a
 
 ## Objetivo 28 — Pulido de The Twisted Moon: cinco detalles
 
-Encargo: `docs/OBJETIVO-28.md` (24-11-2026). Cinco puntos, commit y push en cada uno; parada solo al final. Solo mundo 2. Capturas antes/después con el mismo encuadre: `capturas/35-pulido-mundo2/` (`antes/`, `despues/` y `hoja-final.jpg`); las saca `node tests/e2e/pulido2.mjs <carpeta> [1,2,3,4,5,nave,postal]` y la hoja, `node tests/e2e/hoja28.mjs`.
+Encargo: `docs/historial/OBJETIVO-28.md` (24-11-2026). Cinco puntos, commit y push en cada uno; parada solo al final. Solo mundo 2. Capturas antes/después con el mismo encuadre: `capturas/35-pulido-mundo2/` (`antes/`, `despues/` y `hoja-final.jpg`); las saca `node tests/e2e/pulido2.mjs <carpeta> [1,2,3,4,5,nave,postal]` y la hoja, `node tests/e2e/hoja28.mjs`.
 
 | Punto | Estado |
 |---|---|
@@ -632,7 +632,7 @@ Encargo: `docs/OBJETIVO-28.md` (24-11-2026). Cinco puntos, commit y push en cada
 
 ## Objetivo 27 — Pulido: pantalla de carga, entrada, mundo 1 y contacto al mundo 3
 
-Encargo: `docs/OBJETIVO-27.md` (22-11-2026). Tres bloques, commit y push en cada uno; parada solo al final. Capturas antes/después de cada punto, en el mismo encuadre: `capturas/34-pulido/`.
+Encargo: `docs/historial/OBJETIVO-27.md` (22-11-2026). Tres bloques, commit y push en cada uno; parada solo al final. Capturas antes/después de cada punto, en el mismo encuadre: `capturas/34-pulido/`.
 
 | Bloque | Estado |
 |---|---|
@@ -681,7 +681,7 @@ Encargo: `docs/OBJETIVO-27.md` (22-11-2026). Tres bloques, commit y push en cada
 
 ## Objetivo 26 — Cartas aprobadas en los tres mundos y baloncesto nuevo (con Firebase)
 
-Encargo: `docs/OBJETIVO-26.md` (21-11-2026). **Sustituye al bloque 2 del objetivo 25; las cartas de la muestra del 25 no valen.** Tres bloques, commit y push en cada uno; parada solo al final.
+Encargo: `docs/historial/OBJETIVO-26.md` (21-11-2026). **Sustituye al bloque 2 del objetivo 25; las cartas de la muestra del 25 no valen.** Tres bloques, commit y push en cada uno; parada solo al final.
 
 | Bloque | Estado |
 |---|---|
@@ -772,7 +772,7 @@ Capturas (`capturas/33-baloncesto/`): `hoja-concurso.jpg` y sus ocho sueltas: `1
 
 **Superado por el objetivo 26**: las cartas de esta muestra no se aprobaron; lo que sigue se conserva como registro.
 
-Encargo: `docs/OBJETIVO-25.md` (21-11-2026). Dos bloques; parada tras cada uno.
+Encargo: `docs/historial/OBJETIVO-25.md` (21-11-2026). Dos bloques; parada tras cada uno.
 
 | Bloque | Estado |
 |---|---|
@@ -815,7 +815,7 @@ Capturas (`capturas/31-cartas/muestra/`): **`hoja-antes-despues.jpg`** (arriba l
 
 ## Objetivo 24 — Órbita del mundo 2 y arranque del mundo 3 (The Cosmic Lab)
 
-Encargo: `docs/OBJETIVO-24.md` (20-11-2026). Dos bloques, commit y push en cada uno; parada solo tras el bloque 2 (muestra de estilo del mundo 3).
+Encargo: `docs/historial/OBJETIVO-24.md` (20-11-2026). Dos bloques, commit y push en cada uno; parada solo tras el bloque 2 (muestra de estilo del mundo 3).
 
 | Bloque | Estado |
 |---|---|
@@ -882,7 +882,7 @@ Capturas (`capturas/30-mundo3/B/`): `postal.jpg` y `postal-este.jpg` (tres cuart
 
 ## Objetivo 23 — The Twisted Moon: contenido («arranca el reloj y conóceme»)
 
-Encargo: `docs/OBJETIVO-23.md` (16-11-2026). Tres bloques (D1 mecánica, D2 paradas, D3 cierre), commit y push en cada uno; parada solo al final. **Todos los textos del mundo 2 están en un único archivo: `src/content/twisted.js`** (el nombre por confirmar es la constante `CURRENT_COMPANY`).
+Encargo: `docs/historial/OBJETIVO-23.md` (16-11-2026). Tres bloques (D1 mecánica, D2 paradas, D3 cierre), commit y push en cada uno; parada solo al final. **Todos los textos del mundo 2 están en un único archivo: `src/content/twisted.js`** (el nombre por confirmar es la constante `CURRENT_COMPANY`).
 
 Antes de empezar, el retoque pendiente: borde frío de la roca clara del primer plano, un punto menos (cortados de 0,2 a 0,12; rocas sueltas de 0,14 a 0,07 y su tono de arriba, de claro a medio).
 
@@ -915,7 +915,7 @@ Antes de empezar, el retoque pendiente: borde frío de la roca clara del primer 
 
 ## Objetivo 22 — Pulido visual de The Twisted Moon
 
-Encargo: `docs/OBJETIVO-22.md` (16-11-2026). Solo aspecto, sin contenido nuevo: lo que manda es la cámara de juego. Tres bloques con commit y push cada uno; parada solo al cierre.
+Encargo: `docs/historial/OBJETIVO-22.md` (16-11-2026). Solo aspecto, sin contenido nuevo: lo que manda es la cámara de juego. Tres bloques con commit y push cada uno; parada solo al cierre.
 
 Capturas: `capturas/27-pulido-mundo2/` (fuera de git). **Las diez de siempre**, con la cámara de juego: `node tests/e2e/luna.mjs <carpeta> diez,postal,orbita juego` (llegada, plataforma, río, escalera, puente colgante, invernadero, casa sobre tronco, alquimista, observatorio y torre; más postal y órbita). `antes/` es el punto de partida (commit `732f6cf`).
 
@@ -973,7 +973,7 @@ Pendiente de ojo humano: que el contorno de Woody y el balanceo de los sauces gu
 
 ## Objetivo 21 — The Twisted Moon: que se parezca a las imágenes de referencia
 
-Encargo: `docs/OBJETIVO-21.md` (15-11-2026). **Sustituye al bloque C del objetivo 20**; los bloques A y B de aquel quedan aprobados como base técnica. Tres bloques (C1 composición de la isla, C2 edificios y vegetación, C3 luz, agua, vida y sonido); paradas tras el C1 y tras el C3. Fuera: bloques D y E y el mundo 3.
+Encargo: `docs/historial/OBJETIVO-21.md` (15-11-2026). **Sustituye al bloque C del objetivo 20**; los bloques A y B de aquel quedan aprobados como base técnica. Tres bloques (C1 composición de la isla, C2 edificios y vegetación, C3 luz, agua, vida y sonido); paradas tras el C1 y tras el C3. Fuera: bloques D y E y el mundo 3.
 
 | Paso | Estado |
 |---|---|
@@ -1149,7 +1149,7 @@ Respuestas de David a las tres dudas de la preparación (15-11-2026): probar «w
 
 ## Objetivo 20 — Mundo 2: The Twisted Moon
 
-Encargo: `docs/OBJETIVO-20.md` (15-11-2026). Cinco bloques (A–E), commit y push por bloque; paradas tras el B (muestra de estilo) y tras el E. El mundo 3 (The Cosmic Lab) no se empieza.
+Encargo: `docs/historial/OBJETIVO-20.md` (15-11-2026). Cinco bloques (A–E), commit y push por bloque; paradas tras el B (muestra de estilo) y tras el E. El mundo 3 (The Cosmic Lab) no se empieza.
 
 | Bloque | Estado |
 |---|---|
@@ -1308,7 +1308,7 @@ Hecho el 15-11-2026 (`experience/theme.js`, `ui/ThemeToggle.jsx`, `experience/Sk
 
 ## Objetivo 19
 
-Pulido final del mundo 1 (`docs/OBJETIVO-19.md`, 14-11-2026). Cuatro bloques, commit y push por bloque; paradas tras el B y tras el D. El porfolio tendrá tres mundos; este es el primero. Del segundo (estilo Tim Burton) y del tercero (alienígena) no se construye nada todavía.
+Pulido final del mundo 1 (`docs/historial/OBJETIVO-19.md`, 14-11-2026). Cuatro bloques, commit y push por bloque; paradas tras el B y tras el D. El porfolio tendrá tres mundos; este es el primero. Del segundo (estilo Tim Burton) y del tercero (alienígena) no se construye nada todavía.
 
 | Bloque | Estado |
 |---|---|
