@@ -2,7 +2,7 @@
 
 Actualizado: 21 de diciembre de 2026 · rama `estacion-espacial`.
 
-Encargo completo: `Porfolio_3D_David_Llona/01_PROMPTS/03_CLAUDE_CODE_PORFOLIO_3D_COMPLETO.txt` (carpeta fuera de git). Texto íntegro del objetivo 16: `docs/historial/OBJETIVO-16.md`.
+Encargo completo: estaba en `Porfolio_3D_David_Llona/`, carpeta fuera de git que David borró el 22-12-2026. Texto íntegro del objetivo 16: `docs/historial/OBJETIVO-16.md`.
 **Objetivo 29 — varios cambios (pantalla de entrada y mundo 1)** (`docs/historial/OBJETIVO-29.md`): **hecho** (30-11 y 1-12-2026), los doce puntos. Pendiente de que David lo revise. Ver «Objetivo 29» abajo.
 **Objetivo 28 — pulido del mundo 2: cinco detalles** (`docs/historial/OBJETIVO-28.md`): **hecho** (24-11-2026), los cinco puntos. Parado, pendiente de que David lo revise. Ver «Objetivo 28» abajo.
 **Objetivo 27 — pulido: carga, entrada, mundo 1 y contacto al mundo 3** (`docs/historial/OBJETIVO-27.md`): **hecho** (22-11-2026), los tres bloques. Parado, pendiente de que David lo revise. Ver «Objetivo 27» abajo.
