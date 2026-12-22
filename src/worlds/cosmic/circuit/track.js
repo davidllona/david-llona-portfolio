@@ -8,7 +8,7 @@ const POINTS = [
  [44, 68], [33, 73], [25, 71.5], [19.5, 65], [17.5, 56], [16.5, 47], [14, 39], [9, 35], [3.5, 36.5], [0.5, 43], [0, 52], [-1, 62], [-5, 70], [-12, 74.5], [-19, 74.5], [-25.5, 72], [-32, 74], [-40, 71], [-49, 66], [-56, 59.5],
  [-61.5, 50], [-66, 37.5], [-70.5, 25], [-74.5, 13.9], [-77.3, 6], [-78.4, -4], [-76, -14], [-70.5, -21.5], [-64, -24], [-56, -21], [-51.5, -12], [-49.5, -2], [-47.5, 8], [-42, 16], [-30, 21.5],
 ];
-export const TRACK = { width: 9, margin: 12, wall: 1, bank: 0.14 };
+const TRACK = { width: 9, margin: 12, wall: 1, bank: 0.14 };
 export const HALF = TRACK.width / 2;
 export const RAIL = HALF + 2.4;
 // El asfalto va unos centímetros por encima del suelo, que en la explanada es de triángulos grandes
@@ -74,7 +74,7 @@ for (const one of SAMPLES) one.bank = inward * TRACK.bank * smooth(BANKED.from -
 // Dos saltos, cada uno con su rampa, un escalón y una bajada para aterrizar sin golpe: el grande, a fondo tras el turbo de la recta del este,
 // y otro más corto en la curva larga del oeste. La bajada es suave para que también se suban al revés
 export const LEAP = { from: 172, lip: 193, land: 196, to: 238, high: 3.4, drop: 1.1 };
-export const JUMP = { from: 450, lip: 470, land: 472, to: 498, high: 2.1, drop: 0.6 };
+const JUMP = { from: 450, lip: 470, land: 472, to: 498, high: 2.1, drop: 0.6 };
 function jumpRise(s, { from, lip, land, to, high, drop }) {
  if (s <= from || s >= to) return 0;
  // La rampa todavía sube al llegar al borde: el coche sale algo hacia arriba
@@ -93,7 +93,7 @@ export function riseAt(s) {
 export const across = (one, side) => ({ x: one.x + one.tz * side, z: one.z - one.tx * side });
 export const sampleAt = (s) => SAMPLES[((Math.round(s) % LENGTH) + LENGTH) % LENGTH];
 // En el peralte la pista sube hacia fuera de la curva, desde el borde de dentro hasta el muro
-export function bankHeight(one, side) {
+function bankHeight(one, side) {
  if (one.bank === 0) return 0;
  const out = -side * Math.sign(one.bank);
  return Math.max(0, out + HALF + 1) * Math.tan(Math.abs(one.bank));
@@ -234,10 +234,9 @@ export function boundary(keep) {
 }
 
 // Lo que se pone alrededor de la pista, medido en metros de recorrido
-export const START = { s: 0, grid: -9 };
+const START = { s: 0, grid: -9 };
 export const CHECKPOINTS = Array.from({ length: 24 }, (_, k) => Math.round((k * LENGTH) / 24));
 export const STRAIGHT = { from: -14, to: 40, fence: RAIL };
-export const CHICANE = { from: 386, to: 414 };
 // Un túnel corto a la salida de la horquilla y dos placas de turbo: antes del salto grande y a la salida de la curva del oeste, camino de la recta
 export const TUNNEL = { from: 351, to: 369, high: 4.6 };
 export const TURBOS = [162, 556];

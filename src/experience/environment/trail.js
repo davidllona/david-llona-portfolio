@@ -8,7 +8,7 @@ const RADIUS = 1.05;
 
 const field = new Float32Array(SIZE * SIZE * 2);
 const pixels = new Uint8Array(SIZE * SIZE * 4);
-export const trailTexture = new THREE.DataTexture(pixels, SIZE, SIZE, THREE.RGBAFormat);
+const trailTexture = new THREE.DataTexture(pixels, SIZE, SIZE, THREE.RGBAFormat);
 trailTexture.wrapS = trailTexture.wrapT = THREE.RepeatWrapping;
 trailTexture.magFilter = trailTexture.minFilter = THREE.LinearFilter;
 pixels.fill(128);

@@ -65,7 +65,7 @@ export const ROCKS = (() => {
 })();
 
 // Una grada pequeña de tres escalones con tejadillo y neón en los cantos; mira hacia +z
-export const STAND = { width: 8, step: 0.9, rise: 0.55, rows: 3 };
+const STAND = { width: 8, step: 0.9, rise: 0.55, rows: 3 };
 export function createStand() {
  const { width, step, rise, rows } = STAND, solid = [], lit = [];
  for (let k = 0; k < rows; k++) {
@@ -113,7 +113,7 @@ export function createRock() {
 
 // El cartel: dos patas en celosía, una caja de cantos redondos con su tubo de neón y tres lámparas que lo alumbran desde arriba.
 // El dibujo de cada anuncio está en ads.js
-export const SIGN = { width: 8.6, height: 3.225, lift: 1.9, round: 0.32 };
+const SIGN = { width: 8.6, height: 3.225, lift: 1.9, round: 0.32 };
 const BEZEL = 0.17;
 const standing = (geometry, one) => geometry.rotateY(one.turn).translate(one.x, ground(one.x, one.z), one.z);
 function plate(width, height, r) {

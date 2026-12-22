@@ -1,6 +1,6 @@
 import { CHECKPOINTS, LENGTH, nearest, sampleAt } from "./track.js";
 
-export const LAPS = 3;
+const LAPS = 3;
 // Un punto de control cuenta al pasar por sus primeros metros sin haberse salido de la explanada
 const WINDOW = 14;
 // La vuelta marcha atrás perdona unos metros hacia delante, los de maniobrar, pero no salirse de la pista

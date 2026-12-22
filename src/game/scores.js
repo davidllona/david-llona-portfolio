@@ -14,13 +14,13 @@ const forcedLocal = import.meta.env.DEV && typeof window !== "undefined" && new 
 export const isRemote = () => Boolean(CONFIG.apiKey && CONFIG.projectId && CONFIG.appId) && !forcedLocal;
 
 export const TOP = 10;
-export const SEND_EVERY = 30;
-export const NAME_PATTERN = /^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ ]{3,12}$/;
+const SEND_EVERY = 30;
+const NAME_PATTERN = /^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ ]{3,12}$/;
 
 const BLOCKED = ["puta", "puto", "mierda", "joder", "jodete", "cabron", "gilipolla", "polla", "zorra", "maricon", "subnormal", "imbecil", "idiota", "pendejo", "culero", "verga", "nazi", "hitler", "fuck", "shit", "bitch", "cunt", "dick", "nigger", "nigga", "faggot", "whore", "slut", "porn", "vagina", "hostia", "capullo", "follar", "mamon", "pajero", "cojon", "retrasad"];
 const LEET = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", 8: "b" };
 const plain = (text) => text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[013457 8]/g, (c) => LEET[c] ?? "");
-export const isClean = (name) => {
+const isClean = (name) => {
  const flat = plain(name);
  if (/co[ñÑ]o/.test(name)) return false;
  return !BLOCKED.some((word) => flat.includes(word));
@@ -57,7 +57,7 @@ const forget = () => (remote = null);
 // Cada juego guarda en su colección (o en una compartida, con «game») y en sus claves del navegador; nombre, límites y reglas son los mismos.
 // Con «lower», gana el número más bajo: los tiempos del circuito
 const points = (score) => (score === 1 ? "1 punto" : `${score} puntos`);
-export function createBoard({ id, max, min = 0, lower = false, format = points, prefix, collection = id, game = null, channel = id }) {
+function createBoard({ id, max, min = 0, lower = false, format = points, prefix, collection = id, game = null, channel = id }) {
  const cleanScore = (score) => Math.min(max, Math.max(min, Math.round(Number(score) || 0)));
  const beats = (a, b) => (lower ? a < b : a > b);
  const KEYS = { local: `${prefix}-local`, best: `${prefix}-mejor`, sent: `${prefix}-ultimo-envio`, name: "triples-nombre" };
@@ -144,7 +144,7 @@ export function createBoard({ id, max, min = 0, lower = false, format = points, 
  return { id, max, lower, format, channel, cleanScore, known, myBest, lastName, noteResult, peekTop, loadTop, waitToSend, saveScore };
 }
 
-export const MAX_SCORE = 30;
+const MAX_SCORE = 30;
 export const triplesBoard = createBoard({ id: "triples", max: MAX_SCORE, prefix: "triples" });
 // Las cuatro máquinas comparten la colección «arcade»; las claves locales de Huesos en órbita siguen siendo las de antes
 export const arcadeBoard = (game, max) => createBoard({ id: game, max, prefix: game === "huesos" ? "huesos" : `arcade-${game}`, collection: "arcade", game, channel: "arcade" });

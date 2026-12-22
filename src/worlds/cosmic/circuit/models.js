@@ -16,7 +16,7 @@ const hoop = (r, thick, sides = 48) => new THREE.TorusGeometry(r, thick, 6, side
 
 // Cada torre alumbra un charco unos metros dentro de la pista; donde se pisan dos, manda el más fuerte
 const POOLS = FLOODLIGHTS.map((one) => ({ x: one.x + Math.sin(one.toward) * 6.5, z: one.z + Math.cos(one.toward) * 6.5 }));
-export const poolLight = (x, z) => POOLS.reduce((most, pool) => Math.max(most, 1 - smooth(2.5, 11, Math.hypot(x - pool.x, z - pool.z))), 0);
+const poolLight = (x, z) => POOLS.reduce((most, pool) => Math.max(most, 1 - smooth(2.5, 11, Math.hypot(x - pool.x, z - pool.z))), 0);
 
 // Una banda a lo largo de la línea media, de «from» a «to» metros de lado, partida en «across» columnas
 function band(samples, from, to, { columns = 1, lift = 0, color, closed = false }) {
@@ -245,7 +245,7 @@ export function createTurboPads() {
 }
 
 // Lo que pasa cerca de la pista y hace notar la velocidad: balizas sobre los guardarraíles, farolas y pórticos de neón sobre el asfalto
-export const TRACKSIDE = { post: 7, lamp: 24, gantries: [120, 300] };
+const TRACKSIDE = { post: 7, lamp: 24, gantries: [120, 300] };
 const outside = (one) => -Math.sign(one.curve);
 
 function markerPosts(heightAt, solid, lit) {

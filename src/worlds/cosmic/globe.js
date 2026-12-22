@@ -19,7 +19,7 @@ export const stretch = (d, curve = 1 / RADIUS) => {
  return a < 1e-3 ? 1 : Math.min(5, a / Math.max(Math.sin(a), 0.02));
 };
 
-export function noise3(x, y, z) {
+function noise3(x, y, z) {
  const hash = (ix, iy, iz) => {
   const v = Math.sin(ix * 127.1 + iy * 311.7 + iz * 74.7) * 43758.5453;
   return v - Math.floor(v);

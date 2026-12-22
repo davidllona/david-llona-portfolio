@@ -98,7 +98,7 @@ export function createParticles() {
 }
 
 // Las marcas de frenada: tramos que se van borrando, en un anillo con sitio para unos pocos cientos por rueda
-export const SKID = { segments: 900, width: 0.24, fade: 18, lift: 0.055 };
+const SKID = { segments: 900, width: 0.24, fade: 18, lift: 0.055 };
 export function createSkids() {
  const count = SKID.segments, positions = new Float32Array(count * 18), born = new Float32Array(count * 6).fill(-1e4);
  const geometry = new THREE.BufferGeometry();

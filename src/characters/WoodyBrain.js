@@ -96,11 +96,11 @@ export function createBrain() {
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
-export function nearestNode(guide, from) {
+function nearestNode(guide, from) {
  return Object.keys(guide.nodes).reduce((best, id) => (Math.hypot(guide.nodes[id][0] - from.x, guide.nodes[id][1] - from.z) < Math.hypot(guide.nodes[best][0] - from.x, guide.nodes[best][1] - from.z) ? id : best));
 }
 
-export function findRoute(guide, from, goal) {
+function findRoute(guide, from, goal) {
  const nodes = Object.fromEntries(Object.entries(guide.nodes).map(([id, [x, z]]) => [id, { x, z }]));
  const neighbours = Object.fromEntries(Object.keys(nodes).map((id) => [id, []]));
  for (const [a, b] of guide.links) {
@@ -186,7 +186,7 @@ function spotIsClear(world, colliders, x, z, look, eye, need = LEVELS[0]) {
 
 const nearby = (world, spot, reach) => world.colliders.filter((c) => c.active !== false && within(c, spot.x, spot.z, c.r + reach));
 
-export function isFreeSpot(world, spot, look, eye) {
+function isFreeSpot(world, spot, look, eye) {
  return spotIsClear(world, nearby(world, spot, BODY.tail + SIGHT + 0.5), spot.x, spot.z, look, eye);
 }
 

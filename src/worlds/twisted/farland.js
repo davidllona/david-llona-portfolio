@@ -85,7 +85,7 @@ function toRivers(p) {
 }
 
 const P = [0, 0, 0];
-export function farGround(x, z) {
+function farGround(x, z) {
  const out = -islandEdge(x, z);
  if (out < MOAT - 5) return SEA_BED;
  const p = onSphere(x, z, P);
@@ -104,7 +104,7 @@ export function farGround(x, z) {
  return SEA_BED + (h - SEA_BED) * bank;
 }
 export const NEAR = 30;
-export const isNear = (x, z) => -islandEdge(x, z) < NEAR;
+const isNear = (x, z) => -islandEdge(x, z) < NEAR;
 
 export function farMesh() {
  const AROUND = 168, RINGS = 64, FROM = 12, TO = REACH - 1.2;

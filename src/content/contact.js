@@ -32,7 +32,7 @@ export const signalCard = () => ({
  linkLabel: "Escribirme un email",
 });
 
-export const TERMINAL_CARDS = {
+const TERMINAL_CARDS = {
  LinkedIn: { title: "LinkedIn", tagline: "Terminal de señal · turquesa", paragraphs: ["Mi perfil profesional: experiencia, proyectos y cómo contactar conmigo."], link: CONTACT_LINKS[0].href, linkLabel: "Abrir LinkedIn" },
  GitHub: { title: "GitHub", tagline: "Terminal de señal · magenta", paragraphs: ["Mi código: los repositorios públicos, incluido el de este portfolio."], link: CONTACT_LINKS[1].href, linkLabel: "Abrir GitHub" },
  Email: { title: "Email", tagline: "Terminal de señal · lima", paragraphs: ["Escríbeme o llámame:", EMAIL], links: [PHONE], link: CONTACT_LINKS[2].href, linkLabel: "Escribirme un email" },

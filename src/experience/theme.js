@@ -4,7 +4,7 @@ import { bands, clock } from "../game/clock";
 import { startGust } from "./environment/wind";
 import { rig } from "./state";
 
-export const THEMES = {
+const THEMES = {
  day: {
   hemiSky: "#fff0d9",
   hemiGround: "#b0607a",

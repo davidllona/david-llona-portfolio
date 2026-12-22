@@ -6,7 +6,7 @@ import { withSeeThrough } from "../../../experience/environment/seeThrough";
 import { lambert } from "../../../experience/materials";
 import { uniforms } from "../../../experience/theme";
 
-export const modelUrl = (name) => `/models/living/${name.includes("/") ? name : `buildings/${name}`}.glb`;
+const modelUrl = (name) => `/models/living/${name.includes("/") ? name : `buildings/${name}`}.glb`;
 export const preloadModel = (name) => useGLTF.preload(modelUrl(name));
 
 // De qué color se encienden las ventanas al anochecer; Halloween lo cambia

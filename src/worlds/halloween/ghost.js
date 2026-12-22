@@ -3,7 +3,7 @@ import { attribute, float, mix, normalView, positionGeometry, sin, smoothstep, u
 import { unlit } from "../../experience/materials";
 import { uniforms } from "../../experience/theme";
 
-export const GHOST = { tall: 1.2 };
+const GHOST = { tall: 1.2 };
 const SIDES = 28, ROWS = 16, HEM = 7;
 // El contorno de la sábana, de abajo arriba: [radio, altura]
 const OUTLINE = [[0.43, 0], [0.37, 0.16], [0.32, 0.36], [0.29, 0.56], [0.275, 0.72], [0.27, 0.86], [0.255, 0.98], [0.2, 1.1], [0.11, 1.18], [0, 1.2]];

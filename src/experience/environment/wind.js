@@ -18,7 +18,7 @@ export const windStrength = uniform(WIND.strength);
 export const windTime = uniform(0);
 export const windGust = uniform(new THREE.Vector4(0, 0, 1e4, 0));
 export const windBlast = uniform(new THREE.Vector4(0, 0, 1, 0));
-export const windBlastInner = uniform(0);
+const windBlastInner = uniform(0);
 export function setBlast(x, z, inner, radius, strength) {
  windBlast.value.set(x, z, Math.max(radius, inner + 0.1), strength);
  windBlastInner.value = inner;

@@ -4,7 +4,7 @@ import { lockTheme, setPalette, setUnlitPalette, theme } from "../experience/the
 import { isPreview, override } from "../game/overrides";
 import { living } from "./living/layout";
 
-export const WORLDS = { living };
+const WORLDS = { living };
 const LAZY = {
  twisted: { data: () => import("./twisted/layout"), scene: () => (LAZY.twisted.asked ??= import("./twisted/Scene")) },
  cosmic: { data: () => import("./cosmic/layout"), scene: () => (LAZY.cosmic.asked ??= import("./cosmic/Scene")) },

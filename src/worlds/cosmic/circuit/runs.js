@@ -17,7 +17,7 @@ export function encodeRun(frames) {
  return btoa(text);
 }
 
-export function decodeRun(text) {
+function decodeRun(text) {
  const raw = atob(text), bytes = new Uint8Array(raw.length);
  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
  const packed = new Int16Array(bytes.buffer, 0, Math.floor(bytes.length / 2));

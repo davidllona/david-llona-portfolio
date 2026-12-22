@@ -1,6 +1,6 @@
 import { PHOTO } from "../content/photo";
 
-export const SHOT = { width: 1920, height: 1080 };
+const SHOT = { width: 1920, height: 1080 };
 const FRAME = { inset: 34, line: 2, radius: 18 };
 
 function frame(context) {

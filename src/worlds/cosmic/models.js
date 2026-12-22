@@ -4,11 +4,11 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { FLORA } from "./flora";
 import { ball, blade, box, merge, piece, randomFrom, tube } from "../../kit/geometry";
 
-export const SHELL = { dark: "#b3a6c9", mid: "#e4dcf0", light: "#fffaf2" };
+const SHELL = { dark: "#b3a6c9", mid: "#e4dcf0", light: "#fffaf2" };
 export const METAL = { dark: "#33285a", mid: "#55468a", light: "#7a69b8" };
-export const MAGENTA = "#ff4fb0";
+const MAGENTA = "#ff4fb0";
 export const ENERGY = "#d8ff5c";
-export const LIQUID = "#62f6e6";
+const LIQUID = "#62f6e6";
 const PALE = { low: "#9c96ac", high: "#f1eef6" };
 
 export function withLit(solid, lit, amount = 1) {
@@ -361,7 +361,7 @@ export function createProjectorWindow({ width, height }) {
  );
 }
 
-export const DOOR_HEIGHT = 2.6;
+const DOOR_HEIGHT = 2.6;
 // La puerta en arco: los postes llegan a «spring» y encima va medio aro del ancho de la puerta
 export const ARCH = { spring: 1.15 };
 // La cúpula de los recreativos: cristal tintado con nervios, un anillo de neón en la base (abierto delante y detrás, por donde se pasa) y la puerta en arco encendida

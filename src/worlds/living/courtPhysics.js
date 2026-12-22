@@ -15,10 +15,10 @@ export const MAX_DISTANCE = 15;
 export const IDLE_BEFORE_RETURN = 7;
 export const RIM_RADIUS = 0.37;
 export const RIM = { x: hoop.x - 0.25 - RIM_RADIUS, y: hoop.rimHeight, z: hoop.z };
-export const BOARD = { x: RIM.x + 0.69, y: RIM.y + 0.35, z: hoop.z, half: [0.045, 0.6, 0.85] };
+const BOARD = { x: RIM.x + 0.69, y: RIM.y + 0.35, z: hoop.z, half: [0.045, 0.6, 0.85] };
 export const STAND_TOP = 0.95;
 export const HOME = [ballStand.x, STAND_TOP + BALL_RADIUS, ballStand.z];
-export const PILLARS = [
+const PILLARS = [
  { x: ballStand.x, z: ballStand.z, r: 0.2, h: STAND_TOP - 0.06 },
  { x: RIM.x + 1.0, z: hoop.z, r: 0.13, h: RIM.y + 0.3 },
 ];
@@ -32,7 +32,7 @@ export const MARK_HOME = { x: RIM.x - 4.4, z: RIM.z + 2.6 };
 export const MARK_GAP = 1.45;
 export const MARK_LAG = 0.3;
 export const MARK_SPEED = 3.0;
-export const MARK_BLOCK = 2.1;
+const MARK_BLOCK = 2.1;
 export const GUARD_ASIDE = { x: court.x1 - 0.7, z: court.z0 + 0.8 };
 export const MARK_ASIDE = { x: court.x1 - 0.7, z: court.z0 + 1.9 };
 export const guard = { x: GUARD_X, z: RIM.z, y: 0, vy: 0, wait: -1, power: 0, active: true };

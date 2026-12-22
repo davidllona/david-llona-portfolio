@@ -41,7 +41,7 @@ const TARGETS = [
  { y: 1.15, z: 0, r: 0.5, points: 50 },
 ];
 
-export const powerToSpeed = (power) => 6 + 22 * power;
+const powerToSpeed = (power) => 6 + 22 * power;
 export const SWEET = 0.6;
 const CURL_SPIN = 190;
 

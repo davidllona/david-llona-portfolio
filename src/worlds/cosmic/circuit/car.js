@@ -6,7 +6,7 @@ import { MODEL_URL } from "../useLabModel";
 
 // El modelo mide 2,04 m: a esta escala queda en unos 3,6 m, un deportivo pequeño
 export const CAR_SCALE = 1.75;
-export const WHEELS = ["rueda-di", "rueda-dd", "rueda-ti", "rueda-td"];
+const WHEELS = ["rueda-di", "rueda-dd", "rueda-ti", "rueda-td"];
 useGLTF.preload(MODEL_URL("deportivo"));
 
 const copyGeometry = (source) => {

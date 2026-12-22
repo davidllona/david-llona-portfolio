@@ -6,8 +6,8 @@ const TIMBER = { dark: "#2a2130", mid: "#4a3a4e", light: "#6b566a" };
 const PAPER = "#efe7d4";
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 
-export const BOARD = { width: 2.1, height: 1.35, lift: 1.05 };
-export const NOTE = 0.24;
+const BOARD = { width: 2.1, height: 1.35, lift: 1.05 };
+const NOTE = 0.24;
 export function createBoard() {
  const { width: w, height: h, lift } = BOARD;
  return merge([
@@ -140,7 +140,7 @@ export function createPortraitStand() {
 const BRASS = { dark: "#8a6427", mid: "#c1933f", light: "#e3bd62" };
 const RED_THREAD = "#d23a4c";
 
-export const EXPLORER_TABLE = { long: 1.8, deep: 0.9, top: 0.8 };
+const EXPLORER_TABLE = { long: 1.8, deep: 0.9, top: 0.8 };
 export function createMapTable() {
  const { long, deep, top } = EXPLORER_TABLE;
  const parts = [

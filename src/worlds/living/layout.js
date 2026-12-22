@@ -31,7 +31,7 @@ function plateauDistance(x, z) {
  const qz = Math.abs(z - PLATEAU.z) - (PLATEAU.halfZ - PLATEAU.corner);
  return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - PLATEAU.corner;
 }
-export const RAMP = { from: [-14.5, -14], to: [-7.6, -22.5], width: 3.6 };
+const RAMP = { from: [-14.5, -14], to: [-7.6, -22.5], width: 3.6 };
 const RAMP_EASE = 0.2;
 const RAMP_TOP = 0.92;
 function rampProfile(along) {
@@ -72,7 +72,7 @@ export const STREAM_LEVEL = PLATEAU.height - 0.17;
 
 export const BRIDGES = [{ from: [19.3, -0.4], to: [26.9, 0.9], width: 2.8, rise: 0.75 }];
 
-export const BRIDGE_LIP = 0.04;
+const BRIDGE_LIP = 0.04;
 export const bridgeArc = (bridge, t) => BRIDGE_LIP + Math.sin(t * Math.PI) ** (bridge.arch ?? 2) * (bridge.rise + 0.08);
 export const bridgeSlope = (bridge, t) => {
  const arch = bridge.arch ?? 2, s = Math.max(1e-4, Math.sin(t * Math.PI));
@@ -252,7 +252,7 @@ const FOOTBALL_SOLIDS = [
  { x: PITCH.x0 + 6.2 + 0.4, z: PITCH.z0 - 1.9, r: 0.62 },
 ];
 export const SCOREBOARD = { x: PITCH.x0 + 1.1, z: (PITCH.z0 + PITCH.z1) / 2 - 3.85, turn: Math.PI / 2 - 0.3, scale: 1.15, y: 1.3, half: 1.33 };
-export const scoreboardCollider = { r: 0.16 };
+const scoreboardCollider = { r: 0.16 };
 // El marcador se aparta durante el partido; su choque va con él
 export function placeScoreboard(z) {
  const along = SCOREBOARD.half * SCOREBOARD.scale;
@@ -425,7 +425,7 @@ const VIEWPOINTS = [
  ...PROJECT_CABINS.map((c) => ({ ...cabinFront(c, 6.6), r: 3.6 })),
  ...LAB_TOTEMS.map((c) => ({ x: c.x, z: c.z + 3.6, r: 2.8 })),
 ];
-export const forest = (x, z) => noise2(x * 0.072 + 11.3, z * 0.072 - 5.1) * 0.75 + noise2(x * 0.19 - 3, z * 0.19 + 8) * 0.25;
+const forest = (x, z) => noise2(x * 0.072 + 11.3, z * 0.072 - 5.1) * 0.75 + noise2(x * 0.19 - 3, z * 0.19 + 8) * 0.25;
 const treeSite = (x, z, y) =>
  dryLand(x, z, y) &&
  forest(x, z) > 0.44 &&

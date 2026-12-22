@@ -22,7 +22,7 @@ const PAD_COLOR = "#ffb238";
 
 const ALTITUDE = ORBIT_VIEW.ship[1] * 0.8;
 const CLOSED_AT = 0.5;
-export const UNCULL_AT = 0.03;
+const UNCULL_AT = 0.03;
 const IGNITION = 1.6;
 const ASCENT = 7.4;
 const DESCENT = 5.6;
