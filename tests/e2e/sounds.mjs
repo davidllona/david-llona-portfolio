@@ -12,9 +12,9 @@ check(requested.length === 0, `en la bienvenida no se ha pedido ningún archivo 
 
 await t.enter();
 const audio = (fn, ...args) => t.evaluate(fn, ...args);
-await page.waitForFunction(() => Object.keys(window.__world.audio.loaded?.() ?? {}).length >= 14, { timeout: 30000 }).catch(() => {});
+await page.waitForFunction(() => Object.keys(window.__world.audio.loaded?.() ?? {}).length >= 15, { timeout: 30000 }).catch(() => {});
 const loaded = await audio(() => window.__world.audio.loaded());
-check(Object.keys(loaded).length === 14 && requested.length === 14, `después de entrar llegan las 14 muestras (${Object.keys(loaded).length} decodificadas, ${requested.length} pedidas): ${Object.entries(loaded).map(([name, s]) => `${name} ${s} s`).join(", ")}`);
+check(Object.keys(loaded).length === 15 && requested.length === 15, `después de entrar llegan las 15 muestras (${Object.keys(loaded).length} decodificadas, ${requested.length} pedidas): ${Object.entries(loaded).map(([name, s]) => `${name} ${s} s`).join(", ")}`);
 check((await audio(() => window.__world.audio.state())) === "running", "el contexto de audio está en marcha");
 
 await audio(() => {

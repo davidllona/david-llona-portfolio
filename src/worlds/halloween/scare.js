@@ -13,6 +13,6 @@ export function boo(time, { x, y, z }) {
  line = (line + 1) % HAUNT.boo.length;
  emit("toast", { text: HAUNT.boo[line], at: { x, y, z } });
  emit("woody-react", { clip: "Woody_ReactSurprised" });
- haunt(`fantasma-${1 + (line % 2)}`, { x, z }, { gain: 0.55 });
+ haunt("fantasma", { x, z }, { gain: 0.55, rate: line % 2 ? 0.88 : 1 });
  return true;
 }

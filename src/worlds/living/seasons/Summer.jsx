@@ -19,8 +19,7 @@ relight({
  dusk: { sun: "#ffb04e", sunPower: 3.3, skyHorizon: "#ffb566" },
 });
 
-// [sonido: cigarras de día, bucle de 10-20 s]: falta el archivo; al ponerlo en public/sounds/living/ suena solo
-const CICADAS = { file: null, loop: undefined };
+const CICADAS = { file: "sounds/living/cigarras.mp3", loop: [0.25, 16.25] };
 const SWARM = { count: 260, colour: [1.9, 2.1, 0.5] };
 
 export default function Summer({ quality }) {

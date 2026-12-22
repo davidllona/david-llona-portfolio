@@ -52,7 +52,7 @@ export default function Halloween() {
      <Restless {...RESTLESS} />
     </>
    )}
-   <HalloweenSounds />
+   <HalloweenSounds bats={STILL} />
   </>
  );
 }

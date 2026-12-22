@@ -10,6 +10,8 @@ import { haunt } from "../../halloween/sounds";
 
 const REACH = 11, WIDE = 1.85, AJAR = 0.12;
 const TIME = { open: 1.9, peek: 0.7, stay: 3.6, slam: 0.3, wait: [6, 15] };
+// El crujido grabado es corto: más lento dura lo que tarda la hoja en abrirse y suena más grave
+const CREAK = 0.55;
 const PEEK = { size: 1.02, back: -1.1, front: 0.42, scare: 2.6 };
 
 const smooth = (k) => k * k * (3 - 2 * k);
@@ -54,7 +56,7 @@ export function HauntedDoor({ name, leaf, door, size }) {
   if (one.phase === "shut") {
    if (one.t > one.wait && near < REACH) {
     go("open");
-    haunt("puerta", at, { gain: 0.5 });
+    haunt("puerta", at, { gain: 0.5, rate: CREAK });
    }
   } else if (one.phase === "open") {
    const k = Math.min(1, one.t / TIME.open);

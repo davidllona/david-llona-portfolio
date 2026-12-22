@@ -190,7 +190,7 @@ Igual que los del bloque G: descargados de Envato con la cuenta de David, sin ar
 | «Red carpet rope barrier» | Krafted | El cordón de la cola de la caseta |
 | «Rain and Rolling Thunders Loop» | autor: no figura en el ZIP | La tormenta del túnel y los truenos lejanos de Halloween |
 | «Old TV Switch On and Off with Hum and Buzz» | autor: no figura en el ZIP | La tele del sofá: al encenderse y su zumbido |
-| «Rustling leaves mimic walking through wheat» | autor: no figura en el ZIP | Cruzar el campo de trigo y, en otoño, la hojarasca de The Living World y los remolinos de The Twisted Moon |
+| «Rustling leaves mimic walking through wheat» | autor: no figura en el ZIP | Cruzar el campo de trigo y, en otoño, los remolinos de The Twisted Moon |
 
 ### Mundo 3 · Segunda vuelta (bloque J)
 
@@ -227,3 +227,16 @@ Descargados de Envato con la cuenta de David; ningún ZIP trae archivo de licenc
 | «Crunchy Snow Slide 1» | autor: no figura en el ZIP | El trineo sobre la nieve |
 | «Snow Footsteps Loop» | autor: no figura en el ZIP | Pasos en la nieve |
 | «Christmas» (el archivo: «Full Track») | AudioCopper (audiocopper.com; según el «Read Me.pdf», que solo da las gracias por la compra) | Música del pueblo en Navidad: `public/musica/navidad.mp3` |
+
+### Halloween y estaciones (bloque S)
+
+Descargados de Envato con la cuenta de David (22-12-2026); ningún ZIP trae archivo de licencia y la licencia es la de su cuenta de Envato. Originales en `originales/envato/` (fuera de git). Convertidos con `tools/assets/envato_sonidos.mjs` (ffmpeg): MP3, sonoridad igualada con los demás, silencios recortados y bucles con fundido cruzado; efectos en mono y música en estéreo.
+
+| Original | Autor | Para qué |
+|---|---|---|
+| «Halloween Waltz» (pista entera) | PremiumBeat | Música de Halloween en la gramola: `public/musica/halloween.mp3` |
+| «Field Cicadas» | autor: no figura en el ZIP | Cigarras de día en verano, The Living World: `public/sounds/living/cigarras.mp3` |
+| «Footsteps Walking Over Dry Leaves» | autor: no figura en el ZIP | Pisar la hojarasca en otoño, The Living World: `public/sounds/living/hojas-secas.mp3` |
+| «Bats Flying Flapping Wings Squeak» | autor: no figura en el ZIP | Los murciélagos que cruzan la luna: `public/sounds/twisted/murcielagos.mp3` |
+| «Old Wooden Door Creaking» | autor: no figura en el ZIP | Las puertas que se abren solas: `public/sounds/twisted/puerta-cruje.mp3` |
+| «Spooky Cartoon Ghost» | autor: no figura en el ZIP | El susto de los fantasmas: `public/sounds/twisted/fantasma.mp3` |

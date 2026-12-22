@@ -27,8 +27,7 @@ export const SEASONS = [
   },
   // Lo que se pone Woody mientras dura, en cualquier mundo
   costume: () => import("../characters/GhostSheet"),
-  // [música Halloween]: sin archivo todavía; va en public/musica/
-  music: [],
+  music: ["halloween.mp3"],
  },
  // Alrededor de la gala de los premios de cine, que suele caer a primeros de marzo
  { id: "estreno", name: "Noche de estreno", from: [2, 25], to: [3, 15], worlds: ["cosmic"], decor: { cosmic: () => import("../worlds/cosmic/premiere/Premiere") }, music: [] },

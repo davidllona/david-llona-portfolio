@@ -1,12 +1,18 @@
 import { player } from "../../experience/state";
 import { isReady, loadExtra, playSample } from "../../audio/engine";
 
-const FILES = ["puerta", "portazo", "mecedora", "fantasma-1", "fantasma-2"];
+const FILES = {
+ puerta: "sounds/twisted/puerta-cruje.mp3",
+ portazo: "audio/halloween/portazo.mp3",
+ mecedora: "audio/halloween/mecedora.mp3",
+ fantasma: "sounds/twisted/fantasma.mp3",
+ murcielagos: "sounds/twisted/murcielagos.mp3",
+};
 const FAR = 16;
 
 export function loadHauntSounds() {
  if (!isReady()) return false;
- loadExtra(Object.fromEntries(FILES.map((name) => [name, { file: `audio/halloween/${name}.mp3` }])));
+ loadExtra(Object.fromEntries(Object.entries(FILES).map(([name, file]) => [name, { file }])));
  return true;
 }
 

@@ -80,8 +80,7 @@ function createLitterMaterial() {
  return material;
 }
 
-// [sonido: hojas secas al andar] mientras no llegue uno propio, suena bajito el roce del trigo, que ya tiene licencia
-const RUSTLE = { file: "sounds/cosmic/trigo.mp3", loop: [0.25, 2.85] };
+const RUSTLE = { file: "sounds/living/hojas-secas.mp3", loop: [0.25, 1.8] };
 const onLeaves = () => {
  const { x, z } = player.position;
  return player.grounded && living.surface(x, z) !== "water" && isGrassy(x, z) ? Math.min(1, Math.hypot(player.velocity.x, player.velocity.z) / 4) : 0;

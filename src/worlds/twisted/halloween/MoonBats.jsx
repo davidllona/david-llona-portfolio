@@ -1,12 +1,17 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { abs, attribute, cameraPosition, cameraWorldMatrix, float, fract, positionGeometry, sin, smoothstep, vec3, vec4 } from "three/tsl";
 import { MeshBasicNodeMaterial } from "three/webgpu";
+import { playSample } from "../../../audio/engine";
+import { player } from "../../../experience/state";
 import { uniforms } from "../../../experience/theme";
 import { createBat } from "../bat";
 import { MOON_AT, MOON_FAR, MOON_RADIUS } from "../moon";
 
 const FLOCK = { count: 11, away: 190, size: 6.4, every: 24, cross: 9 };
+// Se les oye, bajo y de lejos, cuando van llegando al disco de la luna
+const SOUND = { at: 2.4, gain: 0.11 };
 const REACH = (MOON_RADIUS / MOON_FAR) * FLOCK.away;
 
 // Una bandada que cruza la luna de lado a lado. Va pegada a la cámara, como la luna: se ve desde cualquier sitio
@@ -38,6 +43,16 @@ export function MoonBats() {
   one.opacityNode = smoothstep(1.9, 1.3, abs(along)).mul(k.lessThan(1).select(float(1), float(0)));
   return one;
  }, []);
+ const heard = useRef(-1);
+ useFrame(() => {
+  const trip = uniforms.uTime.value / FLOCK.every, pass = Math.floor(trip);
+  if (pass === heard.current || (trip - pass) * FLOCK.every < SOUND.at) return;
+  const first = heard.current < 0;
+  heard.current = pass;
+  // Al entrar a media pasada no suena: ya han cruzado
+  if (first || player.hidden || (trip - pass) * FLOCK.every > SOUND.at + 1) return;
+  playSample("murcielagos", { gain: SOUND.gain, pan: pass % 2 ? 0.35 : -0.35 });
+ });
  useEffect(
   () => () => {
    geometry.dispose();
