@@ -858,7 +858,29 @@ const inGarden = (x, z) => inPond(x, z, 0.9) || gardenSpots.some((spot) => (spot
   if (near) near.reach = Math.max(near.reach, distance(near.x, near.z, plug.x, plug.z) + plug.r);
   else clumps.push({ x: plug.x, z: plug.z, reach: plug.r });
  }
- seated.bushes.push(...clumps.map((one, i) => ({ x: one.x, y: groundHeight(one.x, one.z) - 0.02, z: one.z, seed: (0.137 + i * 0.618) % 1, turn: i * 2.4, scale: Math.min(1.05, 0.62 + one.reach * 0.7) })));
+ // Al borde de un cortado la mata quedaría con medio pie en el aire: se corre lo justo hacia donde el suelo es llano
+ const relief = (x, z, reach) => {
+  const around = Array.from({ length: 8 }, (_, i) => groundHeight(x + Math.cos(i * 0.785) * reach, z + Math.sin(i * 0.785) * reach));
+  return Math.max(...around) - Math.min(...around);
+ };
+ const level = (one, reach) => {
+  for (const away of [0, 0.25, 0.5, 0.75, 1]) {
+   for (let i = 0; i < (away ? 8 : 1); i++) {
+    const x = one.x + Math.cos(i * 0.785) * away, z = one.z + Math.sin(i * 0.785) * away;
+    if (relief(x, z, reach) < 0.1) return { x, z };
+   }
+  }
+  return one;
+ };
+ seated.bushes.push(
+  ...clumps.map((one, i) => {
+   const scale = Math.min(1.05, 0.62 + one.reach * 0.7);
+   const { x, z } = level(one, 0.8 * scale);
+   // En la playa no hay llano cerca: ahí se asienta en la parte baja de la pendiente
+   const low = Math.min(groundHeight(x, z), ...Array.from({ length: 8 }, (_, k) => groundHeight(x + Math.cos(k * 0.785) * 0.4 * scale, z + Math.sin(k * 0.785) * 0.4 * scale)));
+   return { x, y: Math.max(low, groundHeight(x, z) - 0.3) - 0.02, z, seed: (0.137 + i * 0.618) % 1, turn: i * 2.4, scale };
+  }),
+ );
 }
 const gardenView = (t) => t.x > 14 && t.x < 24 && t.z > 18.5 && t.z < 29.5;
 export const SCATTER = { trees: [...trees.filter((t) => !gardenView(t)), ...meadowTrees, ...gardenTrees].filter(offSled(3.4)), ...seated, flowers: Object.values(seated.flowersByKind).flat(), lilies, lanterns };
