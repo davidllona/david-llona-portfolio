@@ -297,6 +297,87 @@ function Chimney({ site, material }) {
  return <mesh name="chimenea de la casita" geometry={model} material={material} castShadow />;
 }
 
+// La fachada del modelo es un hastial liso: encima van tablas, vigas, el marco de la puerta y un farol
+const FRONT = { z: 2.58, half: 2.24, plinth: 0.62, eave: 1.46, door: [0.56, 1.12], eye: [2.68, 0.3], lamp: [0.95, 1.5, 0.42] };
+// El borde de abajo del tejado, medido en el modelo: las tablas se quedan por debajo
+const GABLE = [[0, 2.78], [0.75, 2.58], [1, 2.31], [1.25, 2.2], [1.5, 1.95], [1.75, 1.7], [2, 1.56], [2.24, 1.56]];
+const TIMBER = { dark: "#3d2c30", mid: "#5c4340", light: "#86644f", pale: "#9a765a" };
+const gableTop = (x) => {
+ const at = Math.abs(x), i = GABLE.findIndex(([edge]) => edge >= at);
+ if (i <= 0) return GABLE[0][1];
+ const [x0, y0] = GABLE[i - 1], [x1, y1] = GABLE[i];
+ return y0 + ((y1 - y0) * (at - x0)) / (x1 - x0);
+};
+function createFront() {
+ const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+ const { z, half, plinth, eave, door: [doorHalf, doorTop], eye: [eyeY, eyeR] } = FRONT;
+ const parts = [];
+ const board = (x, from, to, wide, k) => {
+  if (to - from < 0.12) return;
+  parts.push(piece(box(wide - 0.035, to - from, 0.07), { bottom: k % 3 ? TIMBER.mid : TIMBER.dark, top: k % 2 ? TIMBER.light : TIMBER.pale, vary: 0.1, jitter: 0.006, seed: 31 + k, position: [x, (from + to) / 2, z + (k % 2) * 0.016], rotation: [0, 0, ((k % 5) - 2) * 0.006] }));
+ };
+ const WIDE = 0.32, count = Math.round((half * 2) / WIDE);
+ for (let k = 0; k < count; k++) {
+  const x = -half + WIDE * (k + 0.5), top = gableTop(x) - 0.06;
+  const overDoor = Math.abs(x) < doorHalf + 0.1, byEye = Math.abs(x) < eyeR + 0.14;
+  if (!byEye) board(x, overDoor ? doorTop + 0.12 : plinth, top, WIDE, k);
+  else {
+   board(x, overDoor ? doorTop + 0.12 : plinth, eyeY - eyeR - 0.1, WIDE, k);
+   board(x, eyeY + eyeR + 0.1, top, WIDE, k);
+  }
+ }
+ const beam = (w, h, at, turn = 0, tone = TIMBER.mid) => parts.push(piece(box(w, h, 0.16), { bottom: tone, top: TIMBER.light, vary: 0.06, position: at, rotation: [0, 0, turn] }));
+ beam(half * 2 + 0.2, 0.16, [0, plinth, z + 0.06], 0.004);
+ for (const side of [-1, 1]) {
+  beam(0.18, eave - plinth, [side * (half - 0.06), (plinth + eave) / 2, z + 0.06], side * 0.01);
+  beam(0.14, doorTop + 0.1, [side * (doorHalf + 0.07), (doorTop + 0.1) / 2, z + 0.08]);
+ }
+ beam(doorHalf * 2 + 0.44, 0.16, [0, doorTop + 0.14, z + 0.09], 0.012);
+ parts.push(
+  ...[-0.36, -0.12, 0.12, 0.36].map((x, k) => piece(box(0.225, doorTop, 0.06), { bottom: "#4a2f2a", top: "#7a4e3a", vary: 0.08, seed: 51 + k, position: [x, doorTop / 2, z - 0.06] })),
+  piece(box(doorHalf * 2 - 0.1, 0.07, 0.03), { color: "#1d1c2b", position: [0, 0.3, z - 0.02] }),
+  piece(box(doorHalf * 2 - 0.1, 0.07, 0.03), { color: "#1d1c2b", position: [0, 0.86, z - 0.02] }),
+  piece(new THREE.SphereGeometry(0.05, 6, 5), { color: "#c1933f", position: [0.34, 0.6, z] }),
+  piece(new THREE.TorusGeometry(eyeR + 0.05, 0.07, 5, 12), { bottom: TIMBER.dark, top: TIMBER.mid, position: [0, eyeY, z + 0.04] }),
+  piece(box(1.5, 0.16, 0.62), { bottom: STONE.dark, top: STONE.light, jitter: 0.02, vary: 0.1, position: [0, 0.06, z + 0.26], rotation: [0, 0.03, 0] }),
+ );
+ const [lx, ly, lz] = FRONT.lamp;
+ parts.push(
+  piece(box(0.04, 0.04, lz), { color: "#1d1c2b", position: [lx, ly + 0.3, z + lz / 2] }),
+  piece(box(0.025, 0.16, 0.025), { color: "#1d1c2b", position: [lx, ly + 0.22, z + lz] }),
+  piece(new THREE.ConeGeometry(0.15, 0.14, 4), { color: "#1d1c2b", position: [lx, ly + 0.13, z + lz], rotation: [0, Math.PI / 4, 0] }),
+  piece(box(0.2, 0.03, 0.2), { color: "#1d1c2b", position: [lx, ly - 0.11, z + lz] }),
+ );
+ return { wood: merge(parts), glass: new THREE.BoxGeometry(0.15, 0.2, 0.15).translate(lx, ly, z + lz) };
+}
+function CottageFront({ site, material }) {
+ const model = useMemo(createFront, []);
+ const lit = useMemo(() => glass(WARM), []);
+ const base = siteFloor(site);
+ const halo = useMemo(() => {
+  const [lx, ly, lz] = FRONT.lamp, out = FRONT.z + lz;
+  return [[site.x + lx * Math.cos(site.turn) + out * Math.sin(site.turn), base + ly, site.z - lx * Math.sin(site.turn) + out * Math.cos(site.turn)]];
+ }, [site, base]);
+ useEffect(() => {
+  const stop = addWarmSource({ x: halo[0][0], y: halo[0][1] - 0.2, z: halo[0][2], power: 0.85, reach: 6.5, flicker: 0.05, color: "#ffa552" });
+  return () => {
+   stop();
+   model.wood.dispose();
+   model.glass.dispose();
+   lit.dispose();
+  };
+ }, [model, lit, halo]);
+ return (
+  <>
+   <group position={[site.x, base, site.z]} rotation-y={site.turn}>
+    <mesh name="fachada de la casita" userData={{ rests: 0 }} geometry={model.wood} material={material} castShadow receiveShadow />
+    <mesh name="farol de la casita" geometry={model.glass} material={lit.material} />
+   </group>
+   <Halos points={halo} size={1.5} color="#ffa24e" night={0.5} />
+  </>
+ );
+}
+
 const ALCHEMIST_SMOKE = [-2.0, 10.3, -1.0];
 function alchemistChimney() {
  const [lx, ly, lz] = ALCHEMIST_SMOKE.map((v) => v * HOUSE.scale);
@@ -340,6 +421,7 @@ export function Buildings() {
     ),
    )}
    <Chimney site={BUILDINGS.casita} material={material.plain} />
+   <CottageFront site={BUILDINGS.casita} material={material.plain} />
    <ObservatoryWindow site={BUILDINGS.observatorio} material={material.plain} />
    <Greenhouse />
    <Smoke sources={chimneys.casita} />
