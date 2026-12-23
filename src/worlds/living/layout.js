@@ -753,8 +753,8 @@ const LANTERN_SPOTS = [
  [-9.4, 11.4],
  [-18.6, 15.4],
  [-26.4, 4.6],
- [-11.05, -15.85],
- [-8.7, -18.8],
+ [-11.36, -16.1],
+ [-9.01, -19.05],
 ];
 const lanterns = LANTERN_SPOTS.map(([x, z]) => {
  let best = { distance: Infinity, x, z };

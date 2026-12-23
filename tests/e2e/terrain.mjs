@@ -106,13 +106,21 @@ const report = await t.evaluate(() => {
 });
 
 const FLOAT = 0.12, SUNK_SHARE = 0.55, SUNK_DEPTH = 0.3;
+// Las farolas de la rampa van en el borde de la calzada, junto a la barandilla: por fuera el talud cae a pico y no es que floten
+const RAMP = { from: [-14.5, -14], to: [-7.6, -22.5], edge: 1.3 };
+const onRampEdge = (unit) => {
+ if (unit.name !== "farola") return false;
+ const [ax, az] = RAMP.from, [bx, bz] = RAMP.to;
+ const t = Math.max(0, Math.min(1, ((unit.x - ax) * (bx - ax) + (unit.z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)));
+ return Math.hypot(ax + (bx - ax) * t - unit.x, az + (bz - az) * t - unit.z) < RAMP.edge;
+};
 const groups = new Map();
 for (const unit of report.units) {
  const group = groups.get(unit.name) ?? { name: unit.name, count: 0, floating: [], sunk: [], drowned: [] };
  group.count += 1;
  const gap = unit.base - unit.low;
  const depth = unit.high - unit.base;
- if (gap > FLOAT) group.floating.push({ ...unit, gap });
+ if (gap > FLOAT && !onRampEdge(unit)) group.floating.push({ ...unit, gap });
  const share = unit.sinks ? unit.sinks + 0.25 : SUNK_SHARE;
  if ((depth > SUNK_DEPTH && depth > unit.tall * share) || unit.top < unit.high - 0.02) group.sunk.push({ ...unit, depth });
  if (unit.wet && /^roca/.test(unit.name) && unit.top < unit.water + 0.05) group.drowned.push({ ...unit, under: unit.water - unit.top });
