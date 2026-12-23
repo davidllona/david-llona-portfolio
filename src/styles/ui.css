@@ -1973,7 +1973,7 @@
 
  .help-strip {
   bottom: auto;
-  top: calc(env(safe-area-inset-top) + 76px);
+  top: calc(env(safe-area-inset-top) + 116px);
   font-size: 12px;
  }
 }

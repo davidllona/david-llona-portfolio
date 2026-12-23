@@ -12,6 +12,7 @@ const TOAST_LIFE = 2.8;
 const ACHIEVEMENT_LIFE = 4.2;
 
 const SIZE = { hint: 0.058, toast: 0.066, achievement: 0.1, speech: 0.25 };
+const HINT_EDGE = 0.96;
 const hintSize = () => SIZE.hint * Math.pow(Math.min(ZOOM.max, Math.max(ZOOM.min, rig.zoom)), -0.35);
 let boost = 1, slope = Math.tan((40 * Math.PI) / 360);
 const sized = (base, slot, aspect) => Math.min(base * boost, (0.94 * aspect) / (slot.aspect * Math.max(0.2, slot.card.box.w)));
@@ -126,12 +127,19 @@ export function WorldUi() {
    const bodyHalf = ((headY - feetY) * ASTRONAUT.half) / aspect;
    const reach = halfW + bodyHalf + 0.012;
    let shift = 0;
+   const fits = (by) => cx + by - halfW > -HINT_EDGE && cx + by + halfW < HINT_EDGE;
    if (Math.abs(cx - bodyX) < reach && cy - halfH < headY + 0.02 && cy + halfH > feetY - 0.02) {
     const side = anchorX >= bodyX ? 1 : -1;
     shift = side * reach - (cx - bodyX);
-    const distance = camera.position.distanceTo(hint.mesh.position);
-    hint.mesh.position.x += shift * distance * slope * aspect;
+    // En una pantalla estrecha apartarlo del astronauta puede sacarlo por el borde: entonces va al otro lado
+    if (!fits(shift) && fits(-side * reach - (cx - bodyX))) shift = -side * reach - (cx - bodyX);
    }
+   if (!fits(shift) && halfW < HINT_EDGE) shift += cx + shift < 0 ? -HINT_EDGE - (cx + shift - halfW) : HINT_EDGE - (cx + shift + halfW);
+   const distance = camera.position.distanceTo(hint.mesh.position);
+   if (shift !== 0) hint.mesh.position.x += shift * distance * slope * aspect;
+   // Si no cabe a ningún lado, por encima de la cabeza
+   const over = Math.abs(cx + shift - bodyX) < reach - 0.02 && cy - halfH < headY + 0.02 && cy + halfH > feetY - 0.02;
+   if (over) hint.mesh.position.addScaledVector(other.set(0, 1, 0).applyQuaternion(camera.quaternion), (headY + 0.04 - (cy - halfH)) * distance * slope);
    if (import.meta.env.DEV) h.screen = { left: cx + shift - halfW, right: cx + shift + halfW, bottom: cy - halfH, top: cy + halfH, body: { left: bodyX - bodyHalf, right: bodyX + bodyHalf, bottom: feetY, top: headY } };
   }
 
