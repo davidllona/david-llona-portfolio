@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { invite } from "../experience/state";
 import { useMenuKeys } from "./useMenuKeys";
 import { ShipConsole } from "./ShipConsole";
+import { readSaved, writeSaved } from "../game/saved";
+
+const SEEN = "consola-nave";
 
 const Key = ({ children, wide, accent, press }) => (
  <kbd className={`key${wide ? " key--wide" : ""}${accent ? " key--accent" : ""}`} style={press === undefined ? undefined : { "--press": press }}>
@@ -134,18 +137,31 @@ const Controls = ({ touch }) => (
 export function StartOverlay({ visible, intro, ready, touch, onPointerDown, onEnter }) {
  const shown = useRef(intro);
  if (visible) shown.current = intro;
- const [typed, setTyped] = useState(false);
+ // Quien ya estuvo aquí no espera a que la consola se escriba otra vez
+ const [typed, setTyped] = useState(() => readSaved(SEEN) === true);
+ const finish = useCallback(() => {
+  setTyped(true);
+  writeSaved(SEEN, true);
+ }, []);
  const [controls, setControls] = useState(false);
+ const writing = visible && ready && shown.current && !typed;
+ useEffect(() => {
+  if (!writing) return undefined;
+  window.addEventListener("pointerdown", finish);
+  return () => window.removeEventListener("pointerdown", finish);
+ }, [writing, finish]);
  useEffect(() => {
   if (!visible) return undefined;
   const onKey = (event) => {
-   if (event.key !== "Enter" || event.repeat || event.target.closest?.("button, a")) return;
+   if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+   if (writing) finish();
+   if (event.key !== "Enter" || event.target.closest?.("button, a")) return;
    event.preventDefault();
    onEnter();
   };
   window.addEventListener("keydown", onKey);
   return () => window.removeEventListener("keydown", onKey);
- }, [visible, onEnter]);
+ }, [visible, writing, finish, onEnter]);
  const panel = useRef(null);
  useMenuKeys(panel, { active: visible, focus: !intro });
  if (shown.current) {
@@ -159,7 +175,7 @@ export function StartOverlay({ visible, intro, ready, touch, onPointerDown, onEn
        David <span>Llona</span>
       </h1>
      </header>
-     <ShipConsole running={shown.current && ready && visible} onDone={setTyped} />
+     <ShipConsole running={ready && visible} complete={typed} onDone={finish} />
      {controls && <IntroControls touch={touch} />}
      <div className="intro__actions">
       <button type="button" className={`overlay__enter intro__land${typed ? " intro__land--shown" : ""}`} tabIndex={focusable} disabled={!ready} onClick={onEnter} {...waves}>

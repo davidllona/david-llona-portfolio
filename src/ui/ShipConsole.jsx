@@ -12,10 +12,10 @@ const TYPING = { pause: 700, step: 34 };
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function useTyping(running) {
+function useTyping(running, complete) {
  const [typed, setTyped] = useState(() => (reducedMotion() ? TOTAL : 0));
  useEffect(() => {
-  if (!running || reducedMotion()) return undefined;
+  if (!running || complete || reducedMotion()) return undefined;
   const start = performance.now() + TYPING.pause;
   const timer = window.setInterval(() => {
    const count = Math.min(TOTAL, Math.max(0, Math.floor((performance.now() - start) / TYPING.step)));
@@ -23,8 +23,8 @@ function useTyping(running) {
    if (count === TOTAL) window.clearInterval(timer);
   }, TYPING.step);
   return () => window.clearInterval(timer);
- }, [running]);
- return typed;
+ }, [running, complete]);
+ return complete ? TOTAL : typed;
 }
 
 function Line({ index, typed, active }) {
@@ -49,10 +49,10 @@ function Line({ index, typed, active }) {
  );
 }
 
-export function ShipConsole({ running, onDone }) {
- const typed = useTyping(running);
+export function ShipConsole({ running, complete, onDone }) {
+ const typed = useTyping(running, complete);
  useEffect(() => {
-  if (typed === TOTAL) onDone(true);
+  if (typed === TOTAL) onDone();
  }, [typed, onDone]);
  const next = STARTS.findIndex((start, i) => typed < start + LENGTHS[i]);
  const active = next === -1 ? LINES.length - 1 : next;
