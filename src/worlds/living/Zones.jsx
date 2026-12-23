@@ -3,7 +3,6 @@ import { float, min, positionWorld, smoothstep, texture } from "three/tsl";
 import { Staged } from "../Staged";
 import { useFrame } from "@react-three/fiber";
 import { labCard } from "../../content/cards";
-import { CV, cvCard } from "../../content/cv";
 import { LAB_PROJECTS } from "../../content/lab";
 import { Label } from "../../experience/Label";
 import { useInteractable } from "../../experience/interact";
@@ -19,7 +18,8 @@ import { ProjectVillage } from "./zones/ProjectVillage";
 import { SignFace, Signposts } from "./props/Signpost";
 import { Garden } from "./zones/Garden";
 import { Sea } from "./zones/Sea";
-import { COLORS, CV_KIOSK, LAB_TOTEMS, PITCH, WIND_CHIME, height } from "./layout";
+import { CvDesk } from "./zones/CvDesk";
+import { LAB_TOTEMS, PITCH, WIND_CHIME, height } from "./layout";
 
 const WOOD = "#c58a55";
 const WOOD_DARK = "#7d5233";
@@ -76,38 +76,6 @@ function LabTotem({ experiment, index, x, z }) {
      <SignFace text={experiment.title.toUpperCase()} icon="lab" width={2.24} position={[0, 0, 0.034]} />
     </group>
    </group>
-  </group>
- );
-}
-
-function CvKiosk() {
- const { x, z } = CV_KIOSK;
- const click = useInteractable({ position: { x, z: z + 1 }, radius: 2.4, hint: "Ver el CV", anywhere: true, action: () => emit("open", { ...cvCard(), at: { x, y: 1.1, z, distance: 0.5 } }) });
- return (
-  <group name="atril del CV" userData={{ rests: 0 }} position={[x, 0, z]} {...click}>
-   <mesh position-y={0.55} castShadow>
-    <boxGeometry args={[0.22, 1.1, 0.22]} />
-    <Flat color={WOOD_DARK} />
-   </mesh>
-   <mesh position={[0, 1.2, 0.05]} rotation-x={-0.6} castShadow>
-    <boxGeometry args={[1.2, 0.08, 0.9]} />
-    <Flat color={WOOD} />
-   </mesh>
-   <group position={[0, 0.66, 0.115]}>
-    <mesh>
-     <boxGeometry args={[0.98, 0.36, 0.03]} />
-     <Flat color={WOOD_DARK} />
-    </mesh>
-    <SignFace text="CV" icon="cv" width={0.94} position-z={0.018} />
-   </group>
-   <mesh position={[0, 1.27, 0.08]} rotation-x={-0.6}>
-    <boxGeometry args={[0.72, 0.03, 0.62]} />
-    <Flat color={CREAM} />
-   </mesh>
-   <mesh position={[0, 1.37, -0.08]} rotation-x={-0.6}>
-    <boxGeometry args={[0.72, 0.035, 0.1]} />
-    <Flat color={CV.file ? COLORS.cv : "#b9b4c4"} />
-   </mesh>
   </group>
  );
 }
@@ -242,7 +210,7 @@ export function Zones() {
    {LAB_PROJECTS.slice(0, 3).map((experiment, i) => (
     <LabTotem key={experiment.id} experiment={experiment} index={i} {...LAB_TOTEMS[i]} />
    ))}
-   <CvKiosk />
+   <CvDesk />
    <Treehouse />
    <Observatory />
    <ContactPost />

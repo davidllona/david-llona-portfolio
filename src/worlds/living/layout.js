@@ -242,6 +242,7 @@ export const LAB_TOTEMS = [
  { x: -29.4, z: 10.6 },
 ];
 export const CV_KIOSK = { x: 6.6, z: 6.4 };
+export const CV_DESK = { floor: 2.1, lamp: [0.95, 2.02, 0.12] };
 export const TREEHOUSE = { x: 1.5, z: -27 };
 export const OBSERVATORY = { x: 19, z: -25.5 };
 export const CONTACT = { x: 34, z: -2.5, post: { x: 34, z: -0.9, turn: -0.15 } };
@@ -543,7 +544,7 @@ export function grassAmount(x, z, kind = surface(x, z)) {
  if (base === 0 || built(x, z)) return 0;
  const toHard = toBuilt(x, z);
  if (toHard < 0.75) return 0;
- if (inPondOrHouse(x, z)) return 0;
+ if (inPondOrHouse(x, z) || distance(x, z, CV_KIOSK.x, CV_KIOSK.z) < CV_DESK.floor + 0.2) return 0;
  const verge = (0.5 + 0.5 * smooth(1.3, 4.6, pathDistance(x, z))) * (0.45 + 0.55 * smooth(0.75, 3.2, toHard));
  return base * (0.8 + meadow(x, z) * 0.4) * verge;
 }
@@ -803,6 +804,8 @@ const seated = {
  flowersByKind: Object.fromEntries(Object.entries(flowersByKind).map(([kind, list]) => [kind, seat(list, ...plantFoot(0.18), { sink: 0.1 })])),
 };
 const peek = (list) => list.map((rock) => (groundHeight(rock.x, rock.z) < WATER_LEVEL ? { ...rock, y: Math.max(rock.y, WATER_LEVEL - 0.28 * rock.scale) } : rock));
+// Se quita después de sembrar: tocar el claro del reparto movería todo lo que se siembra detrás
+for (const key of ["rocks", "bushes", "shrubs", "ferns"]) seated[key] = seated[key].filter((one) => distance(one.x, one.z, CV_KIOSK.x, CV_KIOSK.z + 0.6) > CV_DESK.floor + 1.5);
 for (const key of ["rocks", "cliffRocks", "shoreRocks"]) seated[key] = peek(seated[key]);
 const gardenTrees = GARDEN.cherries.map(([x, z, scale], i) => ({ x, y: groundHeight(x, z), z, scale, kind: "cherry", seed: 0.13 + i * 0.19, turn: i * 1.9, model: modelOf("cherry", 0.13 + i * 0.19) }));
 const gardenSpots = [
