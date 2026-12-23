@@ -21,7 +21,7 @@ export const LAB_PROJECTS = [
  },
  {
   id: "A3",
-  title: "Objeto interactivo",
+  title: "Luz HDR",
   description:
    "Pieza experimental centrada en rotación, inspección y lectura del volumen en tiempo real dentro de una interfaz más tangible.",
   type: "Interacción en tiempo real",
