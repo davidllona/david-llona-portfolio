@@ -2,9 +2,9 @@ import { projectCard, TALE_CARDS } from "../content/cards.js";
 import { CONTACT_LINKS, EMAIL } from "../content/contact.js";
 import { MACHINES } from "../content/cosmic.js";
 import { CV } from "../content/cv.js";
-import { PROJECTS } from "../content/projects.js";
 import { ABOUT, FILES, HISTORY, LANGUAGES, LAST_CHANGE, README, RELEASES, TEAM, WOODY_FILE } from "../content/repository.js";
 import { DOG, ICONS, LOGO } from "./icons.js";
+import { href } from "./routes.js";
 
 const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const each = (items, draw) => items.map(draw).join("");
@@ -24,15 +24,15 @@ function typed(tokens, pace, dress = () => "") {
 }
 
 const TABS = [
- { id: "codigo", label: "Código", icon: ICONS.code, href: "/cv" },
- { id: "apps", label: "Apps", icon: ICONS.apps, href: "/cv?tab=apps", count: RELEASES.length },
- { id: "recorrido", label: "Recorrido", icon: ICONS.history, href: "/cv?tab=recorrido" },
+ { id: "codigo", label: "Código", icon: ICONS.code, slug: "" },
+ { id: "apps", label: "Apps", icon: ICONS.apps, slug: "apps", count: RELEASES.length },
+ { id: "recorrido", label: "Recorrido", icon: ICONS.history, slug: "recorrido" },
 ];
 
-const tab = ({ id, label, icon, href, count }, i) =>
- `<a class="tab" role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" href="${href}"${i ? ` data-title="${label}"` : ""} data-go>${icon}${label}${count ? `<span class="tab__count">${count}</span>` : ""}</a>`;
+const tab = (current) => ({ id, label, icon, slug, count }) =>
+ `<a class="tab" id="tab-${id}" href="${href(slug)}"${id === current ? ' aria-current="page"' : ""} data-go>${icon}${label}${count ? `<span class="tab__count">${count}</span>` : ""}</a>`;
 
-export const header = () => `<header class="top">
+export const header = (route) => `<header class="top">
  <div class="top__bar">
   <p class="repo">${LOGO}<span class="repo__path"><span class="repo__owner">davidllona</span> / <strong>porfolio</strong></span><span class="repo__badge">Público</span></p>
   <nav class="top__actions" aria-label="Accesos directos">
@@ -40,15 +40,12 @@ export const header = () => `<header class="top">
    <a class="button button--main" href="/">Ver los tres mundos en 3D ↗</a>
   </nav>
  </div>
- <div class="tabs" role="tablist" aria-label="Secciones del porfolio">${each(TABS, tab)}</div>
+ <nav class="tabs" aria-label="Secciones del porfolio">${each(TABS, tab(route.tab))}</nav>
 </header>`;
 
-function href(file) {
- if (file.tab) return `/cv?tab=${file.tab}`;
- return file.project || file.page ? `/cv?p=${file.page ?? file.name}` : "/cv";
-}
+const slugOf = (file) => file.tab ?? file.page ?? (file.project ? file.name : "");
 
-const row = (file, i) => `<li class="row" style="--i:${i}"><a href="${href(file)}" data-go>
+const row = (file, i) => `<li class="row" style="--i:${i}"><a href="${href(slugOf(file))}" data-go>
  <span class="row__icon${file.name.endsWith(".md") ? "" : " row__icon--folder"}">${file.name.endsWith(".md") ? ICONS.file : ICONS.folder}</span>
  <span class="row__name">${file.name}</span><span class="row__what">${escape(file.what)}</span>${file.tech ? `<span class="row__tech">${escape(file.tech)}</span>` : ""}
 </a></li>`;
@@ -80,10 +77,12 @@ function picture(image, caption) {
  return `<figure><img src="${image.src}" alt="${escape(image.alt)}" width="${width}" height="${height}" loading="lazy" decoding="async">${caption ? `<figcaption>${escape(caption)}</figcaption>` : ""}</figure>`;
 }
 
-const sheet = ({ file, title, tags, lead, paragraphs, role, extra = "" }) => `<article class="view" data-view="${file}" data-title="${escape(title)}" hidden>
- <nav class="path" aria-label="Ruta"><a href="/cv" data-go>porfolio</a> / <span aria-current="page">${file}</span></nav>
+const path = (slug) => `<nav class="path" aria-label="Ruta"><a href="/cv" data-go>porfolio</a> / <span aria-current="page">${slug}</span></nav>`;
+
+const sheet = ({ file, title, tags, lead, paragraphs, role, extra = "" }) => `<article class="view" data-view="${file}">
+ ${path(file)}
  <div class="panel readme">
-  <div class="panel__head">${ICONS.book}<span class="mono">${file === "woody" ? "WOODY.md" : "README.md"}</span><a class="back" href="/cv" data-go>← volver</a></div>
+  <div class="panel__head">${ICONS.book}<span class="mono">${file === "woody" ? "WOODY.md" : "README.md"}</span><a class="back" href="/cv" data-go>← volver al porfolio</a></div>
   <div class="prose">
    <h1 tabindex="-1">${escape(title)}</h1>
    ${tags ? chips(tags) : ""}
@@ -95,11 +94,11 @@ const sheet = ({ file, title, tags, lead, paragraphs, role, extra = "" }) => `<a
  </div>
 </article>`;
 
-function project(file) {
- const card = projectCard(PROJECTS.find((one) => one.id === file.project));
+function project({ slug, project: one }) {
+ const card = projectCard(one);
  const extra = each(card.visuals, (one) => (one.kind === "flow" ? `<ol class="flow" aria-label="Recorrido">${each(one.steps, (step) => `<li>${escape(step)}</li>`)}</ol>` : picture(one)));
  const link = card.link ? `<p><a href="${card.link}"${outward(card.link)}>${card.linkLabel} ↗</a></p>` : "";
- return sheet({ file: file.name, title: card.title, tags: [...card.tags, card.badge].filter(Boolean), lead: card.tagline, paragraphs: card.paragraphs, role: card.role, extra: `${link}<div class="shots">${extra}</div>` });
+ return sheet({ file: slug, title: card.title, tags: [...card.tags, card.badge].filter(Boolean), lead: card.tagline, paragraphs: card.paragraphs, role: card.role, extra: `${link}<div class="shots">${extra}</div>` });
 }
 
 function woody() {
@@ -117,14 +116,20 @@ function release({ app, version, where, status, tone }, i) {
 
 const entry = ({ what, when }, i) => `<li style="--i:${i}"><div class="panel"><p>${escape(what)}</p><p class="history__when">${when}</p></div></li>`;
 
-const panel = (id, content, open = false) => `<div class="tabpanel" role="tabpanel" id="panel-${id}" aria-labelledby="tab-${id}"${open ? "" : " hidden"}>${content}</div>`;
+// Apps y recorrido son páginas con su título a la vista, igual que las fichas
+const listing = ({ slug, name }, list) => `<div class="view" data-view="${slug}">
+ ${path(slug)}
+ <h1 class="view__title" tabindex="-1">${name}</h1>
+ ${list}
+</div>`;
 
-export const main = () =>
- [
-  panel("codigo", home() + each(FILES.filter((file) => file.project), project) + woody(), true),
-  panel("apps", `<h1 class="hidden">Apps propias</h1><ol class="releases">${each(RELEASES, release)}</ol>`),
-  panel("recorrido", `<h1 class="hidden">Recorrido</h1><ol class="history">${each(HISTORY, entry)}</ol>`),
- ].join("");
+export function view(route) {
+ if (route.project) return project(route);
+ if (route.slug === "woody") return woody();
+ if (route.slug === "apps") return listing(route, `<ol class="releases">${each(RELEASES, release)}</ol>`);
+ if (route.slug === "recorrido") return listing(route, `<ol class="history">${each(HISTORY, entry)}</ol>`);
+ return home();
+}
 
 const CONTACT_ICONS = { Email: ICONS.mail, LinkedIn: ICONS.person, GitHub: ICONS.code };
 const contact = ({ label, href: to }) => `<li><a href="${to}"${outward(to)}>${CONTACT_ICONS[label] ?? ICONS.phone}<span>${to.startsWith("mailto:") ? EMAIL : label}</span></a></li>`;

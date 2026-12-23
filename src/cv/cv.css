@@ -262,12 +262,12 @@ h1:focus {
  color: var(--text);
 }
 
-.tab[aria-selected="true"] {
+.tab[aria-current="page"] {
  color: var(--text);
  font-weight: 600;
 }
 
-.tab[aria-selected="true"]::after {
+.tab[aria-current="page"]::after {
  transform: none;
 }
 
@@ -518,6 +518,12 @@ h1:focus {
 
 .path span {
  color: var(--text);
+}
+
+.view__title {
+ margin-bottom: 22px;
+ font: 700 clamp(24px, 5vw, 34px) / 1.2 var(--mono);
+ text-wrap: balance;
 }
 
 .back {

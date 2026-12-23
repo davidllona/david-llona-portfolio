@@ -14,8 +14,10 @@ export const FILES = [
 
 export const LAST_CHANGE = { who: "David", what: "IA con IBM y este porfolio", when: "último cambio: hoy" };
 
+export const PROFILE = { name: "David Llona", job: "Desarrollador frontend", field: "martech", city: "Madrid", company: "Ádraba" };
+
 export const README = {
- intro: "Desarrollador frontend y martech en Madrid. Llevo 3 años, casi todos en banca: BBVA con Accenture y Banco Sabadell con Ádraba.",
+ intro: `${PROFILE.job} y ${PROFILE.field} en ${PROFILE.city}. Llevo 3 años, casi todos en banca: BBVA con Accenture y Banco Sabadell con ${PROFILE.company}.`,
  method: { title: "Cómo trabajo", command: ["$", "boceto", "→", "ideas", "→", "agrupo", "→", "código", "→", "pruebo", "--wcag"], text: "Antes de tocar código, dibujo. Nada sale sin probarlo y sin pasar accesibilidad, ni en web ni en email." },
  planet: { title: "La versión en 3D", before: "Esto es la versión rápida. En ", link: "davidllona.com", after: " están los tres mundos, con Woody de guía." },
 };
@@ -47,7 +49,7 @@ export const ABOUT = {
 };
 
 export const TEAM = [
- { name: "David Llona", role: "todo el código" },
+ { name: PROFILE.name, role: "todo el código" },
  { name: "Woody", role: "border collie con mastín · supervisa desde el suelo" },
 ];
 

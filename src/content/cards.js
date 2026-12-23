@@ -28,8 +28,8 @@ export const TALE_CARDS = {
   subtitle: "el guía de esta isla",
   portrait: true,
   photos: [
-   { src: "/images/woody/woody-cachorro.webp", alt: "Woody de cachorro, tumbado sobre baldosas claras" },
-   { src: "/images/woody/woody-ahora.webp", alt: "Woody ahora, sentado en un parque con su arnés verde" },
+   { src: "/images/woody/woody-cachorro.webp", alt: "Woody de cachorro, tumbado sobre baldosas claras", ratio: "480 / 600" },
+   { src: "/images/woody/woody-ahora.webp", alt: "Woody ahora, sentado en un parque con su arnés verde", ratio: "480 / 600" },
   ],
   captions: ["Así llegó", "Así es ahora"],
  },

@@ -1,70 +1,58 @@
 import "./cv.css";
+import { SITE } from "../content/site.js";
+import { view } from "./page.js";
+import { ROUTES, href, routeAt } from "./routes.js";
 
-const TITLE = document.title;
-const tabs = [...document.querySelectorAll('[role="tab"]')];
-const views = [...document.querySelectorAll("[data-view]")];
-
-function read() {
- const query = new URLSearchParams(location.search);
- const view = views.some((one) => one.dataset.view === query.get("p")) ? query.get("p") : "";
- const tab = tabs.find((one) => one.id === `tab-${query.get("tab")}`);
- return { view, tab: view || !tab ? tabs[0] : tab };
-}
-
+const main = document.getElementById("contenido");
+const tabs = [...document.querySelectorAll(".tab")];
+const description = document.querySelector('meta[name="description"]');
+const canonical = document.querySelector('link[rel="canonical"]');
 // Lo que ya se ha visto no se vuelve a escribir ni a dibujar al regresar
-function reveal(element, open) {
- if (!open && !element.hidden) element.dataset.seen = "";
- element.hidden = !open;
+const seen = new Set();
+let shown = routeAt(location.pathname) ?? ROUTES[0];
+
+// Las direcciones de antes (/cv?p= y /cv?tab=) llevan a la página nueva aunque el servidor no las haya redirigido
+const query = new URLSearchParams(location.search);
+if (query.has("p") || query.has("tab")) {
+ const moved = routeAt(`/cv/${query.get("p") ?? query.get("tab")}`) ?? ROUTES[0];
+ if (shown.slug || moved === shown) history.replaceState(null, "", href(shown.slug));
+ else location.replace(href(moved.slug));
 }
 
-function show() {
- const { view, tab } = read();
+function show(route) {
+ if (route === shown) return;
+ seen.add(shown.slug);
+ main.innerHTML = view(route);
+ if (seen.has(route.slug)) main.firstElementChild.dataset.seen = "";
  for (const one of tabs) {
-  const active = one === tab;
-  one.setAttribute("aria-selected", active);
-  one.tabIndex = active ? 0 : -1;
-  reveal(document.getElementById(one.getAttribute("aria-controls")), active);
+  if (one.id === `tab-${route.tab}`) one.setAttribute("aria-current", "page");
+  else one.removeAttribute("aria-current");
  }
- for (const one of views) reveal(one, one.dataset.view === view);
- const { title } = (view ? views.find((one) => one.dataset.view === view) : tab).dataset;
- document.title = title ? `${title} · David Llona` : TITLE;
- return view;
+ document.title = route.title;
+ description.content = route.description;
+ canonical.href = SITE + href(route.slug);
+ shown = route;
 }
 
-function go(link) {
- const before = read().view;
+function go(link, route) {
+ const before = shown;
  if (link.href !== location.href) history.pushState(null, "", link.href);
- const view = show();
- if (link.role === "tab") return;
- if (view) {
-  document.querySelector(`[data-view="${view}"] h1`).focus({ preventScroll: true });
+ show(route);
+ if (link.classList.contains("tab")) return;
+ if (route.slug) {
+  main.querySelector("h1").focus({ preventScroll: true });
   scrollTo({ top: 0, behavior: "instant" });
- } else if (before) document.querySelector(`.row a[href$="p=${before}"]`).focus();
- else if (read().tab === tabs[0]) document.getElementById("leeme").scrollIntoView();
- else {
-  read().tab.focus({ preventScroll: true });
-  scrollTo({ top: 0, behavior: "instant" });
- }
+ } else if (before.slug) main.querySelector(`.row a[href="${href(before.slug)}"]`).focus();
+ else document.getElementById("leeme").scrollIntoView();
 }
 
 document.addEventListener("click", (event) => {
  const link = event.target.closest("a[data-go]");
  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+ const route = routeAt(new URL(link.href).pathname);
+ if (!route) return;
  event.preventDefault();
- go(link);
+ go(link, route);
 });
 
-const STEPS = { ArrowRight: 1, ArrowLeft: -1 };
-document.querySelector('[role="tablist"]').addEventListener("keydown", (event) => {
- const from = tabs.indexOf(event.target);
- let to = { Home: 0, End: tabs.length - 1 }[event.key];
- if (event.key in STEPS) to = (from + STEPS[event.key] + tabs.length) % tabs.length;
- else if (event.key === " ") to = from;
- if (to === undefined) return;
- event.preventDefault();
- tabs[to].focus();
- go(tabs[to]);
-});
-
-addEventListener("popstate", show);
-show();
+addEventListener("popstate", () => show(routeAt(location.pathname) ?? ROUTES[0]));

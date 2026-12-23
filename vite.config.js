@@ -1,8 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { staticPages } from "./tools/seo/pages.js";
 
 // La gramola pone toda la música del portfolio, que vive junta en public/musica: basta con dejar ahí un MP3 nuevo
 const JUKEBOX = "public/musica";
@@ -30,31 +29,6 @@ const radio = () => ({
   if (existsSync(RADIO)) server.watcher.add(RADIO);
  },
 });
-
-// La versión rápida es otra página (cv/index.html), y la web de mayo, una copia ya construida en public/antiguo: sin esto, /cv y /antiguo sin barra final caerían en la del planeta.
-// Su contenido va ya montado en el HTML: se pinta, se lee y se indexa sin esperar al JavaScript
-const quickPage = () => {
- let load = () => import(pathToFileURL(resolve("src/cv/page.js")).href);
- const rewrite = (server) => {
-  server.middlewares.use((request, _response, next) => {
-   for (const page of ["/cv", "/antiguo"]) if (request.url === page || request.url.startsWith(`${page}?`)) request.url = request.url.replace(page, `${page}/`);
-   next();
-  });
- };
- return {
-  name: "version-rapida",
-  configureServer(server) {
-   load = () => server.ssrLoadModule("/src/cv/page.js");
-   rewrite(server);
-  },
-  configurePreviewServer: rewrite,
-  async transformIndexHtml(html, { path }) {
-   if (!path.startsWith("/cv/")) return html;
-   const { header, main, aside } = await load();
-   return html.replace(/<!--(cabecera|contenido|lateral)-->/g, (_, part) => ({ cabecera: header, contenido: main, lateral: aside })[part]());
-  },
- };
-};
 
 // La pantalla de carga se pinta sin JavaScript: con la misma prioridad, three y React le quitarían la red a sus dibujos
 const paintFirst = () => ({
@@ -84,7 +58,9 @@ const looseWasm = () => ({
 const OUTSIDE = ["folio-2025-main", "assets-externos", "capturas", "dist"];
 
 export default defineConfig({
- plugins: [react(), jukebox(), radio(), quickPage(), paintFirst(), looseWasm()],
+ // Varias páginas de verdad: una dirección que no existe da 404, no la portada
+ appType: "mpa",
+ plugins: [react(), jukebox(), radio(), staticPages(), paintFirst(), looseWasm()],
  optimizeDeps: { entries: ["index.html"], include: ["firebase/app", "firebase/app-check", "firebase/firestore/lite"] },
  build: {
   chunkSizeWarningLimit: 1500,
