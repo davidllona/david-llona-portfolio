@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { attribute, mix, normalView, uniform, vec3 } from "three/tsl";
+import { withSeeThrough } from "../../experience/environment/seeThrough";
 import { addWarmSource } from "../../experience/lightSources";
 import { lambert, unlit } from "../../experience/materials";
 import { events, player, woody } from "../../experience/state";
@@ -25,7 +26,7 @@ export function Stops() {
  const models = useMemo(() => ({ board: createBoard(), note: createNote(), table: createSketchTable(), shelf: createShelf(), bed: createDogBed(), hollow: createHollow(), stand: createPortraitStand(), map: createMapTable(), suitcase: createSuitcase(), porch: createExplorerPorch(PORCH, PORCH_DECK, GLASSHOUSE.eave), lantern: createPaperLantern(), planet: createAlienWorld(), plane: new THREE.PlaneGeometry(1, 1), disc: new THREE.CircleGeometry(1, 40), floor: new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2) }), []);
  const live = useMemo(() => ({ lantern: uniform(quest.flag("lantern") ? 1 : 0), scope: uniform(0), lanternGlow: [{ value: 0 }] }), []);
  const material = useMemo(() => {
-  const paper = unlit({ toneMapped: false });
+  const paper = withSeeThrough(unlit({ toneMapped: false }));
   paper.colorNode = attribute("color", "vec3").mul(mix(vec3(0.34, 0.32, 0.36), vec3(1.7, 0.92, 0.42), live.lantern));
   const backdrop = unlit({ transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false });
   backdrop.colorNode = vec3(0.012, 0.014, 0.05);

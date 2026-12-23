@@ -311,6 +311,7 @@ export const VIEWPOINTS = [
  { id: "plataforma", x: PAD.x, z: PAD.z + 3, r: 5.5 },
  { id: "torre", x: 0.4, z: -32.6, r: 2.6 },
  { id: "observatorio", x: -15.4, z: -24.6, r: 2.4 },
+ { id: "casa-tronco", x: STORY_DOOR.x, z: STORY_DOOR.z, r: 2.2 },
 ];
 
 const TRAILS = [

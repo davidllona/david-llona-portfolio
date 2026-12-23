@@ -7,7 +7,7 @@ import { lambert } from "../../experience/materials";
 import { createGlowTexture } from "../../experience/textures";
 import { registerGlow } from "../../experience/theme";
 
-export const solid = (options) => withSeeThrough(lambert(options));
+export const solid = (options, gap) => withSeeThrough(lambert(options), gap);
 
 // En invierno la escarcha trepa por los cristales a manchas; el resto del año vale 0 y se ven como siempre
 export const uFrost = uniform(0);

@@ -4,6 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { attribute, fract, hash, instanceIndex, positionGeometry, sin, smoothstep, uniform, varying, vec3 } from "three/tsl";
 import { MeshBasicNodeMaterial } from "three/webgpu";
 import { bendWorld } from "../../experience/environment/bend";
+import { seeThroughGap } from "../../experience/environment/seeThrough";
 import { Instances } from "../../experience/Instances";
 import { useInteractable } from "../../experience/interact";
 import { emit } from "../../experience/state";
@@ -238,7 +239,8 @@ export function Glows({ points, name = "brillos", size = 1.4, color = "#ffb060",
   const one = new MeshBasicNodeMaterial({ map: glow, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false });
   one.userData.flat = true;
   one.positionNode = bendWorld(attribute("centre", "vec3")).add(basis.right.mul(positionGeometry.x.mul(size))).add(basis.up.mul(positionGeometry.y.mul(size)));
-  one.opacityNode = (each ? attribute("level", "float") : power).mul(strength);
+  // Un halo delante del astronauta lo deja en blanco: se abre igual que lo sólido
+  one.opacityNode = (each ? attribute("level", "float") : power).mul(strength).mul(seeThroughGap().oneMinus());
   return one;
  }, [glow, basis, color, size, power, each, strength]);
  useEffect(

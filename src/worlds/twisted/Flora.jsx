@@ -47,7 +47,8 @@ export function Flora() {
  const models = useMemo(() => ({ curly: [0, 1, 2].map(createCurlyTree), willow: createWillow(), broad: createBroadTree(), spiral: createSpiralTree(), tuft: createDryTuft(), shard: createShard(), rock: createSeaRock(), vine: createVine(), flower: createFlower(), mushroom: createMushroom() }), []);
  const material = useMemo(
   () => ({
-   wood: moonlit(solid(), 0.12, 0.16),
+   // Con la cámara baja de la plataforma un tronco rizado tapa media pantalla: su hueco es el ancho
+   wood: moonlit(solid(undefined, { wide: true }), 0.12, 0.16),
    willow: withSeeThrough(withWind(moonlit(lambert({ side: THREE.DoubleSide }), 0.3, 0.18), { flex: 0.5, power: 2.2, cap: 5.4 })),
    crown: withSeeThrough(withWind(moonlit(lambert({ side: THREE.DoubleSide }), 0.28, 0.18), { flex: 0.14, power: 2, cap: 6 })),
    stone: moonlit(solid(), 0.1, 0.07),
