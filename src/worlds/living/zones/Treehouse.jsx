@@ -6,7 +6,8 @@ import { season, seasonMusic } from "../../../game/season";
 import { hushAmbience, isReady, loadExtra, startExtraLoop, stopExtraLoop } from "../../../audio/engine";
 import { setSeeThroughNear } from "../../../experience/environment/seeThrough";
 import { useInteractable } from "../../../experience/interact";
-import { emit, input, player, rig, woody } from "../../../experience/state";
+import { dropSeat, isSeated, leaveSeat, standClear, takeSeat } from "../../../experience/seatCamera";
+import { emit, input, player, rig, view, woody } from "../../../experience/state";
 import { restoreTheme, setTheme, theme } from "../../../experience/theme";
 import { lambert } from "../../../experience/materials";
 import { Glow } from "../buildings/Glow";
@@ -36,6 +37,10 @@ const BED = { x: -3.7, z: -0.1, r: 1.25 };
 const LOGS = { x: -1.7, z: 0.5, turn: 0.5 };
 const LANTERN_ON_STUMP = [STUMP.x, 0.78, STUMP.z];
 const focusPoint = new THREE.Vector3();
+// La escalera sube a la plataforma: desde ahí se mira la isla entera con una cámara propia, a la altura de los ojos
+const LADDER = { x: 0.97, foot: 1.5, top: 0.25, deck: 3.58, time: 0.9, reach: 1.7, dog: [0.95, 0.55] };
+const LOOKOUT = { eye: [0.97, 5.55, 0.55], target: { x: 0, y: 0, z: 2 }, corners: [{ x: -24.5, y: 0, z: -1.6 }, { x: 22, y: 0, z: 2 }, { x: 0, y: 16, z: 30 }], low: 34, hint: { ahead: 5, low: 0.3 }, ground: 22 };
+const ahead = new THREE.Vector3();
 
 function releaseBenchCamera(state) {
  const camera = state.camera;
@@ -255,6 +260,85 @@ function useBench() {
  return { state, seat };
 }
 
+function useLookout() {
+ const state = useRef({ up: false, from: null, climb: 1, landing: false });
+ const foot = { x: TREEHOUSE.x + LADDER.x, y: PLATEAU.height, z: TREEHOUSE.z + LADDER.foot };
+ const top = { x: foot.x, y: PLATEAU.height + LADDER.deck, z: TREEHOUSE.z + LADDER.top };
+ const shot = useMemo(() => ({ eye: new THREE.Vector3(TREEHOUSE.x + LOOKOUT.eye[0], PLATEAU.height + LOOKOUT.eye[1], TREEHOUSE.z + LOOKOUT.eye[2]), target: LOOKOUT.target, corners: LOOKOUT.corners.map((one) => new THREE.Vector3(one.x, one.y, one.z)), low: LOOKOUT.low }), []);
+ const climb = () => {
+  const look = state.current;
+  if (look.up || look.landing || player.seated || !player.grounded) return;
+  Object.assign(look, { up: true, from: player.position.clone(), climb: 0 });
+  Object.assign(player, { frozen: true, seated: true, facing: 0 });
+  player.velocity.set(0, 0, 0);
+  player.position.set(foot.x, foot.y, foot.z);
+  woody.post = { x: foot.x + LADDER.dog[0], z: foot.z + LADDER.dog[1], look: player.position, sit: true, lookout: true };
+  takeSeat(shot);
+ };
+ const comeDown = () => {
+  const look = state.current;
+  if (!look.up) return;
+  Object.assign(look, { up: false, landing: true, climb: 1 });
+  player.position.set(foot.x, foot.y, foot.z);
+  player.facing = Math.PI;
+  leaveSeat({ x: foot.x - look.from.x, y: foot.y - look.from.y, z: foot.z - look.from.z });
+  standClear();
+ };
+ const release = () => {
+  state.current.landing = false;
+  Object.assign(player, { frozen: false, seated: false });
+  if (woody.post?.lookout) woody.post = null;
+ };
+ // Arriba el aviso iría a los pies de la escalera, fuera de plano: se ancla delante de la cámara, mire a donde mire
+ const inView = (distance, drop) => {
+  const camera = view.camera;
+  camera.getWorldDirection(ahead);
+  return { x: camera.position.x + ahead.x * distance, y: camera.position.y + ahead.y * distance - drop, z: camera.position.z + ahead.z * distance };
+ };
+ useInteractable({
+  get position() {
+   return state.current.up && view.camera ? inView(LOOKOUT.ground, 0) : foot;
+  },
+  get sign() {
+   if (!state.current.up || !view.camera) return null;
+   // A media altura de la mitad de abajo, sea cual sea el campo de visión: más abajo lo pisa la ayuda
+   return inView(LOOKOUT.hint.ahead, LOOKOUT.hint.ahead * Math.tan(THREE.MathUtils.degToRad(view.camera.fov / 2)) * LOOKOUT.hint.low);
+  },
+  get radius() {
+   return state.current.up ? LOOKOUT.ground * 2 : LADDER.reach;
+  },
+  height: 2.6,
+  hint: () => (state.current.up ? "Bajar del mirador" : "Subir al mirador"),
+  help: () => (state.current.up ? "Arrastra para mirar alrededor" : null),
+  enabled: () => !player.hidden && !state.current.landing && (state.current.up || !player.seated),
+  action: () => (state.current.up ? comeDown() : climb()),
+ });
+ useFrame((_, rawDelta) => {
+  const look = state.current;
+  if (look.landing && !isSeated()) release();
+  if (!look.up) return;
+  if (look.climb < 1) {
+   look.climb = Math.min(1, look.climb + Math.min(rawDelta, 0.05) / LADDER.time);
+   const k = look.climb * look.climb * (3 - 2 * look.climb);
+   player.position.set(foot.x, foot.y + (top.y - foot.y) * k, foot.z + (top.z - foot.z) * k);
+  }
+  const { keys, stick } = input;
+  if (player.hidden || keys.forward || keys.back || keys.left || keys.right || Math.hypot(stick.x, stick.y) > 0.35 || input.jumpQueued) {
+   input.jumpQueued = false;
+   comeDown();
+  }
+ });
+ useEffect(
+  () => () => {
+   if (!state.current.up && !state.current.landing) return;
+   dropSeat();
+   release();
+  },
+  [],
+ );
+ if (import.meta.env.DEV) window.__world.lookout = { climb, comeDown, state: state.current, foot, top };
+}
+
 function createLetter() {
  const canvas = document.createElement("canvas");
  canvas.width = canvas.height = 128;
@@ -354,6 +438,7 @@ function ShootingStars({ bench }) {
 export function Treehouse() {
  const { x, z } = TREEHOUSE;
  const { state: bench, seat } = useBench();
+ useLookout();
  const tree = useModel("casa-arbol");
  const corner = useMemo(createCorner, []);
  const material = useMemo(() => ({ tree: createModelMaterial(), corner: lambert() }), []);

@@ -93,7 +93,7 @@ export function TouchControls({ onPause }) {
     <span>Saltar</span>
    </button>
 
-   {hint && !away && (
+   {hint && (!away || isSeated()) && (
     <button type="button" className="touch__button touch__action" onPointerDown={queueAction}>
      <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-4.6-2.2L4 15.2a1.6 1.6 0 0 1 2.4-2L9 15" />
