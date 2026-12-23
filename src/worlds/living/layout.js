@@ -49,6 +49,30 @@ const HILLS = [
  { x: -36, z: 10, height: 1.2, radius: 7 },
 ];
 
+// Barandilla a los dos lados de la rampa, solo donde hay caída: la marca con nieve y tapa los huecos por los que se bajaba al pie del acantilado
+export const RAMP_RAILS = [];
+function fenceRamp() {
+ const [ax, az] = RAMP.from, [bx, bz] = RAMP.to;
+ const length = Math.hypot(bx - ax, bz - az);
+ const ux = (bx - ax) / length, uz = (bz - az) / length;
+ const OFFSET = 1.38, GAP = 1.3;
+ for (const side of [-1, 1]) {
+  let run = [];
+  const close = () => {
+   if (run.length > 1) RAMP_RAILS.push(run);
+   run = [];
+  };
+  for (let along = 2.4; along < length + 1; along += GAP) {
+   const at = (offset) => [ax + ux * along - uz * side * offset, az + uz * along + ux * side * offset];
+   const [x, z] = at(OFFSET);
+   const y = groundHeight(x, z);
+   if (y - groundHeight(...at(OFFSET + 1.3)) > 0.5) run.push({ x, y, z });
+   else close();
+  }
+  close();
+ }
+}
+
 export const POND = { x: 8, z: -11.6, r: 4.8 };
 export const RIVER = [
  [8, -11.6],
@@ -302,10 +326,15 @@ function pathDistance(x, z) {
  for (const path of PATHS) best = Math.min(best, toPolyline(x, z, path));
  return best;
 }
+// La rampa une dos sendas y se pinta como ellas. Va aparte de PATHS porque de esa lista cuelga el reparto sembrado de flores y arbustos
+const TRAILS = [...PATHS, [RAMP.from, RAMP.to]];
+function trailDistance(x, z) {
+ return Math.min(pathDistance(x, z), toSegment(x, z, ...RAMP.from, ...RAMP.to).distance);
+}
 
 export function pathEdge(x, z, base = surface(x, z, false)) {
  if (base === "stone" || base === "plaza" || base === "bed" || base === "rock" || base === "path") return 9;
- return pathDistance(x, z) - (1.0 + (noise2(x * 0.33, z * 0.33) - 0.5) * 0.5);
+ return trailDistance(x, z) - (1.0 + (noise2(x * 0.33, z * 0.33) - 0.5) * 0.5);
 }
 
 export function noise2(x, z) {
@@ -343,7 +372,7 @@ export function surface(x, z, paths = true) {
  if (distance(x, z, PAD.x, PAD.z) < PAD.padRadius + 0.6) return "stone";
  if (distance(x, z, PLAZA.x, PLAZA.z) < PLAZA.r + rough * 0.5) return "plaza";
  if ([COURT, PITCH].some((rect) => x > rect.x0 - 0.5 && x < rect.x1 + 0.5 && z > rect.z0 - 0.5 && z < rect.z1 + 0.5)) return "path";
- const toPath = paths ? pathDistance(x, z) : Infinity;
+ const toPath = paths ? trailDistance(x, z) : Infinity;
  const width = 1.2 + rough * 0.5;
  if (toPath < width - 0.32) return "path";
  if (toPath < width) return "pathEdge";
@@ -701,10 +730,12 @@ const LANTERN_SPOTS = [
  [-9.4, 11.4],
  [-18.6, 15.4],
  [-26.4, 4.6],
+ [-11.05, -15.85],
+ [-8.7, -18.8],
 ];
 const lanterns = LANTERN_SPOTS.map(([x, z]) => {
  let best = { distance: Infinity, x, z };
- for (const path of PATHS) {
+ for (const path of TRAILS) {
   for (let i = 0; i < path.length - 1; i++) {
    const hit = toSegment(x, z, ...path[i], ...path[i + 1]);
    const t = Math.min(1, Math.max(0, hit.t));
@@ -748,9 +779,17 @@ const seat = (list, reach, relief, { keep = false, sink = 0, ...options } = {}) 
  });
 const plantFoot = (size, relief = size * 0.5) => [() => size, () => relief];
 
+// La rampa y el acantilado se juntan en cuña al pie de la meseta: se rellena de roca para que no sea una ratonera
+const WEDGE_ROCKS = [
+ [-7.4, -18.75, 1.5, 0.31],
+ [-6.2, -18.7, 1.05, 0.77],
+ [-8.5, -17.9, 1.15, 0.52],
+ [-7.3, -17.7, 0.7, 0.12],
+].map(([x, z, scale, seed]) => ({ x, y: groundHeight(x, z) - 0.05, z, seed, turn: seed * 6.28, scale }));
+
 const seated = {
  rocks: seat([...rocks, ...meadowRocks], (r) => Math.min(0.5 * r.scale, 0.45), (r) => 0.5 * r.scale, { slide: 2, centre: true, embed: 0 }),
- cliffRocks: seat(cliffRocks, (r) => Math.min(0.6 * r.scale, 0.45), (r) => 0.9 * r.scale, { slide: 3, centre: true, embed: 0 }),
+ cliffRocks: [...seat(cliffRocks, (r) => Math.min(0.6 * r.scale, 0.45), (r) => 0.9 * r.scale, { slide: 3, centre: true, embed: 0 }), ...WEDGE_ROCKS],
  shoreRocks: seat(shoreRocks, (r) => Math.min(0.5 * r.scale, 0.45), (r) => 0.68 * r.scale, { centre: true, embed: 0, keep: true }),
  pebbles: seat(pebbles, (p) => p.scale * 0.8, () => 0.09, { embed: 0, sink: 0.04 }),
  bushes: seat(bushes, (b) => 0.4 * b.scale, () => 0.2, { sink: 0.2 }),
@@ -858,8 +897,10 @@ const LANTERN_BASE = 0.27;
 const shipCollider = { x: PAD.x, z: PAD.z, r: 2.3, active: true };
 export const blockerCollider = { x: BASKET.hoop.x - 2.17, z: BASKET.hoop.z, r: 0.36 };
 export const markerCollider = { x: BASKET.hoop.x - 5.02, z: BASKET.hoop.z + 2.6, r: 0.36 };
+fenceRamp();
 const colliders = [
  ...SOLIDS,
+ ...RAMP_RAILS.map((run) => ({ x: run[0].x, z: run[0].z, bx: run.at(-1).x, bz: run.at(-1).z, r: 0.12 })),
  ...lanterns.map((l) => ({ x: l.x, z: l.z, r: LANTERN_BASE })),
  ...SIGNPOSTS.map((s, i) => ({ x: signPosts[i * 2].x, z: signPosts[i * 2].z, bx: signPosts[i * 2 + 1].x, bz: signPosts[i * 2 + 1].z, r: 0.16 })),
  { x: PLAZA.x + PLAZA.r + 0.9, z: 2.2, r: LANTERN_BASE },

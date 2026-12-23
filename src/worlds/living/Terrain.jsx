@@ -6,7 +6,7 @@ import { MeshLambertNodeMaterial } from "three/webgpu";
 import { Instances } from "../../experience/Instances";
 import { groundColor } from "./groundColor";
 import { randomFrom } from "../../kit/geometry";
-import { BRIDGES, PAD, PATHS, bridgeArc, bridgeSlope, groundHeight, noise2, settle, surface } from "./layout";
+import { BRIDGES, PAD, PATHS, RAMP_RAILS, bridgeArc, bridgeSlope, groundHeight, noise2, settle, surface } from "./layout";
 import { ConvexGeometry } from "three/examples/jsm/geometries/ConvexGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { SPAN, terrainTextures } from "./terrainData";
@@ -93,6 +93,29 @@ function Bridges() {
   return list;
  }, []);
  return <Instances name="puente" geometry={plank} material={wood} items={items} colored castShadow receiveShadow />;
+}
+
+function RampRails() {
+ const plank = useMemo(() => new THREE.BoxGeometry(1, 0.12, 1), []);
+ const wood = useMemo(() => new THREE.MeshLambertMaterial({ flatShading: true }), []);
+ const items = useMemo(() => {
+  const list = [];
+  for (const run of RAMP_RAILS) {
+   run.forEach((post, i) => {
+    list.push({ position: [post.x, post.y + 0.5, post.z], scale: [0.17, 9.4, 0.17], color: "#7d5233" });
+    list.push({ position: [post.x, post.y + 1.09, post.z], scale: [0.24, 0.7, 0.24], color: "#a87343" });
+    const next = run[i + 1];
+    if (!next) return;
+    const length = Math.hypot(next.x - post.x, next.z - post.z);
+    const yaw = Math.atan2(-(next.z - post.z), next.x - post.x), slope = Math.atan2(next.y - post.y, length);
+    for (const [level, thick] of [[0.9, 0.11], [0.5, 0.08]]) {
+     list.push({ position: [(post.x + next.x) / 2, (post.y + next.y) / 2 + level, (post.z + next.z) / 2], rotation: [0, yaw, slope], scale: [Math.hypot(length, next.y - post.y) + 0.05, 0.75, thick], color: "#b9824f" });
+    }
+   });
+  }
+  return list;
+ }, []);
+ return <Instances name="valla de la rampa" geometry={plank} material={wood} items={items} colored castShadow receiveShadow />;
 }
 
 const STONE_TONES = ["#b9c0cb", "#a9b1bd", "#c6ccd5", "#9fa8b5", "#b2b7c0", "#bdb8b0"];
@@ -215,6 +238,7 @@ export function Terrain() {
    <Water />
    <Waterfall />
    <Bridges />
+   <RampRails />
    <PadSlabs />
   </Staged>
  );

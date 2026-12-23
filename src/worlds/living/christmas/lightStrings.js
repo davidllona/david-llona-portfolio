@@ -3,8 +3,8 @@ import { PLAZA_LAMPS, SCATTER, SIGNPOSTS, SIGN_BOARD as board, SIGN_SPAN, height
 export const BULB_COLORS = ["#ff4040", "#ffc53d", "#3fd46a", "#4aa8ff", "#fff0cc"];
 
 // Parejas de farolas a menos de 12 m que van a lo largo de un camino sin cruzarlo ni pasar por casas o copas: un cable de lado a lado
-// del camino quedaba a la altura de la cara al pasar por debajo. La última es la de la plaza
-const GARLANDS = [[0, 1], [2, 13], [6, 7], [8, 9], [12, 14]];
+// del camino quedaba a la altura de la cara al pasar por debajo. Las dos de la plaza van detrás de las farolas sembradas; las dos últimas suben la rampa por su lado de fuera
+const GARLANDS = [[0, 1], [2, 15], [6, 7], [8, 9], [12, 16], [13, 14], [14, 8]];
 const POST_TOP = 2.86;
 const SAG = 0.045;
 const BULB_GAP = 0.36;
