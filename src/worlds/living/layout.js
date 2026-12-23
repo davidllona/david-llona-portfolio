@@ -286,6 +286,27 @@ export function placeScoreboard(z) {
  Object.assign(scoreboardCollider, { x: SCOREBOARD.x - dx, z: z - dz, bx: SCOREBOARD.x + dx, bz: z + dz });
 }
 placeScoreboard(SCOREBOARD.z);
+// La bajada del trineo: sale de la cima de la colina del noroeste hacia el este, se cuela entre el arce y la casa roja,
+// tuerce al norte por el llano y rodea el árbol milenario por la playa hasta morir cuesta arriba al pie de la misma colina
+export const SLED_ROUTE = [
+ [-32.3, -18.9],
+ [-29.6, -18.6],
+ [-26.8, -17.4],
+ [-24.2, -16.6],
+ [-21.4, -16.8],
+ [-19.6, -18.2],
+ [-19.7, -20.4],
+ [-21.9, -22.5],
+ [-20.9, -25.3],
+ [-22.7, -27.7],
+ [-25.4, -29.3],
+ [-28.0, -30.3],
+ [-30.6, -30.0],
+ [-33.0, -28.3],
+ [-34.7, -25.8],
+ [-35.3, -23.0],
+];
+export const SLED_SIGN = { text: "TRINEO", icon: "sled", x: -17.8, z: -14.4, turn: 0.3 };
 export const WIND_CHIME = { x: -27.5, z: -22.5 };
 export const SIGNPOSTS = [
  { text: "NAVE", icon: "rocket", x: -3.7, z: 8.7, turn: 0.22 },
@@ -806,6 +827,9 @@ const seated = {
 const peek = (list) => list.map((rock) => (groundHeight(rock.x, rock.z) < WATER_LEVEL ? { ...rock, y: Math.max(rock.y, WATER_LEVEL - 0.28 * rock.scale) } : rock));
 // Se quita después de sembrar: tocar el claro del reparto movería todo lo que se siembra detrás
 for (const key of ["rocks", "bushes", "shrubs", "ferns"]) seated[key] = seated[key].filter((one) => distance(one.x, one.z, CV_KIOSK.x, CV_KIOSK.z + 0.6) > CV_DESK.floor + 1.5);
+// La bajada del trineo queda libre todo el año, y sin copas encima que tapen la salida
+const offSled = (reach) => (one) => toPolyline(one.x, one.z, SLED_ROUTE) > reach;
+for (const key of ["rocks", "shoreRocks", "bushes", "shrubs", "ferns", "mushrooms"]) seated[key] = seated[key].filter(offSled(2.5));
 for (const key of ["rocks", "cliffRocks", "shoreRocks"]) seated[key] = peek(seated[key]);
 const gardenTrees = GARDEN.cherries.map(([x, z, scale], i) => ({ x, y: groundHeight(x, z), z, scale, kind: "cherry", seed: 0.13 + i * 0.19, turn: i * 1.9, model: modelOf("cherry", 0.13 + i * 0.19) }));
 const gardenSpots = [
@@ -823,7 +847,7 @@ const inGarden = (x, z) => inPond(x, z, 0.9) || gardenSpots.some((spot) => (spot
  for (const kind of Object.keys(seated.flowersByKind)) seated.flowersByKind[kind] = clear(seated.flowersByKind[kind]);
 }
 const gardenView = (t) => t.x > 14 && t.x < 24 && t.z > 18.5 && t.z < 29.5;
-export const SCATTER = { trees: [...trees.filter((t) => !gardenView(t)), ...meadowTrees, ...gardenTrees], ...seated, flowers: Object.values(seated.flowersByKind).flat(), lilies, lanterns };
+export const SCATTER = { trees: [...trees.filter((t) => !gardenView(t)), ...meadowTrees, ...gardenTrees].filter(offSled(3.4)), ...seated, flowers: Object.values(seated.flowersByKind).flat(), lilies, lanterns };
 
 // Flores sueltas para la primavera, fuera de las matas
 export const looseFlowers = (count) =>

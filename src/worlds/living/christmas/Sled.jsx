@@ -14,10 +14,12 @@ import { HALF_WIDTH, LENGTH, SLED_HALF, START, BOUNDS, createTrackGeometry, onTr
 
 const URL = "/models/living/navidad/trineo.glb";
 const SLED = { size: 1.75, turn: Math.PI / 2, seat: 0.22, parked: 1.1 };
-const RIDE = { push: 1.8, gravity: 9.8, friction: 0.45, drag: 0.035, least: 1.3, most: 8.5, stop: 2.4, creep: 0.2, steer: 7, grip: 2.6, bounce: 0.45, knock: 0.8, hit: 1.2 };
+const RIDE = { push: 1.8, gravity: 9.8, friction: 0.15, drag: 0.025, least: 2.5, most: 8.5, stop: 2.4, creep: 0.2, steer: 7, grip: 2.6, bounce: 0.45, knock: 0.8, hit: 1.2 };
 const CAMERA = { distance: 1.15, lift: 1.2, tilt: 0.25, ahead: 1.6, clear: 7 };
 const FADE = { wait: 1.4, out: 0.7, back: 0.8 };
 const SLIDE = { gap: 0.62, quick: 0.045, gain: 0.22, loud: 0.05 };
+
+const STEER_HELP = { keys: "A y D o las flechas para girar · arrímate al caballón sin cruzarte para no frenarte", touch: "Mueve el mando a los lados para girar" };
 
 const headingYaw = (at) => Math.atan2(at.dx, at.dz);
 const behindYaw = (at) => Math.atan2(-at.dx, -at.dz);
@@ -126,6 +128,7 @@ export function SledRun() {
   radius: 1,
   priority: 10,
   hint: null,
+  help: STEER_HELP,
   enabled: () => ride.current.phase === "riding",
   action: () => {},
  });

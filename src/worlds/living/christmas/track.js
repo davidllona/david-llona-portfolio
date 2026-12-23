@@ -1,15 +1,6 @@
 import * as THREE from "three";
-import { height } from "../layout.js";
+import { SLED_ROUTE as ROUTE, height } from "../layout.js";
 
-// Baja desde la cima de la colina del noroeste hasta el llano; pasa al sur del carillón y se cuela entre el arce y la casa roja
-const ROUTE = [
- [-32.3, -18.9],
- [-29.6, -18.6],
- [-26.8, -17.4],
- [-24.2, -16.6],
- [-21, -16.7],
- [-17.4, -17.2],
-];
 export const HALF_WIDTH = 1.2;
 // Medio ancho del trineo de patín a patín: lo que le queda para girar es HALF_WIDTH menos esto
 export const SLED_HALF = 0.6;

@@ -240,6 +240,17 @@ const SIGN_ICONS = {
   c.stroke();
   c.globalCompositeOperation = "source-over";
  },
+ sled: (c) => {
+  c.fillRect(-0.62, -0.3, 1.1, 0.16);
+  for (const x of [-0.42, 0.18]) c.fillRect(x, -0.16, 0.12, 0.42);
+  c.lineWidth = 0.13;
+  c.lineCap = "round";
+  c.beginPath();
+  c.moveTo(-0.7, 0.34);
+  c.lineTo(0.42, 0.34);
+  c.quadraticCurveTo(0.78, 0.34, 0.7, -0.12);
+  c.stroke();
+ },
  trophy: (c) => {
   c.beginPath();
   c.moveTo(-0.42, -0.7);

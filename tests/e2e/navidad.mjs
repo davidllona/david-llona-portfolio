@@ -97,7 +97,8 @@ const ride = await rideDown(t, {
 const riding = ride.filter((one) => one.phase === "riding");
 const room = HALF_WIDTH - SLED_HALF;
 check(riding.length > 10 && riding.every((one) => one.seated), `baja sentado todo el rato (${riding.length} muestras)`);
-check(riding[0].y - riding.at(-1).y > 1.4, `y baja la ladera: de ${riding[0].y.toFixed(2)} m a ${riding.at(-1).y.toFixed(2)} m`);
+const lowest = Math.min(...riding.map((one) => one.y));
+check(riding[0].y - lowest > 1.4 && riding.at(-1).y > lowest, `y baja la ladera y frena cuesta arriba: de ${riding[0].y.toFixed(2)} m a ${lowest.toFixed(2)} m, acaba a ${riding.at(-1).y.toFixed(2)} m`);
 check(riding.some((one) => one.offset > 0.3) && riding.every((one) => Math.abs(one.offset) <= room + 1e-3), `gira con D sin salirse de los caballones (máximo ${Math.max(...riding.map((one) => one.offset)).toFixed(2)} de ${room.toFixed(2)})`);
 check(riding.every((one) => one.hint === null), "mientras baja no se ofrece ninguna otra acción");
 check(ride.at(-1).phase === "arrived" && riding.at(-1).along > LENGTH - 0.5, `llega al final de la pista (${riding.at(-1).along.toFixed(1)} de ${LENGTH.toFixed(1)} m)`);

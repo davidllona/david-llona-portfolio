@@ -50,7 +50,7 @@ export function SignFace({ text, icon, width = BOARD.width - 0.06, night = 0.62,
  );
 }
 
-export function Signposts() {
+export function Signposts({ signs = SIGNPOSTS }) {
  const frame = useMemo(createFrame, []);
  const material = useMemo(() => withSeeThrough(lambert(), { whole: true }), []);
  const glass = useMemo(() => new THREE.MeshLambertMaterial({ color: "#000000", emissive: "#ffc878" }), []);
@@ -65,15 +65,15 @@ export function Signposts() {
  }, [frame, material, glass]);
  const lamps = useMemo(
   () =>
-   SIGNPOSTS.map((sign) => {
+   signs.map((sign) => {
     const at = new THREE.Vector3(...LAMP).multiplyScalar(sign.scale ?? 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), sign.turn);
     return [sign.x + at.x, height(sign.x, sign.z) + at.y, sign.z + at.z];
    }),
-  [],
+  [signs],
  );
  return (
   <>
-   {SIGNPOSTS.map((sign, i) => (
+   {signs.map((sign, i) => (
     <group key={i} position={[sign.x, height(sign.x, sign.z), sign.z]} rotation-y={sign.turn} scale={sign.scale ?? 1}>
      <mesh name={`poste de ${sign.text}`} userData={{ rests: 0 }} geometry={frame} material={material} castShadow />
      <group position={[0, BOARD.y, 0]} rotation-x={BOARD.tilt}>
