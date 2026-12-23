@@ -10,6 +10,9 @@ import { HangingSign, LabMachine, WoodSign } from "./cards/Objects";
 const APPROACH = 750;
 const E_GUARD = 320;
 const MOBILE = 720;
+// Un móvil tumbado tiene ancho de sobra pero no alto: el cartel colgante, encogido para caber, se quedaba en letra de 9 px
+const SHORT = 520;
+const isNarrow = () => window.innerWidth < MOBILE || (window.innerHeight < SHORT && WORLD_VARIANT[world.id] === "colgante");
 
 const OBJECTS = { cartel: WoodSign, colgante: HangingSign, maquina: LabMachine };
 
@@ -45,7 +48,7 @@ function originOf(at) {
 export function Modal() {
  const [content, setContent] = useState(null);
  const [arrived, setArrived] = useState(false);
- const [mobile, setMobile] = useState(() => window.innerWidth < MOBILE);
+ const [mobile, setMobile] = useState(isNarrow);
  const [fit, setFit] = useState({ k: 1, width: 0, height: 0 });
  const card = useRef(null);
  const inner = useRef(null);
@@ -134,7 +137,7 @@ export function Modal() {
  useLayoutEffect(() => {
   if (!shown) return undefined;
   const measure = () => {
-   const narrow = window.innerWidth < MOBILE;
+   const narrow = isNarrow();
    setMobile(narrow);
    const box = inner.current;
    if (!box) return;

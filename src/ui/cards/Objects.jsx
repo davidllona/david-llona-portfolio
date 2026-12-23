@@ -11,11 +11,13 @@ const Paragraphs = ({ list }) =>
    {paragraph}
   </p>
  )) ?? null;
-const Timeline = ({ items, open, onOpen }) =>
+// En escritorio el detalle del hito abierto va en una nota bajo el reloj («aside»): dentro de la lista la hoja no cabía sin encogerse
+const Timeline = ({ items, open, onOpen, aside = false }) =>
  items ? (
   <ol className={`modal__timeline${onOpen ? " modal__timeline--plegada" : ""}`}>
    {items.map(({ when, name, what, tools }, i) => {
     const shown = !onOpen || i === open;
+    const inline = shown && !aside;
     const heading = (
      <>
       {when && <small className="modal__periodo">{when}</small>}
@@ -31,9 +33,9 @@ const Timeline = ({ items, open, onOpen }) =>
       ) : (
        heading
       )}
-      <span hidden={!shown}>{what}</span>
+      <span hidden={!inline}>{what}</span>
       {tools && (
-       <ul className="modal__tools" aria-label="Herramientas" hidden={!shown}>
+       <ul className="modal__tools" aria-label="Herramientas" hidden={!inline}>
         {tools.map((tool) => (
          <li key={tool}>{tool}</li>
         ))}
@@ -44,6 +46,17 @@ const Timeline = ({ items, open, onOpen }) =>
    })}
   </ol>
  ) : null;
+const MilestoneNote = ({ item }) => (
+ <div className="colgante__hito" aria-live="polite">
+  <span className="colgante__pin colgante__pin--mid" aria-hidden="true" />
+  <p key={item.name}>{item.what}</p>
+  <ul className="modal__tools" aria-label="Herramientas">
+   {item.tools.map((tool) => (
+    <li key={tool}>{tool}</li>
+   ))}
+  </ul>
+ </div>
+);
 const Toolbox = ({ groups, title }) =>
  groups ? (
   <section className="toolbox" aria-label={title}>
@@ -62,6 +75,22 @@ const Toolbox = ({ groups, title }) =>
    </dl>
   </section>
  ) : null;
+// En «Mi historia» manda el texto: de la caja de herramientas quedan a la vista las categorías y cada una se despliega
+const FoldedToolbox = ({ groups, title }) => (
+ <section className="toolbox toolbox--plegada" aria-label={title}>
+  <p className="toolbox__title">{title}</p>
+  <ul className="toolbox__folds">
+   {groups.map(({ group, tools }) => (
+    <li key={group}>
+     <details name="caja-de-herramientas">
+      <summary>{group}</summary>
+      <p>{tools.join(" · ")}</p>
+     </details>
+    </li>
+   ))}
+  </ul>
+ </section>
+);
 const Features = ({ list }) =>
  list ? (
   <ul className="maquina__features" aria-label="Qué hace">
@@ -226,7 +255,7 @@ export function HangingSign({ content, close, act, mobile }) {
   if (content.timeline) emit("milestone", { index: milestone });
  }, [content.timeline, milestone]);
  return (
-  <div className={`colgante${solo ? " colgante--solo" : ""}${content.portrait ? " colgante--retratos" : ""}${content.images?.length === 3 ? " colgante--trio" : ""}`}>
+  <div className={`colgante${solo ? " colgante--solo" : ""}${content.portrait ? " colgante--retratos" : ""}${content.images?.length === 3 ? " colgante--trio" : ""}${content.toolbox ? " colgante--historia" : ""}`}>
    {mobile ? (
     <svg className="colgante__hook" aria-hidden="true" width="120" height="70" viewBox="0 0 120 70">
      <path d="M60 0v20q0 14 14 14q12 0 12-12q0-10-10-10q-8 0-8 8" fill="none" stroke="#151020" strokeWidth="7" strokeLinecap="round" />
@@ -280,14 +309,7 @@ export function HangingSign({ content, close, act, mobile }) {
      {content.scene === "reloj" && (
       <div className="colgante__photos colgante__photos--escena">
        <ClockScene label={content.title} turn={milestone} />
-      </div>
-     )}
-     {content.toolbox && (
-      <div className="colgante__photos colgante__photos--ficha">
-       <div className="colgante__ficha">
-        <span className="colgante__pin colgante__pin--mid" aria-hidden="true" />
-        <Toolbox groups={content.toolbox} title={content.toolboxTitle} />
-       </div>
+       {content.timeline && !mobile && <MilestoneNote item={content.timeline[milestone]} />}
       </div>
      )}
      {photos && !content.toolbox && (
@@ -306,7 +328,7 @@ export function HangingSign({ content, close, act, mobile }) {
        {content.subtitle && <p className="colgante__subtitle">{content.subtitle}</p>}
        <Paragraphs list={content.paragraphs} />
        {content.note && <p className="modal__text colgante__note">{content.note}</p>}
-       <Timeline items={content.timeline} open={milestone} onOpen={setMilestone} />
+       <Timeline items={content.timeline} open={milestone} onOpen={setMilestone} aside={!mobile} />
        {content.tags && <p className="colgante__tags">{content.tags.join(" · ")}</p>}
        <div className="colgante__actions">
         <MainAction content={content} act={act} />
@@ -315,6 +337,14 @@ export function HangingSign({ content, close, act, mobile }) {
        {solo && <Doodle drawing={content.drawing} />}
       </div>
      </div>
+     {content.toolbox && (
+      <div className="colgante__photos colgante__photos--ficha">
+       <div className="colgante__ficha">
+        <span className="colgante__pin colgante__pin--mid" aria-hidden="true" />
+        <FoldedToolbox groups={content.toolbox} title={content.toolboxTitle} />
+       </div>
+      </div>
+     )}
     </div>
    </div>
   </div>

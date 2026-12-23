@@ -3,6 +3,7 @@ import { TALE_CARDS } from "../../src/content/cards.js";
 import { CONTACT_LINKS, EMAIL, signalCard } from "../../src/content/contact.js";
 import { LAB } from "../../src/content/cosmic.js";
 import { PROJECTS } from "../../src/content/projects.js";
+import { TOOLBOX } from "../../src/content/tools.js";
 import { CLOCK, STOPS, TIMELINE } from "../../src/content/twisted.js";
 import { CONTACT, CV_KIOSK, PROJECT_CABINS, cabinFront } from "../../src/worlds/living/layout.js";
 import { QUEST_STOPS, STORY_DOOR, TOWER_DOOR } from "../../src/worlds/twisted/layout.js";
@@ -133,7 +134,7 @@ check(board.arm && board.lantern && /polygon/.test(board.wood) && board.tape && 
 check(near(woody.turns.polaroidTop, -6) && near(woody.turns.polaroidBottom, 5) && board.pins === 3 && board.drawn === 0 && board.photos === 2, `dos polaroids torcidas (${woody.turns.polaroidTop}° y ${woody.turns.polaroidBottom}°) con chinchetas doradas y las dos fotos de Woody`);
 check(board.captions.join("|") === TALE_CARDS.casita.captions.join("|") && board.captionFont === "Caveat" && board.subtitle === TALE_CARDS.casita.subtitle, `con su nota manuscrita en ${board.captionFont} («${board.captions.join("», «")}») y el subtítulo «${board.subtitle}»`);
 check((await fontReady(t, '1em "Mystery Quest"')) && woody.font === "Mystery Quest" && /polygon/.test(board.paper) && board.note === STOPS.casita.paragraphs.at(-1) && board.noteFont === "Caveat", `el texto, en una hoja de bordes rotos: título en ${woody.font} y la última frase manuscrita`);
-check(board.gear === "2/3" && board.closeAt < 0.04 && woody.buttons.length === 1 && woody.buttons[0] === CLOCK.next && board.button === "rgb(255, 194, 74)", `el engranaje de la parada («${board.gear}») al lateral, la X arriba en el centro y un botón, «${woody.buttons[0]}», oscuro con letra dorada`);
+check(board.gear === "1/3" && board.closeAt < 0.04 && woody.buttons.length === 1 && woody.buttons[0] === CLOCK.next && board.button === "rgb(255, 194, 74)", `el engranaje de la parada («${board.gear}») al lateral, la X arriba en el centro y un botón, «${woody.buttons[0]}», oscuro con letra dorada`);
 await t.page.click(".modal__guide");
 await wait(1500);
 const after = await t.evaluate(() => ({ modal: document.querySelectorAll(".modal").length, gear: window.__world.quest.has("casita"), mode: window.__world.woodyBrain.mode, to: window.__world.woody.guideTo }));
@@ -141,7 +142,7 @@ check(after.modal === 0 && after.gear && after.mode === "guide" && /^luna-/.test
 await t.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyG" })));
 await useIt(t, [STORY_DOOR.x, STORY_DOOR.z], 1400);
 const story = await read(t);
-check(story?.object === "colgante" && (await count(t, ".colgante__gear")) === 0 && (await count(t, ".colgante__ficha .toolbox dd span")) > 30 && story.buttons.length === 1, `la casa sobre tronco, sin engranaje y con la ficha de herramientas («${story?.title}»)`);
+check(story?.object === "colgante" && (await count(t, ".colgante__gear")) === 0 && (await count(t, ".colgante__ficha .toolbox__folds details")) === TOOLBOX.length && (await count(t, ".colgante__ficha details[open]")) === 0 && story.buttons.length === 1, `la casa sobre tronco, sin engranaje y con la caja de herramientas plegada por categorías («${story?.title}»)`);
 await close(t);
 await t.evaluate(() => { const q = window.__world.quest; ["alquimista", "casita", "invernadero"].forEach((id) => q.collect(id)); q.start(); });
 await useIt(t, [TOWER_DOOR.x, TOWER_DOOR.z], 1600);
