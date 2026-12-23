@@ -1,9 +1,10 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const MARKS = /<!--(cabeza|cabecera|contenido|lateral)-->/g;
 const PUBLIC = "public";
+const OLD = "antiguo/index.html";
 const LOST = "public/404.html";
 
 // La versión rápida (/cv) sale del build como una página por dirección, con su contenido ya escrito dentro: se pinta, se lee y se indexa sin esperar
@@ -55,8 +56,17 @@ export function staticPages() {
   response.end(readFileSync(LOST));
  };
 
+ let out = "dist";
+
  return {
   name: "paginas-estaticas",
+  configResolved(config) {
+   out = resolve(config.root, config.build.outDir);
+  },
+  async buildStart() {
+   const { SITE } = await load("src/content/site.js");
+   if (!readFileSync(join(PUBLIC, "robots.txt"), "utf8").includes(`Sitemap: ${SITE}/sitemap.xml`)) this.warn("public/robots.txt no apunta al sitemap del dominio de src/content/site.js");
+  },
   configureServer(server) {
    load = (file) => server.ssrLoadModule(`/${file}`);
    let slugs = null;
@@ -94,7 +104,15 @@ export function staticPages() {
     const { ROUTES } = await load("src/cv/routes.js");
     for (const { slug } of ROUTES) if (slug) this.emitFile({ type: "asset", fileName: `cv/${slug}/index.html`, source: await fill(template, slug) });
     for (const { path, draw } of await shares()) this.emitFile({ type: "asset", fileName: path.slice(1), source: await draw() });
+    this.emitFile({ type: "asset", fileName: "sitemap.xml", source: (await load("tools/seo/sitemap.js")).sitemap() });
    },
+  },
+  // La web de mayo ya no se indexa (lleva noindex) y además cede el sitio a la portada nueva
+  async closeBundle() {
+   const file = join(out, OLD);
+   if (!existsSync(file)) return;
+   const { SITE } = await load("src/content/site.js");
+   writeFileSync(file, readFileSync(file, "utf8").replace('<meta name="robots" content="noindex" />', `<meta name="robots" content="noindex" />\n  <link rel="canonical" href="${SITE}/" />`));
   },
  };
 }
