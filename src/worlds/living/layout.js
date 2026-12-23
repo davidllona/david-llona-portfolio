@@ -253,7 +253,7 @@ export const BASKET = {
  hoop: { x: COURT.x1 - 0.9, z: (COURT.z0 + COURT.z1) / 2, rimHeight: 3.0 },
  ballStand: { x: COURT.x0 + 5.8, z: COURT.z1 - 1.8 },
 };
-export const TRIPLES_SIGN = { x: 2.0, z: COURT.z0 + 0.7 };
+export const TRIPLES_SIGN = { x: 5.8, z: COURT.z0 + 0.5 };
 export const TRIPLES_BOARD = { x: -3.2, z: COURT.z0 + 0.7 };
 export const COURT_FENCE = { x0: COURT.x0 - 0.45, x1: COURT.x1 + 0.45, z0: COURT.z0 - 0.45, z1: COURT.z1 + 0.45, height: 3.3, gate: { x: 0, width: 1.9 } };
 export const GARDEN = {
@@ -290,7 +290,7 @@ export const WIND_CHIME = { x: -27.5, z: -22.5 };
 export const SIGNPOSTS = [
  { text: "NAVE", icon: "rocket", x: -3.7, z: 8.7, turn: 0.22 },
  { text: "CV", icon: "cv", x: 9.3, z: 8.1, turn: -0.28 },
- { text: "BALONCESTO", icon: "basketball", x: -2.3, z: 18.5, turn: 0.18 },
+ { text: "BALONCESTO", icon: "basketball", x: -2.4, z: 13.6, turn: 0.18 },
  { text: "FÚTBOL", icon: "football", x: -13.7, z: 16.0, turn: -0.3 },
  { text: "OBSERVATORIO", icon: "observatory", x: 16.2, z: -21.8, turn: 0.2 },
  { text: "LOGROS", icon: "trophy", x: 30.6, z: 3.5, turn: -0.15 },

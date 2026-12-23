@@ -9,7 +9,7 @@ import { Instances } from "../../experience/Instances";
 import { useInteractable } from "../../experience/interact";
 import { addWarmSource } from "../../experience/lightSources";
 import { lambert } from "../../experience/materials";
-import { SWEPT } from "../../experience/environment/snowCover";
+import { SWEPT, edgeSnow } from "../../experience/environment/snowCover";
 import { emit, events, game, input, player, ui, woody } from "../../experience/state";
 import { createBasketballTexture, createGlowTexture } from "../../experience/textures";
 import { registerGlow, uniforms } from "../../experience/theme";
@@ -22,6 +22,7 @@ import { shotChance, shotWindow, triples } from "../../game/triples";
 import { Triples } from "./Triples";
 import { merge, piece } from "../../kit/geometry";
 import { Halos } from "./props/Halos";
+import { SignFace } from "./props/Signpost";
 
 const SHOT_HELP = { keys: "Mantén la E y suelta en lo más alto del salto", touch: "Mantén pulsado el botón y suelta en lo más alto del salto" };
 
@@ -669,6 +670,9 @@ function createMeshTexture() {
 const STEEL = "#77818d";
 const CELL = 0.3;
 
+// La puerta era un hueco más entre postes grises: un arco pintado, más alto que la malla, la marca desde lejos y lleva el nombre por encima de la valla
+const ARCH = { half: fence.gate.width / 2 + 0.18, height: 4.3, out: 0.14, paint: "#e8662a" };
+
 function Fence() {
  const door = useRef(null);
  const swing = useRef(0);
@@ -726,6 +730,25 @@ function Fence() {
    {built.panels.map((panel, i) => (
     <mesh key={i} name="valla de la pista" geometry={geometry.panel} material={panel.material} position={panel.position} rotation-y={panel.yaw} scale={[panel.wide, panel.tall, 1]} />
    ))}
+   <group name="arco de la pista" position={[gate.x, 0, z0 - ARCH.out]}>
+    {[-1, 1].map((side) => (
+     <mesh key={side} position={[side * ARCH.half, ARCH.height / 2, 0]} castShadow>
+      <boxGeometry args={[0.2, ARCH.height, 0.2]} />
+      <meshLambertMaterial color={ARCH.paint} flatShading />
+     </mesh>
+    ))}
+    <mesh position={[0, ARCH.height + 0.07, 0]} castShadow>
+     <boxGeometry args={[ARCH.half * 2 + 0.5, 0.16, 0.3]} />
+     <meshLambertMaterial color={ARCH.paint} flatShading />
+    </mesh>
+    <group position={[0, ARCH.height - 0.5, 0.14]} rotation-x={-0.22}>
+     <mesh castShadow>
+      <boxGeometry args={[ARCH.half * 2 - 0.14, 0.8, 0.07]} />
+      <meshLambertMaterial color="#7d5233" flatShading />
+     </mesh>
+     <SignFace text="BALONCESTO" icon="basketball" width={ARCH.half * 2 - 0.22} position-z={0.04} />
+    </group>
+   </group>
    <group ref={door} name="puerta de la pista" position={[gateFrom, 0, z0]}>
     <mesh geometry={geometry.post} material={material.steel} position={[gate.width - 0.06, 0.04, 0]} scale={[0.8, 2.22, 0.8]} />
     {[0.1, 1.15, 2.24].map((y) => (
@@ -745,15 +768,15 @@ function CourtFloor() {
  const freeThrowX = RIM.x - 4.4;
  const keyLength = court.x1 - 0.3 - freeThrowX;
  const line = <meshBasicMaterial color="#fff6e8" />;
+ const paint = useMemo(() => ({ floor: lambert({ vertexColors: false, color: "#4c9a8c", userData: { snow: edgeSnow(court, 0.8) } }), key: lambert({ vertexColors: false, color: "#c8643c", userData: SWEPT }) }), []);
+ useEffect(() => () => Object.values(paint).forEach((one) => one.dispose()), [paint]);
  return (
   <group name="pista de baloncesto" userData={{ rests: 0 }}>
-   <mesh position={[cx, 0.03, cz]} receiveShadow>
+   <mesh position={[cx, 0.03, cz]} material={paint.floor} receiveShadow>
     <boxGeometry args={[width, 0.06, depth]} />
-    <meshLambertMaterial color="#4c9a8c" flatShading userData={SWEPT} />
    </mesh>
-   <mesh position={[freeThrowX + keyLength / 2, 0.062, cz]} receiveShadow>
+   <mesh position={[freeThrowX + keyLength / 2, 0.062, cz]} material={paint.key} receiveShadow>
     <boxGeometry args={[keyLength, 0.005, 3.7]} />
-    <meshLambertMaterial color="#c8643c" flatShading userData={SWEPT} />
    </mesh>
    {[
     [cx, court.z0 - 0.16, width + 0.64, 0.32],

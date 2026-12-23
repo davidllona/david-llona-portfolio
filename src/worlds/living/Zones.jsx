@@ -1,5 +1,4 @@
 import { useMemo, useRef } from "react";
-import { float, min, positionWorld, smoothstep, texture } from "three/tsl";
 import { Staged } from "../Staged";
 import { useFrame } from "@react-three/fiber";
 import { labCard } from "../../content/cards";
@@ -7,7 +6,7 @@ import { LAB_PROJECTS } from "../../content/lab";
 import { Label } from "../../experience/Label";
 import { useInteractable } from "../../experience/interact";
 import { emit } from "../../experience/state";
-import { noiseTexture } from "../../experience/environment/noise";
+import { edgeSnow } from "../../experience/environment/snowCover";
 import { lambert } from "../../experience/materials";
 import { Observatory } from "./buildings/Observatory";
 import { Football } from "./football/Football";
@@ -141,16 +140,8 @@ function WindChime() {
  );
 }
 
-// En Navidad la nieve entra por las bandas hasta las líneas, con el borde irregular; dentro se queda el césped barrido para jugar
-function edgeSnow() {
- const { x, z } = positionWorld;
- const fromEdge = min(min(x.sub(PITCH.x0), float(PITCH.x1).sub(x)), min(z.sub(PITCH.z0), float(PITCH.z1).sub(z)));
- const ragged = texture(noiseTexture, positionWorld.xz.mul(0.8)).r.sub(0.5).mul(0.9);
- return smoothstep(1.2, 0.25, fromEdge.add(ragged)).mul(0.92);
-}
-
 function Pitch() {
- const turf = useMemo(() => ["#4f9f4c", "#5aad55"].map((color) => lambert({ vertexColors: false, color, userData: { snow: edgeSnow() } })), []);
+ const turf = useMemo(() => ["#4f9f4c", "#5aad55"].map((color) => lambert({ vertexColors: false, color, userData: { snow: edgeSnow(PITCH) } })), []);
  const width = PITCH.x1 - PITCH.x0;
  const depth = PITCH.z1 - PITCH.z0;
  const cx = (PITCH.x0 + PITCH.x1) / 2;
