@@ -276,11 +276,11 @@ export const STORY_DOOR = front(BUILDINGS["casa-tronco"], 3.5);
 export const HOUSE_DOOR = front(HOUSE, (HOUSE.depth / 2) * HOUSE.scale + 1.3);
 
 export const BENCH = { x: 14.0, z: -24.6, turn: 2.24, long: 0.8 };
-export const RECORD_PLAYER = { x: -12.0, z: -17.6, turn: 0.9 };
+export const RECORD_PLAYER = { x: -12.75, z: -16.75, turn: 0.9 };
 
 export const STOP_PROPS = {
  board: { x: -14.2, z: -14.6, turn: -0.3, long: 1.0 },
- table: { x: -13.4, z: -16.2, turn: 0.25, solid: 0.75 },
+ table: { x: -13.9, z: -15.7, turn: 0.25, solid: 0.75 },
  shelf: { x: 15.2, z: -29.4, turn: -0.2, solid: 0.75 },
  bed: { x: -11.7, z: -8.5, turn: 0.3, solid: 0.55 },
  hollow: { x: -12.6, z: -7.4 },
@@ -504,6 +504,15 @@ export const PUMPKINS = [
  .map(([x, z]) => near(x, z, 0.15))
  .filter((spot) => spot && !onPorch({ x: spot[0], z: spot[1] }, 0.6))
  .map(([x, z], i) => ({ x, z, scale: 0.8 + (i % 3) * 0.15, turn: i % 2 ? 0.4 : -0.3 }));
+// El arranque de una escalera, prolongado: ahí un farolillo estorba a quien sube o baja
+const STAIR_RUN = 2.2;
+function onStairAxis(x, z) {
+ return STAIRS.some((stair) => {
+  const line = stair.through, last = line.length - 1;
+  const out = (a, b) => { const d = Math.hypot(a[0] - b[0], a[1] - b[1]); return [a[0] + ((a[0] - b[0]) / d) * STAIR_RUN, a[1] + ((a[1] - b[1]) / d) * STAIR_RUN]; };
+  return toLine(x, z, [out(line[0], line[1]), ...line, out(line[last], line[last - 1])]) < stair.width / 2 + 0.8;
+ });
+}
 export const LANTERNS = (() => {
  const spots = [];
  const keep = (x, z, turn) => {
@@ -529,7 +538,17 @@ export const LANTERNS = (() => {
    keep(ax + nx * side * (path.width / 2 + 0.55), az + nz * side * (path.width / 2 + 0.55), Math.atan2(-nx * side, -nz * side));
   }
  }
- return spots;
+ // Los que caen en el arranque de una escalera se corren al sitio libre más cercano; los demás no se mueven
+ return spots.map((spot, i) => {
+  if (!onStairAxis(spot.x, spot.z)) return spot;
+  for (let r = 0.25; r <= 2; r += 0.25) {
+   for (let k = 0; k < 12; k++) {
+    const x = spot.x + Math.cos((k / 12) * TAU) * r, z = spot.z + Math.sin((k / 12) * TAU) * r;
+    if (open(x, z, 0.15) && !onStairAxis(x, z) && !spots.some((one, j) => j !== i && Math.hypot(one.x - x, one.z - z) < 3)) return { ...spot, x, z };
+   }
+  }
+  return spot;
+ });
 })();
 export const TUFTS = (() => {
  const random = createRandom(20261120);

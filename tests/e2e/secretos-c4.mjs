@@ -136,7 +136,7 @@ async function moon() {
  await shot(t, "calabaza-vuelta");
  await wait(800);
  check(await unlocked(t, "truco-o-trato"), "La calabaza que ríe: se da la vuelta con la acción");
- await t.put(RECORD_PLAYER.x + 1.3, RECORD_PLAYER.z + 0.8, { settle: 1500 });
+ await t.put(RECORD_PLAYER.x - 0.3, RECORD_PLAYER.z - 1.1, { settle: 1500 });
  await use(t);
  await wait(2500);
  const record = await t.evaluate(() => ({ wag: window.__world.woody?.wag }));
