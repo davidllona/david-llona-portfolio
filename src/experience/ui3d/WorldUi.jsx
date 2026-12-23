@@ -44,7 +44,6 @@ export function WorldUi() {
  const toasts = useMemo(() => [toastA, toastB, toastC], [toastA, toastB, toastC]);
  const achievement = useCard(1024, 256);
  const speech = useCard(1024, 640);
- const pending = useRef([]);
  const layer = useRef(null);
  const geometry = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
  const footed = useMemo(() => new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), []);
@@ -67,13 +66,14 @@ export function WorldUi() {
    else ui3d.toasts.push({ id: performance.now(), text, at, age: 0 });
    if (ui3d.toasts.length > TOASTS) ui3d.toasts.shift();
   };
-  const onAchievement = (event) => pending.current.push(event.detail.id);
+  const onAchievement = (event) => ui3d.medals.push(event.detail.id);
   events.addEventListener("toast", onToast);
   events.addEventListener("achievement", onAchievement);
   return () => {
    events.removeEventListener("toast", onToast);
    events.removeEventListener("achievement", onAchievement);
    ui3d.toasts.length = 0;
+   ui3d.medals.length = 0;
    ui3d.achievement = null;
   };
  }, [hint, toasts, achievement, speech]);
@@ -159,7 +159,7 @@ export function WorldUi() {
    ui3d.achievement.age += delta;
    if (ui3d.achievement.age > ACHIEVEMENT_LIFE) ui3d.achievement = null;
   }
-  if (!ui3d.achievement && achievement.k === 0 && pending.current.length) ui3d.achievement = { name: BY_ID[pending.current.shift()]?.name ?? "", age: 0 };
+  if (!ui.open && !ui3d.achievement && achievement.k === 0 && ui3d.medals.length) ui3d.achievement = { name: BY_ID[ui3d.medals.shift()]?.name ?? "", age: 0 };
   const medal = ui3d.achievement;
   place(achievement, camera, delta, medal?.name || null, drawAchievement, medal ? (rig.cards ? point.copy(rig.cards.above) : point.set(follow.x, follow.y + (rig.focus ? ((rig.lift ?? 1) < 1 ? 3.6 : 7.6) : 3.9), follow.z)) : null, sized(SIZE.achievement, achievement, aspect), aspect);
 

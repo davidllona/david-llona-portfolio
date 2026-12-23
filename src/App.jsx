@@ -8,6 +8,7 @@ import { Experience } from "./experience/Experience";
 import { useDesktopControls } from "./experience/useDesktopControls";
 import { events, player, rig, ui } from "./experience/state";
 import { AchievementsPanel } from "./ui/Achievements";
+import { AchievementNotice } from "./ui/AchievementNotice";
 import { ErrorBoundary, Fallback } from "./ui/Fallback";
 import { stage } from "./ui/loaderControl";
 import { Modal } from "./ui/Modal";
@@ -177,6 +178,7 @@ function App() {
     {hud && <WoodyPointer />}
     {hud && <OrbitMenu touch={touch} />}
     {active && <Modal />}
+    {active && <AchievementNotice />}
     {active && <SkyGuide />}
     {active && <Telescope />}
     {hud && !achievements && <QuickMenu touch={touch} onAchievements={() => setAchievements(true)} />}

@@ -200,4 +200,13 @@ await useIt(t, [MACHINES.dosia.use.x + 0.4, MACHINES.dosia.use.z + 0.9]);
 const pocket = await read(t);
 const upright = await t.evaluate(() => { const card = document.querySelector(".modal__card"), phones = card.querySelector(".maquina__phones").getBoundingClientRect(), text = card.querySelector(".maquina__text").getBoundingClientRect(), tube = card.querySelector(".maquina__tube").getBoundingClientRect(); return { below: text.top >= phones.bottom - 2, tube: tube.width }; });
 check(pocket?.mobile && pocket.fits && pocket.wide > 0.88 && upright.below && upright.tube < 16, `en móvil: la máquina en vertical, las pantallas arriba y el texto debajo; el tubo, una franja lateral fina (${Math.round(upright.tube)} px)`);
+await t.evaluate(async () => { const { events } = await import("/src/experience/state.js"); events.dispatchEvent(new CustomEvent("achievement", { detail: { id: "primeros-pasos" } })); });
+await wait(900);
+const notice = await t.evaluate(() => {
+ const one = document.querySelector(".medal-notice");
+ if (!one) return null;
+ const box = one.getBoundingClientRect(), top = document.elementsFromPoint(box.left + box.width / 2, box.top + box.height / 2)[0];
+ return { text: one.textContent, open: Boolean(document.querySelector(".modal__card")), inside: box.top >= 0 && box.left >= 0 && box.right <= window.innerWidth, above: Number(getComputedStyle(one).zIndex) > Number(getComputedStyle(document.querySelector(".modal")).zIndex), first: top === one || one.contains(top) || getComputedStyle(one).pointerEvents === "none", world: window.__world.ui3d.achievement };
+});
+check(notice?.open && /^Logro conseguido./.test(notice.text) && notice.inside && notice.above && !notice.world, `un logro que salta con una carta abierta se avisa por encima de ella, no detrás («${notice?.text}»)`);
 await t.done();

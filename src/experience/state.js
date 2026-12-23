@@ -96,6 +96,7 @@ export const ui3d = {
  hint: null,
  toasts: [],
  achievement: null,
+ medals: [],
  speech: null,
 };
 
