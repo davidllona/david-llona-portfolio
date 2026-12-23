@@ -35,7 +35,7 @@ export function useModel(name) {
 }
 
 export function createModelMaterial({ seeThrough = true, glow = 1.25 } = {}) {
- const material = lambert({ side: THREE.DoubleSide });
+ const material = lambert({ side: THREE.DoubleSide, userData: { crisp: true } });
  const colour = attribute("color", "vec3");
  const window = float(1).sub(colour.sub(GLASS).length().mul(30).clamp(0, 1));
  material.emissiveNode = windowLight.mul(window).mul(uniforms.uGlow).mul(glow);

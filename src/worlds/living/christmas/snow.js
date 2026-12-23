@@ -18,7 +18,8 @@ function cover(material) {
  const frost = mix(0.4, 1, smoothstep(WATER_LEVEL + 0.06, WATER_LEVEL + 0.22, positionWorld.y));
  let amount = float(material.userData.snow ?? 1);
  if (material.userData.paths) amount = amount.mul(material.userData.paths.mul(0.85).oneMinus());
- let laid = smoothstep(0.45, 0.75, facing.y.add(ragged));
+ // En un tejado a dos aguas el umbral con ruido caía justo en su pendiente y lo dejaba a manchas: en los modelos cada cara se nieva entera o nada
+ let laid = material.userData.crisp ? smoothstep(0.3, 0.36, facing.y) : smoothstep(0.45, 0.75, facing.y.add(ragged));
  // Las hojas de hierba y los tallos casi nunca miran arriba: se nieva la punta según la altura de la planta
  if (material.userData.tips) laid = max(laid, smoothstep(material.userData.tips * 0.15, material.userData.tips * 0.6, positionGeometry.y));
  return laid.mul(dry).mul(frost).mul(amount).mul(uSnow);
@@ -39,7 +40,7 @@ const snowKey = (snow) => (typeof snow === "object" ? `nodo${snow.id}` : snow ??
 
 const programKey = NodeMaterial.prototype.customProgramCacheKey;
 NodeMaterial.prototype.customProgramCacheKey = function () {
- return programKey.call(this) + (snows(this) ? `·nieve${snowKey(this.userData.snow)}${this.userData.paths ? "·sendas" : ""}${this.userData.tips ? `·puntas${this.userData.tips}` : ""}` : "");
+ return programKey.call(this) + (snows(this) ? `·nieve${snowKey(this.userData.snow)}${this.userData.paths ? "·sendas" : ""}${this.userData.crisp ? "·neto" : ""}${this.userData.tips ? `·puntas${this.userData.tips}` : ""}` : "");
 };
 
 export const WINTER = {
