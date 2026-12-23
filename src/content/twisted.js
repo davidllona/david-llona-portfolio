@@ -38,14 +38,15 @@ export const STOP_ORDER = ["alquimista", "casita", "invernadero"];
 export const TIMELINE = {
  place: "Torre del reloj",
  title: "Mi recorrido",
+ // «when» sale de src/content/repository.js (HISTORY); el hito que no tiene periodo allí va sin él
  milestones: [
-  { when: "2018 – 2023", what: "Bachillerato de Ciencias y el ciclo de Desarrollo de Aplicaciones Web (DAW). En 2021, un curso de apps móviles.", tools: ["HTML", "CSS", "JavaScript", "Java"] },
-  { when: "2023", what: "Primeros trabajos: un planner web a medida en Prakticalia, webs en WordPress en Dinamiq y la app de Betfit.", tools: ["Django", "SQL", "WordPress", "Figma"] },
-  { when: "Accenture · BBVA", what: "Frontend en AEM, código migrado a TypeScript, el simulador de hipotecas y tests inestables arreglados para Latinoamérica.", tools: ["AEM", "TypeScript"] },
-  { when: "Ádraba · Sabadell", what: "Desde 2024: emails, newsletters y journeys del banco, la migración desde Eloqua, accesibilidad y un simulador de diplomas en 3D.", tools: ["Adobe Campaign", "Eloqua", "WCAG", "Three.js"] },
-  { when: "Ádraba · e-commerce", what: "Una tienda migrada de PrestaShop 1.7 a 9.1 con SQL, pedidos B2B con Leroy Merlin y webs en WooCommerce.", tools: ["PrestaShop", "PHP", "SQL"] },
-  { when: "Mis apps", what: "Dosia, publicada en Google Play y App Store. Epidos, en prueba cerrada.", tools: ["Kotlin", "Compose", "Firebase"] },
-  { when: "Hoy", what: "El certificado de IBM en IA y este porfolio.", tools: ["IA", "React", "Three.js"] },
+  { when: "2018 – 2023", name: "Bachillerato y DAW", what: "Bachillerato de Ciencias y el ciclo de Desarrollo de Aplicaciones Web (DAW). En 2021, un curso de apps móviles.", tools: ["HTML", "CSS", "JavaScript", "Java"] },
+  { when: "2023", name: "Primeros trabajos", what: "Primeros trabajos: un planner web a medida en Prakticalia, webs en WordPress en Dinamiq y la app de Betfit.", tools: ["Django", "SQL", "WordPress", "Figma"] },
+  { when: "dic 2023 – sep 2024", name: "Accenture · BBVA", what: "Frontend en AEM, código migrado a TypeScript, el simulador de hipotecas y tests inestables arreglados para Latinoamérica.", tools: ["AEM", "TypeScript"] },
+  { when: "Desde 2024", name: "Ádraba · Sabadell", what: "Desde 2024: emails, newsletters y journeys del banco, la migración desde Eloqua, accesibilidad y un simulador de diplomas en 3D.", tools: ["Adobe Campaign", "Eloqua", "WCAG", "Three.js"] },
+  { when: null, name: "Ádraba · e-commerce", what: "Una tienda migrada de PrestaShop 1.7 a 9.1 con SQL, pedidos B2B con Leroy Merlin y webs en WooCommerce.", tools: ["PrestaShop", "PHP", "SQL"] },
+  { when: null, name: "Mis apps", what: "Dosia, publicada en Google Play y App Store. Epidos, en prueba cerrada.", tools: ["Kotlin", "Compose", "Firebase"] },
+  { when: "Hoy", name: "IA con IBM y este porfolio", what: "El certificado de IBM en IA y este porfolio.", tools: ["IA", "React", "Three.js"] },
  ],
 };
 

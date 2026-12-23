@@ -124,7 +124,7 @@ state = await clock();
 check(state.cogs === 3 && state.level > 0.3 && state.level < 1, `a los ${state.sequence.toFixed(1)} s están los tres y las esferas se van encendiendo (nivel ${state.level.toFixed(2)})`);
 await t.page.waitForSelector(".modal__card", { timeout: 8000 }).catch(() => {});
 let card = await modal();
-check(card?.title === TIMELINE.title && card.timeline.length === TIMELINE.milestones.length && card.timeline.every(([when, what], i) => when === TIMELINE.milestones[i].when && what === TIMELINE.milestones[i].what), `al acabar se abre «${card?.title}» con sus ${card?.timeline.length} hitos: ${card?.timeline.map(([when]) => when).join(" · ")}`);
+check(card?.title === TIMELINE.title && card.timeline.length === TIMELINE.milestones.length && card.timeline.every(([when, what], i) => when === TIMELINE.milestones[i].name && what === TIMELINE.milestones[i].what), `al acabar se abre «${card?.title}» con sus ${card?.timeline.length} hitos: ${card?.timeline.map(([when]) => when).join(" · ")}`);
 check(card?.timeline.every(([, , tools], i) => tools.join() === TIMELINE.milestones[i].tools.join()), `cada hito lleva sus herramientas: ${card?.timeline.map(([, , tools]) => tools.length).join(" · ")}`);
 state = await clock();
 check(state.running && state.level > 0.99 && Math.abs(state.hour - 12) < 0.05 && Math.abs((state.minuteAngle % (Math.PI * 2)) - (state.hour % 1) * Math.PI * 2) < 0.03, `el reloj anda y marca la hora del visitante (${state.hour.toFixed(2)} h; esferas al ${Math.round(state.level * 100)} %)`);
@@ -152,7 +152,7 @@ const about = await t.evaluate(() => {
  const sheet = document.querySelector(".sheet .about");
  return sheet ? { titles: [...sheet.querySelectorAll(".about__title")].map((one) => one.textContent), text: sheet.textContent, walk: Boolean(sheet.querySelector(".about__walk button")) } : null;
 });
-const all = [...STORY.paragraphs, ...STOP_ORDER.flatMap((id) => STOPS[id].paragraphs), ...TIMELINE.milestones.flatMap(({ when, what }) => [when, what]), ...FUTURE.paragraphs];
+const all = [...STORY.paragraphs, ...STOP_ORDER.flatMap((id) => STOPS[id].paragraphs), ...TIMELINE.milestones.flatMap(({ when, name, what }) => [when, name, what].filter(Boolean)), ...FUTURE.paragraphs];
 check(about && all.every((line) => about.text.includes(line)) && about.walk, `el botón «Sobre mí» abre un panel con todo: ${about?.titles.join(" · ")} (${all.length} textos, tal cual)`);
 check((await t.woody()).mode !== "guide", "y leerlo no pone a Woody a guiar");
 await t.page.keyboard.press("Escape");

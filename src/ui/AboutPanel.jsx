@@ -39,9 +39,10 @@ export function AboutPanel({ onClose, onWalk }) {
       <p className="modal__eyebrow">{TIMELINE.place}</p>
       <h3 className="about__title">{TIMELINE.title}</h3>
       <ol className="modal__timeline">
-       {TIMELINE.milestones.map(({ when, what, tools }) => (
-        <li key={when}>
-         <b>{when}</b>
+       {TIMELINE.milestones.map(({ when, name, what, tools }) => (
+        <li key={name}>
+         {when && <small className="modal__periodo">{when}</small>}
+         <b>{name}</b>
          <span>
           {what} <em>{tools.join(" · ")}</em>
          </span>

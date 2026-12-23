@@ -14,16 +14,22 @@ const Paragraphs = ({ list }) =>
 const Timeline = ({ items, open, onOpen }) =>
  items ? (
   <ol className={`modal__timeline${onOpen ? " modal__timeline--plegada" : ""}`}>
-   {items.map(({ when, what, tools }, i) => {
+   {items.map(({ when, name, what, tools }, i) => {
     const shown = !onOpen || i === open;
+    const heading = (
+     <>
+      {when && <small className="modal__periodo">{when}</small>}
+      <b>{name}</b>
+     </>
+    );
     return (
-     <li key={when} className={onOpen && shown ? "is-abierto" : undefined} style={{ "--i": i }}>
+     <li key={name} className={onOpen && shown ? "is-abierto" : undefined} style={{ "--i": i }}>
       {onOpen ? (
        <button type="button" className="modal__hito" aria-expanded={shown} onClick={() => onOpen(i)}>
-        <b>{when}</b>
+        {heading}
        </button>
       ) : (
-       <b>{when}</b>
+       heading
       )}
       <span hidden={!shown}>{what}</span>
       {tools && (
