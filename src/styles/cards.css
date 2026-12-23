@@ -782,6 +782,29 @@
  padding-left: 44px;
 }
 
+.colgante--solo .colgante__paper {
+ min-height: 0;
+}
+
+.colgante--solo .colgante__text {
+ padding-bottom: 34px;
+}
+
+.colgante--solo .colgante__actions {
+ justify-content: flex-end;
+ min-height: 92px;
+}
+
+.colgante__doodle {
+ position: absolute;
+ right: 34px;
+ bottom: 30px;
+ color: #6a3fa0;
+ opacity: 0.55;
+ transform: rotate(-9deg);
+ pointer-events: none;
+}
+
 .colgante__torn {
  position: absolute;
  inset: 0;

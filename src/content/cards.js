@@ -41,6 +41,9 @@ export function taleCard(id, text) {
  const extra = TALE_CARDS[id] ?? {};
  const paragraphs = text.paragraphs ?? [];
  const note = paragraphs.length > 1 ? paragraphs[paragraphs.length - 1] : null;
+ // Solo se cuelgan las fotos que existen: un hueco con un dibujo parece una foto que falta
+ const photos = (extra.photos ?? []).map((photo, i) => photo && { ...photo, caption: extra.captions?.[i] ?? null }).filter(Boolean);
+ const shown = !text.steps && !extra.scene && photos.length > 0;
  return {
   variant: "colgante",
   kind: "stop",
@@ -51,11 +54,10 @@ export function taleCard(id, text) {
   note,
   drawing: extra.drawing ?? "star",
   portrait: extra.portrait ?? false,
-  // Sin fotos que enseñar, «Cómo trabajo» pone su esquema y la torre su reloj donde irían las polaroids
-  images: text.steps || extra.scene ? null : (extra.photos ?? [null, null]),
+  images: shown ? photos : null,
   steps: text.steps ?? null,
   scene: extra.scene ?? null,
-  captions: (extra.photos ?? [null, null]).map((_, i) => extra.captions?.[i] ?? [text.place, text.title][i] ?? null),
+  captions: shown ? photos.map((photo) => photo.caption) : [],
  };
 }
 

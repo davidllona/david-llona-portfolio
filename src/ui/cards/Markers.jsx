@@ -88,6 +88,36 @@ export function Silhouette({ drawing = "star", label }) {
  );
 }
 
+// Un apunte a tinta en la esquina del papel, para las cartas que aún no tienen fotos: no ocupa el sitio de ninguna
+const DOODLES = {
+ map: (
+  <>
+   <circle cx="60" cy="60" r="44" />
+   <circle cx="60" cy="60" r="36" strokeDasharray="2 7" />
+   <path d="M60 10l9 41 41 9-41 9-9 41-9-41-41-9 41-9z" />
+   <path d="M60 28l6 26-6 6-6-6z" fill="currentColor" />
+   <path d="M35 35l18 18M85 35l-18 18M35 85l18-18M85 85l-18-18" />
+   <path d="M55 6v-5l10 5v-5" strokeWidth="2.4" />
+  </>
+ ),
+ star: (
+  <>
+   <path d="M14 86l24-30 30 8 18-34 22 14" strokeDasharray="3 5" />
+   <path d="M68 64l14 34" strokeDasharray="3 5" />
+   {[[14, 86, 4], [38, 56, 5.5], [68, 64, 4.5], [86, 30, 6.5], [108, 44, 4], [82, 98, 4]].map(([x, y, r]) => (
+    <path key={`${x}-${y}`} d={`M${x} ${y - r * 1.9}l${r * 0.5} ${r * 1.4} ${r * 1.4} ${r * 0.5}-${r * 1.4} ${r * 0.5}-${r * 0.5} ${r * 1.4}-${r * 0.5}-${r * 1.4}-${r * 1.4}-${r * 0.5} ${r * 1.4}-${r * 0.5}z`} fill="currentColor" strokeWidth="1" />
+   ))}
+   <path d="M24 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM104 82l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" strokeWidth="1.4" />
+  </>
+ ),
+};
+export const Doodle = ({ drawing }) =>
+ DOODLES[drawing] ? (
+  <svg className="colgante__doodle" aria-hidden="true" width="96" height="96" viewBox="0 0 120 120" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+   {DOODLES[drawing]}
+  </svg>
+ ) : null;
+
 export function PhoneSketch({ label }) {
  return (
   <svg className="marker" role="img" aria-label={label ? `Pantalla de ${label}, esbozada` : "Pantalla esbozada"} viewBox="0 0 150 250" preserveAspectRatio="none">

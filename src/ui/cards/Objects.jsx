@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { emit } from "../../experience/state";
-import { ClockScene, FlowSketch, PhoneSketch, Process3D, Silhouette } from "./Markers";
+import { ClockScene, Doodle, FlowSketch, PhoneSketch, Process3D, Silhouette } from "./Markers";
 import { Arrow, ChipLink, CloseButton, MainAction, Picture, SideAction } from "./Parts";
 import { FitTitle } from "./FitTitle";
 
@@ -214,12 +214,13 @@ const Polaroid = ({ className, pins, photo, drawing, caption, label }) => (
 );
 export function HangingSign({ content, close, act, mobile }) {
  const photos = Boolean(content.images);
+ const solo = !photos && !content.steps && !content.scene && !content.toolbox;
  const [milestone, setMilestone] = useState(0);
  useEffect(() => {
   if (content.timeline) emit("milestone", { index: milestone });
  }, [content.timeline, milestone]);
  return (
-  <div className={`colgante${photos || content.steps || content.scene ? "" : " colgante--solo"}${content.portrait ? " colgante--retratos" : ""}${content.images?.length === 3 ? " colgante--trio" : ""}`}>
+  <div className={`colgante${solo ? " colgante--solo" : ""}${content.portrait ? " colgante--retratos" : ""}${content.images?.length === 3 ? " colgante--trio" : ""}`}>
    {mobile ? (
     <svg className="colgante__hook" aria-hidden="true" width="120" height="70" viewBox="0 0 120 70">
      <path d="M60 0v20q0 14 14 14q12 0 12-12q0-10-10-10q-8 0-8 8" fill="none" stroke="#151020" strokeWidth="7" strokeLinecap="round" />
@@ -305,6 +306,7 @@ export function HangingSign({ content, close, act, mobile }) {
         <MainAction content={content} act={act} />
         <SideAction content={content} act={act} />
        </div>
+       {solo && <Doodle drawing={content.drawing} />}
       </div>
      </div>
     </div>
