@@ -179,7 +179,9 @@ export function PhotoMode({ touch }) {
     <Preview shot={shot} onAgain={forget} />
    ) : (
     <div className="photo__bar">
-     <p className="photo__help">{touch ? PHOTO.help.touch : PHOTO.help.keys}</p>
+     <p className="photo__help">
+      <span className="help-pill">{touch ? PHOTO.help.touch : PHOTO.help.keys}</span>
+     </p>
      <button type="button" className="photo__button photo__button--main" onClick={take}>
       {PHOTO.shoot}
      </button>

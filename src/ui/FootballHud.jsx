@@ -75,6 +75,7 @@ export function FootballHud({ touch }) {
    </div>
    <div className="football__bottom">
     <p className="football__help">
+     <span className="help-pill">
      {phase === "over"
       ? touch
        ? "Ronda terminada. Pulsa para jugar otra."
@@ -82,6 +83,7 @@ export function FootballHud({ touch }) {
       : touch
         ? "Toca la portería para apuntar, mantén para cargar, desliza de lado para dar efecto y suelta."
         : "Apunta con las flechas o el ratón · mantén Espacio o el botón para cargar · mueve de lado para dar efecto · suelta para chutar"}
+     </span>
     </p>
     <div ref={bar} className="football__power" data-on="0" aria-hidden="true">
      <div className="football__sweet" />

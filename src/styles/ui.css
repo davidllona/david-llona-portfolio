@@ -1419,21 +1419,25 @@
  position: absolute;
  bottom: calc(env(safe-area-inset-bottom) + 26px);
  left: 50%;
- width: min(420px, calc(100vw - 32px));
+ width: calc(100vw - 32px);
  transform: translateX(-50%);
  text-align: center;
 }
 
 .football__help {
  margin: 0 0 10px;
+}
+
+.football__help .help-pill,
+.photo__help .help-pill {
  font-size: 13px;
- font-weight: 600;
- text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
 }
 
 .football__power {
  position: relative;
+ max-width: 420px;
  height: 18px;
+ margin: 0 auto;
  border: 2px solid rgba(255, 255, 255, 0.85);
  border-radius: 999px;
  background: rgba(9, 11, 16, 0.55);
@@ -1796,11 +1800,12 @@
 }
 
 .help-pill {
+ display: inline-block;
  width: max-content;
  max-width: calc(100vw - 32px);
  margin: 0;
  padding: 8px 16px;
- border-radius: 999px;
+ border-radius: 20px;
  background: rgba(9, 11, 16, 0.74);
  color: #fff;
  font-size: 14px;
@@ -3093,9 +3098,7 @@
 .photo__help {
  flex-basis: 100%;
  margin: 0;
- font-size: 13px;
  text-align: center;
- text-shadow: 0 1px 8px rgba(6, 10, 32, 0.8);
 }
 
 .photo__button {
