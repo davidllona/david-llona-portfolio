@@ -72,9 +72,15 @@ const home = () => `<div class="view" data-view="">
  </article>
 </div>`;
 
-function picture(image, caption) {
- const [width, height] = (image.ratio ?? "4 / 5").split("/").map((part) => part.trim());
- return `<figure><img src="${image.src}" alt="${escape(image.alt)}" width="${width}" height="${height}" loading="lazy" decoding="async">${caption ? `<figcaption>${escape(caption)}</figcaption>` : ""}</figure>`;
+// Las capturas están en WebP; el build saca de cada una un AVIF, que pesa menos, y un JPEG para quien no entienda ninguno de los dos
+export const FORMATS = ["avif", "jpg"];
+const as = (src, format) => src.replace(/\.webp$/, `.${format}`);
+
+// La primera de cada página se ve nada más entrar: esa no espera
+function picture(image, caption, first) {
+ const [width, height] = image.ratio.split("/").map((part) => part.trim());
+ const img = `<img src="${as(image.src, "jpg")}" alt="${escape(image.alt)}" width="${width}" height="${height}" ${first ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+ return `<figure><picture><source srcset="${as(image.src, "avif")}" type="image/avif"><source srcset="${image.src}" type="image/webp">${img}</picture>${caption ? `<figcaption>${escape(caption)}</figcaption>` : ""}</figure>`;
 }
 
 const path = (slug) => `<nav class="path" aria-label="Ruta"><a href="/cv" data-go>porfolio</a> / <span aria-current="page">${slug}</span></nav>`;
@@ -96,14 +102,14 @@ const sheet = ({ file, title, tags, lead, paragraphs, role, extra = "" }) => `<a
 
 function project({ slug, project: one }) {
  const card = projectCard(one);
- const extra = each(card.visuals, (one) => (one.kind === "flow" ? `<ol class="flow" aria-label="Recorrido">${each(one.steps, (step) => `<li>${escape(step)}</li>`)}</ol>` : picture(one)));
+ const extra = each(card.visuals, (one, i) => (one.kind === "flow" ? `<ol class="flow" aria-label="Recorrido">${each(one.steps, (step) => `<li>${escape(step)}</li>`)}</ol>` : picture(one, null, i === 0)));
  const link = card.link ? `<p><a href="${card.link}"${outward(card.link)}>${card.linkLabel} ↗</a></p>` : "";
  return sheet({ file: slug, title: card.title, tags: [...card.tags, card.badge].filter(Boolean), lead: card.tagline, paragraphs: card.paragraphs, role: card.role, extra: `${link}<div class="shots">${extra}</div>` });
 }
 
 function woody() {
  const { photos, captions } = TALE_CARDS.casita;
- return sheet({ file: "woody", title: WOODY_FILE.title, paragraphs: WOODY_FILE.paragraphs, role: WOODY_FILE.role, extra: `<div class="shots shots--pair">${each(photos, (photo, i) => picture(photo, captions[i]))}</div>` });
+ return sheet({ file: "woody", title: WOODY_FILE.title, paragraphs: WOODY_FILE.paragraphs, role: WOODY_FILE.role, extra: `<div class="shots shots--pair">${each(photos, (photo, i) => picture(photo, captions[i], i === 0))}</div>` });
 }
 
 function release({ app, version, where, status, tone }, i) {
