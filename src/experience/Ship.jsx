@@ -44,8 +44,10 @@ const CREAM_HULL = "#f6ead6";
 const ORANGE = "#ff7a2f";
 const ORANGE_DARK = "#e8591c";
 const METAL = "#5a4a44";
+// El casco ocupa media pantalla: el hueco normal dejaba fuera la antena y a Woody
+const ROOMY = { wide: true, early: false };
 const paint = (color, options, glow) => {
- const material = withSeeThrough(lambert({ vertexColors: false, color, ...options }));
+ const material = withSeeThrough(lambert({ vertexColors: false, color, ...options }), ROOMY);
  material.emissiveNode = materialColor.mul(vec3(1, 0.8, 0.56)).mul(uniforms.uGlow.mul(glow)).mul(normalWorld.z.max(0).mul(0.22).add(normalWorld.y.negate().max(0).mul(0.12)).add(normalWorld.y.max(0).mul(0.14)).add(0.34));
  return material;
 };
@@ -70,8 +72,8 @@ function Rocket({ flame }) {
    nozzle: paint(METAL, { side: THREE.DoubleSide }, glow),
    door: paint("#e3d3b8", {}, glow),
    tip: paint("#ffd98a", {}, glow),
-   glass: withSeeThrough(lambert({ vertexColors: false, color: "#8fe9f2", emissive: new THREE.Color("#ffd28a") })),
-   port: withSeeThrough(lambert({ vertexColors: false, color: "#bfeff2", emissive: new THREE.Color("#ffc46a") })),
+   glass: withSeeThrough(lambert({ vertexColors: false, color: "#8fe9f2", emissive: new THREE.Color("#ffd28a") }), ROOMY),
+   port: withSeeThrough(lambert({ vertexColors: false, color: "#bfeff2", emissive: new THREE.Color("#ffc46a") }), ROOMY),
   }),
   [glow],
  );

@@ -5,7 +5,8 @@ import { player, woody } from "../state";
 
 const CLEAR = 0.105, EDGE = 0.17;
 // Una copa a la altura del astronauta le tapa medio cuerpo aunque esté casi a su lado: hueco más ancho y que empieza antes
-const WIDE = { clear: 0.16, edge: 0.25, from: -0.2, to: 0.35 };
+const WIDE = { clear: 0.16, edge: 0.25 };
+const EARLY = [-0.2, 0.35];
 // Woody es pequeño: su hueco es más estrecho, solo para que una farola o un poste delante no parezca que lo atraviesa
 const WOODY_CLEAR = 0.045, WOODY_EDGE = 0.085;
 
@@ -47,18 +48,19 @@ function wholeFade(object) {
  return memo.fade;
 }
 
-export function seeThroughGap({ wide = false } = {}) {
+export function seeThroughGap({ wide = false, early = wide } = {}) {
  const gap = max(holeAt(view.screen, view.depth, CLEAR, EDGE), holeAt(view.woody, view.woodyDepth, WOODY_CLEAR, WOODY_EDGE));
- return wide ? max(gap, holeAt(view.screen, view.depth, WIDE.clear, WIDE.edge, WIDE.from, WIDE.to)) : gap;
+ return wide ? max(gap, holeAt(view.screen, view.depth, WIDE.clear, WIDE.edge, ...(early ? EARLY : []))) : gap;
 }
 
-export function withSeeThrough(material, { whole = false, wide = false } = {}) {
+export function withSeeThrough(material, { whole = false, wide = false, early = wide, both = false } = {}) {
  const close = smoothstep(view.near.sub(0.8), view.near, positionView.z.negate()).oneMinus();
- let hole = seeThroughGap({ wide });
+ let hole = seeThroughGap({ wide, early });
  if (whole) {
   const fade = uniform(0).onObjectUpdate(({ object }) => wholeFade(object));
   const noise = fract(float(52.9829189).mul(fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715)))));
-  hole = step(noise.add(1e-3), fade);
+  // El alero que solo le pisa los pies no llega a cruzar ningún rayo: ahí abre el hueco de siempre
+  hole = both ? max(step(noise.add(1e-3), fade), hole) : step(noise.add(1e-3), fade);
  }
  material.opacityNode = float(1).sub(max(hole, close));
  material.blending = THREE.CustomBlending;
