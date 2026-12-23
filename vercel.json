@@ -2,7 +2,6 @@
  "trailingSlash": false,
  "redirects": [
   { "source": "/cv", "has": [{ "type": "query", "key": "p", "value": "(?<slug>[a-z0-9-]+)" }], "destination": "/cv/:slug", "permanent": true },
-  { "source": "/cv", "has": [{ "type": "query", "key": "tab", "value": "codigo" }], "destination": "/cv", "permanent": true },
-  { "source": "/cv", "has": [{ "type": "query", "key": "tab", "value": "(?<slug>[a-z0-9-]+)" }], "destination": "/cv/:slug", "permanent": true }
+  { "source": "/cv", "has": [{ "type": "query", "key": "tab", "value": "(?<slug>apps|recorrido)" }], "destination": "/cv/:slug", "permanent": true }
  ]
 }
