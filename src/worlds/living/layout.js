@@ -1,5 +1,6 @@
 import { MODELS as TREE_MODELS, modelOf } from "./flora/species.js";
 import { SOLIDS } from "./solids.js";
+import { PLUGS } from "./plugs.js";
 import { distanceTo } from "../collision.js";
 import { smoothstep as smooth } from "../../kit/math.js";
 
@@ -621,7 +622,7 @@ const shrubs = grouped(
 ).map((s) => ({ ...s, scale: s.first ? 0.85 + s.seed * 0.35 : 0.45 + s.seed * 0.4 }));
 const meadowTrees = [
  { x: -36.2, z: 12.8, kind: "cherry", scale: 0.98, seed: 0.37 },
- { x: -11.4, z: 6.6, kind: "oak", scale: 0.9, seed: 0.62 },
+ { x: -9.9, z: 6.0, kind: "oak", scale: 0.9, seed: 0.62 },
  { x: -21.3, z: 13.6, kind: "poplar", scale: 0.8, seed: 0.18 },
 ].map((t) => ({ ...t, y: groundHeight(t.x, t.z), turn: t.seed * 6.28, model: modelOf(t.kind, t.seed) }));
 const meadowRocks = [
@@ -900,6 +901,8 @@ export const markerCollider = { x: BASKET.hoop.x - 5.02, z: BASKET.hoop.z + 2.6,
 fenceRamp();
 const colliders = [
  ...SOLIDS,
+ // Topes sin malla en rincones entre rocas y pared donde se entraba y no se salía; los escribe tests/bolsillos.mjs --tapar
+ ...PLUGS.map((one) => ({ ...one, plug: true })),
  ...RAMP_RAILS.map((run) => ({ x: run[0].x, z: run[0].z, bx: run.at(-1).x, bz: run.at(-1).z, r: 0.12 })),
  ...lanterns.map((l) => ({ x: l.x, z: l.z, r: LANTERN_BASE })),
  ...SIGNPOSTS.map((s, i) => ({ x: signPosts[i * 2].x, z: signPosts[i * 2].z, bx: signPosts[i * 2 + 1].x, bz: signPosts[i * 2 + 1].z, r: 0.16 })),
