@@ -12,6 +12,7 @@
     "pista-cerrada": "node tests/pista-cerrada.mjs",
     "fechas": "node tests/fechas-temporadas.mjs",
     "escondites": "node tests/escondites.mjs",
+    "bolsillos": "node tests/bolsillos.mjs",
     "marcha-atras": "node tests/marcha-atras.mjs",
     "colores": "node tests/colores-modelos.mjs",
     "seo": "node tests/seo.mjs",

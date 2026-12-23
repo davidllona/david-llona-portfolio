@@ -69,7 +69,7 @@ export function Plants() {
   const grouped = stones.flatMap((r) => {
    const random = randomFrom(r.seed * 0.91 + 0.043);
    const start = random() * Math.PI * 2;
-   const count = 2 + Math.floor(random() * 3);
+   const count = r.alone ? 0 : 2 + Math.floor(random() * 3);
    const wet = groundHeight(r.x, r.z) < WATER_LEVEL;
    const group = [{ ...r, lead: true }];
    for (let i = 0; i < count; i++) {

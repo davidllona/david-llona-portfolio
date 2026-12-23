@@ -802,13 +802,14 @@ const seat = (list, reach, relief, { keep = false, sink = 0, ...options } = {}) 
  });
 const plantFoot = (size, relief = size * 0.5) => [() => size, () => relief];
 
-// La rampa y el acantilado se juntan en cuña al pie de la meseta: se rellena de roca para que no sea una ratonera
+// La rampa y el acantilado se juntan en cuña al pie de la meseta: se rellena de roca para que no sea una ratonera.
+// Van solas: las piedras que acompañan a cada roca caían en mitad de la rampa
 const WEDGE_ROCKS = [
  [-7.4, -18.75, 1.5, 0.31],
  [-6.2, -18.7, 1.05, 0.77],
  [-8.5, -17.9, 1.15, 0.52],
  [-7.3, -17.7, 0.7, 0.12],
-].map(([x, z, scale, seed]) => ({ x, y: groundHeight(x, z) - 0.05, z, seed, turn: seed * 6.28, scale }));
+].map(([x, z, scale, seed]) => ({ x, y: groundHeight(x, z) - 0.05, z, seed, turn: seed * 6.28, scale, alone: true }));
 
 const seated = {
  rocks: seat([...rocks, ...meadowRocks], (r) => Math.min(0.5 * r.scale, 0.45), (r) => 0.5 * r.scale, { slide: 2, centre: true, embed: 0 }),

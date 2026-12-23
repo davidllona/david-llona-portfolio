@@ -113,7 +113,7 @@ const climb = async (keys, ms, shot) => {
  for (const key of keys) await page.keyboard.up(key);
  return samples;
 };
-await t.put(-14.5, -14, { settle: 900 });
+await t.put(-15, -14.4, { settle: 900 });
 const up = await climb(["KeyW", "KeyD"], 4200, "woody-cuesta-subiendo");
 await wait(1500);
 w = await t.woody();

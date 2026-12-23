@@ -49,7 +49,7 @@ await page.keyboard.up("KeyD");
 const far = await t.pos();
 check(mid.y > 0.3 && far.x > 26, `el puente se cruza a pie (a mitad y=${mid.y}, al final x=${far.x})`);
 
-await t.put(-14.5, -14);
+await t.put(-15, -14.4);
 await page.keyboard.down("KeyW");
 await page.keyboard.down("KeyD");
 await wait(4200);
@@ -125,7 +125,7 @@ await t.put(BASKET.ballStand.x + 0.9, BASKET.ballStand.z + 0.6, { withWoody: fal
 check(/balón/i.test(await prompt()), `pista: "${await prompt()}"`);
 await use();
 await wait(500);
-check(/canasta/i.test(await prompt()), `con el balón en la mano: "${await prompt()}"`);
+check(/tirar/i.test(await prompt()), `con el balón en la mano: "${await prompt()}"`);
 
 await t.done();
 

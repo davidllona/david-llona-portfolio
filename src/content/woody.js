@@ -9,7 +9,7 @@ export const ZONE_LINES = {
  proyectos: "Esta es la aldea de proyectos: cada casa guarda uno. Acércate a su escaparate.",
  "casa-arbol": "La casa del árbol. Buen sitio para sentarse un rato y mirar la isla.",
  contacto: "Aquí estaba el contacto. Ahora está en The Cosmic Lab, en la antena; el poste te lleva y te dice su correo.",
- cv: "En este atril está su currículum.",
+ cv: "En esta mesa tiene su currículum.",
  observatorio: "El observatorio. Con el telescopio se hace de noche… y otra vez de día.",
  pistas: "¡Las pistas! Coge el balón y prueba a encestar.",
  nave: "La nave. Súbete y verás el planeta entero desde arriba.",
