@@ -4,8 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { clickable, useInteractable } from "../../experience/interact";
 import { solid } from "./materials";
 import { emit, events, input, rig } from "../../experience/state";
-import { createGlowTexture } from "../../experience/textures";
-import { quest } from "../../game/moonQuest";
+import { quest, stargazing } from "../../game/moonQuest";
 import { merge, piece } from "../../kit/geometry";
 import { IRON } from "./models";
 import { STOP_PROPS, ground } from "./layout";
@@ -26,6 +25,57 @@ const HOLD = 4.2;
 const KEY_GUARD = 300;
 const DONE = "El Can Mayor, el perro del cielo. Su estrella más brillante es Sirio.";
 const SPYGLASS = STOP_PROPS.spyglass;
+const TINT = { idle: "#dfe8ff", next: "#fff3c4", joined: "#ffd98a" };
+const STAR_SIZE = 2.3;
+const BLINK = { speed: 5.2, swell: 0.55, ring: 2.1 };
+
+// Núcleo nítido, cuatro puntas y un halo corto: de lejos se lee como estrella y no como copo
+function createStarTexture() {
+ const canvas = document.createElement("canvas");
+ canvas.width = canvas.height = 256;
+ const ctx = canvas.getContext("2d"), c = 128;
+ const halo = ctx.createRadialGradient(c, c, 0, c, c, 74);
+ halo.addColorStop(0, "rgba(255,255,255,0.55)");
+ halo.addColorStop(0.3, "rgba(255,255,255,0.16)");
+ halo.addColorStop(1, "rgba(255,255,255,0)");
+ ctx.fillStyle = halo;
+ ctx.fillRect(0, 0, 256, 256);
+ ctx.fillStyle = "#fff";
+ for (const [long, thin] of [[124, 7], [62, 5]]) {
+  ctx.save();
+  ctx.translate(c, c);
+  if (long < 100) ctx.rotate(Math.PI / 4);
+  for (let k = 0; k < 4; k++) {
+   ctx.rotate(Math.PI / 2);
+   ctx.beginPath();
+   ctx.moveTo(0, -thin);
+   ctx.quadraticCurveTo(long * 0.25, -1, long, 0);
+   ctx.quadraticCurveTo(long * 0.25, 1, 0, thin);
+   ctx.fill();
+  }
+  ctx.restore();
+ }
+ ctx.beginPath();
+ ctx.arc(c, c, 15, 0, Math.PI * 2);
+ ctx.fill();
+ const texture = new THREE.CanvasTexture(canvas);
+ texture.colorSpace = THREE.SRGBColorSpace;
+ return texture;
+}
+
+function createRingTexture() {
+ const canvas = document.createElement("canvas");
+ canvas.width = canvas.height = 128;
+ const ctx = canvas.getContext("2d");
+ ctx.strokeStyle = "#fff";
+ ctx.lineWidth = 5;
+ ctx.beginPath();
+ ctx.arc(64, 64, 56, 0, Math.PI * 2);
+ ctx.stroke();
+ const texture = new THREE.CanvasTexture(canvas);
+ texture.colorSpace = THREE.SRGBColorSpace;
+ return texture;
+}
 
 const skyPoint = (star) => new THREE.Vector3(SKY.x + (star.x - 50) * SKY.scale, SKY.y + (50 - star.y) * SKY.scale, SKY.z);
 const caption = (found) => (found === 0 ? "Une las estrellas en orden. Empieza por la que parpadea." : `Bien. Ahora ${STARS[found].name}, la que parpadea.`);
@@ -50,25 +100,28 @@ function createTube() {
 
 export function CanisMajor() {
  const points = useMemo(() => STARS.map(skyPoint), []);
- const glow = useMemo(createGlowTexture, []);
+ const glow = useMemo(createStarTexture, []);
+ const halo = useMemo(createRingTexture, []);
  const stand = useMemo(createSpyglass, []);
  const tube = useMemo(createTube, []);
  const material = useMemo(() => solid(), []);
  const line = useMemo(() => new THREE.MeshBasicMaterial({ color: "#ffd98a", transparent: true, opacity: 0.9, toneMapped: false, fog: false }), []);
  const rod = useMemo(() => new THREE.CylinderGeometry(0.06, 0.06, 1, 6).translate(0, 0.5, 0), []);
  const sprites = useRef([]);
+ const ring = useRef(null);
  const bars = useRef([]);
  const state = useRef({ phase: "idle", found: 0, t: 0, since: 0, grow: EDGES.map(() => 0) });
  useEffect(
   () => () => {
    glow.dispose();
+   halo.dispose();
    stand.dispose();
    tube.dispose();
    material.dispose();
    line.dispose();
    rod.dispose();
   },
-  [glow, stand, tube, material, line, rod],
+  [glow, halo, stand, tube, material, line, rod],
  );
 
  const base = useMemo(() => ({ x: SPYGLASS.x, y: ground(SPYGLASS.x, SPYGLASS.z), z: SPYGLASS.z }), []);
@@ -82,6 +135,7 @@ export function CanisMajor() {
   if (s.phase === "idle") return;
   if (s.phase === "watching") s.found = 0;
   s.phase = "idle";
+  stargazing.on = false;
   input.actionQueued = false;
   Object.assign(rig, { focus: null, distance: 1, lift: 1 });
   emit("sky-guide", null);
@@ -90,6 +144,7 @@ export function CanisMajor() {
   const s = state.current;
   const done = quest.flag("canMayor");
   Object.assign(s, { phase: done ? "admire" : "watching", t: 0, since: performance.now(), found: done ? STARS.length : 0 });
+  stargazing.on = true;
   Object.assign(rig, { focus: { ...VIEW.focus }, distance: VIEW.distance, lift: VIEW.lift, yaw: 0 });
   emit("sky-guide", { caption: done ? DONE : caption(0), found: s.found, total: STARS.length });
  };
@@ -163,14 +218,27 @@ export function CanisMajor() {
    bar.scale.set(1, from.distanceTo(to) * s.grow[i], 1);
   });
   line.opacity = s.phase === "idle" ? 0.55 : 0.9;
+  let blinking = -1;
+  const beat = (Math.sin(time * BLINK.speed) + 1) / 2;
   STARS.forEach((star, i) => {
    const sprite = sprites.current[i];
    const next = s.phase === "watching" && i === s.found;
    const teaser = s.phase === "idle" && quest.running() && !quest.flag("canMayor") && i === 0;
-   const pulse = next || teaser ? 1 + Math.sin(time * 6) * 0.35 : 1;
-   sprite.scale.setScalar(star.size * (lit ? 1.15 : 0.9) * pulse);
-   sprite.material.color.set(i < drawn ? "#ffd98a" : "#dfe8ff");
+   if (next) blinking = i;
+   const pulse = next || teaser ? 1 + beat * BLINK.swell : 1;
+   sprite.scale.setScalar(star.size * STAR_SIZE * (lit ? 1.15 : 0.9) * pulse);
+   sprite.material.color.set(i < drawn ? TINT.joined : next ? TINT.next : TINT.idle);
+   sprite.material.opacity = next || i < drawn || s.phase !== "watching" ? 1 : 0.7;
   });
+  // Un aro que se abre y se apaga alrededor de la que toca: el parpadeo se ve aunque la estrella sea pequeña
+  const mark = ring.current;
+  mark.visible = blinking >= 0;
+  if (mark.visible) {
+   const wave = (time * BLINK.speed) / (Math.PI * 2) % 1;
+   mark.position.copy(points[blinking]);
+   mark.scale.setScalar(STARS[blinking].size * (0.9 + wave * BLINK.ring));
+   mark.material.opacity = (1 - wave) * 0.85;
+  }
  });
 
  return (
@@ -196,6 +264,9 @@ export function CanisMajor() {
      </mesh>
     </group>
    ))}
+   <sprite ref={ring} name="aro de la estrella que toca" visible={false}>
+    <spriteMaterial map={halo} color={TINT.next} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} fog={false} />
+   </sprite>
    {EDGES.map(([a, b], i) => (
     <mesh key={`${a}-${b}`} ref={(node) => (bars.current[i] = node)} name="línea del Can Mayor" geometry={rod} material={line} visible={false} />
    ))}

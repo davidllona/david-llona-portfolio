@@ -49,3 +49,6 @@ export const quest = {
   emit("quest", { type: "reset" });
  },
 };
+
+// Mientras se mira por el catalejo no cae nada por delante del cielo
+export const stargazing = { on: false };

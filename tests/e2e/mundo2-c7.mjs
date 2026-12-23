@@ -100,6 +100,12 @@ await use();
 await t.page.waitForSelector(".sky-guide", { timeout: 5000 }).catch(() => {});
 await wait(2000);
 check(/1\/6|0\/6/.test(await t.text(".sky-guide__count")), `mirar por él apunta al cielo y explica el juego: «${await t.text(".sky-guide__caption")}»`);
+const sky = await t.evaluate(async () => {
+ const { stargazing } = await import("/src/game/moonQuest.js");
+ const scene = window.__world.scene, ring = scene.getObjectByName("aro de la estrella que toca"), first = window.__world.canisMajor.points[0];
+ return { still: stargazing.on, ring: Boolean(ring?.visible) && ring.position.distanceTo(first) < 0.01, sharp: scene.getObjectByName("estrella Sirio").material.map.image.width };
+});
+check(sky.still && sky.ring && sky.sharp >= 256, `mientras se mira no cae nada por delante, las estrellas llevan su propia textura nítida (${sky.sharp} px) y un aro marca la que toca`);
 const stars = await t.evaluate(() => window.__world.canisMajor.points.map((p) => [p.x, p.y, p.z]));
 await tap(await t.screen(...stars[3]));
 await wait(350);
