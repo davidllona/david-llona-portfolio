@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { queueAction, ui, voyage } from "../experience/state";
+import { emit, queueAction, ui, voyage } from "../experience/state";
 import { WORLD_NAMES, world } from "../worlds";
 import { requestVoyage } from "../worlds/travel";
+
+const ORBIT_HELP = "Elige un mundo";
 
 export function OrbitMenu({ touch }) {
  const [shown, setShown] = useState(false);
@@ -9,6 +11,11 @@ export function OrbitMenu({ touch }) {
   const timer = window.setInterval(() => setShown(voyage.canLeave && !ui.open), 150);
   return () => window.clearInterval(timer);
  }, []);
+ useEffect(() => {
+  if (!shown) return undefined;
+  emit("help", { help: ORBIT_HELP });
+  return () => emit("help", { help: null });
+ }, [shown]);
  if (!shown) return null;
  const destinations = Object.keys(WORLD_NAMES).filter((id) => id !== world.id);
  return (

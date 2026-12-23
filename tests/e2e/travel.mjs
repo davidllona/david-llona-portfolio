@@ -117,8 +117,13 @@ if (shots) {
  await wait(600);
  await t.shot("viaje-7-orbita-vuelta");
 }
+await wait(400);
+const helped = await t.text(".help-strip");
 await t.page.keyboard.press("KeyV");
 check(await until((s) => s.voyage === "leaving", 3000), "con la tecla V sale hacia The Living World");
+await wait(400);
+const cleared = await t.text(".help-strip");
+check(helped === "Elige un mundo" && !cleared, `en órbita la píldora de ayuda dice «${helped}» y se quita al elegir (después: ${JSON.stringify(cleared ?? null)})`);
 check(await until((s) => s.voyage === "loading" && s.world === "living", 15000), "se cambia de mundo");
 await countPipelines();
 check(await until((s) => s.voyage === "arriving", 90000), "The Living World se vuelve a montar detrás de la pantalla");
