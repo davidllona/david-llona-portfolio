@@ -125,10 +125,11 @@ export function Quest() {
   },
   [],
  );
+ // La insignia dice lo que dirá el contador al cerrar la carta, no el orden de la parada
  const open = (id) => {
   const text = STOPS[id];
   if (text.woody) say(text.woody);
-  return present(id, QUEST_STOPS[id], cardOf(id, text, QUEST_STOPS[id], { gear: `${GEARS.indexOf(id) + 1}/${quest.total}`, guide: nextFrom(id), guideLabel: CLOCK.next, ...(text.goTo && { voyage: text.goTo, action: text.go }) }));
+  return present(id, QUEST_STOPS[id], cardOf(id, text, QUEST_STOPS[id], { gear: `${quest.count() + (quest.has(id) ? 0 : 1)}/${quest.total}`, guide: nextFrom(id), guideLabel: CLOCK.next, ...(text.goTo && { voyage: text.goTo, action: text.go }) }));
  };
 
  const timeline = () => {

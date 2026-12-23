@@ -82,7 +82,7 @@ for (const id of STOP_ORDER) {
  const card = await modal();
  const sameText = card && card.text.length === text.paragraphs.length && card.text.every((line, i) => line === text.paragraphs[i]);
  check(hint === text.hint && card?.title === text.title && sameText, `${text.place}: la E («${hint}») abre «${card?.title}» con su texto tal cual (${card?.text.length} párrafos)`);
- check(card?.object === "colgante" && card.photos === (text.steps ? 0 : TALE_CARDS[id].photos.length) && card.steps === (text.steps?.length ?? 0) && card.gear === `${STOP_ORDER.indexOf(id) + 1}/3` && card.next === (text.go ?? CLOCK.next) && card.subtitle === (TALE_CARDS[id].subtitle ?? text.place), `   es un cartel colgante con ${text.steps ? `su esquema en 3D (${card?.steps} pasos)` : `sus ${card?.photos} polaroids`}, su engranaje («${card?.gear}») y el botón «${card?.next}»`);
+ check(card?.object === "colgante" && card.photos === (text.steps ? 0 : TALE_CARDS[id].photos.filter(Boolean).length) && card.steps === (text.steps?.length ?? 0) && card.gear === `${have + 1}/3` && card.next === (text.go ?? CLOCK.next) && card.subtitle === (TALE_CARDS[id].subtitle ?? text.place), `   es un cartel colgante con ${text.steps ? `su esquema en 3D (${card?.steps} pasos)` : `sus ${card?.photos} polaroids`}, su engranaje, que dice lo que dirá el contador («${card?.gear}»), y el botón «${card?.next}»`);
  const before = await t.evaluate(() => window.__world.quest.count());
  await close();
  have += 1;
