@@ -64,6 +64,7 @@ export function staticPages() {
   transformIndexHtml: {
    order: "post",
    async handler(html, { path, originalUrl, server }) {
+    if (path === "/index.html") return html.replace("<!--portada-->", (await load("tools/seo/cover.js")).cover());
     if (!path.startsWith("/cv/")) return html;
     if (!server) template = html;
     const [, slug = ""] = new URL(originalUrl ?? "/cv", "http://localhost").pathname.match(/^\/cv\/([\w-]+)/) ?? [];
