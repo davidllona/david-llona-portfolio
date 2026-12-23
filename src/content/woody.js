@@ -79,7 +79,7 @@ export const GUIDE = {
 };
 
 export const SECRET_HINTS = {
- "noche-de-tanabata": { world: "living", line: "De noche, los faroles del jardín japonés se quedan apagados. ¿Y si los enciendes todos?" },
+ "noche-de-tanabata": { world: "living", night: true, line: "De noche, los faroles del jardín japonés se quedan apagados. ¿Y si los enciendes todos?", wait: "Me queda un secreto que solo sale de noche. Vuelve cuando oscurezca y te cuento." },
  "paciencia-de-estanque": { world: "living", line: "En el puente rojo del jardín, si te quedas muy quieto, algo brilla en el agua." },
  "viento-a-favor": { world: "living", line: "El carillón que cuelga junto al árbol viejo se sabe una canción. Tócalo tres veces seguidas." },
  "paseo-por-la-orilla": { world: "living", line: "En la playa hay tres estrellas de mar varadas. Devuélvelas al agua, a ver qué pasa." },
