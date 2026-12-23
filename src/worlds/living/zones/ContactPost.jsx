@@ -53,7 +53,7 @@ export function ContactPost() {
  }, []);
  useInteractable({
   position: { x: POST.x, z: POST.z + 1.3 },
-  radius: 2.2,
+  radius: 2.8,
   height: 2.9,
   hint: "Contacto: The Cosmic Lab",
   action: () => emit("open", { ...contactPostCard(), at: { x: POST.x, y: y + BOARD.y, z: POST.z, distance: 0.7 } }),

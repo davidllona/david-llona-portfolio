@@ -112,7 +112,7 @@ export function SledRun() {
 
  useInteractable({
   position: parked,
-  radius: 2.2,
+  radius: 2.6,
   height: 1.7,
   priority: 1,
   hint: "Bajar en trineo",

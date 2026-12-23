@@ -182,7 +182,7 @@ function useBench() {
  };
  useInteractable({
   position: { x: bench.x + fx * 0.4, y: bench.y, z: bench.z + fz * 0.4 },
-  radius: 1.9,
+  radius: 2.4,
   height: 2.2,
   hint: () => (player.seated ? "Levantarse" : "Sentarse en el banco"),
   enabled: () => !state.current.busy && !player.hidden,

@@ -76,7 +76,7 @@ export function TriplesHud({ touch }) {
     </div>
    )}
    {view.phase === "over" && <div className="triples__count triples__count--end">¡Final!</div>}
-   {view.phase !== "over" && <p className="triples__help">{touch ? "Mantén pulsado" : "Mantén la E o el botón"} y suelta en lo más alto del salto · el balón azul vale 2</p>}
+   {view.phase !== "over" && <p className="help-pill triples__help">{touch ? "Mantén pulsado" : "Mantén la E o el botón"} y suelta en lo más alto del salto · el balón azul vale 2</p>}
   </div>
  );
 }

@@ -152,7 +152,7 @@ function StrandedStar({ index, spot, material }) {
   emit("sound", { id: "chime", x: spot.x, z: spot.z });
   emit("woody-react", { clip: "Woody_HeadTiltLeft" });
  };
- const click = useInteractable({ position: spot, radius: 2, hint: "Devolver la estrella al mar", enabled: () => walk.phase === "hidden" && !walk.found.has(index), action: touch });
+ const click = useInteractable({ position: spot, radius: 2.4, hint: "Devolver la estrella al mar", enabled: () => walk.phase === "hidden" && !walk.found.has(index), action: touch });
  useFrame(() => {
   const found = walk.found.has(index) || walk.phase !== "hidden";
   const t = walk.found.has(index) ? (walk.now - walk.touchedAt[index]) / STAR.hop : found ? 2 : -1;
@@ -195,7 +195,7 @@ function Chest({ material }) {
   emit("secret", { id: "paseo-por-la-orilla" });
   emit("woody-react", { clip: "Woody_TailWag_Happy", sound: "bark" });
  };
- const click = useInteractable({ position: { x, z }, radius: 2.2, hint: "Abrir el cofre", enabled: () => walk.phase === "revealed", action: open });
+ const click = useInteractable({ position: { x, z }, radius: 2.6, hint: "Abrir el cofre", enabled: () => walk.phase === "revealed", action: open });
 
  useFrame(() => {
   const shown = walk.phase !== "hidden";

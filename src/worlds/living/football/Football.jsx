@@ -282,7 +282,7 @@ export function Football() {
  useInteractable({ position: () => player.position, radius: 1, priority: 3, height: 2.6, hint: "Salir del fútbol", enabled: () => match.active, action: exitGame });
  const trophyClick = useInteractable({
   position: { x: TROPHY.x, z: TROPHY.z + 1.2 },
-  radius: 2.3,
+  radius: 2.6,
   sign: { x: TROPHY.x, y: 3.1, z: TROPHY.z },
   hint: "Ver el trofeo",
   enabled: () => !match.active,

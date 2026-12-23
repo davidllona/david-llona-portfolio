@@ -23,6 +23,8 @@ import { Triples } from "./Triples";
 import { merge, piece } from "../../kit/geometry";
 import { Halos } from "./props/Halos";
 
+const SHOT_HELP = { keys: "Mantén la E y suelta en lo más alto del salto", touch: "Mantén pulsado el botón y suelta en lo más alto del salto" };
+
 function Ball() {
  const mesh = useRef(null);
  const shadow = useRef(null);
@@ -174,7 +176,8 @@ function Ball() {
   position: () => player.position,
   radius: 1,
   priority: 1,
-  hint: () => (inRange() ? "Tirar a canasta: mantén pulsado y suelta en lo más alto del salto" : "Acércate a la canasta para tirar"),
+  hint: "Tirar",
+  help: () => (inRange() ? SHOT_HELP : "Acércate a la canasta para tirar"),
   enabled: () => ball.current.mode === "held" && !ball.current.shot,
   action: beginShot,
  });

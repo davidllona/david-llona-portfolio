@@ -291,7 +291,7 @@ function TanabataSky() {
 
 function GardenLamp({ index, item, geometry, material, onLight }) {
  const [x, , z] = item.position;
- const click = useInteractable({ position: { x, z }, radius: 1.8, height: 1.4, hint: "Encender el farol", enabled: () => lanterns.night && !lanterns.lit.has(index), action: () => onLight(index) });
+ const click = useInteractable({ position: { x, z }, radius: 2.3, height: 1.4, hint: "Encender el farol", enabled: () => lanterns.night && !lanterns.lit.has(index), action: () => onLight(index) });
  const lit = !lanterns.night || lanterns.lit.has(index);
  return <mesh name="farol japonés" userData={{ rests: 0 }} geometry={geometry} material={lit ? material.lamp : material.unlit} position={item.position} rotation={item.rotation} scale={item.scale} castShadow {...click} />;
 }

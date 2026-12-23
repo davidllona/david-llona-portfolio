@@ -204,7 +204,7 @@ export function Triples() {
 
  useInteractable({
   position: { x: SIGN.x, z: SIGN.z + 1.2 },
-  radius: 2.1,
+  radius: 2.6,
   sign: { x: SIGN.x, y: SIGN.y + 0.9, z: SIGN.z },
   hint: "Concurso de triples",
   enabled: () => triples.phase === "idle" && !player.hidden,
@@ -212,7 +212,7 @@ export function Triples() {
  });
  useInteractable({
   position: { x: BOARD.x, z: BOARD.z + 1.3 },
-  radius: 2.2,
+  radius: 2.6,
   sign: { x: BOARD.x, y: BOARD.y + BOARD.height / 2 + 0.5, z: BOARD.z },
   hint: "Ver el top 10",
   enabled: () => triples.phase === "idle" && !player.hidden,

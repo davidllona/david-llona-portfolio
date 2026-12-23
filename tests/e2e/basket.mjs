@@ -54,7 +54,7 @@ await page.keyboard.press("KeyE");
 await wait(300);
 check((await state()).mode === "held", "se coge el balón");
 await spot();
-check(/mant[eé]n.*salto/i.test((await t.hint()) ?? ""), `con el balón, junto a la canasta: "${await t.hint()}"`);
+check((await t.hint()) === "Tirar" && /mant[eé]n.*salto/i.test((await t.text(".help-strip")) ?? ""), `con el balón, junto a la canasta: «${await t.hint()}» y abajo «${await t.text(".help-strip")}»`);
 
 const jumps = (await state()).played.jump ?? 0;
 await page.keyboard.down("KeyE");

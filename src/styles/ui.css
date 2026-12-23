@@ -1795,20 +1795,36 @@
  color: #fff6e8;
 }
 
-.triples__help {
- position: absolute;
- bottom: calc(env(safe-area-inset-bottom) + 22px);
- left: 50%;
+.help-pill {
  width: max-content;
  max-width: calc(100vw - 32px);
  margin: 0;
  padding: 8px 16px;
  border-radius: 999px;
- background: rgba(9, 11, 16, 0.6);
+ background: rgba(9, 11, 16, 0.74);
+ color: #fff;
  font-size: 14px;
  font-weight: 600;
+ line-height: 1.35;
  text-align: center;
+ text-wrap: balance;
+}
+
+.help-strip,
+.triples__help {
+ position: fixed;
+ bottom: calc(env(safe-area-inset-bottom) + 22px);
+ left: 50%;
  transform: translateX(-50%);
+ pointer-events: none;
+}
+
+.help-strip {
+ z-index: 6;
+}
+
+.triples__help {
+ position: absolute;
 }
 
 @media (max-width: 720px) {
@@ -1824,6 +1840,12 @@
  .triples__help {
   bottom: auto;
   top: calc(env(safe-area-inset-top) + 150px);
+  font-size: 12px;
+ }
+
+ .help-strip {
+  bottom: auto;
+  top: calc(env(safe-area-inset-top) + 76px);
   font-size: 12px;
  }
 }

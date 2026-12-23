@@ -11,7 +11,7 @@ const TOASTS = 3;
 const TOAST_LIFE = 2.8;
 const ACHIEVEMENT_LIFE = 4.2;
 
-const SIZE = { hint: 0.046, toast: 0.066, achievement: 0.1, speech: 0.25 };
+const SIZE = { hint: 0.058, toast: 0.066, achievement: 0.1, speech: 0.25 };
 const hintSize = () => SIZE.hint * Math.pow(Math.min(ZOOM.max, Math.max(ZOOM.min, rig.zoom)), -0.35);
 let boost = 1, slope = Math.tan((40 * Math.PI) / 360);
 const sized = (base, slot, aspect) => Math.min(base * boost, (0.94 * aspect) / (slot.aspect * Math.max(0.2, slot.card.box.w)));

@@ -21,6 +21,7 @@ import { newYearsEve } from "./game/season";
 import { QuickMenu } from "./ui/QuickMenu";
 import { SoundToggle } from "./ui/SoundToggle";
 import { StartOverlay } from "./ui/StartOverlay";
+import { HelpStrip } from "./ui/HelpStrip";
 import { OrbitMenu } from "./ui/OrbitMenu";
 import { CreditsReel } from "./ui/CreditsReel";
 import { PhotoMode } from "./ui/PhotoMode";
@@ -157,6 +158,7 @@ function App() {
     {hud && touch && !ownControls && <TouchControls onPause={() => setActive(false)} />}
     {hud && <FootballHud touch={touch} />}
     {hud && <TriplesHud touch={touch} />}
+    {hud && <HelpStrip touch={touch} />}
     {hud && place === "cosmic" && (
      <Suspense fallback={null}>
       <CinemaHud touch={touch} />
