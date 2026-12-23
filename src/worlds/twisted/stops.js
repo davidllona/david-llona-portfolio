@@ -102,6 +102,22 @@ export function createShelf() {
  return merge(parts);
 }
 
+export function createBench() {
+ const W = 1.7;
+ const parts = [
+  ...[-0.17, 0, 0.17].map((z, i) => piece(box(W, 0.06, 0.15), { bottom: TIMBER.mid, top: TIMBER.light, vary: 0.08, seed: 11 + i, position: [0, 0.46, z], rotation: [0, 0, (i - 1) * 0.008] })),
+  ...[0.7, 0.92].map((y, i) => piece(box(W, 0.15, 0.05), { bottom: TIMBER.mid, top: TIMBER.light, vary: 0.08, seed: 17 + i, position: [0, y, 0.27 + i * 0.035], rotation: [-0.16, 0, i ? -0.012 : 0.01] })),
+ ];
+ for (const x of [-W / 2 + 0.14, W / 2 - 0.14]) {
+  parts.push(
+   piece(tube([[x, 0, -0.2], [x, 0.3, -0.25], [x, 0.44, -0.16]], () => 0.035, { sides: 5, segments: 5 }), { color: IRON }),
+   piece(tube([[x, 0, 0.3], [x, 0.44, 0.24], [x, 0.8, 0.29], [x, 1.08, 0.36], [x, 1.16, 0.3]], (t) => 0.036 - t * 0.012, { sides: 5, segments: 9 }), { color: IRON }),
+   piece(tube([[x, 0.44, -0.24], [x, 0.66, -0.26], [x, 0.7, -0.05], [x, 0.66, 0.26]], () => 0.026, { sides: 5, segments: 8 }), { color: IRON }),
+  );
+ }
+ return merge(parts);
+}
+
 export function createDogBed() {
  return merge([
   piece(new THREE.TorusGeometry(0.52, 0.17, 6, 12).rotateX(Math.PI / 2), { bottom: "#7a2f3c", top: "#c2475a", vary: 0.05, position: [0, 0.17, 0], scale: [1, 1, 0.82] }),

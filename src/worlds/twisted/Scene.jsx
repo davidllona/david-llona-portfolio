@@ -3,6 +3,7 @@ import { loadDecor, newYearsEve } from "../../game/season";
 import { Fireflies } from "../../experience/effects/Fireflies";
 import { Staged } from "../Staged";
 import { breathe, busy } from "../stagingQueue";
+import { Bench } from "./Bench";
 import { Buildings } from "./Buildings";
 import { CollarLantern } from "./CollarLantern";
 import { Details } from "./Details";
@@ -76,6 +77,7 @@ export default function TwistedScene({ onBuilt, quality }) {
    <Drops name="borbotones del manantial" sources={BUBBLING} count={7} reach={0.45} jump={0.32} speed={0.7} size={0.07} />
    <Stops />
    <RecordPlayer />
+   <Bench />
    <Midnight />
    <CanisMajor />
    <Quest />

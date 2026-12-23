@@ -254,6 +254,7 @@ const front = (site, away) => ({ x: site.x + Math.sin(site.turn) * away, z: site
 export const STORY_DOOR = front(BUILDINGS["casa-tronco"], 3.5);
 export const HOUSE_DOOR = front(HOUSE, (HOUSE.depth / 2) * HOUSE.scale + 1.3);
 
+export const BENCH = { x: 14.0, z: -24.6, turn: 2.24, long: 0.8 };
 export const RECORD_PLAYER = { x: -12.0, z: -17.6, turn: 0.9 };
 
 export const STOP_PROPS = {
@@ -275,7 +276,7 @@ const underBridge = (one) =>
   const along = px * bridge.ux + pz * bridge.uz, across = Math.abs(-px * bridge.uz + pz * bridge.ux);
   return along > -1 && along < bridge.length + 1 && across < bridge.width / 2 + (bridge.rope ? 1.5 : 1.1);
  });
-export const clearOfProps = (one) => !Object.values(STOP_PROPS).some((prop) => Math.hypot(one.x - prop.x, one.z - prop.z) < 1.15) && !underBridge(one) && !onPorch(one, 0.5);
+export const clearOfProps = (one) => ![...Object.values(STOP_PROPS), BENCH].some((prop) => Math.hypot(one.x - prop.x, one.z - prop.z) < 1.15) && !underBridge(one) && !onPorch(one, 0.5);
 
 export const QUEST_STOPS = {
  alquimista: { x: HOUSE_DOOR.x + 0.5, z: HOUSE_DOOR.z + 0.1, gear: [HOUSE_DOOR.x - 0.5, HOUSE_DOOR.z + 0.9], focus: [STOP_PROPS.board.x, 1.6, STOP_PROPS.board.z], node: "luna-alquimista", distance: 0.6, show: 1700 },
@@ -382,6 +383,7 @@ export const LAMPS = [
  { x: -8.2, z: -19.6, turn: 4.4 },
  { x: 9.4, z: -16.6, turn: 1.2 },
  { x: -1.7, z: -29.9, turn: 5.6 },
+ { x: 19.0, z: -24.7, turn: 3.3 },
 ];
 export const FENCES = [
  { from: [-21.4, -15.4], to: [-18.4, -14.2] },
@@ -563,6 +565,7 @@ export const colliders = [
  ...PUMPKINS.map((one) => ({ x: one.x, z: one.z, r: 0.3 * one.scale })),
  ...MUSHROOMS.filter((one) => one.scale > TALL_MUSHROOM).map((one) => ({ x: one.x, z: one.z, r: 0.22 * one.scale })),
  { x: RECORD_PLAYER.x, z: RECORD_PLAYER.z, r: 0.5 },
+ { x: BENCH.x - Math.cos(BENCH.turn) * BENCH.long, z: BENCH.z + Math.sin(BENCH.turn) * BENCH.long, bx: BENCH.x + Math.cos(BENCH.turn) * BENCH.long, bz: BENCH.z - Math.sin(BENCH.turn) * BENCH.long, r: 0.26 },
  ...LANTERNS.map((one) => ({ x: one.x, z: one.z, r: 0.26 })),
  ...LAMPS.map((lamp) => ({ x: lamp.x, z: lamp.z, r: 0.3 })),
  ...BEACONS.map((beacon) => ({ x: beacon.x, z: beacon.z, r: 0.16 })),
@@ -712,7 +715,7 @@ const twisted = {
    ["puente-este-a", "puente-este-b"],
    ["puente-este-b", "luna-casa-arbol"],
   ],
-  places: [{ id: "casa-tronco" }, { id: "torre" }, { id: "cohete" }, { id: "luna-alquimista" }, { id: "luna-casa-arbol" }, { id: "luna-casita" }, { id: "luna-invernadero" }, { id: "luna-observatorio" }],
+  places: [{ id: "casa-tronco" }, { id: "torre" }, { id: "cohete" }, { id: "luna-alquimista" }, { id: "luna-casita" }, { id: "luna-invernadero" }, { id: "luna-observatorio" }],
  },
  themes: { day: NIGHT, dusk: NIGHT, night: NIGHT },
 };

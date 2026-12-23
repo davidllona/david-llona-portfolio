@@ -1,5 +1,5 @@
 import { open, check, wait } from "./common.mjs";
-import twisted, { BIG_TREES, BRIDGES, BUILDINGS, FERNS, FLOWERS, LANTERNS, LEVELS, MUSHROOMS, STAIRS, STORY_DOOR, TREES, VINES } from "../../src/worlds/twisted/layout.js";
+import twisted, { BENCH, BIG_TREES, BRIDGES, BUILDINGS, FERNS, FLOWERS, LANTERNS, LEVELS, MUSHROOMS, STAIRS, STORY_DOOR, TREES, VINES } from "../../src/worlds/twisted/layout.js";
 import { STORY } from "../../src/content/twisted.js";
 import { TOOLBOX } from "../../src/content/tools.js";
 
@@ -129,9 +129,9 @@ await t.put(STORY_DOOR.x - 0.2, STORY_DOOR.z + 0.3, { settle: 1200 });
 check((await t.hint()) === "Leer mi historia", `ante la puerta de la casa sobre tronco: «${await t.hint()}»`);
 await t.page.keyboard.press("KeyE");
 await wait(1400);
-const card = await t.evaluate(() => ({ title: document.querySelector(".modal__title")?.textContent, text: [...document.querySelectorAll(".modal__text")].map((p) => p.textContent), tools: document.querySelectorAll(".toolbox dd span").length }));
+const card = await t.evaluate(() => ({ title: document.querySelector(".modal__title")?.textContent, text: [...document.querySelectorAll(".modal__text")].map((p) => p.textContent), tools: [...document.querySelectorAll(".toolbox__folds details p")].flatMap((one) => one.textContent.split(" · ")).length }));
 check(card.title === STORY.headline && card.text.join("|") === STORY.paragraphs.join("|"), `con E se abre su historia, con el texto real de «Sobre mí»: «${card.title}»`);
-check(card.tools === TOOLBOX.flatMap((one) => one.tools).length, `y la caja de herramientas del CV (${card.tools} herramientas)`);
+check(card.tools === TOOLBOX.flatMap((one) => one.tools).length, `y la caja de herramientas del CV, plegada por categorías (${card.tools} herramientas)`);
 await t.page.keyboard.press("Escape");
 await wait(900);
 const house = BUILDINGS["casa-tronco"];
@@ -187,6 +187,23 @@ await t.page.waitForFunction(() => window.__world.ship.flight.phase === "idle", 
 
 const hot = await t.evaluate(() => [...new Set(window.__hot)]);
 check(hot.length === 0, `0 pipelines en caliente en todo el paseo (miradores, escaleras, puentes, la ficha, las luces que cambian de sitio, Woody guiando)${hot.length ? ": " + hot.join(", ") : ""}`);
+
+await t.put(BENCH.x + 0.6, BENCH.z - 0.6, { settle: 1500 });
+const offer = await t.hint();
+await t.page.keyboard.press("KeyE");
+await wait(3500);
+const sat = await t.evaluate(() => ({ seated: window.__world.player.seated, view: Boolean(window.__world.rig.focus), bench: Boolean(window.__world.scene.getObjectByName("banco del mirador")), hint: window.__world.ui3d?.hint ?? null }));
+await t.page.keyboard.down("KeyW");
+await wait(300);
+await t.page.keyboard.up("KeyW");
+await wait(2500);
+const up = await t.evaluate(() => ({ seated: window.__world.player.seated, frozen: window.__world.player.frozen, view: Boolean(window.__world.rig.focus) }));
+check(/Sentarse/.test(offer ?? "") && sat.bench && sat.seated && sat.view && !up.seated && !up.frozen && !up.view, `en la terraza de la casa del árbol hay un banco: la E sienta al astronauta de cara a la isla con su cámara, y al moverse se levanta y la cámara vuelve («${offer}»)`);
+await t.page.keyboard.press("KeyG");
+await wait(500);
+const asks = await t.evaluate(() => [...document.querySelectorAll(".woody-menu__list button")].map((one) => one.textContent));
+await t.page.keyboard.press("Escape");
+check(asks.length > 4 && !asks.some((ask) => /casa del árbol/i.test(ask)) && !twisted.guide.places.some((place) => place.id === "luna-casa-arbol"), `«Ir a…» no ofrece la casa del árbol mientras no tenga parada (${asks.length} destinos)`);
 
 if (process.argv.includes("fps")) {
  await t.browser.close();
