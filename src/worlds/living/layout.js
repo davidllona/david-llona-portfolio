@@ -847,6 +847,19 @@ const inGarden = (x, z) => inPond(x, z, 0.9) || gardenSpots.some((spot) => (spot
  seated.tufts.seed = clear(seated.tufts.seed);
  for (const kind of Object.keys(seated.flowersByKind)) seated.flowersByKind[kind] = clear(seated.flowersByKind[kind]);
 }
+// Un tope sin nada encima es una pared de aire: el que no queda debajo de una roca lleva una mata que se ve.
+// Las matas no chocan, así que no cambian por dónde se pasa ni mueven los topes
+{
+ const boulders = [...seated.rocks.map((r) => ({ ...r, reach: 0.62 * r.scale })), ...seated.cliffRocks.map((r) => ({ ...r, reach: 0.84 * r.scale }))];
+ const bare = PLUGS.filter((plug) => !boulders.some((rock) => distance(rock.x, rock.z, plug.x, plug.z) < rock.reach));
+ const clumps = [];
+ for (const plug of bare) {
+  const near = clumps.find((one) => distance(one.x, one.z, plug.x, plug.z) < 0.75);
+  if (near) near.reach = Math.max(near.reach, distance(near.x, near.z, plug.x, plug.z) + plug.r);
+  else clumps.push({ x: plug.x, z: plug.z, reach: plug.r });
+ }
+ seated.bushes.push(...clumps.map((one, i) => ({ x: one.x, y: groundHeight(one.x, one.z) - 0.02, z: one.z, seed: (0.137 + i * 0.618) % 1, turn: i * 2.4, scale: Math.min(1.05, 0.62 + one.reach * 0.7) })));
+}
 const gardenView = (t) => t.x > 14 && t.x < 24 && t.z > 18.5 && t.z < 29.5;
 export const SCATTER = { trees: [...trees.filter((t) => !gardenView(t)), ...meadowTrees, ...gardenTrees].filter(offSled(3.4)), ...seated, flowers: Object.values(seated.flowersByKind).flat(), lilies, lanterns };
 
