@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { Staged } from "../Staged";
 import * as THREE from "three";
-import { attribute, color, mix, positionLocal, smoothstep, texture } from "three/tsl";
+import { attribute, color, mix, positionLocal, positionWorld, smoothstep, texture } from "three/tsl";
 import { MeshLambertNodeMaterial } from "three/webgpu";
 import { Instances } from "../../experience/Instances";
 import { groundColor } from "./groundColor";
@@ -185,8 +185,17 @@ function createGroundMaterial() {
  const rim = color("#b99a68");
  const inside = smoothstep(0.02, -0.02, edge);
  const border = smoothstep(0.02, -0.02, edge.sub(0.07)).mul(smoothstep(-0.16, -0.05, edge));
- material.colorNode = mix(attribute("color", "vec3"), mix(earth, rim, border), inside.max(border));
- material.userData.paths = inside.max(border);
+ const trail = inside.max(border);
+ // La malla tiene casi un metro de celda: una pared pintada por vértice sale con la hierba estirada. Lo empinado se pinta aquí, por cara, como roca en estratos
+ const facing = positionWorld.dFdx().cross(positionWorld.dFdy()).normalize().y;
+ const grain = texture(noiseTexture, at.mul(0.09));
+ const steep = smoothstep(0.66, 0.5, facing.add(grain.b.sub(0.5).mul(0.12)));
+ const layer = positionLocal.y.mul(1.7).add(grain.r.mul(1.8));
+ const bed = layer.floor().mul(0.37).fract();
+ const ledge = smoothstep(0, 0.18, layer.fract());
+ const rock = mix(color("#77818f"), color("#aab4c1"), bed).mul(mix(0.78, 1, ledge));
+ material.colorNode = mix(mix(attribute("color", "vec3"), mix(earth, rim, border), trail), rock, steep);
+ material.userData.paths = trail.mul(steep.oneMinus());
  return material;
 }
 
