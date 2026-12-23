@@ -240,6 +240,25 @@ const SIGN_ICONS = {
   c.stroke();
   c.globalCompositeOperation = "source-over";
  },
+ trophy: (c) => {
+  c.beginPath();
+  c.moveTo(-0.42, -0.7);
+  c.lineTo(0.42, -0.7);
+  c.bezierCurveTo(0.42, -0.1, 0.24, 0.16, 0.09, 0.2);
+  c.lineTo(0.09, 0.42);
+  c.lineTo(-0.09, 0.42);
+  c.lineTo(-0.09, 0.2);
+  c.bezierCurveTo(-0.24, 0.16, -0.42, -0.1, -0.42, -0.7);
+  c.fill();
+  c.fillRect(-0.34, 0.42, 0.68, 0.14);
+  c.fillRect(-0.44, 0.56, 0.88, 0.14);
+  c.lineWidth = 0.1;
+  for (const side of [-1, 1]) {
+   c.beginPath();
+   c.arc(side * 0.46, -0.42, 0.2, side > 0 ? -Math.PI / 2 : Math.PI / 2, side > 0 ? Math.PI / 2 : (Math.PI * 3) / 2);
+   c.stroke();
+  }
+ },
 };
 
 export function createSignTexture(text, icon) {

@@ -293,7 +293,7 @@ export const SIGNPOSTS = [
  { text: "BALONCESTO", icon: "basketball", x: -2.3, z: 18.5, turn: 0.18 },
  { text: "FÚTBOL", icon: "football", x: -13.7, z: 16.0, turn: -0.3 },
  { text: "OBSERVATORIO", icon: "observatory", x: 16.2, z: -21.8, turn: 0.2 },
- { text: "CONTACTO", icon: "contact", x: 30.6, z: 3.5, turn: -0.15 },
+ { text: "LOGROS", icon: "trophy", x: 30.6, z: 3.5, turn: -0.15 },
  { text: "JARDÍN", icon: "garden", x: 12.3, z: 14.6, turn: 0.55 },
  { text: "PROYECTOS", icon: "projects", x: PLAZA.x, z: PLAZA.z - 7.2, turn: 0, scale: 1.45 },
 ];

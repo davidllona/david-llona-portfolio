@@ -95,7 +95,7 @@ export function AchievementsPanel({ onClose }) {
 
  return (
   <div className="sheet" role="dialog" aria-modal="true" aria-label="Logros" onClick={onClose}>
-   <div ref={card} className="sheet__card sheet__card--narrow" onClick={(event) => event.stopPropagation()}>
+   <div ref={card} className="sheet__card sheet__card--narrow sheet__card--board" onClick={(event) => event.stopPropagation()}>
     <header className="sheet__bar">
      <p className="sheet__name">
       Logros{" "}
