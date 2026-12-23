@@ -50,7 +50,9 @@ check(world.ground === "snow", `los pasos suenan a nieve sobre el suelo (${world
 check(world.tree, "el árbol de Navidad está junto a la plataforma del cohete");
 const lights = await t.evaluate(() => {
  const group = window.__world.scene.getObjectByName("luces de Navidad");
- return { bulbs: (group?.getObjectByName("bombillas")?.geometry.attributes.position.count ?? 0) / 60, wires: Boolean(group?.getObjectByName("cables de las luces")) };
+ let corners = 0;
+ group?.traverse((one) => one.name.startsWith("bombillas") && (corners += one.geometry.attributes.position.count));
+ return { bulbs: corners / 60, wires: Boolean(group?.getObjectByName("cables de las luces")) };
 });
 check(lights.bulbs > 700 && lights.wires, `hay luces de colores en farolas, guirnaldas y carteles (${lights.bulbs} bombillas)`);
 await t.shot("dia-pueblo");

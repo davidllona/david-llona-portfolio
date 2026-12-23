@@ -37,6 +37,8 @@ function hides(object) {
 
 function wholeFade(object) {
  const memo = object.userData;
+ // Lo que va colgado de otra pieza (las luces de un cartel) se va y vuelve con ella
+ if (memo.fadesWith) return wholeFade(memo.fadesWith);
  if (memo.fadeFrame === frame.count || !frame.camera) return memo.fade ?? 0;
  memo.fadeFrame = frame.count;
  if ((frame.count + object.id) % WHOLE.every === 0) memo.fadeTarget = hides(object) ? WHOLE.gone : 0;
@@ -45,11 +47,14 @@ function wholeFade(object) {
  return memo.fade;
 }
 
-export const seeThroughGap = () => max(holeAt(view.screen, view.depth, CLEAR, EDGE), holeAt(view.woody, view.woodyDepth, WOODY_CLEAR, WOODY_EDGE));
+export function seeThroughGap({ wide = false } = {}) {
+ const gap = max(holeAt(view.screen, view.depth, CLEAR, EDGE), holeAt(view.woody, view.woodyDepth, WOODY_CLEAR, WOODY_EDGE));
+ return wide ? max(gap, holeAt(view.screen, view.depth, WIDE.clear, WIDE.edge, WIDE.from, WIDE.to)) : gap;
+}
 
 export function withSeeThrough(material, { whole = false, wide = false } = {}) {
  const close = smoothstep(view.near.sub(0.8), view.near, positionView.z.negate()).oneMinus();
- let hole = wide ? max(seeThroughGap(), holeAt(view.screen, view.depth, WIDE.clear, WIDE.edge, WIDE.from, WIDE.to)) : seeThroughGap();
+ let hole = seeThroughGap({ wide });
  if (whole) {
   const fade = uniform(0).onObjectUpdate(({ object }) => wholeFade(object));
   const noise = fract(float(52.9829189).mul(fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715)))));

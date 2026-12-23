@@ -74,7 +74,7 @@ await t.put(0, 9.5, { settle: 1500 });
   const body = ok ? box.body : null;
   const clear = ok && (box.left >= body.right || box.right <= body.left || box.bottom >= body.top || box.top <= body.bottom);
   const above = ok && px.bottom <= wy + 4 && wx > px.left - 40 && wx < px.right + 40;
-  check(ok && high >= 18 && high <= 34 && wide <= 250, `zoom ${zoom}: la tarjeta de Woody mide ${wide.toFixed(0)} × ${high.toFixed(0)} px (discreta: 18–34 de alto)`);
+  check(ok && high >= 24 && high <= 44 && wide <= 290, `zoom ${zoom}: la tarjeta de Woody mide ${wide.toFixed(0)} × ${high.toFixed(0)} px (legible sin tapar: 24–44 de alto)`);
   check(clear, `zoom ${zoom}: no tapa al astronauta`);
   check(above, `zoom ${zoom}: queda sobre Woody`);
   await t.shot(`tarjeta-woody-zoom-${zoom}`);

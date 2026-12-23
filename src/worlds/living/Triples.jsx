@@ -4,7 +4,8 @@ import { useFrame } from "@react-three/fiber";
 import { boardCard, resultCard } from "../../content/triples";
 import { useInteractable } from "../../experience/interact";
 import { fitText } from "../../experience/fitText";
-import { lambert } from "../../experience/materials";
+import { lambert, unlit } from "../../experience/materials";
+import { withSeeThrough } from "../../experience/environment/seeThrough";
 import { emit, events, player, rig, ui, woody } from "../../experience/state";
 import { createBasketballTexture } from "../../experience/textures";
 import { noteResult, peekTop } from "../../game/scores";
@@ -57,6 +58,8 @@ function createPosts({ width, height, y }) {
   piece(new THREE.BoxGeometry(width + 0.16, 0.1, 0.2), { color: WOOD.dark, position: [0, y + height / 2 + 0.04, 0] }),
  ]);
 }
+const face = (map) => withSeeThrough(unlit({ map, toneMapped: false, fog: false }), { wide: true });
+
 function canvasFace(width, height, paint) {
  const canvas = document.createElement("canvas");
  canvas.width = width;
@@ -142,7 +145,7 @@ export function Triples() {
   const plain = new THREE.MeshLambertMaterial({ map: createBasketballTexture() });
   const money = new THREE.MeshLambertMaterial({ map: createBasketballTexture(MONEY_COLOR) });
   const sign = createSignFace(), board = createBoardFace();
-  return { rack: createRack(), ball: new THREE.SphereGeometry(BALL_RADIUS, 16, 12), plain, money, wood: lambert(), signPosts: createPosts(SIGN), boardPosts: createPosts(BOARD), sign, board, line: new THREE.MeshBasicMaterial({ color: "#fff6e8" }) };
+  return { rack: createRack(), ball: new THREE.SphereGeometry(BALL_RADIUS, 16, 12), plain, money, wood: lambert(), posts: withSeeThrough(lambert(), { wide: true }), faces: { sign: face(sign.texture), board: face(board.texture) }, signPosts: createPosts(SIGN), boardPosts: createPosts(BOARD), sign, board, line: new THREE.MeshBasicMaterial({ color: "#fff6e8" }) };
  }, []);
 
  const api = useMemo(() => {
@@ -243,7 +246,7 @@ export function Triples() {
    events.removeEventListener("triples", onTriples);
    events.removeEventListener("triples-command", onCommand);
    window.removeEventListener("keydown", onKey, true);
-   for (const one of [models.rack, models.ball, models.plain.map, models.plain, models.money.map, models.money, models.wood, models.signPosts, models.boardPosts, models.sign.texture, models.board.texture, models.line]) one.dispose();
+   for (const one of [models.rack, models.ball, models.plain.map, models.plain, models.money.map, models.money, models.wood, models.posts, models.faces.sign, models.faces.board, models.signPosts, models.boardPosts, models.sign.texture, models.board.texture, models.line]) one.dispose();
   };
  }, [api, models, shots]);
 
@@ -376,17 +379,15 @@ export function Triples() {
    ))}
 
    <group name="cartel del concurso de triples" userData={{ rests: 0 }} position={[SIGN.x, 0.06, SIGN.z]}>
-    <mesh geometry={models.signPosts} material={models.wood} castShadow />
-    <mesh position={[0, SIGN.y, 0.075]}>
+    <mesh geometry={models.signPosts} material={models.posts} castShadow />
+    <mesh position={[0, SIGN.y, 0.075]} material={models.faces.sign}>
      <planeGeometry args={[SIGN.width - 0.1, SIGN.height - 0.08]} />
-     <meshBasicMaterial map={models.sign.texture} toneMapped={false} fog={false} />
     </mesh>
    </group>
    <group name="tablón de triples" userData={{ rests: 0 }} position={[BOARD.x, 0.06, BOARD.z]}>
-    <mesh geometry={models.boardPosts} material={models.wood} castShadow />
-    <mesh name="cara del tablón de triples" position={[0, BOARD.y, 0.075]}>
+    <mesh geometry={models.boardPosts} material={models.posts} castShadow />
+    <mesh name="cara del tablón de triples" position={[0, BOARD.y, 0.075]} material={models.faces.board}>
      <planeGeometry args={[BOARD.width - 0.1, BOARD.height - 0.08]} />
-     <meshBasicMaterial map={models.board.texture} toneMapped={false} fog={false} />
     </mesh>
    </group>
   </>

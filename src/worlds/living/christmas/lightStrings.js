@@ -63,6 +63,7 @@ export function lightStrings() {
  return [
   ...GARLANDS.map(([a, b]) => garland(lanterns[a], lanterns[b])),
   ...lanterns.map((lantern, i) => spiral(lantern, { from: 0.5, to: 2.55, turns: 4.5, radius: 0.14, count: 24, start: i })),
-  ...SIGNPOSTS.flatMap((sign) => signFrame(sign)),
  ];
 }
+
+export const signStrings = () => SIGNPOSTS.map((sign) => ({ sign: sign.text, strings: signFrame(sign) }));

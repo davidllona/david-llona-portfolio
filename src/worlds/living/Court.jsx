@@ -8,7 +8,8 @@ import { MeshLambertNodeMaterial } from "three/webgpu";
 import { Instances } from "../../experience/Instances";
 import { useInteractable } from "../../experience/interact";
 import { addWarmSource } from "../../experience/lightSources";
-import { lambert } from "../../experience/materials";
+import { lambert, unlit } from "../../experience/materials";
+import { seeThroughGap, withSeeThrough } from "../../experience/environment/seeThrough";
 import { SWEPT, edgeSnow } from "../../experience/environment/snowCover";
 import { emit, events, game, input, player, ui, woody } from "../../experience/state";
 import { createBasketballTexture, createGlowTexture } from "../../experience/textures";
@@ -683,12 +684,16 @@ function Fence() {
  const texture = useMemo(createMeshTexture, []);
  const material = useMemo(
   () => ({
-   steel: new THREE.MeshLambertMaterial({ color: STEEL, flatShading: true }),
+   steel: withSeeThrough(lambert({ vertexColors: false, color: STEEL }), { wide: true }),
+   arch: withSeeThrough(lambert({ vertexColors: false, color: ARCH.paint }), { wide: true }),
+   board: withSeeThrough(lambert({ vertexColors: false, color: "#7d5233" }), { wide: true }),
    mesh: (wide, tall) => {
     const map = texture.clone();
     map.repeat.set(wide / CELL, tall / CELL);
     map.needsUpdate = true;
-    return new THREE.MeshBasicMaterial({ map, color: "#c9d1db", transparent: true, opacity: 0.78, side: THREE.DoubleSide, depthWrite: false });
+    const one = unlit({ map, color: "#c9d1db", transparent: true, side: THREE.DoubleSide, depthWrite: false });
+    one.opacityNode = seeThroughGap({ wide: true }).oneMinus().mul(0.78);
+    return one;
    },
   }),
   [texture],
@@ -710,7 +715,7 @@ function Fence() {
  useEffect(
   () => () => {
    Object.values(geometry).forEach((one) => one.dispose());
-   material.steel.dispose();
+   for (const one of [material.steel, material.arch, material.board]) one.dispose();
    for (const panel of [...built.panels, { material: built.door }]) (panel.material.map.dispose(), panel.material.dispose());
    texture.dispose();
   },
@@ -732,19 +737,16 @@ function Fence() {
    ))}
    <group name="arco de la pista" position={[gate.x, 0, z0 - ARCH.out]}>
     {[-1, 1].map((side) => (
-     <mesh key={side} position={[side * ARCH.half, ARCH.height / 2, 0]} castShadow>
+     <mesh key={side} position={[side * ARCH.half, ARCH.height / 2, 0]} material={material.arch} castShadow>
       <boxGeometry args={[0.2, ARCH.height, 0.2]} />
-      <meshLambertMaterial color={ARCH.paint} flatShading />
      </mesh>
     ))}
-    <mesh position={[0, ARCH.height + 0.07, 0]} castShadow>
+    <mesh position={[0, ARCH.height + 0.07, 0]} material={material.arch} castShadow>
      <boxGeometry args={[ARCH.half * 2 + 0.5, 0.16, 0.3]} />
-     <meshLambertMaterial color={ARCH.paint} flatShading />
     </mesh>
     <group position={[0, ARCH.height - 0.5, 0.14]} rotation-x={-0.22}>
-     <mesh castShadow>
+     <mesh material={material.board} castShadow>
       <boxGeometry args={[ARCH.half * 2 - 0.14, 0.8, 0.07]} />
-      <meshLambertMaterial color="#7d5233" flatShading />
      </mesh>
      <SignFace text="BALONCESTO" icon="basketball" width={ARCH.half * 2 - 0.22} position-z={0.04} />
     </group>
