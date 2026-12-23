@@ -205,6 +205,31 @@ const asks = await t.evaluate(() => [...document.querySelectorAll(".woody-menu__
 await t.page.keyboard.press("Escape");
 check(asks.length > 4 && !asks.some((ask) => /casa del árbol/i.test(ask)) && !twisted.guide.places.some((place) => place.id === "luna-casa-arbol"), `«Ir a…» no ofrece la casa del árbol mientras no tenga parada (${asks.length} destinos)`);
 
+const water = await t.evaluate(async () => {
+ const { default: moon, POND, POOL, RIVER, SPRING, STREAM } = await import("/src/worlds/twisted/layout.js");
+ const mid = (line) => line[Math.floor(line.length / 2)];
+ const spots = { río: mid(RIVER), arroyo: STREAM[1], poza: [POND.x, POND.z], remanso: [POOL.x, POOL.z], manantial: [SPRING.x, SPRING.z] };
+ const deep = Object.fromEntries(Object.entries(spots).map(([name, [x, z]]) => [name, Number(moon.wading(x, z).toFixed(2))]));
+ // De orilla a orilla lejos del puente: ningún paso corta
+ const at = Math.floor(RIVER.length * 0.3), [x, z] = RIVER[at], [nx, nz] = RIVER[at + 1];
+ const along = Math.hypot(nx - x, nz - z), ox = -(nz - z) / along, oz = (nx - x) / along;
+ let cut = 0;
+ for (let d = -2; d <= 2; d += 0.1) if (moon.blocked(x + ox * d, z + oz * d)) cut += 1;
+ return { deep, cut, bridge: moon.wading(-7.85, -8.05), dry: moon.wading(0, 6) };
+});
+check(Object.values(water.deep).every((deep) => deep > 0.3 && deep < 0.5) && water.cut === 0 && water.bridge === 0 && water.dry === 0, `el agua dulce cubre hasta la rodilla en todo el cauce y se puede vadear (${Object.entries(water.deep).map(([name, deep]) => `${name} ${deep} m`).join(" · ")}); sobre el puente y en seco, nada`);
+const stride = async (x, z) => {
+ await t.put(x, z, { settle: 900 });
+ const from = await t.pos();
+ await t.page.keyboard.down("KeyD");
+ await wait(1000);
+ await t.page.keyboard.up("KeyD");
+ const to = await t.pos();
+ return Math.hypot(to.x - from.x, to.z - from.z);
+};
+const slow = await stride(-5.4, -8.25), fast = await stride(-1.5, 6.5);
+check(slow > 0.6 && slow < fast * 0.85, `dentro del agua se anda más despacio (${slow.toFixed(2)} m en un segundo, por ${fast.toFixed(2)} m en seco)`);
+
 if (process.argv.includes("fps")) {
  await t.browser.close();
  const r = await open({ viewport: { width: 1440, height: 810, deviceScaleFactor: 2 }, uncapped: true, query: "?world=twisted" });

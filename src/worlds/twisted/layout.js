@@ -82,7 +82,17 @@ export const TAILS = [
  { level: 0, points: [[2.6, -16.0], [2.7, -15.0]] },
 ];
 export const RIVER = curve([[2.7, -12.4], [1.2, -10.2], [-1.8, -10.8], [-4.6, -8.6], [-7.85, -8.05], [-10.8, -6.2], [-13.2, -3.4], [-16.6, -3.6], [-19.6, -1.2], [-23.6, 0.6], [-26.6, 2.2]], 4);
-const DEPTH = 0.42;
+// Hasta la rodilla: quien cruza se hunde y va despacio, y ya no parece que anda sobre el agua
+const DEPTH = 0.6;
+export const WATER_DROP = 0.16;
+const BANK = { river: [0.55, 1.5], narrow: [0.3, 1.15] };
+// A qué distancia del eje la lámina de agua toca la orilla
+export function shore(kind) {
+ const [from, to] = BANK[kind];
+ let d = from;
+ while (d < to && DEPTH * (1 - smooth(from, to, d)) > WATER_DROP) d += 0.01;
+ return d;
+}
 export const WATERFALLS = [
  { lip: [1.9, -26.95], top: LEVELS[2], bottom: LEVELS[1], width: 1.5, turn: 0, reach: 1.2 },
  { lip: [2.6, -16.8], top: LEVELS[1], bottom: LEVELS[0], width: 1.7, turn: 0, reach: 1.15 },
@@ -102,14 +112,14 @@ function toLine(x, z, points) {
  return best;
 }
 export function waterBed(x, z) {
- const river = 1 - smooth(0.55, 1.5, toLine(x, z, RIVER));
- const stream = 1 - smooth(0.4, 1.1, toLine(x, z, STREAM));
+ const river = 1 - smooth(...BANK.river, toLine(x, z, RIVER));
+ const stream = 1 - smooth(...BANK.narrow, toLine(x, z, STREAM));
  const pond = 1 - smooth(POND.r - 0.9, POND.r, Math.hypot(x - POND.x, z - POND.z));
  const pool = 1 - smooth(POOL.r - 0.9, POOL.r, Math.hypot(x - POOL.x, z - POOL.z));
  let falls = 0;
  if (Math.abs(x - 2.2) < 3 && z > -31.5 && z < -14) {
-  falls = Math.max(1 - smooth(SPRING.r - 0.55, SPRING.r, Math.hypot(x - SPRING.x, z - SPRING.z)), 1 - smooth(0.4, 1.0, toLine(x, z, SPRING_RUN)));
-  for (const tail of TAILS) falls = Math.max(falls, 1 - smooth(0.4, 1.0, toLine(x, z, tail.points)));
+  falls = Math.max(1 - smooth(SPRING.r - 0.8, SPRING.r + 0.1, Math.hypot(x - SPRING.x, z - SPRING.z)), 1 - smooth(...BANK.narrow, toLine(x, z, SPRING_RUN)));
+  for (const tail of TAILS) falls = Math.max(falls, 1 - smooth(...BANK.narrow, toLine(x, z, tail.points)));
  }
  return Math.max(river, stream, pond, pool, falls);
 }
@@ -216,6 +226,17 @@ export function height(x, z) {
  const deck = bridgeAt(x, z);
  if (deck) return deck.y;
  return onPorch({ x, z }, 0) ? Math.max(ground(x, z), LEVELS[0] + PORCH_DECK) : ground(x, z);
+}
+
+// Cuánta agua dulce hay por encima del suelo; en los puentes, nada
+function wading(x, z) {
+ if (bridgeAt(x, z) || waterBed(x, z) <= 0) return 0;
+ const bed = ground(x, z);
+ for (const level of LEVELS) {
+  const deep = level - WATER_DROP - bed;
+  if (deep > 0 && deep < DEPTH) return deep;
+ }
+ return 0;
 }
 
 function blocked(x, z, fromY, agent) {
@@ -613,6 +634,7 @@ const twisted = {
  woodyStaysUp: true,
  spawn: SPAWN,
  waterLevel: WATER_LEVEL,
+ wading,
  height,
  ground,
  blocked,

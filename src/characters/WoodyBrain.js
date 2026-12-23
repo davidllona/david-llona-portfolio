@@ -14,6 +14,7 @@ const SIT_AFTER = 3;
 const LIE_AFTER = 10;
 const LOST_DISTANCE = 16;
 const SWIM_DEPTH = 0.45;
+const WADE_DEPTH = 0.24;
 const CRUMB_STEP = 0.7;
 const CRUMBS = 70;
 const PAWS = 0.42;
@@ -480,7 +481,9 @@ export function updateBrain(brain, dt, { world, player, woody, busy, attend = fa
  const aheadX = -Math.sin(woody.facing), aheadZ = -Math.cos(woody.facing);
  const front = world.height(position.x + aheadX * PAWS, position.z + aheadZ * PAWS);
  const rear = world.height(position.x - aheadX * PAWS, position.z - aheadZ * PAWS);
- const ground = Math.max((front + rear) / 2, world.height(position.x, position.z), world.waterLevel - SWIM_DEPTH);
+ const under = world.height(position.x, position.z), pool = world.wading?.(position.x, position.z) ?? 0;
+ // Donde el agua dulce le cubre, nada: no se le deja andar por el fondo con la cabeza dentro
+ const ground = Math.max((front + rear) / 2, under, world.waterLevel - SWIM_DEPTH, pool > WADE_DEPTH ? under + pool - WADE_DEPTH : -Infinity);
  position.y += Math.max(-CLIMB * dt, Math.min(CLIMB * dt, ground - position.y));
  const slope = Math.max(-0.55, Math.min(0.55, Math.atan2(front - rear, PAWS * 2)));
  brain.pitch += (slope - brain.pitch) * (1 - Math.exp(-10 * dt));

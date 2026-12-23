@@ -10,7 +10,7 @@ import { uniforms } from "../../experience/theme";
 import { createCascades, createFallMaterial } from "./falls";
 import { CENTRE, EDGE_RANGE, SPAN, createGround, groundData } from "./ground";
 import { SEA_ROCKS } from "./farland";
-import { LEVELS, POND, POOL, RIVER_SEEN, SEA_BED, SPRING, SPRING_RUN, STREAM, TAILS, WATER_LEVEL, cragEdge, islandEdge } from "./layout";
+import { LEVELS, POND, POOL, RIVER_SEEN, SEA_BED, SPRING, SPRING_RUN, STREAM, TAILS, WATER_DROP, WATER_LEVEL, cragEdge, islandEdge, shore } from "./layout";
 
 const COARSE = { coarse: true };
 // La espuma y el halo de la orilla, grises y fríos: turquesa saturado, el mar le quitaba protagonismo a la luna
@@ -148,13 +148,14 @@ function disc(pool, y) {
  for (let i = 0; i < points.count; i++) uvs.setXY(i, 0.5 + ((points.getX(i) - pool.x) / pool.r) * 0.2, (points.getZ(i) - pool.z) * 1.6);
  return geometry;
 }
-const surface = (level) => LEVELS[level] - 0.16;
+const surface = (level) => LEVELS[level] - WATER_DROP;
+const WIDE = { river: shore("river") * 2, narrow: shore("narrow") * 2 };
 const flat = (list) => mergeGeometries(list.map((one) => (one.index ? one.toNonIndexed() : one)).map((one) => (one.deleteAttribute("normal"), one)));
 function createFreshWater() {
- return flat([ribbon(dense(RIVER_SEEN), 2.1, surface(0)), ribbon(dense(STREAM), 1.5, surface(1)), ...TAILS.map((tail) => ribbon(dense(tail.points, 0.4), 1.9, surface(tail.level)))]);
+ return flat([ribbon(dense(RIVER_SEEN), WIDE.river, surface(0)), ribbon(dense(STREAM), WIDE.narrow, surface(1)), ...TAILS.map((tail) => ribbon(dense(tail.points, 0.4), 1.9, surface(tail.level)))]);
 }
 function createSpring() {
- return flat([disc({ ...SPRING, r: SPRING.r + 0.2 }, surface(2) - 0.01), ribbon(dense(SPRING_RUN, 0.3), 1.5, surface(2))]);
+ return flat([disc({ ...SPRING, r: SPRING.r + 0.2 }, surface(2) - 0.01), ribbon(dense(SPRING_RUN, 0.3), WIDE.narrow, surface(2))]);
 }
 function createPools() {
  return flat([disc(POND, surface(1)), disc(POOL, surface(0))]);

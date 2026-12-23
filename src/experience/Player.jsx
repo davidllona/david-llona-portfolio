@@ -12,6 +12,7 @@ import { WELCOME, emit, input, player, rig, ui, view, welcomePose } from "./stat
 const WALK_SPEED = 3.6;
 const RUN_SPEED = 6.2;
 const WATER_DRAG = 0.55;
+const WADE = { deep: 0.4, slow: 0.42, least: 0.12, every: 0.26 };
 const STICK_RUN_THRESHOLD = 0.82;
 const GROUND_RESPONSE = 12;
 const AIR_RESPONSE = 2.5;
@@ -69,6 +70,7 @@ export function Player({ active }) {
  const shadow = useRef(null);
  const body = useRef({
   focus: new THREE.Vector3(player.position.x, 0, player.position.z),
+  wading: 0,
   distance: 1,
   tilt: 0,
   yaw: 0,
@@ -113,7 +115,10 @@ export function Player({ active }) {
   }
   const length = Math.hypot(side, ahead);
   const inWater = position.y < waterLevel - 0.08;
-  const speed = Math.min(length, 1) * (running ? RUN_SPEED : WALK_SPEED) * (inWater ? WATER_DRAG : 1) * (world.pace ?? 1);
+  // Agua dulce que no cubre: frena según lo que se hunde y salpica al andar
+  const wade = player.grounded ? (world.wading?.(position.x, position.z) ?? 0) : 0;
+  const drag = inWater ? WATER_DRAG : 1 - WADE.slow * Math.min(1, wade / WADE.deep);
+  const speed = Math.min(length, 1) * (running ? RUN_SPEED : WALK_SPEED) * drag * (world.pace ?? 1);
   const wishX = length > 0 ? (side / length) * speed : 0;
   const wishZ = length > 0 ? (-ahead / length) * speed : 0;
 
@@ -140,7 +145,9 @@ export function Player({ active }) {
    position.y += velocity.y * dt;
    if (position.y <= ground || (player.grounded && velocity.y <= 0 && position.y - ground < 0.35)) {
     if (!player.grounded && velocity.y < -4) {
+     const pool = world.wading?.(position.x, position.z) ?? 0;
      if (ground < waterLevel - 0.08) splash(position.x, waterLevel, position.z, { count: 14, speed: 2.6 });
+     else if (pool > WADE.least) splash(position.x, ground + pool, position.z, { count: 12, speed: 2.2 });
      else dust(position.x, ground, position.z, { count: 8, speed: 1.5, size: 0.24, duration: 0.7 });
     }
     position.y = ground;
@@ -152,6 +159,11 @@ export function Player({ active }) {
   }
 
   const groundSpeed = Math.hypot(velocity.x, velocity.z);
+  state.wading = wade > WADE.least && groundSpeed > 0.6 ? state.wading - dt : 0;
+  if (state.wading < 0) {
+   state.wading = WADE.every;
+   splash(position.x, position.y + wade, position.z, { count: 4, speed: 1.3 });
+  }
   if (groundSpeed > 0.5) player.facing = Math.atan2(-velocity.x, -velocity.z);
   let turn = player.facing - group.current.rotation.y;
   turn = Math.atan2(Math.sin(turn), Math.cos(turn));
