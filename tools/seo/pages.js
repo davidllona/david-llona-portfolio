@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const MARKS = /<!--(cabecera|contenido|lateral)-->/g;
+const MARKS = /<!--(cabeza|cabecera|contenido|lateral)-->/g;
+const PUBLIC = "public";
 const LOST = "public/404.html";
 
 // La versión rápida (/cv) sale del build como una página por dirección, con su contenido ya escrito dentro: se pinta, se lee y se indexa sin esperar
@@ -12,9 +13,20 @@ export function staticPages() {
  let template = "";
 
  async function fill(html, slug) {
-  const [{ header, view, aside }, { ROUTES }] = await Promise.all([load("src/cv/page.js"), load("src/cv/routes.js")]);
-  const route = ROUTES.find((one) => one.slug === slug);
-  return html.replace(MARKS, (_, part) => ({ cabecera: () => header(route), contenido: () => view(route), lateral: aside })[part]());
+  const [{ header, view, aside }, { head, pages }] = await Promise.all([load("src/cv/page.js"), load("tools/seo/head.js")]);
+  const page = pages().find((one) => one.slug === slug);
+  return html.replace(MARKS, (_, part) => ({ cabeza: () => head(page), cabecera: () => header(page), contenido: () => view(page), lateral: aside })[part]());
+ }
+
+ async function cover(html) {
+  const [{ head, COVER }, { cover: block }] = await Promise.all([load("tools/seo/head.js"), load("tools/seo/cover.js")]);
+  return html.replace("<!--cabeza-->", head(COVER)).replace("<!--portada-->", block());
+ }
+
+ // Cada proyecto con capturas se comparte con una suya
+ async function shares() {
+  const [{ pages, sharePath }, { shareImage }] = await Promise.all([load("tools/seo/head.js"), load("tools/seo/images.js")]);
+  return pages().filter((page) => page.project?.images.length).map((page) => ({ path: sharePath(page.slug), draw: () => shareImage(join(PUBLIC, page.project.images[0].src)) }));
  }
 
  // Las direcciones de antes (?p= y ?tab=) se mudan para siempre a la suya; en Vercel lo hace vercel.json
@@ -49,6 +61,11 @@ export function staticPages() {
    load = (file) => server.ssrLoadModule(`/${file}`);
    let slugs = null;
    server.middlewares.use(async (request, response, next) => {
+    const share = request.url.startsWith("/og/") && (await shares()).find((one) => one.path === request.url.split("?")[0]);
+    if (share) {
+     response.writeHead(200, { "Content-Type": "image/jpeg" });
+     return response.end(await share.draw());
+    }
     slugs = (await load("src/cv/routes.js")).ROUTES.map((one) => one.slug);
     serve((path) => {
      if (path === "/antiguo") return "/antiguo/index.html";
@@ -64,7 +81,7 @@ export function staticPages() {
   transformIndexHtml: {
    order: "post",
    async handler(html, { path, originalUrl, server }) {
-    if (path === "/index.html") return html.replace("<!--portada-->", (await load("tools/seo/cover.js")).cover());
+    if (path === "/index.html") return cover(html);
     if (!path.startsWith("/cv/")) return html;
     if (!server) template = html;
     const [, slug = ""] = new URL(originalUrl ?? "/cv", "http://localhost").pathname.match(/^\/cv\/([\w-]+)/) ?? [];
@@ -76,6 +93,7 @@ export function staticPages() {
    async handler() {
     const { ROUTES } = await load("src/cv/routes.js");
     for (const { slug } of ROUTES) if (slug) this.emitFile({ type: "asset", fileName: `cv/${slug}/index.html`, source: await fill(template, slug) });
+    for (const { path, draw } of await shares()) this.emitFile({ type: "asset", fileName: path.slice(1), source: await draw() });
    },
   },
  };
