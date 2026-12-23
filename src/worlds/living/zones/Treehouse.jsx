@@ -25,7 +25,7 @@ const besideBench = (ahead, right) => ({ x: BENCH.x + AHEAD.x * ahead + RIGHT.x 
 // De tres cuartos, desde delante y del lado de la gramola: el astronauta de frente y Woody de perfil
 const VIEW = { ahead: 0.6, height: 0.8, distance: 0.6, lift: 0.5, yaw: Math.atan2(AHEAD.x * 0.64 - RIGHT.x * 0.77, AHEAD.z * 0.64 - RIGHT.z * 0.77), clear: 1.6 };
 const JUKEBOX = { ...besideBench(-0.05, -1.4), turn: VIEW.yaw - 0.35 };
-const MUSIC = { volume: 0.32, fade: 1.2, hush: 0.25 };
+const MUSIC = { volume: 0.32, fade: 1.2, hush: 0.25, reach: 11 };
 const SIESTA = { after: 25, pull: 6, distance: 1.55, lift: 1.05 };
 const WAKE = { delay: 2.2, speed: 0.55 };
 const SNORE = { letters: 3, every: 1.1, rise: 1.2 };
@@ -45,7 +45,7 @@ function releaseBenchCamera(state) {
 }
 
 const playlist = tracks.filter((file) => !seasonMusic.some((song) => file.endsWith(`/${song}`)) || season?.music.some((song) => file.endsWith(`/${song}`)));
-const jukebox = { next: 0, playing: null };
+const jukebox = { next: 0, playing: null, byHand: false };
 
 function playJukebox() {
  if (!playlist.length || !isReady()) return;
@@ -61,6 +61,7 @@ function stopJukebox() {
  if (!jukebox.playing) return;
  stopExtraLoop(jukebox.playing, MUSIC.fade);
  jukebox.playing = null;
+ jukebox.byHand = false;
  hushAmbience(1);
 }
 
@@ -151,7 +152,7 @@ function useBench() {
   const focus = { x: bench.x + fx * VIEW.ahead, y: bench.y + VIEW.height, z: bench.z + fz * VIEW.ahead };
   state.current.camera = { focus, previous: { focus: rig.focus, distance: rig.distance, tilt: rig.tilt, yaw: rig.yaw, lift: rig.lift } };
   Object.assign(rig, { focus, distance: VIEW.distance, tilt: 0, yaw: VIEW.yaw, lift: VIEW.lift });
-  playJukebox();
+  if (!jukebox.playing) playJukebox();
   (player.act?.("Astro_Sit", { fade: 0.18 }) ?? Promise.resolve()).then(() => (state.current.busy = false));
  };
  const wake = () => {
@@ -162,7 +163,7 @@ function useBench() {
  };
  const getUp = (sleepy) => {
   wake();
-  stopJukebox();
+  if (!jukebox.byHand) stopJukebox();
   releaseBenchCamera(state.current);
   (player.act?.("Astro_StandFromSit", { fade: 0.15, speed: sleepy ? WAKE.speed : 1 }) ?? Promise.resolve()).then(() => {
    player.position.set(seat.x + fx * 0.5, seat.y, seat.z + fz * 0.5);
@@ -187,6 +188,23 @@ function useBench() {
   hint: () => (player.seated ? "Levantarse" : "Sentarse en el banco"),
   enabled: () => !state.current.busy && !player.hidden,
   action: () => (player.seated ? stand() : sit()),
+ });
+ const box = { x: TREEHOUSE.x + JUKEBOX.x, y: PLATEAU.height, z: TREEHOUSE.z + JUKEBOX.z };
+ useInteractable({
+  position: box,
+  radius: 1.9,
+  height: 1.9,
+  hint: () => (jukebox.playing ? "Cambiar de canción" : "Poner música"),
+  help: () => (jukebox.playing ? "La gramola suena mientras sigas en la meseta" : null),
+  enabled: () => playlist.length > 0 && !player.seated && !player.hidden,
+  action: () => {
+   if (jukebox.playing) stopExtraLoop(jukebox.playing, MUSIC.fade);
+   playJukebox();
+   jukebox.byHand = true;
+  },
+ });
+ useFrame(() => {
+  if (jukebox.byHand && !player.seated && Math.hypot(player.position.x - box.x, player.position.z - box.z) > MUSIC.reach) stopJukebox();
  });
  useFrame(({ camera }, rawDelta) => {
   const bench = state.current;
