@@ -3040,15 +3040,132 @@
  position: absolute;
  left: 50%;
  bottom: calc(env(safe-area-inset-bottom) + 14px);
+ display: flex;
+ flex-wrap: wrap;
+ justify-content: center;
+ gap: 10px 22px;
  width: max-content;
  max-width: calc(100vw - 32px);
  margin: 0;
- padding: 6px 12px;
- border-radius: 10px;
- background: rgba(16, 9, 30, 0.6);
- font-size: 13px;
- opacity: 0.85;
+ padding: 12px 20px 10px;
+ list-style: none;
+ border-radius: 18px;
+ background: rgba(16, 9, 30, 0.72);
  transform: translateX(-50%);
+ animation: circuit-help-in 0.3s ease-out;
+}
+
+.circuit__help li {
+ display: grid;
+ justify-items: center;
+ gap: 7px;
+}
+
+.circuit__caps {
+ display: flex;
+ gap: 5px;
+}
+
+.circuit__help .key {
+ min-width: 32px;
+ height: 32px;
+ padding: 0 9px;
+ border-radius: 8px;
+ box-shadow:
+  0 3px 0 #07080f,
+  inset 0 1px 0 rgba(255, 255, 255, 0.2);
+ font-size: 14px;
+}
+
+.circuit__does {
+ display: grid;
+ justify-items: center;
+ font-size: 14px;
+ font-weight: 600;
+ line-height: 1.25;
+ color: #f4efff;
+}
+
+.circuit__does small {
+ font-size: 12px;
+ font-weight: 500;
+ color: #b9aee0;
+}
+
+.circuit__help--recogida {
+ pointer-events: auto;
+ padding: 7px 16px;
+ border: 1px solid rgba(255, 255, 255, 0.22);
+ border-radius: 999px;
+ font: inherit;
+ font-size: 14px;
+ font-weight: 600;
+ color: #f4efff;
+ opacity: 0.8;
+ cursor: pointer;
+}
+
+.circuit__help--recogida:hover,
+.circuit__help--recogida:focus-visible {
+ opacity: 1;
+}
+
+@keyframes circuit-help-in {
+ from {
+  opacity: 0;
+  transform: translate(-50%, 10px);
+ }
+}
+
+.circuit__count {
+ position: absolute;
+ top: 46%;
+ left: 50%;
+ margin: 0;
+ transform: translate(-50%, -50%);
+}
+
+.circuit__count b {
+ display: block;
+ font-size: clamp(96px, 20vh, 190px);
+ font-weight: 800;
+ line-height: 1;
+ color: #d8ff5c;
+ -webkit-text-stroke: 10px #1b0f33;
+ paint-order: stroke fill;
+ text-shadow: 0 0 44px rgba(216, 255, 92, 0.55);
+ animation: circuit-count 1s ease-out both;
+}
+
+.circuit--touch .circuit__lights {
+ top: 38%;
+}
+
+.circuit--touch .circuit__count {
+ top: 70%;
+}
+
+@keyframes circuit-count {
+ 0% {
+  opacity: 0.4;
+  transform: scale(1.6);
+ }
+ 14%,
+ 88% {
+  opacity: 1;
+  transform: scale(1);
+ }
+ 100% {
+  opacity: 0.85;
+  transform: scale(0.92);
+ }
+}
+
+@media (prefers-reduced-motion: reduce) {
+ .circuit__count b,
+ .circuit__help {
+  animation: none;
+ }
 }
 
 .circuit__result {

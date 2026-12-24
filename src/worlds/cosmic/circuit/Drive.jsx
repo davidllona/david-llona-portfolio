@@ -21,7 +21,8 @@ import { FINISH_SEAT, GRID_SPOT, LEAP, RAIL, nearest } from "./track";
 
 const SOUNDS = ["motor", "chirrido", "frenazo-1", "frenazo-2", "choque", "rayo"];
 // Tres luces rojas, una por segundo, y verde
-const LIGHTS = { each: 1, go: 3.6 };
+// Tres, dos, uno: un segundo por número con el coche quieto; el crono no corre hasta el «¡Ya!»
+const LIGHTS = { each: 1, count: 3 };
 const FLIP = { up: 0.3, wait: 2 };
 // Más allá de la barrera no hay nada que hacer: si aun así acaba fuera, vuelve solo
 const LOST = { reach: RAIL + 0.6, wait: 1 };
@@ -232,6 +233,8 @@ export default function Drive() {
   Object.assign(run.chain, { time: 0, points: 0, combo: 1, calm: 0 });
   Object.assign(race.hud, { stage: "lights", lap: 1, time: 0, lapTime: 0, lights: 0, drift: 0, combo: 1, chain: 0, best: bestRace() });
   emit("circuit", { type: "lights" });
+  race.hud.lights = 1;
+  emit("circuit", { type: "count", left: LIGHTS.count });
  }
 
  function enter() {
@@ -433,8 +436,12 @@ export default function Drive() {
   run.lean.last = machine.state.speed;
   if (run.stage === "lights") {
    run.clock += STEP;
-   race.hud.lights = Math.min(4, Math.floor(run.clock / LIGHTS.each) + (run.clock >= LIGHTS.go ? 1 : 0));
-   if (run.clock >= LIGHTS.go) {
+   const beat = Math.floor(run.clock / LIGHTS.each);
+   if (beat < LIGHTS.count && beat + 1 !== race.hud.lights) {
+    race.hud.lights = beat + 1;
+    emit("circuit", { type: "count", left: LIGHTS.count - beat });
+   }
+   if (beat >= LIGHTS.count) {
     run.stage = "racing";
     race.hud.stage = "racing";
     run.laps.begin(run.time);

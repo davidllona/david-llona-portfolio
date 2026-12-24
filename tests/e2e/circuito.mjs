@@ -78,9 +78,40 @@ check(bounce < 2, `el coche aparece ya apoyado en la parrilla, sin caer ni botar
 await t.page.waitForSelector(".circuit__lights", { timeout: 4000 }).catch(() => {});
 check(Boolean(await t.page.$(".circuit__lights")), "con la E se sube y sale el semáforo");
 check(await t.evaluate(() => window.__world.player.hidden), "el astronauta se queda dentro del coche");
-await wait(1200);
-await shot("1-semaforo");
+// La cuenta atrás: tres números con el coche quieto y el crono a cero; solo después se da la salida
+const seen = [];
+const counted = Date.now();
+let moved = 0, ticked = 0, shown = false;
+while (Date.now() - counted < 8000) {
+ const now = await t.evaluate(async () => {
+  const { race } = await import("/src/worlds/cosmic/circuit/state.js");
+  return { stage: race.hud.stage, time: race.hud.time, speed: race.hud.speed, count: document.querySelector(".circuit__count b")?.textContent ?? null, toast: document.querySelector(".circuit__toast")?.textContent ?? null };
+ });
+ if (now.stage !== "lights") break;
+ if (now.count && seen.at(-1) !== now.count) seen.push(now.count);
+ moved = Math.max(moved, now.speed);
+ ticked = Math.max(ticked, now.time);
+ if (seen.length === 2 && !shown) {
+  shown = true;
+  await wait(350);
+  await shot("1-semaforo");
+ }
+ await wait(60);
+}
+const waited = (Date.now() - counted) / 1000;
+check(seen.join() === "3,2,1" && waited > 2 && moved < 2 && ticked === 0, `cuenta atrás ${seen.join(" · ")} en ${waited.toFixed(1)} s con el coche quieto (${moved.toFixed(1)} km/h) y el crono a cero`);
 await t.page.waitForFunction(async () => (await import("/src/worlds/cosmic/circuit/state.js")).race.hud.stage === "racing", { timeout: 8000 });
+check((await t.text(".circuit__toast")) === "¡Ya!", "y entonces, «¡Ya!»");
+if (!mobile) {
+ const strip = await t.evaluate(() => ({ groups: document.querySelectorAll("ul.circuit__help li").length, caps: document.querySelectorAll("ul.circuit__help kbd.key").length, small: Math.min(...[...document.querySelectorAll("ul.circuit__help .circuit__does")].map((one) => parseFloat(getComputedStyle(one).fontSize))) }));
+ check(strip.groups >= 6 && strip.caps >= strip.groups && strip.small >= 14, `los controles van en ${strip.groups} grupos con ${strip.caps} teclas dibujadas y letra de ${strip.small} px`);
+ await shot("1b-controles");
+ await wait(6600);
+ check(!(await t.page.$("ul.circuit__help")) && Boolean(await t.page.$("button.circuit__help--recogida")), "a los pocos segundos de salir la tira se recoge en un botón");
+ await t.page.click("button.circuit__help--recogida");
+ await wait(200);
+ check(Boolean(await t.page.$("ul.circuit__help")), "y el botón la vuelve a sacar");
+}
 const seat = await t.evaluate(() => window.__world.woody.pin);
 check(seat && seat.y < 0.2 && Math.hypot(seat.x - FINISH_SEAT.x, seat.z - FINISH_SEAT.z) < 0.5, "Woody espera sentado junto a la meta");
 

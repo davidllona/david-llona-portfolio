@@ -12,6 +12,8 @@ const STEER_REACH = 70;
 const Tuner = import.meta.env.DEV && new URLSearchParams(window.location.search).get("debug") === "coche" ? lazy(() => import("./CarTuner")) : null;
 // Las líneas de velocidad asoman a partir de 95 km/h y no pasan de un velo suave
 const LINES = { from: 95, span: 110, most: 0.55 };
+// Milisegundos que aguanta la tira de controles a la vista una vez dada la salida
+const KEYS_STAY = 6000;
 
 // El volante deslizante: se arrastra a los lados desde donde se apoyó el dedo
 function Wheel() {
@@ -73,6 +75,36 @@ function useLive(stage) {
   return () => cancelAnimationFrame(frame);
  }, [stage]);
  return (key) => (node) => (fields.current[key] = node);
+}
+
+// Los controles, por grupos y con las teclas dibujadas; se recogen solos al poco de salir y un botón los vuelve a sacar
+function Keys({ open, onToggle }) {
+ if (!open) {
+  return (
+   <button type="button" className="circuit__help circuit__help--recogida" aria-expanded="false" onClick={(event) => (event.currentTarget.blur(), onToggle())}>
+    {CIRCUIT.controls}
+   </button>
+  );
+ }
+ return (
+  <ul className="circuit__help" aria-label={CIRCUIT.controls}>
+   {CIRCUIT.keys.map(({ keys, label, detail }) => (
+    <li key={label}>
+     <span className="circuit__caps">
+      {keys.map((key) => (
+       <kbd key={key} className={`key${key.length > 3 ? " key--wide" : ""}`}>
+        {key}
+       </kbd>
+      ))}
+     </span>
+     <span className="circuit__does">
+      {label}
+      {detail && <small>{detail}</small>}
+     </span>
+    </li>
+   ))}
+  </ul>
+ );
 }
 
 // La pausa propia de la carrera: Esc o el botón la abren y la cierran; el porfolio sigue debajo, sin su pausa
@@ -157,25 +189,33 @@ export function CircuitHud({ touch }) {
  const [dip, setDip] = useState(0);
  const [heat, setHeat] = useState(0);
  const [flash, setFlash] = useState(0);
+ const [count, setCount] = useState(null);
+ const [keys, setKeys] = useState(true);
  const field = useLive(stage);
  useEffect(() => {
-  let timer = 0;
+  let timer = 0, tidy = 0;
   const say = (text) => {
    setToast(text);
    clearTimeout(timer);
    timer = setTimeout(() => setToast(null), 1800);
   };
   const onCircuit = (event) => {
-   const { type, time, record, finish, metres, clean } = event.detail ?? {};
+   const { type, time, record, finish, metres, clean, left } = event.detail ?? {};
    // Subir al coche, volver a empezar o reaparecer cambian de plano de golpe: se abre desde negro
    if (["enter", "lights", "respawn"].includes(type)) setDip((count) => count + 1);
    if (type === "enter" || type === "lights") {
     setStage("lights");
     setLaps([]);
     setHeat((count) => count + 1);
-   } else if (type === "go") {
+    clearTimeout(tidy);
+    setKeys(true);
+   } else if (type === "count") setCount(left);
+   else if (type === "go") {
     setStage("racing");
+    setCount(null);
     say(CIRCUIT.go);
+    clearTimeout(tidy);
+    tidy = setTimeout(() => setKeys(false), KEYS_STAY);
    } else if (type === "lap") {
     setLaps((list) => [...list, time]);
     if (finish !== null) setStage("done");
@@ -191,6 +231,7 @@ export function CircuitHud({ touch }) {
   events.addEventListener("radio", onRadio);
   return () => {
    clearTimeout(timer);
+   clearTimeout(tidy);
    events.removeEventListener("circuit", onCircuit);
    events.removeEventListener("radio", onRadio);
   };
@@ -226,13 +267,20 @@ export function CircuitHud({ touch }) {
    <Station now={now} touch={touch} />
    {paused && <PauseMenu touch={touch} />}
    {stage === "lights" && <div ref={field("lights")} className="circuit__lights" aria-hidden="true"><i /><i /><i /><i /></div>}
+   {stage === "lights" && count !== null && (
+    <p className="circuit__count" role="status" aria-label={CIRCUIT.count(count)}>
+     <b key={count} aria-hidden="true">
+      {count}
+     </b>
+    </p>
+   )}
    {toast && (
     <p className="circuit__toast" role="status">
      {toast}
     </p>
    )}
    {stage === "done" && <Result laps={laps} game={`carrera-${heat}`} touch={touch} />}
-   {!touch && stage !== "done" && !paused && <p className="circuit__help">{CIRCUIT.help}</p>}
+   {!touch && stage !== "done" && !paused && <Keys open={keys} onToggle={() => setKeys(true)} />}
    {touch && stage !== "done" && !paused && (
     <>
      <div className="circuit__top">
