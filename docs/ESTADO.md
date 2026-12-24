@@ -1,6 +1,6 @@
 # Estado del universo de tres planetas
 
-Actualizado: 24 de diciembre de 2026 · rama `main`.
+Actualizado: 24 de diciembre de 2026 · rama `mundo3`.
 
 Encargo completo: estaba en `Porfolio_3D_David_Llona/`, carpeta fuera de git que David borró el 22-12-2026. Texto íntegro del objetivo 16: `docs/historial/OBJETIVO-16.md`.
 **Objetivo 29 — varios cambios (pantalla de entrada y mundo 1)** (`docs/historial/OBJETIVO-29.md`): **hecho** (30-11 y 1-12-2026), los doce puntos. Pendiente de que David lo revise. Ver «Objetivo 29» abajo.
@@ -25,6 +25,20 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H, I, J, K, M, N, O, P y Q hechos (abajo), parados hasta que David los revise.
 
+- **Bloque Z — The Cosmic Lab: cierre del tercer mundo** (24-12-2026, rama `mundo3`, sale de `main`; un commit por apartado, sin subir). Parado hasta que David lo revise.
+  - *A1*: `APP_CARDS.dosia.stores` (`googlePlay`, `appStore`) en `content/cards.js`; `storeLinks(id)` da un botón por tienda con enlace, en la carta (`StoreLinks`) y en `/cv/apps`. Hoy los dos están a `null`: no se pinta nada.
+  - *A2/A3*: `coreText(have, total)` en `content/cosmic.js`: apagado, a medias (cuántas hay y cuántas faltan, `LAB.coreLeft`) y encendido (`LAB.lit`). De las herramientas quedan la frase y las categorías como etiquetas; la lista entera ya no está en el núcleo.
+  - *A4*: `ARCADE.why` se dice una vez; la estantería se mira entera (`ARCADE.shelf`) y la carta lista las tres sagas. `why` en una saga le añade su frase.
+  - *B1*: cada máquina responde en todo su anillo (`RING` en `LabScene.jsx`: el punto de uso es el del borde más cercano) y el aviso se cuelga delante del rótulo o del lado del núcleo. Los terminales de contacto pegados a un anillo tienen prioridad.
+  - *B2*: en `OrbitSky.jsx` cada planeta lleva una zona de toque invisible (`TOUCH`) que cubre la foto con margen y el nombre; un clic dado mientras la nave se coloca espera hasta 4 s. En pantallas bajas (menos de 520 px) el planeta de abajo usa `SPOTS.lowerLeft.low` y sale de debajo del menú.
+  - *B3*: `LIGHTS = { each: 1, count: 3 }` en `Drive.jsx`: tres, dos, uno con el coche quieto y el crono a cero; el HUD pinta el número grande. Los controles son `CIRCUIT.keys` (grupos con teclas dibujadas); a los 6 s de la salida se recogen en un botón «Controles».
+  - *B4*: en `ArcadeGame.jsx` el texto de inicio, fin y récords va en `.arcade__panel`, y mientras la máquina juega sola el marcador se dibuja a cero.
+  - *B5*: `COPY_EMAIL` en `content/contact.js`; `CopyButton` copia la dirección y lo confirma («Email copiado»). En la antena y en el terminal de Email.
+  - *C1*: `withSeeThrough` admite `front` (no pinta lo que queda por delante del astronauta): lo usan las torres de luz. La taquilla, con su rótulo, ventana y proyector, y el rótulo del foso se desvanecen enteros; el pórtico del foso y las costillas de la cúpula abren hueco ancho. `growing({ cut })` acepta las opciones del hueco.
+  - *C2*: `CABINETS` en abanico contra el fondo de la cúpula (`CABINET_ARC`), de cara a un punto al sur del centro.
+  - *C3*: `worlds/cosmic/plugs.js`: 19 topes en rincones de zona abierta, cada grupo con un brote encima (`PLUG_COVERS`), y `NOOKS`, los tres rincones que se dejan a propósito (puerta de un coche del autocine, cordones de la cola, muebles del despacho). `tests/bolsillos.mjs` no cuenta los `NOOKS` de un mundo.
+  - Pruebas nuevas: `tests/e2e/orbita-clic.mjs`; comprobaciones añadidas en `cards`, `cosmic`, `consola`, `contacto`, `circuito` y `recreativos`. Capturas en `tests/capturas/mundo3/` (fuera de git).
+  - Faltan: los dos enlaces de tienda de Dosia y, si se quiere, una frase propia para el núcleo encendido y un motivo por saga.
 - **Bloque Y — The Twisted Moon: cierre del segundo mundo** (23 y 24-12-2026, rama `mundo2`, rebasada sobre el bloque X; un commit por apartado).
   - *A1*: la casa del árbol sale de «Ir a…» y del guiado de Woody (`guide.places`, `content/woody.js`); el nudo del camino se queda. En su terraza, una farola (`LAMPS`) y un banco (`BENCH`, `Bench.jsx`): la E sienta al astronauta con la cámara detrás, mirando al cohete y al río; al moverse se levanta.
   - *A2*: `taleCard` solo cuelga fotos que existen. Sin ellas la carta es de texto, con un apunte a tinta (`Doodle`: rosa de los vientos o constelación). Hoy solo Woody tiene fotos.
