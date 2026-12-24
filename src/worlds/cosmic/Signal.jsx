@@ -36,6 +36,8 @@ function Terminal({ spot, geometry, material }) {
   position: spot.use,
   radius: 1.5,
   height: 2.0,
+  // Dos terminales quedan pegados al anillo de una máquina: delante de su pantalla mandan ellos
+  priority: 2,
   hint: spot.id === "Email" ? "Escribirme un email" : `Abrir ${spot.id}`,
   enabled: () => !ui.open,
   action: () => {

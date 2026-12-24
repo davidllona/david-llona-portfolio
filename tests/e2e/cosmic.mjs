@@ -104,7 +104,9 @@ for (const machine of Object.values(MACHINES)) {
  for (let i = 0; i < 6; i++) {
   const angle = (i / 6) * Math.PI * 2;
   await t.put(machine.x + Math.sin(angle) * 3.1, machine.z + Math.cos(angle) * 3.1, { withWoody: false, settle: 350 });
-  ring.push([`${machine.id} a ${Math.round((angle * 180) / Math.PI)}°`, (await t.hint()) === LAB.hintOff(TEXT[machine.id].name)]);
+  // Pegado a la pantalla de un terminal de contacto manda el terminal
+  const hint = await t.hint();
+  ring.push([`${machine.id} a ${Math.round((angle * 180) / Math.PI)}°`, hint === LAB.hintOff(TEXT[machine.id].name) || /^(Abrir |Escribirme)/.test(hint ?? "")]);
  }
 }
 const deaf = ring.filter(([, ok]) => !ok).map(([where]) => where);

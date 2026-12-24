@@ -437,7 +437,7 @@ function NamePlate({ name, geometry, material }) {
 
 // La máquina responde en todo su anillo: el punto de uso es el del borde que queda más cerca de quien llega.
 // El aviso se cuelga delante del rótulo o del lado del núcleo, lo que pille más a mano
-const RING = { edge: 2.6, reach: 1.9 };
+const RING = { edge: 2.6, reach: 1.6 };
 function MachineUse({ id, busy, onUse }) {
  const machine = MACHINES[id];
  const spots = useMemo(() => [machine.use, ahead(machine, machine.sign, 3.1)], [machine]);
