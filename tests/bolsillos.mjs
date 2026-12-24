@@ -104,7 +104,10 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
  const module = await import(`../src/worlds/${name}/layout.js`);
  const world = module.default ?? module[name];
  if (process.argv.includes("--tapar")) plug(world, new URL(`../src/worlds/${name}/plugs.js`, import.meta.url));
- const { reached, pockets } = findPockets(world);
+ const found = findPockets(world), { reached } = found;
+ // Un mundo puede declarar rincones que se dejan a propósito (NOOKS): no cuentan
+ const nooks = module.NOOKS ?? [];
+ const pockets = found.pockets.filter(({ centre: [x, z] }) => !nooks.some((nook) => Math.hypot(nook.x - x, nook.z - z) < nook.r));
  const ok = pockets.length === 0;
  console.log(`${ok ? "OK " : "MAL"} ${world.name}: ${reached} puntos alcanzables a pie (rejilla de ${CELL} m), ${pockets.length} bolsillos`);
  if (!ok || listed) for (const pocket of pockets) console.log(`     (${pocket.centre.map((v) => v.toFixed(1)).join(", ")}) · ${pocket.points.length} punto(s)`);

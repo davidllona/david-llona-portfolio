@@ -2,6 +2,7 @@ import { season } from "../../game/season.js";
 import { race } from "./circuit/state.js";
 import { ARCHES, FENCES, FLOODLIGHTS, PIT, RAIL, RAILS, TUNNEL, TYRE_STACKS, TYRE_WALLS, across, boundary, fieldEdge, fieldHeight, sampleAt } from "./circuit/track.js";
 import { TAU, createRandom, noiseAt, onSphere, smooth } from "./globe.js";
+import { NOOKS, PLUGS } from "./plugs.js";
 
 export const LIQUID_LEVEL = -0.3;
 export const GRAVITY = 0.4;
@@ -327,7 +328,14 @@ function clumps(seed, count, { roots, spread, spacing, others = [], pick }) {
  return out;
 }
 export const PLANTS = clumps(20261402, 46, { roots: rootFor, spread: 1.3, spacing: 1.05, others: PALMS, pick: (random) => ({ scale: 0.7 + random() * 0.7 }) }).map(tinted);
-export const SPROUTS = clumps(20261403, 90, { roots: (random) => PLANTS[Math.floor(random() * PLANTS.length)], spread: 1.5, spacing: 0.55, others: [...PALMS, ...PLANTS], pick: (random) => ({ scale: 0.5 + random() * 0.5 }) }).map(tinted);
+// Un tope sin nada encima es una pared de aire: cada grupo de topes lleva un brote que se ve. Los brotes no chocan, así que no cambian por dónde se pasa
+const PLUG_COVERS = PLUGS.reduce((covers, plug) => {
+ const near = covers.find((one) => Math.hypot(one.x - plug.x, one.z - plug.z) < 0.75);
+ if (near) near.scale = Math.min(1.5, near.scale + 0.2);
+ else covers.push({ x: plug.x, z: plug.z, turn: (plug.x * 7 + plug.z * 3) % TAU, scale: 0.8 + plug.r });
+ return covers;
+}, []);
+export const SPROUTS = [...clumps(20261403, 90, { roots: (random) => PLANTS[Math.floor(random() * PLANTS.length)], spread: 1.5, spacing: 0.55, others: [...PALMS, ...PLANTS], pick: (random) => ({ scale: 0.5 + random() * 0.5 }) }), ...PLUG_COVERS].map(tinted);
 // Los cristales del invierno, entre las matas y nunca en medio de un camino
 export const iceSites = (count) => clumps(20261224, count, { roots: rootFor, spread: 1.9, spacing: 1.2, others: [...PALMS, ...PLANTS], pick: (random) => ({ scale: 0.55 + random() * 0.75 }) });
 export const STUDS = PATHS.flatMap((path) =>
@@ -457,7 +465,9 @@ const circuitColliders = () => [
 export const shipCollider = { x: PAD.x, z: PAD.z, r: 2.3, active: true };
 // El alien sale a recibir: su choque se mueve con él
 export const visitorCollider = { x: VISITOR.x, z: VISITOR.z, r: VISITOR.solid };
+export { NOOKS };
 export const colliders = [
+ ...PLUGS.map((one) => ({ ...one, plug: true })),
  { x: CORE.x, z: CORE.z, r: CORE.solid },
  ...Object.values(MACHINES).flatMap((machine) => [{ x: machine.x, z: machine.z, r: 2.35 }, { ...ahead(machine, machine.sign, 2.25, -1.1), bx: ahead(machine, machine.sign, 2.25, 1.1).x, bz: ahead(machine, machine.sign, 2.25, 1.1).z, r: 0.25 }]),
  { x: ANTENNA.x, z: ANTENNA.z, r: ANTENNA.solid },
