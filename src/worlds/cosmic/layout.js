@@ -101,11 +101,15 @@ const GUIDE_SPOTS = { autocine: ahead(BOOTH, BOOTH.turn, 1.6, -3.1), paso: ahead
 export const DOME = { x: 16, z: -9, r: 5.6, door: 1.5 };
 DOME.turn = facing(DOME, PLAZA);
 DOME.entry = ahead(DOME, DOME.turn, DOME.r + 1.2);
-// En fila de cara a la puerta, con un pasillo en medio hacia la puerta de atrás del despacho
-const CABINET_SPOTS = [["palo", -3.0], ["invasores", -1.35], ["comehuesos", 1.35], ["huesos", 3.05]];
-export const CABINETS = CABINET_SPOTS.map(([id, side]) => {
- const spot = ahead(DOME, DOME.turn, -2.0, side);
- return { id, ...spot, turn: DOME.turn, big: id === "huesos", use: ahead(spot, DOME.turn, 1.3) };
+// En abanico contra la pared del fondo, de cara a quien entra y a la cámara: se leen las cuatro marquesinas.
+// El rumbo de cada una se cuenta desde el norte; a los lados quedan libres la entrada y el paso a la puerta del despacho
+const CABINET_ARC = { reach: 3.55, toward: 1.5 };
+const CABINET_SPOTS = [["palo", -60], ["invasores", -27], ["comehuesos", 6], ["huesos", 39]];
+export const CABINETS = CABINET_SPOTS.map(([id, bearing]) => {
+ const angle = (bearing * Math.PI) / 180;
+ const spot = { x: DOME.x + Math.sin(angle) * CABINET_ARC.reach, z: DOME.z - Math.cos(angle) * CABINET_ARC.reach };
+ const turn = facing(spot, { x: DOME.x, z: DOME.z + CABINET_ARC.toward });
+ return { id, ...spot, turn, big: id === "huesos", use: ahead(spot, turn, 1.3) };
 });
 // El rincón de la consola, a un lado de la cúpula: alfombra, puf, tele de tubo y la estantería con tres juegos
 export const CORNER = { ...ahead(DOME, DOME.turn, -1.5, -8.6), turn: DOME.turn };
