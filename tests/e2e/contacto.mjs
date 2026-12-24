@@ -105,6 +105,17 @@ if (!onlyShots) {
   await wait(1200);
   const signal = await card(t);
   check(signal?.object === "maquina" && signal.title === "Envía una señal" && signal.href === `mailto:${EMAIL}` && PROFILES.every((href) => signal.links.includes(href)), `abre «${signal?.title}»: carta de máquina con LinkedIn, GitHub y el botón «${signal?.button}»`);
+  const copyEmail = async () => {
+   await t.browser.defaultBrowserContext().overridePermissions(new URL(t.page.url()).origin, ["clipboard-read", "clipboard-write"]);
+   const offer = await t.text(".modal__copy");
+   await t.page.click(".modal__copy");
+   await wait(300);
+   const done = await t.evaluate(async () => ({ label: document.querySelector(".modal__copy")?.textContent, lit: document.querySelector(".modal__copy")?.classList.contains("is-done"), clip: await navigator.clipboard.readText().catch(() => null) }));
+   return { offer, ...done };
+  };
+  const copied = await copyEmail();
+  check(copied.offer === "Copiar email" && copied.clip === EMAIL && copied.lit && copied.label === "Email copiado", `la antena tiene «${copied.offer}»: copia ${copied.clip} y lo confirma («${copied.label}»)`);
+  await t.page.screenshot({ path: `${out}antena-email-copiado.jpg`, type: "jpeg", quality: 88 });
   await closeCard(t);
   for (const spot of TERMINALS) {
    await t.put(spot.use.x, spot.use.z, { withWoody: false, settle: 600 });
@@ -114,6 +125,10 @@ if (!onlyShots) {
    const one = await card(t);
    const href = CONTACT_LINKS.find((link) => link.label === spot.id).href;
    check(one?.object === "maquina" && one.title === spot.id && one.href === href && Boolean(one.button), `terminal de ${spot.id} («${hint}»): su carta de máquina con su botón («${one?.button}» → ${one?.href})`);
+   if (spot.id === "Email") {
+    const again = await copyEmail();
+    check(again.clip === EMAIL && again.lit, `el terminal de Email también copia la dirección («${again.label}»)`);
+   } else check(!(await t.page.$(".modal__copy")), `el terminal de ${spot.id} no lleva botón de copiar`);
    await closeCard(t);
   }
   const before = await t.evaluate(() => window.__world.signal);

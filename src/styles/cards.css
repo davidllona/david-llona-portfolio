@@ -1548,6 +1548,41 @@
  color: #1d2a05;
 }
 
+.maquina .modal__copy {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+ padding: 12px 22px;
+ border: 2px solid #5ff2d6;
+ border-radius: 999px;
+ background: rgba(95, 242, 214, 0.1);
+ font-family: "Fredoka", "Nunito", sans-serif;
+ font-size: 19px;
+ font-weight: 600;
+ color: #d6fff7;
+ cursor: pointer;
+ transition:
+  background-color 0.15s,
+  border-color 0.15s,
+  color 0.15s;
+}
+
+.maquina .modal__copy:hover,
+.maquina .modal__copy:focus-visible {
+ background: rgba(95, 242, 214, 0.22);
+}
+
+.maquina .modal__copy.is-done {
+ border-color: #d8ff6a;
+ background: #d8ff6a;
+ color: #1d2a05;
+}
+
+.maquina .modal__copy.is-failed {
+ border-color: #ffb938;
+ color: #ffd98a;
+}
+
 .maquina__lights {
  display: flex;
  gap: 14px;

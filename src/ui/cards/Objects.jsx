@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { emit } from "../../experience/state";
 import { ClockScene, Doodle, FlowSketch, PhoneSketch, Process3D, Silhouette } from "./Markers";
-import { Arrow, ChipLink, CloseButton, MainAction, Picture, SideAction, StoreLinks } from "./Parts";
+import { Arrow, ChipLink, CloseButton, CopyButton, MainAction, Picture, SideAction, StoreLinks } from "./Parts";
 import { FitTitle } from "./FitTitle";
 
 const titleClass = (title = "") => `modal__title${title.length > 16 ? " modal__title--largo" : title.length > 8 ? " modal__title--medio" : ""}`;
@@ -456,6 +456,7 @@ export function LabMachine({ content, close, act }) {
       <div className="maquina__actions">
        <StoreLinks list={content.stores} />
        <MainAction content={content} act={act} />
+       <CopyButton copy={content.copy} />
        <SideAction content={content} act={act} />
       </div>
      </div>
