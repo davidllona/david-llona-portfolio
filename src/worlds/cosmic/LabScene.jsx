@@ -13,7 +13,7 @@ import { isSpeaking, say } from "../../experience/speech";
 import { emit, events, player, rig, ui, voyage, woody } from "../../experience/state";
 import { darkness, uniforms } from "../../experience/theme";
 import { lab } from "../../game/labQuest";
-import { ANTENNA, CORE, MACHINES, MACHINE_KINDS, MACHINE_LAMP, SPAWN, TUBES, footing, ground } from "./layout";
+import { ANTENNA, CORE, MACHINES, MACHINE_KINDS, MACHINE_LAMP, SPAWN, TUBES, ahead, footing, ground } from "./layout";
 import { filling, flowing, glassy, night, powered, solid } from "./materials";
 import { createBarbell, createCore, createCoreLamp, createDispenser, createMachinePlinth, createMachineSign, createPipe, createRadar, createShowcase, createStatusPost } from "./models";
 import { nameplate } from "./canvas";
@@ -435,10 +435,24 @@ function NamePlate({ name, geometry, material }) {
  );
 }
 
+// La máquina responde en todo su anillo: el punto de uso es el del borde que queda más cerca de quien llega.
+// El aviso se cuelga delante del rótulo o del lado del núcleo, lo que pille más a mano
+const RING = { edge: 2.6, reach: 1.9 };
 function MachineUse({ id, busy, onUse }) {
+ const machine = MACHINES[id];
+ const spots = useMemo(() => [machine.use, ahead(machine, machine.sign, 3.1)], [machine]);
+ const edge = useMemo(() => ({ x: 0, z: 0 }), []);
+ const nearest = () => {
+  const dx = player.position.x - machine.x, dz = player.position.z - machine.z, d = Math.hypot(dx, dz) || 1;
+  edge.x = machine.x + (dx / d) * Math.min(d, RING.edge);
+  edge.z = machine.z + (dz / d) * Math.min(d, RING.edge);
+  return edge;
+ };
+ const hung = () => (Math.hypot(player.position.x - spots[0].x, player.position.z - spots[0].z) <= Math.hypot(player.position.x - spots[1].x, player.position.z - spots[1].z) ? spots[0] : spots[1]);
  useInteractable({
-  position: MACHINES[id].use,
-  radius: 2.7,
+  position: nearest,
+  sign: hung,
+  radius: RING.reach,
   height: 2.7,
   priority: 1,
   hint: () => (lab.isOn(id) ? LAB.hintOn(TEXT[id].name) : LAB.hintOff(TEXT[id].name)),

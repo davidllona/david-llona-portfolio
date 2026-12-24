@@ -96,6 +96,19 @@ const west = await t.pos();
 check(edge(west.x, west.z) > 0.5 && west.x < -24.5, `andando hacia fuera no se pasa del reborde (se queda a ${edge(west.x, west.z).toFixed(1)} m del borde del llano)`);
 
 const dosia = MACHINES.dosia;
+const ring = [];
+for (const machine of Object.values(MACHINES)) {
+ const sign = { x: machine.x + Math.sin(machine.sign) * 3.2, z: machine.z + Math.cos(machine.sign) * 3.2 };
+ await t.put(sign.x, sign.z, { withWoody: false, settle: 500 });
+ ring.push([`${machine.id} ante el rótulo`, (await t.hint()) === LAB.hintOff(TEXT[machine.id].name)]);
+ for (let i = 0; i < 6; i++) {
+  const angle = (i / 6) * Math.PI * 2;
+  await t.put(machine.x + Math.sin(angle) * 3.1, machine.z + Math.cos(angle) * 3.1, { withWoody: false, settle: 350 });
+  ring.push([`${machine.id} a ${Math.round((angle * 180) / Math.PI)}°`, (await t.hint()) === LAB.hintOff(TEXT[machine.id].name)]);
+ }
+}
+const deaf = ring.filter(([, ok]) => !ok).map(([where]) => where);
+check(deaf.length === 0, `cada máquina avisa delante de su rótulo y en todo su anillo (${ring.length} sitios${deaf.length ? `; calla en ${deaf.join(", ")}` : ""})`);
 await t.put(dosia.use.x + 0.4, dosia.use.z + 0.9, { settle: 2200 });
 let state0 = await labNow();
 check(!state0.on && state0.machine === 0 && state0.core === 0 && state0.fill === 0, "al llegar, el laboratorio está apagado: la máquina, su tubo y el núcleo");
