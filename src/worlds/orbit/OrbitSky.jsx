@@ -32,6 +32,10 @@ function placeInView({ right, up, far }) {
  const { camera, forward, side, above } = VIEW;
  return camera.clone().addScaledVector(forward.clone().addScaledVector(side, Math.tan((right * Math.PI) / 180)).addScaledVector(above, Math.tan((up * Math.PI) / 180)).normalize(), far);
 }
+// La zona que responde al clic o al dedo es bastante más ancha que la foto y baja hasta cubrir el nombre.
+// «waits»: un clic dado mientras la nave aún se coloca en órbita no se pierde, sale en cuanto se puede
+const TOUCH = { width: 1.9, height: 2.1, drop: -0.3, waits: 4 };
+const LOW_SCREEN = 520;
 const LIGHT = [-0.42, 0.78, 0.46];
 const SHINE = { key: "brillo-planetas", lasts: 2.6, size: 3.4 };
 const corner = new THREE.Vector3();
@@ -102,7 +106,8 @@ function Destination({ id, spot: wide, open, labels, hotkey = "V", shine, glow }
  const label = useRef(null);
  const name = WORLD_NAMES[id].name.toUpperCase();
  const tall = useThree((state) => state.size.height > state.size.width);
- const spot = tall ? wide.tall : wide;
+ const low = useThree((state) => state.size.height < LOW_SCREEN && !tall);
+ const spot = tall ? wide.tall : low ? (wide.low ?? wide) : wide;
  const position = useMemo(() => placeInView(spot), [spot]);
  const material = useMemo(() => {
   const photo = new THREE.TextureLoader().load(PHOTO.url(id));
@@ -119,13 +124,24 @@ function Destination({ id, spot: wide, open, labels, hotkey = "V", shine, glow }
   [texture, material],
  );
  const at = useMemo(() => new THREE.Vector3(), []);
+ const asked = useRef(-Infinity);
  const go = useMemo(
   () => () => {
-   if (!open || !voyage.canLeave) return;
+   if (!open) return;
+   if (!voyage.canLeave) {
+    if (rig.space > 0.5) asked.current = performance.now();
+    return;
+   }
+   asked.current = -Infinity;
    travelTo(id, body.current.getWorldPosition(at));
   },
   [id, open, at],
  );
+ useFrame(() => {
+  if (asked.current === -Infinity) return;
+  if (performance.now() - asked.current > TOUCH.waits * 1000 || voyage.phase !== "idle") asked.current = -Infinity;
+  else if (voyage.canLeave) go();
+ });
  useEffect(() => {
   const entry = { mesh: label.current, material, open, id, go, body: body.current, code: `Key${hotkey}`, fit: 0 };
   labels.push(entry);
@@ -136,6 +152,12 @@ function Destination({ id, spot: wide, open, labels, hotkey = "V", shine, glow }
   <group position={position}>
    <mesh ref={body} name={`foto de ${WORLD_NAMES[id].name}`} material={material} scale={spot.radius * PHOTO.size} {...click}>
     <planeGeometry />
+    {open && (
+     <mesh name={`zona de toque de ${WORLD_NAMES[id].name}`} position={[0, TOUCH.drop, -0.001]}>
+      <planeGeometry args={[TOUCH.width, TOUCH.height]} />
+      <meshBasicMaterial transparent opacity={0} depthWrite={false} fog={false} userData={FLAT} />
+     </mesh>
+    )}
    </mesh>
    <mesh ref={(node) => (shine.current[id] = node)} scale={spot.radius * SHINE.size} renderOrder={-1}>
     <planeGeometry />

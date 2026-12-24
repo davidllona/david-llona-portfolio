@@ -51,5 +51,5 @@ export function createAlienWorld() {
 export const SPOTS = {
  moon: { right: -22, up: 10.5, far: 1500, radius: 58 },
  upperRight: { right: 23.5, up: 8.5, far: 1750, radius: 66, tall: { right: 4.5, up: 14, far: 1750, radius: 66 } },
- lowerLeft: { right: -21, up: -11.5, far: 1650, radius: 60, tall: { right: -5.5, up: -7.5, far: 1650, radius: 60 } },
+ lowerLeft: { right: -21, up: -11.5, far: 1650, radius: 60, tall: { right: -5.5, up: -7.5, far: 1650, radius: 60 }, low: { right: -25, up: -4.5, far: 1650, radius: 60 } },
 };
