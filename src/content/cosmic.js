@@ -35,14 +35,25 @@ export const LAB = {
  on: (name, have, total) => `${name} encendida · ${have} de ${total}`,
  coreOff: "El núcleo está apagado",
  coreSome: (have, total) => `El núcleo: ${have} de ${total} máquinas`,
+ coreLeft: (left) => (left === 1 ? "Falta 1 por encender" : `Faltan ${left} por encender`),
  corePanel: {
   title: "El núcleo",
-  paragraphs: ["El laboratorio está apagado. Cada máquina que se enciende manda su energía aquí.", "Con todas encendidas, se activa la antena del fondo. (La antena es el contacto: funciona siempre.)"],
+  off: "El laboratorio está apagado.",
+  feeds: "Cada máquina que se enciende manda su energía aquí.",
+  antenna: "Con todas encendidas, se activa la antena del fondo. (La antena es el contacto: funciona siempre.)",
   tools: "Y esto es lo que mueve las máquinas: las herramientas con las que trabajo.",
  },
  antennaHint: "Envía una señal",
  lit: "The Cosmic Lab, encendido",
 };
+
+// Lo que dice el núcleo va con lo que hay encendido: apagado, a medias o entero
+export function coreText(have, total) {
+ const { off, feeds, antenna } = LAB.corePanel;
+ if (have >= total) return [`${LAB.lit}.`, antenna];
+ if (have === 0) return [`${off} ${feeds}`, antenna];
+ return [`${LAB.coreSome(have, total)}. ${LAB.coreLeft(total - have)}.`, feeds, antenna];
+}
 
 export const WOODY_LAB = {
  arrival: ["Esto es The Cosmic Lab: lo que le apasiona a David. Aquí se pesa poco, prueba a saltar.", "A la izquierda, el autocine; a la derecha, los recreativos; al fondo, su laboratorio, apagado.", "Cada máquina que enciendas manda energía al núcleo. Ven, te llevo a la primera."],

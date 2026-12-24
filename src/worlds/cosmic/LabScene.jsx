@@ -4,8 +4,8 @@ import { useFrame } from "@react-three/fiber";
 import { attribute, mix, sin, uniform, vec3 } from "three/tsl";
 import { APP_CARDS, appCard } from "../../content/cards";
 import { signalCard } from "../../content/contact";
-import { LAB, MACHINES as TEXT, MACHINE_ORDER, WOODY_LAB } from "../../content/cosmic";
-import { TOOLBOX, TOOLBOX_TITLE } from "../../content/tools";
+import { LAB, MACHINES as TEXT, MACHINE_ORDER, WOODY_LAB, coreText } from "../../content/cosmic";
+import { TOOLBOX } from "../../content/tools";
 import { useInteractable } from "../../experience/interact";
 import { addWarmSource } from "../../experience/lightSources";
 import { lambert } from "../../experience/materials";
@@ -250,9 +250,9 @@ export function LabScene() {
   position: { x: CORE.x, z: CORE.z + CORE.r + 0.8 },
   radius: 2.3,
   height: 2.9,
-  hint: () => (lab.count() ? LAB.coreSome(lab.count(), lab.total) : LAB.coreOff),
+  hint: () => (lab.complete() ? LAB.lit : lab.count() ? LAB.coreSome(lab.count(), lab.total) : LAB.coreOff),
   enabled: () => !ui.open && sequence.current === null,
-  action: () => emit("open", { kind: "core", title: LAB.corePanel.title, paragraphs: [...LAB.corePanel.paragraphs, LAB.corePanel.tools], toolbox: TOOLBOX, toolboxTitle: TOOLBOX_TITLE, energy: `Energía en el núcleo · ${lab.count()}/${lab.total}`, at: { x: CORE.x, y: base.core + 2.8, z: CORE.z, distance: 1.15 } }),
+  action: () => emit("open", { kind: "core", title: LAB.corePanel.title, paragraphs: [...coreText(lab.count(), lab.total), LAB.corePanel.tools], tags: TOOLBOX.map(({ group }) => group), tagsLabel: LAB.corePanel.tools, energy: `Energía en el núcleo · ${lab.count()}/${lab.total}`, at: { x: CORE.x, y: base.core + 2.8, z: CORE.z, distance: 1.15 } }),
  });
  const antennaY = ground(ANTENNA.x, ANTENNA.z);
  useInteractable({
