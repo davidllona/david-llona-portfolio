@@ -62,10 +62,15 @@ export function taleCard(id, text) {
 }
 
 export const APP_STATUS = { published: "Publicada", building: "En construcción" };
+export const STORES = [
+ { id: "googlePlay", label: "Google Play" },
+ { id: "appStore", label: "App Store" },
+];
 export const APP_CARDS = {
  dosia: {
   status: "published",
   link: null,
+  stores: { googlePlay: null, appStore: null },
   video: null,
   screens: [
    { src: "/images/apps/dosia.webp", alt: "Pantallas de Dosia: inicio, fármacos, preguntas tipo EIR y recordatorios de medicación", ratio: "680 / 453" },
@@ -91,6 +96,13 @@ export const APP_CARDS = {
   screens: [{ src: "/images/apps/chuchometro.webp", alt: "Cinco pantallas de Chuchómetro: mapa de paseo, diario del perro, test y avisos", ratio: "680 / 383" }],
  },
 };
+// Una tienda sin enlace no existe: ni botón ni hueco
+export function storeLinks(id) {
+ const { status, stores = {} } = APP_CARDS[id] ?? {};
+ if (status !== "published") return [];
+ return STORES.filter((store) => stores[store.id]).map((store) => ({ label: store.label, href: stores[store.id] }));
+}
+
 export function appCard(id, text, energy) {
  const extra = APP_CARDS[id] ?? {};
  const status = extra.status ?? "building";
@@ -109,6 +121,7 @@ export function appCard(id, text, energy) {
   images: extra.screens ?? [null, null],
   video: extra.video ?? null,
   link: status === "published" ? (extra.link ?? null) : null,
+  stores: storeLinks(id),
   linkLabel: "Abrir la app",
  };
 }

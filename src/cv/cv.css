@@ -659,6 +659,13 @@ figcaption {
  font-weight: 500;
 }
 
+.release__card .release__stores {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 6px 20px;
+ font-weight: 600;
+}
+
 .status {
  justify-self: start;
  white-space: nowrap;

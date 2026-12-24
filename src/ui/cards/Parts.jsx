@@ -40,6 +40,12 @@ export function MainAction({ content, act, className = "" }) {
  }
  return null;
 }
+export const StoreLinks = ({ list }) =>
+ list?.map((store) => (
+  <a key={store.href} className="modal__link modal__store" href={store.href} target="_blank" rel="noopener noreferrer">
+   {store.label} <Arrow />
+  </a>
+ )) ?? null;
 export const SideAction = ({ content, act, className = "" }) =>
  content.about ? (
   <button type="button" className={`modal__about ${className}`} onClick={act.about}>

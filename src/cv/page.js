@@ -1,4 +1,4 @@
-import { projectCard, TALE_CARDS } from "../content/cards.js";
+import { projectCard, storeLinks, TALE_CARDS } from "../content/cards.js";
 import { CONTACT_LINKS, EMAIL } from "../content/contact.js";
 import { MACHINES } from "../content/cosmic.js";
 import { CV } from "../content/cv.js";
@@ -114,9 +114,10 @@ function woody() {
 
 function release({ app, version, where, status, tone }, i) {
  const { name, tagline, paragraphs } = MACHINES[app];
+ const stores = storeLinks(app);
  return `<li class="release" style="--i:${i}">
   <p class="release__side"><span class="release__version">${version}</span>${where ? `<span>${where}</span>` : ""}</p>
-  <article class="panel release__card"><h2>${name}</h2><span class="status status--${tone}">${status}</span><p class="release__tagline">${escape(tagline)}</p>${each(paragraphs, (text) => `<p>${escape(text)}</p>`)}</article>
+  <article class="panel release__card"><h2>${name}</h2><span class="status status--${tone}">${status}</span><p class="release__tagline">${escape(tagline)}</p>${each(paragraphs, (text) => `<p>${escape(text)}</p>`)}${stores.length ? `<p class="release__stores">${each(stores, ({ label, href: to }) => `<a href="${to}"${outward(to)}>${label} ↗</a>`)}</p>` : ""}</article>
  </li>`;
 }
 
