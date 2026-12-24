@@ -2,14 +2,16 @@
 export const ARCADE = {
  title: "A qué juego",
  intro: "Juego un poco a todo, pero lo que más me gusta son los juegos con historia.",
+ // El motivo es el mismo para las tres y se dice una vez; «why» en una saga le añade una frase propia
+ why: "Por la historia, la jugabilidad y la música.",
  sagas: [
-  { id: "assassins", name: "Assassin's Creed", why: ["Por la historia, la jugabilidad y la música."] },
-  { id: "resident", name: "Resident Evil", why: ["Por la historia, la jugabilidad y la música."] },
-  { id: "red-dead", name: "Red Dead Redemption", why: ["Por la historia, la jugabilidad y la música."] },
+  { id: "assassins", name: "Assassin's Creed", why: null },
+  { id: "resident", name: "Resident Evil", why: null },
+  { id: "red-dead", name: "Red Dead Redemption", why: null },
  ],
+ shelf: "Mirar los juegos",
  on: "Encender la consola",
  off: "Apagar la consola",
- look: (name) => `Mirar ${name}`,
  door: "Entrar en los recreativos",
  sign: "Recreativos",
 };

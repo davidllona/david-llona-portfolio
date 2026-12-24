@@ -91,9 +91,9 @@ const FoldedToolbox = ({ groups, title }) => (
   </ul>
  </section>
 );
-const Features = ({ list }) =>
+const Features = ({ list, label = "Qué hace" }) =>
  list ? (
-  <ul className="maquina__features" aria-label="Qué hace">
+  <ul className="maquina__features" aria-label={label}>
    {list.map((feature, i) => (
     <li key={feature} style={{ "--i": i }}>
      {feature}
@@ -433,11 +433,11 @@ export function LabMachine({ content, close, act }) {
       {content.tagline && <p className="maquina__tagline">{content.tagline}</p>}
       <Paragraphs list={content.paragraphs} />
       {content.body}
-      <Features list={content.features} />
+      <Features list={content.features} label={content.featuresLabel} />
       <Timeline items={content.timeline} />
       <Toolbox groups={content.toolbox} title={content.toolboxTitle} />
       {content.tags && (
-       <ul className="modal__tags" aria-label="Con qué está hecha">
+       <ul className="modal__tags" aria-label={content.tagsLabel ?? "Con qué está hecha"}>
         {content.tags.map((tag) => (
          <li key={tag}>{tag}</li>
         ))}

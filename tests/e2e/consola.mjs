@@ -49,9 +49,13 @@ await t.evaluate(() => (window.__world.rig.focus = null));
 
 const shelf = ahead(CORNER_PROPS.shelf, CORNER.turn + 0.4, 0.75);
 await t.put(shelf.x, shelf.z, { settle: 1200 });
-const empty = ARCADE.sagas.every((saga) => !saga.why.length);
 const hint = await t.hint();
-check(empty ? !ARCADE.sagas.some((saga) => hint === ARCADE.look(saga.name)) : ARCADE.sagas.some((saga) => hint === ARCADE.look(saga.name)), `las cajas sin texto no se abren (${hint})`);
+check(hint === ARCADE.shelf, `la estantería se mira entera, no caja a caja (${hint})`);
+await t.page.keyboard.press("e");
+await wait(900);
+const sagas = await t.evaluate(() => ({ text: [...document.querySelectorAll(".modal__text")].map((p) => p.textContent), names: [...document.querySelectorAll(".maquina__features li")].map((li) => li.textContent) }));
+check(sagas.text.join("|") === ARCADE.why && sagas.names.join("|") === ARCADE.sagas.map((saga) => saga.name).join("|"), `el motivo se dice una vez y debajo van las tres sagas (${sagas.text.length} frase, ${sagas.names.join(", ")})`);
+await t.page.keyboard.press("Escape");
 const errors = t.pageErrors.filter((one) => !/ResizeObserver/.test(one));
 check(!errors.length, `sin errores en la página${errors.length ? `: ${errors[0]}` : ""}`);
 await t.browser.close();

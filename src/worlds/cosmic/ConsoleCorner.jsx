@@ -13,8 +13,7 @@ import { growing } from "./materials";
 
 const base = ground(CORNER.x, CORNER.z);
 const SHELF_TURN = 0.4;
-// Delante de cada caja, más separados que las cajas para poder elegir una
-const PICK = { ahead: 0.6, spread: 0.42 };
+const PICK = { ahead: 0.6, radius: 1.1 };
 const SPINES = ["#d8d2c4", "#6a1a1c", "#9a5424"];
 const TYPE = { static: 0.25, letters: 38 };
 
@@ -122,18 +121,8 @@ function useScreen() {
 function GameCase({ saga, index, material }) {
  const geometry = useMemo(createCase, []);
  const spine = useMemo(() => new THREE.MeshBasicMaterial({ map: drawSpine(saga.name, SPINES[index]) }), [saga, index]);
- const shelf = CORNER_PROPS.shelf;
  const x = (index - 1) * (CASE.width + CASE.gap);
- const pick = ahead(shelf, CORNER.turn + SHELF_TURN, PICK.ahead, (index - 1) * PICK.spread);
  useEffect(() => () => [geometry, spine.map, spine].forEach((one) => one.dispose()), [geometry, spine]);
- useInteractable({
-  position: { ...pick, y: base },
-  radius: 0.9,
-  height: 1.3,
-  hint: ARCADE.look(saga.name),
-  enabled: () => saga.why.length > 0,
-  action: () => emit("open", { eyebrow: ARCADE.title, title: saga.name, paragraphs: saga.why, at: { x: shelf.x, y: base + 0.7, z: shelf.z, distance: 0.45 } }),
- });
  return (
   <group position={[x, CASE.y, 0]}>
    <mesh name={`caja de ${saga.name}`} geometry={geometry} material={material} castShadow />
@@ -169,6 +158,21 @@ export function ConsoleCorner() {
   priority: 1,
   hint: () => (tv.screen.on ? ARCADE.off : ARCADE.on),
   action: tv.toggle,
+ });
+ useInteractable({
+  position: { ...ahead(CORNER_PROPS.shelf, CORNER.turn + SHELF_TURN, PICK.ahead), y: base },
+  radius: PICK.radius,
+  height: 1.3,
+  hint: ARCADE.shelf,
+  enabled: () => Boolean(ARCADE.why) || ARCADE.sagas.some((saga) => saga.why),
+  action: () =>
+   emit("open", {
+    title: ARCADE.title,
+    paragraphs: [ARCADE.why].filter(Boolean),
+    features: ARCADE.sagas.map((saga) => (saga.why ? `${saga.name}. ${saga.why}` : saga.name)),
+    featuresLabel: ARCADE.title,
+    at: { x: CORNER_PROPS.shelf.x, y: base + 0.7, z: CORNER_PROPS.shelf.z, distance: 0.45 },
+   }),
  });
  useFrame((_, delta) => tv.tick(Math.min(delta, 0.05)));
  if (import.meta.env.DEV) window.__world.corner = tv.screen;
