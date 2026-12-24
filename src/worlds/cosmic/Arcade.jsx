@@ -230,7 +230,7 @@ function useZoom() {
 export function Arcade() {
  const dome = useMemo(() => createArcadeDome({ r: DOME.r, door: DOME.door, back: 1.1 }), []);
  const clear = useMemo(() => uniform(0), []);
- const material = useMemo(() => ({ frame: growing({ gain: 2.6, cut: true }), glass: createGlass(clear), floor: createFloor(), halo: createHalo(), cabinet: growing({ gain: 1.2, cut: true }) }), [clear]);
+ const material = useMemo(() => ({ frame: growing({ gain: 2.6, cut: { wide: true } }), glass: createGlass(clear), floor: createFloor(), halo: createHalo(), cabinet: growing({ gain: 1.2, cut: true }) }), [clear]);
  const cabinet = useLabModel("recreativa", { lit: 0 });
  const signs = useSigns();
  const neon = useNeonSign();

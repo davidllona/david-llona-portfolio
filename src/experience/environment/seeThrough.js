@@ -53,9 +53,12 @@ export function seeThroughGap({ wide = false, early = wide } = {}) {
  return wide ? max(gap, holeAt(view.screen, view.depth, WIDE.clear, WIDE.edge, ...(early ? EARLY : []))) : gap;
 }
 
-export function withSeeThrough(material, { whole = false, wide = false, early = wide, both = false } = {}) {
+// «front»: [desde, hasta] metros por delante del astronauta; lo que queda más cerca de la cámara que eso no se pinta,
+// para piezas altas y finas (una torre de luz) que en primer plano cruzan la pantalla entera
+export function withSeeThrough(material, { whole = false, wide = false, early = wide, both = false, front = null } = {}) {
  const close = smoothstep(view.near.sub(0.8), view.near, positionView.z.negate()).oneMinus();
  let hole = seeThroughGap({ wide, early });
+ if (front) hole = max(hole, smoothstep(view.depth.add(front[0]), view.depth.add(front[1]), positionView.z));
  if (whole) {
   const fade = uniform(0).onObjectUpdate(({ object }) => wholeFade(object));
   const noise = fract(float(52.9829189).mul(fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715)))));

@@ -34,7 +34,7 @@ export function growing({ gain = 1.3, beat = false, sway = 0, cut = false, sprou
   const grown = smoothstep(0, 0.45, k).mul(smoothstep(1, 0.9, k));
   material.positionNode = (material.positionNode ?? positionLocal).sub(vec3(0, positionGeometry.y.mul(0.72).mul(grown.oneMinus()), 0));
  }
- return cut ? withSeeThrough(material) : material;
+ return cut ? withSeeThrough(material, cut === true ? undefined : cut) : material;
 }
 
 export function floating() {

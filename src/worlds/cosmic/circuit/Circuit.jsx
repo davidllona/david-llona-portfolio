@@ -8,7 +8,8 @@ import { CIRCUIT } from "../../../content/circuito";
 import { Instances } from "../../../experience/Instances";
 import { useInteractable } from "../../../experience/interact";
 import { addWarmSource } from "../../../experience/lightSources";
-import { lambert } from "../../../experience/materials";
+import { withSeeThrough } from "../../../experience/environment/seeThrough";
+import { lambert, unlit } from "../../../experience/materials";
 import { emit, player, rig } from "../../../experience/state";
 import { nameplate } from "../canvas";
 import { circuitWalls, fenceRuns, ground } from "../layout";
@@ -27,6 +28,7 @@ const Drive = lazy(() => import("./Drive"));
 // Rapier solo se descarga al acercarse al foso: desde el cohete quedan unos veinte metros
 const LOAD_NEAR = 15;
 const SIGN = { width: 4.4, height: 1.2 };
+const FOREGROUND = [1, 4];
 const BASE = ground(PIT.x, PIT.z);
 // La plataforma da una vuelta cada medio minuto, con el coche encima
 const SPIN = 0.2;
@@ -78,10 +80,11 @@ function useScenery() {
   }),
   [],
  );
- const material = useMemo(() => ({ track: asphalt(), neon: growing({ gain: 2.2 }), arrows: running(), edging: edging(), plain: lambert() }), []);
+ // El pórtico del foso abre hueco ante el astronauta; las torres de luz, altas y finas, no se pintan por delante de él
+ const material = useMemo(() => ({ track: asphalt(), neon: growing({ gain: 2.2 }), pit: growing({ gain: 2.2, cut: { wide: true } }), flood: growing({ gain: 2.2, cut: { front: FOREGROUND } }), arrows: running(), edging: edging(), plain: lambert() }), []);
  const sign = useMemo(() => {
   const plate = nameplate(CIRCUIT.sign, { color: "#ffe0f4", glow: "#ff4fb0", ratio: SIGN.width / SIGN.height });
-  return { ...plate, material: new THREE.MeshBasicMaterial({ map: plate.texture, toneMapped: false }) };
+  return { ...plate, material: withSeeThrough(unlit({ map: plate.texture, toneMapped: false }), { whole: true, both: true }) };
  }, []);
  useEffect(() => {
   const lights = FLOODLIGHTS.map((one) => addWarmSource({ x: one.x + Math.sin(one.toward) * 2, y: ground(one.x, one.z) + FLOOD.height - 0.4, z: one.z + Math.cos(one.toward) * 2, color: "#dfe8ff", power: 0.7, reach: 14, flicker: 0.01 }));
@@ -173,13 +176,13 @@ export function Circuit() {
    <mesh name="muros de neumáticos" geometry={geometry.tyreWalls} material={material.plain} receiveShadow />
    <mesh name="balizas, farolas y pórticos" geometry={geometry.trackside} material={material.neon} />
    <mesh name="flechas de las curvas" geometry={geometry.arrows} material={material.arrows} />
-   <Instances name="torres de luz" geometry={geometry.flood} material={material.neon} items={floods} />
+   <Instances name="torres de luz" geometry={geometry.flood} material={material.flood} items={floods} />
    <mesh name="túnel" geometry={geometry.tunnel} material={material.neon} receiveShadow />
    <mesh name="placas de turbo" geometry={geometry.turbos} material={material.neon} receiveShadow />
    <mesh name="rampa del salto y aro" geometry={geometry.leap} material={material.neon} />
    <Flames />
    <group name="foso" position={[PIT.x, BASE, PIT.z]} rotation-y={PIT.turn}>
-    <mesh geometry={geometry.pit} material={material.neon} receiveShadow castShadow />
+    <mesh name="pórtico del foso" geometry={geometry.pit} material={material.pit} receiveShadow castShadow />
     <mesh ref={table} name="plataforma giratoria" geometry={geometry.turntable} material={material.neon} position-y={0.05} receiveShadow />
     {[-1, 1].map((face) => (
      <mesh key={face} name="rótulo del circuito" material={sign.material} position={[0, PIT.roof + 0.9, face * 0.03]} rotation-y={face < 0 ? Math.PI : 0}>

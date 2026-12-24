@@ -4,6 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { hash, mix, normalView, positionGeometry, smoothstep, step, texture, uv, vec2, vec3 } from "three/tsl";
 import { CINEMA } from "../../content/cosmic";
 import { noiseTexture } from "../../experience/environment/noise";
+import { withSeeThrough } from "../../experience/environment/seeThrough";
 import { Instances } from "../../experience/Instances";
 import { useInteractable } from "../../experience/interact";
 import { addWarmSource } from "../../experience/lightSources";
@@ -137,7 +138,7 @@ function useSign() {
   };
   draw();
   document.fonts?.ready.then(draw);
-  return { map, material: new THREE.MeshBasicMaterial({ map, toneMapped: false }) };
+  return { map, material: withSeeThrough(unlit({ map, toneMapped: false }), { whole: true }) };
  }, []);
 }
 
@@ -147,18 +148,24 @@ function Booth() {
  const rope = useLabModel("cordon", { lit: 0 });
  const frame = useMemo(() => createProjectorWindow(WINDOW), []);
  const material = useMemo(() => growing({ gain: 1.4, cut: true }), []);
+ // La taquilla es una caseta maciza: si tapa al astronauta o a Woody se desvanece entera, y con ella su rótulo, la ventana y el proyector
+ const walls = useMemo(() => growing({ gain: 1.4, cut: { whole: true, both: true } }), []);
+ const hut = useRef(null), hung = useRef([]);
  const sign = useSign();
  const beam = useMemo(createBeam, []);
- useEffect(() => () => [frame, material, sign.map, sign.material, beam.geometry, beam.material].forEach((one) => one.dispose()), [frame, material, sign, beam]);
+ useEffect(() => {
+  for (const one of hung.current) one.userData.fadesWith = hut.current;
+ }, []);
+ useEffect(() => () => [frame, material, walls, sign.map, sign.material, beam.geometry, beam.material].forEach((one) => one.dispose()), [frame, material, walls, sign, beam]);
  return (
   <>
    <group name="caseta del proyector" position={[BOOTH.x, base(BOOTH), BOOTH.z]} rotation-y={BOOTH.turn}>
-    <mesh name="taquilla" geometry={booth} material={material} scale={BOOTH.size} rotation-y={Math.PI} castShadow receiveShadow />
-    <mesh name="rótulo del autocine" material={sign.material} position={[0, SIGN.y, -SIGN.z - 0.01]} rotation-y={Math.PI}>
+    <mesh ref={hut} name="taquilla" geometry={booth} material={walls} scale={BOOTH.size} rotation-y={Math.PI} castShadow receiveShadow />
+    <mesh ref={(node) => (hung.current[0] = node)} name="rótulo del autocine" material={sign.material} position={[0, SIGN.y, -SIGN.z - 0.01]} rotation-y={Math.PI}>
      <planeGeometry args={[SIGN.width, SIGN.height]} />
     </mesh>
-    <mesh name="ventana del proyector" geometry={frame} material={material} position={[0, WINDOW.y, WINDOW.z]} />
-    <mesh name="proyector" geometry={projector} material={material} position={[0, WINDOW.y - 0.05, WINDOW.z + 0.02]} scale={1.1} rotation-y={-Math.PI / 2} castShadow />
+    <mesh ref={(node) => (hung.current[1] = node)} name="ventana del proyector" geometry={frame} material={walls} position={[0, WINDOW.y, WINDOW.z]} />
+    <mesh ref={(node) => (hung.current[2] = node)} name="proyector" geometry={projector} material={walls} position={[0, WINDOW.y - 0.05, WINDOW.z + 0.02]} scale={1.1} rotation-y={-Math.PI / 2} castShadow />
    </group>
    {season?.id !== "estreno" &&
     QUEUE.map((one, i) => <mesh key={i} name="cordón de la cola" geometry={rope} material={material} position={[one.x, base(one), one.z]} rotation-y={one.turn} scale={one.length} castShadow />)}
