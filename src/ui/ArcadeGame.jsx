@@ -70,11 +70,15 @@ function Screen({ game, live, round, controls, onEnd }) {
     if (happened.includes("fin")) after = AFTER;
    }
    const ctx = fit(canvas.current, game.GAME.field);
+   // Los puntos de la partida que la máquina juega sola no son de nadie: el marcador espera a cero
+   const points = state.score;
+   if (!live) state.score = 0;
    game.draw(ctx, state, time);
+   state.score = points;
    frame = requestAnimationFrame(tick);
   };
   frame = requestAnimationFrame(tick);
-  if (import.meta.env.DEV) window.__world.arcadeGame = { get state() { return state; }, live };
+  if (import.meta.env.DEV) window.__world.arcadeGame = { get state() { return state; }, get shown() { return live ? state.score : 0; }, live };
   return () => cancelAnimationFrame(frame);
  }, [game, live, round, controls, onEnd]);
  return <canvas ref={canvas} className="arcade__canvas" aria-label={game.GAME.title} />;
@@ -209,6 +213,7 @@ export function ArcadeGame({ touch }) {
      <Screen game={game} live={phase === "play"} round={round} controls={controls} onEnd={onEnd} />
      {phase !== "play" && (
       <div className="arcade__overlay" data-phase={phase}>
+       <div className="arcade__panel">
        {phase === "start" && (
         <>
          <p className="arcade__title">{GAME.title}</p>
@@ -234,6 +239,7 @@ export function ArcadeGame({ touch }) {
         <button type="button" className="arcade__action arcade__action--ghost" onClick={() => setPhase(phase === "board" ? "start" : "board")}>
          {phase === "board" ? MACHINE.back : MACHINE.top}
         </button>
+       </div>
        </div>
       </div>
      )}

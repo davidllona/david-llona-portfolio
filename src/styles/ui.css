@@ -2554,7 +2554,25 @@
  padding: 16px;
  overflow: auto;
  text-align: center;
- background: rgba(6, 3, 18, 0.66);
+ background: rgba(6, 3, 18, 0.5);
+}
+
+/* El texto va en su propio panel: encima de la partida de fondo no se leía */
+.arcade__panel {
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ gap: 10px;
+ max-width: min(100%, 620px);
+ max-height: 100%;
+ padding: clamp(14px, 3vh, 26px) clamp(16px, 4vw, 34px);
+ overflow: auto;
+ border: 2px solid rgba(63, 242, 220, 0.55);
+ border-radius: 18px;
+ background: rgba(12, 6, 30, 0.94);
+ box-shadow:
+  0 0 0 4px rgba(6, 3, 18, 0.6),
+  0 0 28px rgba(255, 79, 200, 0.35);
 }
 
 .arcade__overlay p {

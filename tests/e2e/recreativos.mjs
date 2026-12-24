@@ -48,6 +48,13 @@ for (const cabinet of CABINETS) {
  await t.page.waitForSelector(".arcade", { timeout: 6000 });
  const start = await t.text(mobile ? ".arcade__action" : ".arcade__press");
  check(Boolean(hint?.startsWith("Jugar a")) && zooming && Boolean(start), `${cabinet.id}: «${hint}», la cámara se acerca y sale «${start}»`);
+ await wait(2500);
+ const idle = await t.evaluate(() => {
+  const panel = document.querySelector(".arcade__overlay[data-phase='start'] .arcade__panel");
+  const alpha = Number((getComputedStyle(panel).backgroundColor.match(/[\d.]+\)$/) ?? ["1)"])[0].slice(0, -1));
+  return { alpha, inside: Boolean(panel.querySelector(".arcade__title")) && Boolean(panel.querySelector(".arcade__action")), shown: window.__world.arcadeGame.shown, live: window.__world.arcadeGame.live };
+ });
+ check(idle.inside && idle.alpha > 0.9 && idle.shown === 0 && !idle.live, `${cabinet.id}: el inicio va en su panel (fondo al ${Math.round(idle.alpha * 100)} %) y el marcador espera a cero`);
  await shot(`recreativa-${cabinet.id}-inicio`);
  if (mobile) await tap(".arcade__action");
  else await t.page.keyboard.press("KeyE");
