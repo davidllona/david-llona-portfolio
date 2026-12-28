@@ -193,6 +193,10 @@ export function CircuitHud({ touch }) {
  const [keys, setKeys] = useState(true);
  const field = useLive(stage);
  useEffect(() => {
+  race.handheld = Boolean(touch);
+  return () => (race.handheld = false);
+ }, [touch]);
+ useEffect(() => {
   let timer = 0, tidy = 0;
   const say = (text) => {
    setToast(text);
