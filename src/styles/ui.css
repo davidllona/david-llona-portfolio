@@ -3330,6 +3330,45 @@
  }
 }
 
+.circuit__pedals {
+ gap: 14px;
+}
+
+/* En vertical no caben en fila: la dirección ocupa la izquierda y a la derecha el gas, con el freno y el freno de mano en columna a su lado */
+@media (orientation: portrait) {
+ .circuit__wheel {
+  left: calc(env(safe-area-inset-left) + 14px);
+  bottom: calc(env(safe-area-inset-bottom) + 22px);
+  width: min(220px, calc(100vw - 202px));
+  height: 84px;
+ }
+
+ .circuit__knob {
+  width: 60px;
+  height: 60px;
+ }
+
+ .circuit__pedals {
+  right: calc(env(safe-area-inset-right) + 14px);
+  bottom: calc(env(safe-area-inset-bottom) + 22px);
+  display: grid;
+  grid-template-columns: 54px 86px;
+  gap: 8px 10px;
+ }
+
+ .circuit__pedal {
+  width: 54px;
+  height: 54px;
+  font-size: 12px;
+ }
+
+ .circuit__pedal--wide {
+  grid-area: 1 / 2 / 3 / 3;
+  width: 86px;
+  height: 116px;
+ }
+}
+
 .photo {
  position: fixed;
  inset: 0;

@@ -20,7 +20,10 @@ function Wheel() {
  const start = useRef(null), knob = useRef(null);
  const set = (value) => {
   race.touch.steer = value;
-  if (knob.current) knob.current.style.transform = `translateX(${value * STEER_REACH}px) rotate(${value * 90}deg)`;
+  if (!knob.current) return;
+  // En vertical el carril es más corto que el recorrido del dedo: el pomo no se sale de él
+  const rail = knob.current.parentElement, slide = Math.min(STEER_REACH, (rail.clientWidth - knob.current.offsetWidth) / 2 - 4);
+  knob.current.style.transform = `translateX(${value * slide}px) rotate(${value * 90}deg)`;
  };
  return (
   <div
