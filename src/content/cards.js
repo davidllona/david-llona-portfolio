@@ -70,7 +70,7 @@ export const APP_CARDS = {
  dosia: {
   status: "published",
   link: null,
-  stores: { googlePlay: null, appStore: null },
+  stores: { googlePlay: "https://play.google.com/store/apps/details?id=com.dosia.mobile", appStore: "https://apps.apple.com/es/app/dosia/id6817307810" },
   video: null,
   screens: [
    { src: "/images/apps/dosia.webp", alt: "Pantallas de Dosia: inicio, fármacos, preguntas tipo EIR y recordatorios de medicación", ratio: "680 / 453" },

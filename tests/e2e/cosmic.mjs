@@ -127,7 +127,7 @@ check(toast.includes(LAB.on(TEXT.dosia.name, 1, MACHINE_ORDER.length)), `aviso: 
 await t.page.waitForSelector(".modal__card", { timeout: 8000 }).catch(() => {});
 const card = await modal();
 check(card?.title === TEXT.dosia.name && card.tagline === TEXT.dosia.tagline && card.text.join("|") === TEXT.dosia.paragraphs.join("|"), `y se abre su carta con el texto tal cual: «${card?.title}» — «${card?.text[0]}»`);
-check(card?.object === "maquina" && card.phones === 2 && card.status === APP_STATUS.published && /1\/4/.test(card.energy ?? "") && card.button === 0, `es una máquina del laboratorio, con sus dos imágenes en pantallas holográficas, «${card?.status}», «${card?.energy}» y sin botón «Abrir la app» (no hay enlace que poner)`);
+check(card?.object === "maquina" && card.phones === 2 && card.status === APP_STATUS.published && /1\/4/.test(card.energy ?? "") && card.button === 2, `es una máquina del laboratorio, con sus dos imágenes en pantallas holográficas, «${card?.status}», «${card?.energy}» y los botones de sus dos tiendas, sin «Abrir la app»`);
 await t.page.keyboard.press("Escape");
 await wait(1600);
 const after = await labNow();

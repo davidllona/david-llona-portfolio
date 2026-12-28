@@ -26,7 +26,7 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H, I, J, K, M, N, O, P y Q hechos (abajo), parados hasta que David los revise.
 
 - **Bloque Z — The Cosmic Lab: cierre del tercer mundo** (24-12-2026, rama `mundo3`, sale de `main`; un commit por apartado, sin subir). Parado hasta que David lo revise.
-  - *A1*: `APP_CARDS.dosia.stores` (`googlePlay`, `appStore`) en `content/cards.js`; `storeLinks(id)` da un botón por tienda con enlace, en la carta (`StoreLinks`) y en `/cv/apps`. Hoy los dos están a `null`: no se pinta nada.
+  - *A1*: `APP_CARDS.dosia.stores` (`googlePlay`, `appStore`) en `content/cards.js`; `storeLinks(id)` da un botón por tienda con enlace, en la carta (`StoreLinks`) y en `/cv/apps`. Los dos enlaces de Dosia están puestos.
   - *A2/A3*: `coreText(have, total)` en `content/cosmic.js`: apagado, a medias (cuántas hay y cuántas faltan, `LAB.coreLeft`) y encendido (`LAB.lit`). De las herramientas quedan la frase y las categorías como etiquetas; la lista entera ya no está en el núcleo.
   - *A4*: `ARCADE.why` se dice una vez; la estantería se mira entera (`ARCADE.shelf`) y la carta lista las tres sagas. `why` en una saga le añade su frase.
   - *B1*: cada máquina responde en todo su anillo (`RING` en `LabScene.jsx`: el punto de uso es el del borde más cercano) y el aviso se cuelga delante del rótulo o del lado del núcleo. Los terminales de contacto pegados a un anillo tienen prioridad.
