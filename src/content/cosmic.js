@@ -39,6 +39,7 @@ export const LAB = {
  corePanel: {
   title: "El núcleo",
   off: "El laboratorio está apagado.",
+  lit: "El laboratorio está encendido: las cuatro máquinas mandan su energía aquí.",
   feeds: "Cada máquina que se enciende manda su energía aquí.",
   antenna: "Con todas encendidas, se activa la antena del fondo. (La antena es el contacto: funciona siempre.)",
   tools: "Y esto es lo que mueve las máquinas: las herramientas con las que trabajo.",
@@ -50,7 +51,7 @@ export const LAB = {
 // Lo que dice el núcleo va con lo que hay encendido: apagado, a medias o entero
 export function coreText(have, total) {
  const { off, feeds, antenna } = LAB.corePanel;
- if (have >= total) return [`${LAB.lit}.`, antenna];
+ if (have >= total) return [LAB.corePanel.lit, antenna];
  if (have === 0) return [`${off} ${feeds}`, antenna];
  return [`${LAB.coreSome(have, total)}. ${LAB.coreLeft(total - have)}.`, feeds, antenna];
 }
