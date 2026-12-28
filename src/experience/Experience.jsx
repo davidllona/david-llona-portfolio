@@ -33,6 +33,11 @@ const QUALITY = {
  low: { pixelRatio: 1.25, shadowMapSize: 1024, smoothEdges: false, stars: 1200, warmLights: 3, bloomMips: 3 },
 };
 
+// Conduciendo en táctil el coche llena la pantalla y los bordes en escalera cantan: se dibuja más fino mientras el móvil lo aguante.
+// Si baja de 30 fps estables se cede un escalón de resolución, y lo último que se suelta es el suavizado de bordes
+const SHARP = { steps: [{ ratio: 2, smooth: true }, { ratio: 1.75, smooth: true }, { ratio: 1.5, smooth: true }, { ratio: 1.25, smooth: true }, { ratio: 1.25, smooth: false }], floor: 34, window: 2, settle: 2.5, hitch: 0.4 };
+const sharpness = { step: 0 };
+
 const debug = import.meta.env.DEV ? new URLSearchParams(window.location.search) : null;
 const forceWebGL = import.meta.env.DEV && debug.get("backend") === "webgl";
 const flag = (name, fallback) => (debug?.has(name) ? Number(debug.get(name)) : fallback);
@@ -284,7 +289,27 @@ function Ready({ last, onCompiling, onProgress, onReady }) {
  return null;
 }
 
-function Pipeline({ quality, effects }) {
+function Sharpness({ step, onSlow }) {
+ const seen = useRef({ time: 0, frames: 0 });
+ useEffect(() => {
+  seen.current = { time: -SHARP.settle, frames: 0 };
+ }, [step]);
+ useFrame((_, delta) => {
+  const now = seen.current;
+  // Un parón suelto (cambiar de pestaña, compilar un material) no es el móvil yendo justo
+  if (delta > SHARP.hitch) return Object.assign(now, { time: Math.min(now.time, 0), frames: 0 });
+  now.time += delta;
+  if (now.time < 0) return;
+  now.frames += 1;
+  if (now.time < SHARP.window) return;
+  const fps = now.frames / now.time;
+  Object.assign(now, { time: 0, frames: 0 });
+  if (fps < SHARP.floor) onSlow();
+ });
+ return null;
+}
+
+function Pipeline({ quality, effects, smooth }) {
  const { gl, scene, camera } = useThree();
  const pipeline = useMemo(() => {
   const result = new RenderPipeline(gl);
@@ -299,9 +324,16 @@ function Pipeline({ quality, effects }) {
   }
   result.outputColorTransform = false;
   output = renderOutput(output);
-  result.outputNode = quality.smoothEdges && flag("aa", 1) > 0 ? fxaa(output) : output;
-  return { render: () => result.render(), dispose: () => result.dispose(), glow, scenePass };
+  let smoothed = null;
+  // Solo cambia el último paso: la escena no se vuelve a compilar al poner o quitar el suavizado
+  const setSmooth = (on) => {
+   result.outputNode = on ? (smoothed ??= fxaa(output)) : output;
+   result.needsUpdate = true;
+  };
+  setSmooth(false);
+  return { render: () => result.render(), dispose: () => result.dispose(), glow, scenePass, setSmooth };
  }, [gl, scene, camera, quality, effects]);
+ useEffect(() => pipeline.setSmooth(smooth && flag("aa", 1) > 0), [pipeline, smooth]);
  useEffect(() => {
   live.scenePass = pipeline.scenePass;
   live.depth = null;
@@ -346,6 +378,21 @@ export function Experience({ active, lowPower, onReady }) {
  const preset = lowPower ? QUALITY.low : QUALITY.high;
  const quality = useMemo(() => ({ ...preset, pixelRatio: flag("dpr", preset.pixelRatio), shadowMapSize: import.meta.env.DEV ? flag("sombras", preset.shadowMapSize) : preset.shadowMapSize }), [preset]);
  const [pixelRatio, setPixelRatio] = useState(quality.pixelRatio);
+ const [sharp, setSharp] = useState(null);
+ useEffect(() => {
+  const onCircuit = (event) => {
+   const { type, handheld } = event.detail ?? {};
+   if (type === "exit") setSharp(null);
+   // Un móvil al que ya hubo que bajarle la resolución andando empieza por el último escalón
+   else if (type === "enter" && handheld) setSharp(pixelRatio < quality.pixelRatio ? SHARP.steps.length - 2 : sharpness.step);
+  };
+  events.addEventListener("circuit", onCircuit);
+  return () => events.removeEventListener("circuit", onCircuit);
+ }, [pixelRatio, quality]);
+ const fine = sharp === null || debug?.has("dpr") ? null : SHARP.steps[sharp];
+ useEffect(() => {
+  if (import.meta.env.DEV) window.__world.sharp = fine;
+ }, [fine]);
  const [gpuReady, setGpuReady] = useState(false);
  const [tier, setTier] = useState(0);
  const [built, setBuilt] = useState(false);
@@ -367,7 +414,7 @@ export function Experience({ active, lowPower, onReady }) {
    className="experience"
    frameloop={gpuReady ? "always" : "never"}
    shadows={flag("shadows", 1) > 0}
-   dpr={[1, pixelRatio]}
+   dpr={[1, fine?.ratio ?? pixelRatio]}
    gl={(canvas) => createRenderer(canvas, () => setGpuReady(true))}
    camera={{ fov: 40, near: 0.5, far: 4500, position: [0, 17, 21] }}
   >
@@ -427,7 +474,16 @@ export function Experience({ active, lowPower, onReady }) {
    )}
    <Interactions active={active} />
    <PhotoCamera />
-   <Pipeline quality={quality} effects={flag("fx", 1) > 0} />
+   {fine && (
+    <Sharpness
+     step={sharp}
+     onSlow={() => {
+      sharpness.step = Math.min(SHARP.steps.length - 1, sharp + 1);
+      setSharp(sharpness.step);
+     }}
+    />
+   )}
+   <Pipeline quality={quality} effects={flag("fx", 1) > 0} smooth={fine?.smooth ?? quality.smoothEdges} />
   </Canvas>
  );
 }

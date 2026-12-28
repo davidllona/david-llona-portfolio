@@ -12,6 +12,6 @@ export const race = {
  enter: null,
  car: null,
  loose: null,
- hud: { stage: "off", lap: 0, laps: 3, time: 0, lapTime: 0, best: null, speed: 0, drift: 0, combo: 1, lights: 0 },
+ hud: { stage: "off", lap: 0, laps: 3, time: 0, lapTime: 0, best: null, speed: 0, grounded: 4, drift: 0, combo: 1, lights: 0 },
  touch: { steer: 0, throttle: false, brake: false, handbrake: false },
 };

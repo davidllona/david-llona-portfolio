@@ -254,7 +254,7 @@ export default function Drive() {
   radio.on();
   loadExtra(Object.fromEntries(SOUNDS.map((name) => [name, soundData[name]]))).then(() => race.driving && startExtraLoop("motor", 0.25, 0.6));
   startLights();
-  emit("circuit", { type: "enter" });
+  emit("circuit", { type: "enter", handheld: race.handheld });
  }
 
  function exit() {
@@ -504,7 +504,7 @@ export default function Drive() {
   group.position.copy(at);
   group.quaternion.copy(local.turn);
   const { vehicle } = sim.current.car, state = sim.current.state;
-  const [body, ...wheels] = group.children;
+  const [body, ...wheels] = group.children.slice(0, 5);
   wheels.forEach((wheel, i) => {
    wheel.position.y = CAR.connect - (vehicle.wheelSuspensionLength(i) ?? CAR.rest);
    wheel.rotation.y = vehicle.wheelSteering(i) ?? 0;
@@ -538,7 +538,7 @@ export default function Drive() {
   chase(run, { at, turn: local.turn, linvel: machine.car.body.linvel(), speed, delta, intro: run.stage === "lights" ? 1 - THREE.MathUtils.smootherstep(run.clock + run.left, 0, INTRO_TIME) : 0, reach: machine.reach, boost: run.boost, air: run.air, sand: machine.state.sand, time: run.time + run.left });
   sound(speed, pad, machine.state);
   race.clock = run.stage === "racing" ? run.time + run.left - run.laps.run.start : run.stage === "lights" ? 0 : race.clock;
-  Object.assign(race.hud, { speed: Math.abs(speed) * 3.6, chain: Math.round(run.chain.points), combo: run.chain.combo });
+  Object.assign(race.hud, { speed: Math.abs(speed) * 3.6, grounded: machine.state.grounded, chain: Math.round(run.chain.points), combo: run.chain.combo });
   if (run.wag > 0 && (run.wag -= delta) <= 0) woody.pin = { ...SEAT };
  });
 
