@@ -252,7 +252,7 @@ export function LabScene() {
   height: 2.9,
   hint: () => (lab.complete() ? LAB.lit : lab.count() ? LAB.coreSome(lab.count(), lab.total) : LAB.coreOff),
   enabled: () => !ui.open && sequence.current === null,
-  action: () => emit("open", { kind: "core", title: LAB.corePanel.title, paragraphs: [...coreText(lab.count(), lab.total), LAB.corePanel.tools], tags: TOOLBOX.map(({ group }) => group), tagsLabel: LAB.corePanel.tools, energy: `Energía en el núcleo · ${lab.count()}/${lab.total}`, at: { x: CORE.x, y: base.core + 2.8, z: CORE.z, distance: 1.15 } }),
+  action: () => emit("open", { kind: "core", title: LAB.corePanel.title, paragraphs: [...coreText(lab.count(), lab.total), LAB.corePanel.tools], tags: TOOLBOX.map(({ group }) => group), tagsLabel: LAB.corePanel.tools, energy: `Energía en el núcleo · ${lab.count()}/${lab.total}`, level: lab.count() / lab.total, at: { x: CORE.x, y: base.core + 2.8, z: CORE.z, distance: 1.15 } }),
  });
  const antennaY = ground(ANTENNA.x, ANTENNA.z);
  useInteractable({

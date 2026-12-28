@@ -1187,13 +1187,14 @@
  overflow: hidden;
  border: 5px solid #e9e0fb;
  border-radius: 28px;
- background: linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0 20%, #b6f25a 20%, #7fd13a);
+ --empty: calc(100% - var(--level, 1) * 80%);
+ background: linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0 var(--empty), #b6f25a var(--empty), #7fd13a);
  box-shadow: inset -8px 0 0 rgba(255, 255, 255, 0.25), 0 0 24px rgba(182, 242, 90, 0.5);
 }
 
 .maquina__liquid {
  position: absolute;
- top: 20%;
+ top: var(--empty);
  right: 0;
  bottom: 0;
  left: 0;

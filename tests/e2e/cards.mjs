@@ -174,8 +174,8 @@ check(machine?.object === "maquina" && parts.dome && parts.ball === "rgb(216, 25
 check(/radial-gradient/.test(parts.screen) && /repeating-linear-gradient/.test(parts.scan) && parts.phones === 2 && parts.border === "rgb(95, 242, 214)" && near(machine.turns.phoneTop, -3, 0.8) && near(machine.turns.phoneBottom, 3, 0.8), `pantalla morada con líneas de escaneo y dos pantallas holográficas de borde turquesa, torcidas (${machine.turns.phoneTop}° y ${machine.turns.phoneBottom}°)`);
 check(parts.shots.join() === "/images/apps/dosia.webp,/images/apps/dosia-herramientas.webp" && parts.video === 0 && parts.media === 0, "las dos imágenes reales de Dosia; no hay vídeo ni se ha descargado ninguno");
 check((await fontReady(t, '700 1em "Fredoka"')) && machine.font === "Fredoka" && parts.status === "Publicada" && parts.tone === "rgb(216, 255, 106)" && parts.tagline === "rgb(255, 159, 224)" && /ENERGÍA ENVIADA AL NÚCLEO · 1\/4/i.test(parts.energy ?? ""), `etiqueta «${parts.status}» en lima, título en ${machine.font}, subtítulo rosa y «${parts.energy}»`);
-check(machine.closes === 1 && parts.close === "rgb(255, 122, 217)" && machine.buttons.length === 0 && !machine.pending, "X redonda con borde rosa; publicada pero sin enlace: no sale «Abrir la app» (ni ningún «[PENDIENTE]»)");
-await t.evaluate(() => window.__world.card({ link: "https://example.com/" }));
+check(machine.closes === 1 && parts.close === "rgb(255, 122, 217)" && machine.buttons.join() === "Google Play,App Store" && !machine.pending, `X redonda con borde rosa; publicada con sus tiendas (${machine.buttons.join(", ")}) y sin enlace web: no sale «Abrir la app» (ni ningún «[PENDIENTE]»)`);
+await t.evaluate(() => window.__world.card({ link: "https://example.com/", stores: [] }));
 await wait(300);
 const linked = await read(t);
 await t.evaluate(() => window.__world.card({ link: null, stores: [{ label: "Google Play", href: "https://example.com/play" }, { label: "App Store", href: "https://example.com/store" }] }));
@@ -193,8 +193,19 @@ check(core?.object === "maquina" && core.title === LAB.corePanel.title && (await
 const groups = await t.evaluate(() => [...document.querySelectorAll(".maquina .modal__tags li")].map((li) => li.textContent));
 check(core.text.join("|") === [...coreText(1, 4), LAB.corePanel.tools].join("|") && /1 de 4/.test(core.text[0]) && /Faltan 3/.test(core.text[0]), `con una encendida, el núcleo dice cuántas hay y cuántas faltan («${core.text[0]}»)`);
 check((await count(t, ".maquina .toolbox")) === 0 && groups.join("|") === TOOLBOX.map(({ group }) => group).join("|"), `de las herramientas quedan la frase y las ${groups.length} categorías, sin la lista entera`);
+const fill = () => t.evaluate(() => {
+ const tube = document.querySelector(".maquina__tube").getBoundingClientRect(), liquid = document.querySelector(".maquina__liquid").getBoundingClientRect();
+ return Math.round((liquid.height / tube.height) * 100);
+});
+const filled = [await fill()];
+for (const level of [0, 1]) {
+ await t.evaluate((level) => window.__world.card({ level }), level);
+ await wait(200);
+ filled.push(await fill());
+}
+check(near(filled[0], 20, 3) && filled[1] === 0 && near(filled[2], 80, 3), `el tubo se llena con las máquinas encendidas: ${filled[0]} % con una, ${filled[1]} % sin ninguna, ${filled[2]} % con las cuatro`);
 const [dark, lit] = [coreText(0, 4), coreText(4, 4)];
-check(/apagado/.test(dark[0]) && !/apagado/.test(lit.join(" ")) && lit[0] === `${LAB.lit}.`, `apagado: «${dark[0]}»; encendido: «${lit[0]}»`);
+check(/apagado/.test(dark[0]) && !/apagado/.test(lit.join(" ")) && lit[0] === LAB.corePanel.lit, `apagado: «${dark[0]}»; encendido: «${lit[0]}»`);
 await close(t);
 await useIt(t, [ANTENNA.x, ANTENNA.z + 2.2], 1600);
 const dish = await read(t);

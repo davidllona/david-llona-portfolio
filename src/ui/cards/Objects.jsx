@@ -397,7 +397,7 @@ export function LabMachine({ content, close, act }) {
    <div className="maquina__dome" aria-hidden="true" />
    <div className="maquina__mast" aria-hidden="true" />
    <div className="maquina__ball" aria-hidden="true" />
-   <div className="maquina__tube" aria-hidden="true">
+   <div className="maquina__tube" aria-hidden="true" style={content.level == null ? undefined : { "--level": content.level }}>
     <div className="maquina__liquid">
      <svg className="maquina__bubbles" width="56" height="760" viewBox="0 0 56 760">
       {[0, 380].map((shift) => BUBBLES.map(([cx, cy, r]) => <circle key={`${shift}-${cy}`} cx={cx} cy={cy + shift} r={r} fill="#f6ffd0" opacity="0.8" />))}

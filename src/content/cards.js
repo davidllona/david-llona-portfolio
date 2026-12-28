@@ -118,6 +118,7 @@ export function appCard(id, text, energy) {
   features: text.features ?? null,
   tags: text.tags ?? null,
   energy: energy ? `Energía enviada al núcleo · ${energy[0]}/${energy[1]}` : null,
+  level: energy ? energy[0] / energy[1] : null,
   images: extra.screens ?? [null, null],
   video: extra.video ?? null,
   link: status === "published" ? (extra.link ?? null) : null,
