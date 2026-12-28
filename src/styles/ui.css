@@ -3306,6 +3306,30 @@
  font-size: 24px;
 }
 
+/* La dirección sola a la izquierda; a la derecha el gas bajo el pulgar, el freno a su lado y el freno de mano encima */
+.circuit__wheel {
+ bottom: calc(env(safe-area-inset-bottom) + 20px);
+ width: min(200px, 28vw);
+}
+
+.circuit__pedals {
+ bottom: calc(env(safe-area-inset-bottom) + 20px);
+ display: grid;
+ grid-template-columns: 64px 96px;
+ gap: 12px 14px;
+}
+
+.circuit__pedal {
+ width: 64px;
+ height: 64px;
+}
+
+.circuit__pedal--wide {
+ grid-area: 1 / 2 / 3 / 3;
+ width: 96px;
+ height: 140px;
+}
+
 /* En vertical no se conduce: el aviso lo tapa todo hasta que se gira el móvil */
 .circuit__rotate {
  position: absolute;
