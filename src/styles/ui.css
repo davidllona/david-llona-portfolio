@@ -3306,6 +3306,33 @@
  font-size: 24px;
 }
 
+/* En táctil se conduce en horizontal y lo del porfolio se esconde: vuelta y velocidad en las esquinas de arriba, la radio pequeña en el centro
+   y «Pista» y «Pausa» juntas bajo el marcador, lejos de los pulgares */
+.circuit--touch .circuit__board,
+.circuit--touch .circuit__gauge,
+.circuit--touch .circuit__radio {
+ top: calc(env(safe-area-inset-top) + 10px);
+}
+
+.circuit--touch .circuit__radio {
+ gap: 8px;
+ max-width: min(300px, calc(100vw - 370px));
+ padding: 4px 12px 4px 4px;
+ font-size: 12px;
+}
+
+.circuit--touch .circuit__top {
+ top: calc(env(safe-area-inset-top) + 92px);
+ right: auto;
+ left: calc(env(safe-area-inset-left) + 14px);
+}
+
+.circuit--touch .circuit__top .cinema__button {
+ min-height: 44px;
+ padding: 6px 14px;
+ font-size: 14px;
+}
+
 /* La dirección sola a la izquierda; a la derecha el gas bajo el pulgar, el freno a su lado y el freno de mano encima */
 .circuit__wheel {
  bottom: calc(env(safe-area-inset-bottom) + 20px);
