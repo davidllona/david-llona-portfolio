@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /antiguo/
 
-Sitemap: https://davidllona.com/sitemap.xml
+Sitemap: https://www.davidllona.com/sitemap.xml
