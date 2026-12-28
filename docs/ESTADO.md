@@ -1,6 +1,6 @@
 # Estado del universo de tres planetas
 
-Actualizado: 24 de diciembre de 2026 · rama `mundo3`.
+Actualizado: 28 de diciembre de 2026 · rama `circuito-movil`.
 
 Encargo completo: estaba en `Porfolio_3D_David_Llona/`, carpeta fuera de git que David borró el 22-12-2026. Texto íntegro del objetivo 16: `docs/historial/OBJETIVO-16.md`.
 **Objetivo 29 — varios cambios (pantalla de entrada y mundo 1)** (`docs/historial/OBJETIVO-29.md`): **hecho** (30-11 y 1-12-2026), los doce puntos. Pendiente de que David lo revise. Ver «Objetivo 29» abajo.
@@ -25,6 +25,13 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H, I, J, K, M, N, O, P y Q hechos (abajo), parados hasta que David los revise.
 
+- **Bloque M — El circuito en móvil vertical** (28-12-2026, rama `circuito-movil`, sale de `main`; un commit por punto, sin subir). Solo cambia el circuito con mandos táctiles (`race.handheld`); escritorio igual. Parado hasta que David lo revise.
+  - *M-1*: `HANDHELD` en `circuit/chase.js`: en vertical la cámara va el doble de atrás, casi el triple de alta y con 24° más de campo; en apaisado sube lo justo.
+  - *M-2*: `SHARP` en `Experience.jsx`: al conducir en táctil se dibuja a ×2 con FXAA y, si baja de 34 fps durante 2 s, cede un escalón (×1,75, ×1,5, ×1,25 y por último sin FXAA); el escalón se recuerda en la sesión. `car.js`: pintura con reflejo del cielo y del sol (`gloss`) y sombra de contacto (`contact`, se suelta en el aire).
+  - *M-3*: conduciendo en táctil no se pintan `ThemeToggle`, `SoundToggle`, `WoodyMenu` ni `QuickMenu` (`roomy` en `App.jsx`); «Pista» y «Pausa» arriba, marcador debajo y la radio en su fila.
+  - *M-4*: en vertical, dirección sola a la izquierda y a la derecha el gas con «Mano» y «Freno» en columna.
+  - *M-5*: apaisado comprobado; no hay aviso de girar el móvil porque en vertical ya cabe todo.
+  - Prueba: `tests/e2e/circuito-movil.mjs [carpeta/] [360x800]` (360×800, 412×915 y 915×412). Sin medir en un móvil real.
 - **Bloque Z — The Cosmic Lab: cierre del tercer mundo** (24-12-2026, rama `mundo3`, sale de `main`; un commit por apartado, sin subir). Parado hasta que David lo revise.
   - *A1*: `APP_CARDS.dosia.stores` (`googlePlay`, `appStore`) en `content/cards.js`; `storeLinks(id)` da un botón por tienda con enlace, en la carta (`StoreLinks`) y en `/cv/apps`. Los dos enlaces de Dosia están puestos.
   - *A2/A3*: `coreText(have, total)` en `content/cosmic.js`: apagado, a medias (cuántas hay y cuántas faltan, `LAB.coreLeft`) y encendido (`LAB.lit`). De las herramientas quedan la frase y las categorías como etiquetas; la lista entera ya no está en el núcleo.
