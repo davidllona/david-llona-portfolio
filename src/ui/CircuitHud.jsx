@@ -56,6 +56,33 @@ function Pedal({ name, label, wide }) {
  );
 }
 
+const TALL = window.matchMedia("(orientation: portrait)");
+function useTall() {
+ const [tall, setTall] = useState(TALL.matches);
+ useEffect(() => {
+  const onTurn = () => setTall(TALL.matches);
+  TALL.addEventListener("change", onTurn);
+  return () => TALL.removeEventListener("change", onTurn);
+ }, []);
+ return tall;
+}
+
+// En el móvil se conduce en horizontal: en vertical la carrera se queda parada detrás de este aviso
+function Rotate() {
+ return (
+  <div className="circuit__rotate" role="alertdialog" aria-modal="true" aria-labelledby="circuit-rotate-title">
+   <svg className="circuit__phone" viewBox="0 0 64 64" aria-hidden="true">
+    <rect x="19" y="7" width="26" height="50" rx="6" />
+    <path d="M28 49h8" />
+   </svg>
+   <h2 id="circuit-rotate-title">{CIRCUIT.rotate}</h2>
+   <button type="button" className="cinema__button" onClick={() => race.exit?.()}>
+    {CIRCUIT.pause.leave}
+   </button>
+  </div>
+ );
+}
+
 function useLive(stage) {
  const fields = useRef({});
  useEffect(() => {
@@ -244,6 +271,35 @@ export function CircuitHud({ touch }) {
   };
  }, []);
 
+ const tall = useTall(), driving = stage !== "off", upright = Boolean(touch) && tall && driving && stage !== "done";
+ const waited = useRef(false);
+ useEffect(() => {
+  if (upright) {
+   waited.current = true;
+   race.pause?.();
+  } else if (waited.current) {
+   waited.current = false;
+   // Si aún no se había dado la salida, la cuenta atrás empieza al girar; a media carrera queda la pausa, que se quita a mano
+   if (race.hud.stage === "lights") race.restart?.();
+  }
+ }, [upright]);
+ useEffect(() => {
+  if (!touch || !driving) return undefined;
+  // Fuera de pantalla completa casi ningún navegador deja fijar la orientación: si se niega, queda el aviso
+  try {
+   window.screen.orientation?.lock?.("landscape")?.catch?.(() => {});
+  } catch {
+   return undefined;
+  }
+  return () => {
+   try {
+    window.screen.orientation?.unlock?.();
+   } catch {
+    // Sin la API no hay nada que soltar
+   }
+  };
+ }, [touch, driving]);
+
  if (stage === "off") return null;
  return (
   <div className={`circuit${touch ? " circuit--touch" : ""}`} role="group" aria-label={CIRCUIT.title}>
@@ -288,6 +344,7 @@ export function CircuitHud({ touch }) {
    )}
    {stage === "done" && <Result laps={laps} game={`carrera-${heat}`} touch={touch} />}
    {!touch && stage !== "done" && !paused && <Keys open={keys} onToggle={() => setKeys(true)} />}
+   {upright && <Rotate />}
    {touch && stage !== "done" && !paused && (
     <>
      <div className="circuit__top">

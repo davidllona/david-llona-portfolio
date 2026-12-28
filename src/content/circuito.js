@@ -28,6 +28,7 @@ export const CIRCUIT = {
  count: (left) => `Salida en ${left}`,
  touch: { brake: "Freno", throttle: "Gas", handbrake: "Mano", reset: "Pista", pause: "Pausa", radio: "Radio" },
  pause: { title: "Pausa", resume: "Seguir", restart: "Reiniciar", leave: "Salir del circuito", keys: "Flechas para moverte · Intro para elegir" },
+ rotate: "Gira el móvil para conducir",
  leave: "Salir",
  again: "Otra vez",
  board: {
