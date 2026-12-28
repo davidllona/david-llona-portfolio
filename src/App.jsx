@@ -100,6 +100,17 @@ function App() {
    events.removeEventListener("circuit", onGame);
   };
  }, []);
+ // Con los mandos táctiles del circuito en pantalla no cabe nada más: lo del porfolio se esconde hasta bajar del coche
+ const [racing, setRacing] = useState(false);
+ useEffect(() => {
+  const onCircuit = (event) => {
+   if (event.detail?.type === "enter") setRacing(true);
+   else if (event.detail?.type === "exit") setRacing(false);
+  };
+  events.addEventListener("circuit", onCircuit);
+  return () => events.removeEventListener("circuit", onCircuit);
+ }, []);
+ const roomy = !(touch && racing);
  const lastPointerType = useRef("mouse");
  const onReady = useCallback(() => setReady(true), []);
  useEffect(() => stage("code"), []);
@@ -170,9 +181,9 @@ function App() {
     {hud && <WinkHud />}
     {hud && newYearsEve && <GrapesHud />}
     <Sounds active={active} />
-    {hud && <ThemeToggle />}
-    {hud && <SoundToggle />}
-    {hud && <WoodyMenu touch={touch} />}
+    {hud && roomy && <ThemeToggle />}
+    {hud && roomy && <SoundToggle />}
+    {hud && roomy && <WoodyMenu touch={touch} />}
     {playing && <PhotoMode touch={touch} />}
     {playing && <CreditsReel />}
     {hud && <WoodyPointer />}
@@ -181,7 +192,7 @@ function App() {
     {active && <AchievementNotice />}
     {active && <SkyGuide />}
     {active && <Telescope />}
-    {hud && !achievements && <QuickMenu touch={touch} onAchievements={() => setAchievements(true)} />}
+    {hud && roomy && !achievements && <QuickMenu touch={touch} onAchievements={() => setAchievements(true)} />}
     {achievements && <AchievementsPanel onClose={closeAchievements} />}
     <Tracker active={active} />
     {EventsPanel && !posing && (

@@ -3306,6 +3306,30 @@
  font-size: 24px;
 }
 
+/* En táctil lo del porfolio se esconde al conducir: «Pista» y «Pausa» suben a la fila de arriba y el marcador va debajo */
+.circuit--touch .circuit__top {
+ top: calc(env(safe-area-inset-top) + 12px);
+}
+
+.circuit--touch .circuit__board,
+.circuit--touch .circuit__gauge {
+ top: calc(env(safe-area-inset-top) + 66px);
+}
+
+.circuit--touch .circuit__radio {
+ top: calc(env(safe-area-inset-top) + 12px);
+ max-width: min(360px, calc(100vw - 440px));
+}
+
+@media (orientation: portrait) {
+ .circuit--touch .circuit__radio {
+  top: calc(env(safe-area-inset-top) + 152px);
+  left: calc(env(safe-area-inset-left) + 14px);
+  max-width: calc(100vw - 28px);
+  transform: none;
+ }
+}
+
 .photo {
  position: fixed;
  inset: 0;
