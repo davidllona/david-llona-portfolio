@@ -5,9 +5,9 @@ import { race } from "./state";
 // Baja y cerca, mirando por encima del alerón. Con la velocidad se acerca un poco y el campo de visión se abre:
 // la sensación la dan el ángulo, la vibración y lo que pasa al lado, no un coche que encoge en pantalla
 export const CHASE = { back: 3.9, high: 1.4, close: 0.012, closest: 3.3, slack: 0.35, rise: 0.004, ahead: 4, lead: 0.12, look: 0.95, spring: 10, turn: 3.4, fov: 52, wide: 0.4, most: 18, boost: 10 };
-// Con el móvil en vertical el campo de visión a lo ancho se queda en nada y el coche llenaba la pantalla: más atrás, más arriba y más abierta,
-// con la mirada alta para que el coche quede abajo y la pista ocupe el resto. En apaisado solo sube un poco para que no se corte por abajo
-const HANDHELD = { tall: { back: 2, high: 2.9, look: 2.7, fov: 24, closest: 1.8 }, wide: { back: 1.3, high: 1.3, look: 0.1, fov: 0, closest: 1.3 }, from: 1, full: 0.62 };
+// En el móvil se conduce en horizontal con los pulgares en las esquinas de abajo: la cámara va más atrás y más alta y mira lejos,
+// así el coche queda entero en el tercio de abajo, entre los mandos, y la pista ocupa el resto
+const HANDHELD = { back: 1.85, high: 1.85, look: 2.2, closest: 1.8 };
 // En el salto grande sube y mira más lejos y más abajo: se ve dónde se va a caer
 const FLIGHT = { high: 0.6, ahead: 4, down: 0.3 };
 // En el semáforo empieza delante del coche y le da la vuelta por el lado de la pista (el garaje queda a la izquierda) hasta quedarse detrás
@@ -24,13 +24,7 @@ function rumble(time, speed, sand) {
  return (Math.sin(time * 37) + Math.sin(time * 53.7) * 0.6) * size;
 }
 
-const PLAIN = { back: 1, high: 1, look: 1, fov: 0, closest: 1 }, mixed = { ...PLAIN };
-function framing(aspect) {
- if (!race.handheld) return PLAIN;
- const tall = THREE.MathUtils.smoothstep(HANDHELD.from - aspect, 0, HANDHELD.from - HANDHELD.full);
- for (const key in mixed) mixed[key] = THREE.MathUtils.lerp(HANDHELD.wide[key], HANDHELD.tall[key], tall);
- return mixed;
-}
+const PLAIN = { back: 1, high: 1, look: 1, closest: 1 };
 
 // «run» guarda el ojo, el rumbo y el brazo de un fotograma al siguiente; con run.eye a null la cámara salta a su sitio sin barrido
 export function chase(run, { at, turn, linvel, speed, delta, intro, reach, boost, air, sand, time }) {
@@ -42,7 +36,7 @@ export function chase(run, { at, turn, linvel, speed, delta, intro, reach, boost
  run.heading = run.eye ? run.heading + swing * (1 - Math.exp(-CHASE.turn * delta)) : heading;
  forward.set(Math.sin(run.heading), 0, Math.cos(run.heading));
  const fast = Math.abs(speed), around = run.heading + INTRO.turn * intro;
- const frame = framing(view.camera?.aspect ?? 1.6);
+ const frame = race.handheld ? HANDHELD : PLAIN;
  const back = Math.max(CHASE.closest * frame.closest, CHASE.back * frame.back - fast * CHASE.close) * (1 - INTRO.close * intro), high = (CHASE.high * frame.high + fast * CHASE.rise + air * FLIGHT.high) * (1 - INTRO.low * intro);
  look.copy(at).addScaledVector(forward, (CHASE.ahead + fast * CHASE.lead + air * FLIGHT.ahead) * (1 - intro)).setY(at.y + CHASE.look * frame.look - air * FLIGHT.down);
  wanted.set(at.x - Math.sin(around) * back, at.y + high, at.z - Math.cos(around) * back);
@@ -64,6 +58,6 @@ export function chase(run, { at, turn, linvel, speed, delta, intro, reach, boost
  const distance = across / (10.41 * tall);
  Object.assign(rig, { focus: { x: look.x, y: look.y, z: look.z }, distance, tilt: 0, yaw: Math.atan2(eye.x - look.x, eye.z - look.z), lift: (eye.y - look.y) / (8.43 * distance * tall), cut: true });
  if (!view.camera) return;
- view.camera.fov = CHASE.fov + frame.fov + Math.min(CHASE.most, fast * CHASE.wide) + boost * CHASE.boost;
+ view.camera.fov = CHASE.fov + Math.min(CHASE.most, fast * CHASE.wide) + boost * CHASE.boost;
  view.camera.updateProjectionMatrix();
 }
