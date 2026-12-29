@@ -250,6 +250,7 @@ function ShoreWalk() {
   const settling = walk.phase === "open" && now - walk.openedAt < 2.5;
   const target = waiting || settling ? TIDE.drop : 0;
   uTide.value += (target - uTide.value) * Math.min(1, (delta * 3) / TIDE.out);
+  SEA.out = uTide.value > 0.03;
  });
  return null;
 }

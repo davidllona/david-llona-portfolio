@@ -103,9 +103,9 @@ export function rollAbout(acts, { controller, lying, tell }) {
  startAct(acts, "roll", [...(lying ? [] : [{ clip: "Woody_LieDown", fade: 0.25 }]), { clip: "Woody_Revolcon", fade: lying ? 0.45 : 0.1, begin: () => tell("roll") }, ...UP(() => tell("shake"))], controller);
 }
 
-export function liftOf(acts, dt, controller) {
+export function liftOf(acts, dt, controller, base = 0) {
  const sunk = SUNK[controller.name];
- let target = 0;
+ let target = base;
  if (acts.name && sunk) {
   const at = Math.min(1, controller.phase) * (sunk.length - 1), i = Math.min(sunk.length - 2, Math.floor(at));
   target = (sunk[i] + (sunk[i + 1] - sunk[i]) * (at - i)) * WOODY_SCALE;

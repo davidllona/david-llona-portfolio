@@ -5,15 +5,17 @@ import { useFrame } from "@react-three/fiber";
 import { nextHint } from "../achievements/hints";
 import { GUIDE, WELCOME, ZONE_LINES } from "../content/woody";
 import { useInteractable } from "../experience/interact";
+import { ring } from "../experience/effects/pools";
 import { hasSaid, isSpeaking, say } from "../experience/speech";
 import { WOODY_LEAD, emit, events, game, player, rig, ui, woody } from "../experience/state";
 import { season } from "../game/season";
 import { world } from "../worlds";
 import clipData from "./data/woody_clips.json";
-import { createBrain, startGuide, startPet, stopGuide, updateBrain } from "./WoodyBrain";
+import { createBrain, endErrand, startErrand, startGuide, startPet, stopGuide, updateBrain } from "./WoodyBrain";
 import { WOODY_LAYERS, WOODY_LAYER_BONES, WOODY_PALETTE, WOODY_SCALE } from "./looks";
 import { useRiggedModel } from "./useRiggedModel";
-import { bellyUp, caress, createActs, hurry, liftOf, onFloor, rollAbout, stopActs, updateActs, wantsRoll } from "./woodyActs";
+import { bellyUp, caress, createActs, hurry, liftOf, onFloor, rollAbout, startAct, stopActs, updateActs, wantsRoll } from "./woodyActs";
+import { createThirst, drinkSteps, lookForWater, sip } from "./woodyDrink";
 import { createFace, updateFace } from "./woodyFace";
 import { wrapAngle } from "../kit/math.js";
 
@@ -35,6 +37,7 @@ const petAt = new THREE.Vector3();
 const BELLY = 0.12;
 // Hasta donde llega el brazo del astronauta, agachado, sin que le pise
 const ARM = 0.7;
+const NEAR = 5, AFAR = 7;
 
 const SHOW_COLLIDERS = import.meta.env.DEV && new URLSearchParams(window.location.search).get("debug") === "colisiones";
 const CollisionDebug = SHOW_COLLIDERS ? lazy(() => import("../dev/CollisionDebug").then((module) => ({ default: module.CollisionDebug }))) : null;
@@ -67,6 +70,7 @@ export function Woody({ active }) {
  const brain = useMemo(createBrain, []);
  const face = useMemo(createFace, []);
  const acts = useMemo(createActs, []);
+ const thirst = useMemo(createThirst, []);
  const idle = useRef({ timer: 0, next: 1 });
  const state = useRef({ gait: "walk", attend: 0, zoneTimer: 0, hop: 0, hopSpeed: 0, gaze: { value: 0, speed: 0 }, behind: false, speaking: false, seen: null, seenSpeed: 0, react: null });
  const { scene, controller } = useRiggedModel(URL, {
@@ -88,9 +92,9 @@ export function Woody({ active }) {
   place();
   controller.play("Woody_Idle_Breathe", { fade: 0 });
   events.addEventListener("world", place);
-  if (import.meta.env.DEV) Object.assign(window.__world, { woodyBrain: brain, woodyBody: group.current, woodyClip: () => controller.name, woodyFace: face, woodyActs: acts, woodyLayer: (group) => controller.overlaid(group), woodyRate: () => controller.current?.action.timeScale ?? 0 });
+  if (import.meta.env.DEV) Object.assign(window.__world, { woodyBrain: brain, woodyBody: group.current, woodyClip: () => controller.name, woodyFace: face, woodyActs: acts, woodyThirst: thirst, woodyLayer: (group) => controller.overlaid(group), woodyRate: () => controller.current?.action.timeScale ?? 0 });
   return () => events.removeEventListener("world", place);
- }, [brain, controller, face, acts]);
+ }, [brain, controller, face, acts, thirst]);
 
  useEffect(() => {
   const onArrived = () => {
@@ -215,6 +219,22 @@ export function Woody({ active }) {
   group.current.visible = true;
   if (woody.leadOut === 0) brain.hidden = false;
  };
+ const drink = (out, delta, away) => {
+  const { errand } = brain;
+  if (errand?.kind !== "drink") return;
+  if (acts.name === "drink") {
+   const left = 1 - Math.exp(-6 * delta);
+   woody.position.x += (errand.x - woody.position.x) * left;
+   woody.position.z += (errand.z - woody.position.z) * left;
+   if (away > AFAR) thirst.sip = 0;
+   if (controller.name === "Woody_DrinkLoop") sip(thirst, delta, () => ring(errand.water.x, errand.water.y, errand.water.z, { size: 0.32, duration: 0.9 }));
+  } else if (errand.served || out.errand === "lost" || woody.post || (!errand.there && away > AFAR)) endErrand(brain);
+  else if (out.errand === "there" && !controller.busy) {
+   errand.served = true;
+   startAct(acts, "drink", drinkSteps(thirst, () => tell("drink")), controller);
+  }
+ };
+
  // Rodando se aleja de los pies: se tumba de costado y se arrima; si ya está panza arriba, se acerca quien le rasca
  const snuggle = (delta) => {
   const spot = petSpot();
@@ -243,7 +263,10 @@ export function Woody({ active }) {
   const memo = state.current;
   const speaking = isSpeaking();
   const idling = IDLE_GESTURES.includes(controller.name);
-  if (woody.pin || player.hidden || woody.leadOut > 0) stopActs(acts);
+  if (woody.pin || player.hidden || woody.leadOut > 0) {
+   stopActs(acts);
+   endErrand(brain);
+  }
   const busy = Boolean(acts.name) || (controller.busy && !idling);
   const visible = (x, z) => {
    point.set(x, world.height(x, z) + 0.5, z).project(camera);
@@ -301,6 +324,7 @@ export function Woody({ active }) {
   }
 
   const away = Math.hypot(player.position.x - woody.position.x, player.position.z - woody.position.z);
+  drink(out, delta, away);
   updateActs(acts, delta, {
    controller,
    away,
@@ -310,6 +334,10 @@ export function Woody({ active }) {
    },
   });
   const free = active && brain.mode === "follow" && !brain.moving && !brain.detour && !busy && !speaking && !woody.post && !player.gesture && !player.seated && !game.minigame && !ui.open;
+  if (free && brain.posture !== "lie" && away < NEAR) {
+   const shore = lookForWater(thirst, delta, { world, woody: woody.position, player: player.position, playerIdle: brain.playerIdle });
+   if (shore) startErrand(brain, { kind: "drink", speed: 1.6, gap: 0.05, ...shore });
+  }
   if (free && wantsRoll(acts, brain.playerIdle)) {
    rollAbout(acts, { controller, lying: brain.posture === "lie", tell });
    Object.assign(brain, { posture: "stand", rest: 0 });
@@ -369,7 +397,7 @@ export function Woody({ active }) {
   [bones.neck, bones.head].forEach((bone, i) => bones.clean[i].copy(bone.quaternion));
 
   group.current.position.copy(woody.position);
-  group.current.position.y += liftOf(acts, delta, controller);
+  group.current.position.y += liftOf(acts, delta, controller, acts.name === "drink" ? (brain.errand?.dip ?? 0) : 0);
   if (world.gravity) {
    const near = Math.hypot(player.position.x - woody.position.x, player.position.z - woody.position.z) < 7;
    if (memo.hop === 0 && memo.hopSpeed === 0 && !player.grounded && !player.hidden && player.velocity.y > 3 && near && brain.posture === "stand") memo.hopSpeed = 4.6;

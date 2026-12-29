@@ -74,6 +74,7 @@ export function createBrain() {
   routeIndex: 0,
   place: null,
   petSpot: null,
+  errand: null,
   hidden: false,
   pitch: 0,
   playerIdle: 0,
@@ -132,7 +133,7 @@ function findRoute(guide, from, goal) {
  return path;
 }
 
-function clearLine(world, a, b) {
+export function clearLine(world, a, b) {
  const length = Math.hypot(b.x - a.x, b.z - a.z);
  const steps = Math.max(1, Math.ceil(length / 0.35));
  let y = world.height(a.x, a.z);
@@ -190,6 +191,9 @@ const nearby = (world, spot, reach) => world.colliders.filter((c) => c.active !=
 function isFreeSpot(world, spot, look, eye) {
  return spotIsClear(world, nearby(world, spot, BODY.tail + SIGHT + 0.5), spot.x, spot.z, look, eye);
 }
+
+// Sitio para el cuerpo entero mirando hacia un punto
+export const roomFor = (world, x, z, look) => spotIsClear(world, nearby(world, { x, z }, BODY.tail + 0.5), x, z, look, null, LEVELS[1]);
 
 export function freeSpot(world, spot, from = spot, reach = null, look = from, eye = null) {
  const colliders = nearby(world, spot, SPOT_RINGS.at(-1) + BODY.tail + SIGHT + 0.5);
@@ -340,6 +344,18 @@ export function updateBrain(brain, dt, { world, player, woody, busy, attend = fa
   } else {
    wantedSpeed = 2.2;
   }
+ } else if (brain.mode === "errand") {
+  const { errand } = brain;
+  target = errand;
+  gap = errand.gap;
+  errand.time += dt;
+  const left = distance(position, target);
+  if (left < gap) errand.there = true;
+  const turn = errand.facing === undefined ? 0 : wrapAngle(errand.facing - woody.facing);
+  if (errand.there && Math.abs(turn) < 0.1) out.errand = "there";
+  else if (errand.time > errand.limit) out.errand = "lost";
+  if (!errand.there) wantedSpeed = Math.min(errand.speed, Math.max(0.7, left * 4));
+  brain.trail.length = 0;
  }
 
  const trail = brain.trail;
@@ -504,7 +520,7 @@ export function updateBrain(brain, dt, { world, player, woody, busy, attend = fa
   const route = freeRoute(world, findRoute(world.guide, position, nearestNode(world.guide, feet)), position);
   if (route?.length) Object.assign(brain, { detour: route, detourIndex: 0, detourTime: 0, stuck: 0, detourFor: { x: feet.x, z: feet.z } });
  }
- if (brain.mode !== "guide" && !woody.post && (brain.stuck > 6 || brain.noWay > 3 || toPlayer > LOST_DISTANCE)) {
+ if (brain.mode !== "guide" && brain.mode !== "errand" && !woody.post && (brain.stuck > 6 || brain.noWay > 3 || toPlayer > LOST_DISTANCE)) {
   const unseen = visible && !visible(position.x, position.z);
   const spot = unseen ? findSpotNear(world, feet, visible) : null;
   if (spot) {
@@ -522,7 +538,9 @@ export function updateBrain(brain, dt, { world, player, woody, busy, attend = fa
  }
 
  if (brain.speed > 0.4) woody.facing = Math.atan2(-brain.velocity.x, -brain.velocity.z);
- else if (!busy && (brain.posture === "stand" || attend) && toPlayer > 0.5) {
+ else if (brain.mode === "errand") {
+  if (brain.errand.there && brain.errand.facing !== undefined) woody.facing += wrapAngle(brain.errand.facing - woody.facing) * Math.min(1, dt * 7);
+ } else if (!busy && (brain.posture === "stand" || attend) && toPlayer > 0.5) {
   const look = Math.atan2(-(feet.x - position.x), -(feet.z - position.z));
   let turn = look - woody.facing;
   turn = Math.atan2(Math.sin(turn), Math.cos(turn));
@@ -548,7 +566,7 @@ export function startGuide(brain, world, woody, placeId) {
  const place = world.guide?.places.find((entry) => entry.id === placeId);
  const route = place && freeRoute(world, findRoute(world.guide, woody.position, placeId), woody.position);
  if (!route) return false;
- Object.assign(brain, { mode: "guide", route, routeIndex: 0, place, waiting: false, rest: 0, detour: null });
+ Object.assign(brain, { mode: "guide", errand: null, route, routeIndex: 0, place, waiting: false, rest: 0, detour: null });
  return true;
 }
 
@@ -558,4 +576,14 @@ export function stopGuide(brain) {
 
 export function startPet(brain, spot) {
  Object.assign(brain, { mode: "pet", petSpot: spot, petTimer: 0, route: null, waiting: false, rest: 0 });
+}
+
+// Un recado: ir a un punto y, si hace falta, quedarse mirando a un lado
+export function startErrand(brain, errand) {
+ Object.assign(brain, { mode: "errand", errand: { gap: 0.1, limit: 8, time: 0, there: false, ...errand }, route: null, waiting: false, detour: null, rest: 0 });
+}
+
+export function endErrand(brain) {
+ if (brain.mode === "errand") brain.mode = "follow";
+ brain.errand = null;
 }

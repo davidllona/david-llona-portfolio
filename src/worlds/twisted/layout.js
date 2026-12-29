@@ -239,6 +239,11 @@ function wading(x, z) {
  return 0;
 }
 
+function waterSurface(x, z) {
+ const deep = wading(x, z);
+ return deep > 0 ? ground(x, z) + deep : null;
+}
+
 function blocked(x, z, fromY, agent) {
  const deck = bridgeAt(x, z);
  if (deck) return fromY !== undefined && Math.abs(fromY - deck.y) > 1;
@@ -655,6 +660,7 @@ const twisted = {
  spawn: SPAWN,
  waterLevel: WATER_LEVEL,
  wading,
+ waterSurface,
  height,
  ground,
  blocked,

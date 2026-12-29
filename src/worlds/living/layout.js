@@ -189,6 +189,12 @@ export function height(x, z) {
  return bridgeHeight(x, z) ?? groundHeight(x, z);
 }
 
+// Con la marea retirada, el mar se ha ido de la orilla
+function waterSurface(x, z) {
+ if (bridgeHeight(x, z) !== null || groundHeight(x, z) >= WATER_LEVEL || (SEA.out && Math.hypot(x, z) > 30)) return null;
+ return WATER_LEVEL;
+}
+
 function blocked(x, z, _fromY, agent) {
  const here = height(x, z);
  if (here <= MAX_WADE) return true;
@@ -724,6 +730,7 @@ const shoreDecor = [[-118, 0.9, "estrella-1"], [-111, 1.6, "concha-1"], [-104, 0
  .map(([d, inland, model], i) => ({ ...onShore(degrees(d), inland), model, turn: i * 1.7, scale: (model.startsWith("estrella") ? 0.34 : 0.3) + ((i * 7) % 5) * 0.04 }))
  .filter(keepClear);
 export const SEA = {
+ out: false,
  chest: { ...chestSpot, turn: -CHEST_AT, size: 1.1 },
  stars: stranded,
  decor: shoreDecor,
@@ -1062,6 +1069,7 @@ export const living = {
  height,
  ground: groundHeight,
  blocked,
+ waterSurface,
  surface: footing,
  waterNear,
  soundSources,
