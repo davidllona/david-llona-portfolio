@@ -66,6 +66,7 @@ check(!(await has(".woody-menu__list")) && !(await paused()), "Esc lo cierra sin
 await press("KeyL");
 check(await has(".achievements"), "la L abre los logros");
 const top = () => t.evaluate(() => document.querySelector(".sheet__scroll").scrollTop);
+check(!(await t.evaluate(() => document.activeElement.matches(".sheet__close"))), "al abrirse, el botón de cerrar no sale marcado");
 await press("ArrowDown", "ArrowDown", "ArrowDown");
 await wait(400);
 const low = await top();

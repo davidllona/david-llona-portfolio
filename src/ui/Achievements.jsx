@@ -90,12 +90,12 @@ export function AchievementsButton({ touch, onOpen }) {
 export function AchievementsPanel({ onClose }) {
  const card = useRef(null);
  const [confirming, setConfirming] = useState(false);
- useDialog(card, onClose);
+ useDialog(card, onClose, { focus: ".sheet__scroll" });
  useProgress();
 
  return (
   <div className="sheet" role="dialog" aria-modal="true" aria-label="Logros" onClick={onClose}>
-   <div ref={card} className="sheet__card sheet__card--narrow sheet__card--board" onClick={(event) => event.stopPropagation()}>
+   <div ref={card} className="sheet__card sheet__card--narrow" onClick={(event) => event.stopPropagation()}>
     <header className="sheet__bar">
      <p className="sheet__name">
       Logros{" "}
@@ -107,7 +107,7 @@ export function AchievementsPanel({ onClose }) {
       ×
      </button>
     </header>
-    <div className="sheet__scroll">
+    <div className="sheet__scroll" tabIndex={-1}>
      <ul className="achievements">
       {listed.map((achievement) => (
        <Entry key={achievement.id} achievement={achievement} />
