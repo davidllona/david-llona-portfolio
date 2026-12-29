@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react";
-import { emit } from "../../experience/state";
+import { emit, events } from "../../experience/state";
 import { checkName, triplesBoard } from "../../game/scores";
 
 const sent = new Map();
 
-export function ScoreForm({ score, game, board = triplesBoard }) {
+// «plain» quita la mejor marca: la cuenta ya quien los monta
+export function ScoreForm({ score, game, board = triplesBoard, plain = false }) {
  const { lastName, myBest, saveScore } = board;
  const [name, setName] = useState(lastName);
  const [state, setState] = useState(() => sent.get(`${board.id}:${game}`) ?? { phase: "idle", message: "", error: false });
- const best = myBest();
+ const best = plain ? null : myBest(), saved = board.lower ? "Guardado" : "Guardada";
 
  const submit = async (event) => {
   event.preventDefault();
@@ -28,11 +29,11 @@ export function ScoreForm({ score, game, board = triplesBoard }) {
   const message =
    result.mode === "remote"
     ? place >= 0
-      ? `Guardada. Vas en el puesto ${place + 1} del top 10.`
-      : "Guardada. Esta vez no entra en el top 10."
+      ? `${saved}. Vas en el puesto ${place + 1} del top 10.`
+      : `${saved}. Esta vez no entra en el top 10.`
     : result.failed
       ? "No se ha podido conectar con el tablón compartido: se ha guardado solo en este dispositivo."
-      : "Guardada. Solo en este dispositivo.";
+      : `${saved}. Solo en este dispositivo.`;
   const done = { phase: "saved", message, error: false, mode: result.mode };
   sent.set(`${board.id}:${game}`, done);
   setState(done);
@@ -40,7 +41,7 @@ export function ScoreForm({ score, game, board = triplesBoard }) {
  };
 
  return (
-  <form className="score-form" onSubmit={submit} noValidate>
+  <form className={`score-form${state.phase === "saved" ? " is-saved" : ""}`} onSubmit={submit} noValidate>
    {best && (board.lower ? best.score < score : best.score > score) && <p className="modal__text">Tu mejor marca en este dispositivo: {board.format(best.score)}.</p>}
    <label className="score-form__label" htmlFor="score-name">
     Tu nombre para el tablón <span>(opcional)</span>
@@ -65,7 +66,7 @@ export function ScoreForm({ score, game, board = triplesBoard }) {
      }}
     />
     <button type="submit" className="modal__link score-form__save" disabled={state.phase !== "idle"}>
-     {state.phase === "saved" ? "Guardada" : state.phase === "saving" ? "Guardando…" : board.lower ? "Guardar tiempo" : "Guardar puntuación"}
+     {state.phase === "saved" ? saved : state.phase === "saving" ? "Guardando…" : board.lower ? "Guardar tiempo" : "Guardar puntuación"}
     </button>
    </div>
    <p id="score-status" className={`score-form__status${state.error ? " is-error" : ""}`} role="status" aria-live="polite">
@@ -75,19 +76,27 @@ export function ScoreForm({ score, game, board = triplesBoard }) {
  );
 }
 
-export function TopTen({ board = triplesBoard, idle = "Aún no has jugado: el cartel de al lado empieza el concurso." }) {
- const { loadTop, myBest } = board;
+export function TopTen({ board = triplesBoard, idle = "Aún no has jugado: el cartel de al lado empieza el concurso.", empty = "Aún no hay puntuaciones. ¡Estrena el tablón!", plain = false }) {
+ const { loadTop, myBest, peekTop } = board;
  const [top, setTop] = useState(null);
+ const [fresh, setFresh] = useState(-1);
  useEffect(() => {
   let live = true;
   loadTop().then((result) => {
    if (live) setTop(result);
    emit(board.id, { type: "top", mode: result.mode });
   });
+  const onSaved = (event) => {
+   if (event.detail?.type !== "saved" || event.detail.game !== board.id) return;
+   setTop(peekTop());
+   setFresh(event.detail.place);
+  };
+  events.addEventListener(board.channel, onSaved);
   return () => {
    live = false;
+   events.removeEventListener(board.channel, onSaved);
   };
- }, [loadTop, board.id]);
+ }, [loadTop, peekTop, board.id, board.channel]);
  const best = myBest();
  if (!top) return <p className="modal__text score-top__wait" role="status">Cargando el tablón…</p>;
  return (
@@ -95,7 +104,7 @@ export function TopTen({ board = triplesBoard, idle = "Aún no has jugado: el ca
    {top.rows.length ? (
     <ol className="card__ranking card__ranking--doble">
      {top.rows.map((row, i) => (
-      <li key={`${i}-${row.name}`} className={best && best.name === row.name && best.score === row.score ? "card__mine" : undefined}>
+      <li key={`${i}-${row.name}`} className={i === fresh ? "is-new" : best && best.name === row.name && best.score === row.score ? "card__mine" : undefined}>
        <b>{i + 1}</b>
        <span>{row.name}</span>
        <em>{board.format(row.score)}</em>
@@ -103,22 +112,24 @@ export function TopTen({ board = triplesBoard, idle = "Aún no has jugado: el ca
      ))}
     </ol>
    ) : (
-    <p className="modal__text">Aún no hay puntuaciones. ¡Estrena el tablón!</p>
+    <p className="modal__text">{empty}</p>
    )}
    {top.mode === "local" && (
     <p className="score-note">
      Solo en este dispositivo{top.failed ? ": no se ha podido conectar con el tablón compartido." : ""}
     </p>
    )}
-   <p className="modal__text score-top__best">
-    {best ? (
-     <>
-      <b>Tu mejor resultado:</b> {board.format(best.score)}
-     </>
-    ) : (
-     idle
-    )}
-   </p>
+   {!plain && (
+    <p className="modal__text score-top__best">
+     {best ? (
+      <>
+       <b>Tu mejor resultado:</b> {board.format(best.score)}
+      </>
+     ) : (
+      idle
+     )}
+    </p>
+   )}
   </div>
  );
 }

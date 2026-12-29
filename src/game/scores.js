@@ -154,7 +154,7 @@ export const lapTime = (ms) => {
  const minutes = Math.floor(ms / 60000), seconds = (ms % 60000) / 1000;
  return `${minutes}:${seconds.toFixed(2).padStart(5, "0")}`;
 };
-export const circuitBoard = createBoard({ id: "carrera", min: 90000, max: 900000, lower: true, format: lapTime, prefix: "circuito-carrera", collection: "arcade", game: "carrera", channel: "circuito" });
+export const circuitBoard = createBoard({ id: "carrera", min: 60000, max: 900000, lower: true, format: lapTime, prefix: "circuito-carrera", collection: "arcade", game: "carrera", channel: "circuito" });
 // Las carreras grabadas para correr contra ellas van en otra colección, con el mismo nombre y tiempo que en el tablón
 const RUN_LIMIT = 60000;
 export const circuitRuns = {

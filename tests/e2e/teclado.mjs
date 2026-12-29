@@ -148,8 +148,16 @@ if ((await t.evaluate(() => document.activeElement.tagName)) !== "INPUT") await 
 check((await t.evaluate(() => document.activeElement.id)) === "score-name", "y hacia arriba se llega al nombre");
 await t.page.keyboard.type("Rrq a");
 check((await t.evaluate(() => document.activeElement.value)).endsWith("Rrq a"), "en el nombre se escriben hasta las letras de la carrera y el espacio");
-await press("ArrowDown");
-if (!(await focused()).startsWith("Salir")) await press("ArrowRight");
+await t.evaluate(async () => {
+ const { circuitBoard } = await import("/src/game/scores.js"), { emit } = await import("/src/experience/state.js");
+ const result = await circuitBoard.saveScore("Rayo", 80080);
+ emit(circuitBoard.channel, { type: "saved", mode: result.mode, place: result.rows.findIndex((row) => row.name === "Rayo"), game: circuitBoard.id });
+});
+await wait(300);
+check((await t.evaluate(() => document.querySelector(".circuit__table .is-new")?.textContent ?? "")).endsWith("Rayo1:20.08"), "al guardar, el tiempo entra resaltado en la tabla y sin redondear");
+check((await focused()) === "Otra vez", "y se vuelve a «Otra vez»");
+await wait(600);
+await press("ArrowRight");
 await press("Enter");
 await wait(900);
 check(!(await race()).driving && !(await paused()), "Intro en «Salir» deja la carrera");
