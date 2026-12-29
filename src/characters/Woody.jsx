@@ -6,13 +6,14 @@ import { nextHint } from "../achievements/hints";
 import { GUIDE, WELCOME, ZONE_LINES } from "../content/woody";
 import { useInteractable } from "../experience/interact";
 import { hasSaid, isSpeaking, say } from "../experience/speech";
-import { WOODY_LEAD, emit, events, game, player, rig, woody } from "../experience/state";
+import { WOODY_LEAD, emit, events, game, player, rig, ui, woody } from "../experience/state";
 import { season } from "../game/season";
 import { world } from "../worlds";
 import clipData from "./data/woody_clips.json";
 import { createBrain, startGuide, startPet, stopGuide, updateBrain } from "./WoodyBrain";
 import { WOODY_LAYERS, WOODY_LAYER_BONES, WOODY_PALETTE, WOODY_SCALE } from "./looks";
 import { useRiggedModel } from "./useRiggedModel";
+import { bellyUp, caress, createActs, hurry, liftOf, onFloor, rollAbout, stopActs, updateActs, wantsRoll } from "./woodyActs";
 import { createFace, updateFace } from "./woodyFace";
 import { wrapAngle } from "../kit/math.js";
 
@@ -31,6 +32,9 @@ const point = new THREE.Vector3();
 const parentTurn = new THREE.Quaternion();
 const turnBy = new THREE.Quaternion();
 const petAt = new THREE.Vector3();
+const BELLY = 0.12;
+// Hasta donde llega el brazo del astronauta, agachado, sin que le pise
+const ARM = 0.7;
 
 const SHOW_COLLIDERS = import.meta.env.DEV && new URLSearchParams(window.location.search).get("debug") === "colisiones";
 const CollisionDebug = SHOW_COLLIDERS ? lazy(() => import("../dev/CollisionDebug").then((module) => ({ default: module.CollisionDebug }))) : null;
@@ -62,6 +66,7 @@ export function Woody({ active }) {
  const group = useRef(null);
  const brain = useMemo(createBrain, []);
  const face = useMemo(createFace, []);
+ const acts = useMemo(createActs, []);
  const idle = useRef({ timer: 0, next: 1 });
  const state = useRef({ gait: "walk", attend: 0, zoneTimer: 0, hop: 0, hopSpeed: 0, gaze: { value: 0, speed: 0 }, behind: false, speaking: false, seen: null, seenSpeed: 0, react: null });
  const { scene, controller } = useRiggedModel(URL, {
@@ -71,20 +76,21 @@ export function Woody({ active }) {
   layerBones: WOODY_LAYER_BONES,
   onEvent: (name) => emit("anim", { who: "woody", name }),
  });
- const bones = useMemo(() => ({ neck: scene.getObjectByName("neck"), head: scene.getObjectByName("head"), clean: [new THREE.Quaternion(), new THREE.Quaternion()], headTop: scene.getObjectByName("SOCKET_head_top"), back: scene.getObjectByName("SOCKET_back"), tips: TIPS.map((name) => scene.getObjectByName(name)) }), [scene]);
+ const bones = useMemo(() => ({ neck: scene.getObjectByName("neck"), head: scene.getObjectByName("head"), clean: [new THREE.Quaternion(), new THREE.Quaternion()], headTop: scene.getObjectByName("SOCKET_head_top"), back: scene.getObjectByName("SOCKET_back"), spine: scene.getObjectByName("spine"), chest: scene.getObjectByName("chest"), tips: TIPS.map((name) => scene.getObjectByName(name)) }), [scene]);
 
  useEffect(() => {
   const place = () => {
    woody.position.set(player.position.x + 1.6, 0, player.position.z + 0.6);
    woody.position.y = world.height(woody.position.x, woody.position.z);
    Object.assign(brain, createBrain());
+   stopActs(acts);
   };
   place();
   controller.play("Woody_Idle_Breathe", { fade: 0 });
   events.addEventListener("world", place);
-  if (import.meta.env.DEV) Object.assign(window.__world, { woodyBrain: brain, woodyBody: group.current, woodyClip: () => controller.name, woodyFace: face, woodyLayer: (group) => controller.overlaid(group), woodyRate: () => controller.current?.action.timeScale ?? 0 });
+  if (import.meta.env.DEV) Object.assign(window.__world, { woodyBrain: brain, woodyBody: group.current, woodyClip: () => controller.name, woodyFace: face, woodyActs: acts, woodyLayer: (group) => controller.overlaid(group), woodyRate: () => controller.current?.action.timeScale ?? 0 });
   return () => events.removeEventListener("world", place);
- }, [brain, controller]);
+ }, [brain, controller, face, acts]);
 
  useEffect(() => {
   const onArrived = () => {
@@ -96,9 +102,11 @@ export function Woody({ active }) {
 
  useEffect(() => {
   const onCheer = () => {
+   if (onFloor(acts)) return hurry(acts);
+   stopActs(acts);
    brain.posture = "stand";
    controller.play("Woody_CelebrateGoal", { loop: false, fade: 0.15, hold: false });
-   emit("sound", { id: "bark", x: woody.position.x, z: woody.position.z });
+   return emit("sound", { id: "bark", x: woody.position.x, z: woody.position.z });
   };
   const onReact = (event) => (state.current.react = event.detail);
   events.addEventListener("woody-cheer", onCheer);
@@ -107,7 +115,7 @@ export function Woody({ active }) {
    events.removeEventListener("woody-cheer", onCheer);
    events.removeEventListener("woody-react", onReact);
   };
- }, [brain, controller]);
+ }, [brain, controller, acts]);
 
  useEffect(() => {
   const onGuide = (event) => {
@@ -123,31 +131,45 @@ export function Woody({ active }) {
    if (startGuide(brain, world, woody, to)) {
     woody.guideTo = to;
     brain.posture = "stand";
-    controller.play("Woody_BarkSoft", { loop: false, fade: 0.1 });
+    if (onFloor(acts)) hurry(acts);
+    else {
+     stopActs(acts);
+     controller.play("Woody_BarkSoft", { loop: false, fade: 0.1 });
+    }
     say(GUIDE.start, { now: true });
     emit("woody");
    }
   };
   events.addEventListener("guide", onGuide);
   return () => events.removeEventListener("guide", onGuide);
- }, [brain, controller]);
+ }, [brain, controller, acts]);
+
+ // Lo que hace Woody se cuenta solo si se le está viendo
+ const tell = (id) => {
+  if (onScreen()) emit("woody-act", { id });
+ };
 
  const petted = () => {
   emit("pet");
-  say(nextHint(world.id), { now: true });
+  if (!acts.stage) say(nextHint(world.id), { now: true });
+  caress(acts, { controller, lying: brain.posture === "lie", sitting: brain.posture === "sit", settled: Boolean(woody.post), tell });
+  if (acts.name) brain.posture = "stand";
+ };
+
+ const stroke = () => {
+  const spot = petSpot();
+  player.facing = Math.atan2(player.position.x - spot.x, player.position.z - spot.z);
+  player.act?.("Astro_PetWoody", { fade: 0.15 });
+  petted();
  };
 
  const pet = () => {
-  if (player.gesture || brain.mode === "pet") return;
-  if (brain.posture !== "stand" && !brain.moving) {
-   const spot = petSpot();
-   const toX = spot.x - player.position.x, toZ = spot.z - player.position.z;
-   if (Math.hypot(toX, toZ) < 1.0) {
-    player.facing = Math.atan2(-toX, -toZ);
-    player.act?.("Astro_PetWoody", { fade: 0.15 });
-    petted();
-    return;
-   }
+  if (player.gesture || brain.mode !== "follow") return;
+  const spot = petSpot();
+  const close = Math.hypot(spot.x - player.position.x, spot.z - player.position.z) < 1.0;
+  if (acts.name === "belly" || (close && !brain.moving && (acts.stage || brain.posture !== "stand"))) {
+   stroke();
+   return;
   }
   const dx = woody.position.x - player.position.x;
   const dz = woody.position.z - player.position.z;
@@ -165,12 +187,14 @@ export function Woody({ active }) {
   height: 1.3,
   priority: -1,
   shy: 4,
-  hint: "Acariciar a Woody",
-  enabled: () => !player.hidden && !woody.pin && brain.mode !== "pet" && !player.gesture && !isSpeaking(),
+  hint: () => (bellyUp(acts, controller) ? "Rascarle la barriga" : "Acariciar a Woody"),
+  // Guiando no se le entretiene: primero termina de llevarte
+  enabled: () => !player.hidden && !woody.pin && brain.mode === "follow" && !player.gesture && (acts.stage > 0 || (!acts.name && !isSpeaking())),
   action: pet,
  });
 
  const petSpot = () => {
+  if (acts.name === "belly") return bones.spine.getWorldPosition(petAt).lerp(bones.chest.getWorldPosition(point), 0.6).setY(petAt.y + BELLY);
   if (brain.posture === "lie") return bones.back.getWorldPosition(petAt).setY(petAt.y - 0.05);
   if (!world.woodyPetBack) return bones.headTop.getWorldPosition(petAt);
   // Sentado, los mechones del lomo quedan por encima del hueso
@@ -191,12 +215,36 @@ export function Woody({ active }) {
   group.current.visible = true;
   if (woody.leadOut === 0) brain.hidden = false;
  };
+ // Rodando se aleja de los pies: se tumba de costado y se arrima; si ya está panza arriba, se acerca quien le rasca
+ const snuggle = (delta) => {
+  const spot = petSpot();
+  const dx = spot.x - player.position.x, dz = spot.z - player.position.z, away = Math.hypot(dx, dz) || 1;
+  const step = ((ARM - away) / away) * (1 - Math.exp(-5 * delta));
+  if (bellyUp(acts, controller)) {
+   if (!player.gesture || away < ARM) return;
+   player.position.x -= dx * step;
+   player.position.z -= dz * step;
+  } else if ((controller.name === "Woody_LieDown" || controller.name === "Woody_RollOver") && away < 2) {
+   const front = Math.atan2(player.position.x - woody.position.x, player.position.z - woody.position.z) + Math.PI;
+   const aside = wrapAngle(woody.facing - front);
+   if (controller.name === "Woody_LieDown") woody.facing += ((aside < 0 ? -1 : 1) * (Math.PI / 2) - aside) * (1 - Math.exp(-4 * delta));
+   woody.position.x += dx * step;
+   woody.position.z += dz * step;
+  }
+ };
+ const eye = useRef(null);
+ const onScreen = () => {
+  point.copy(woody.position).setY(woody.position.y + 0.4).project(eye.current);
+  return point.z < 1 && Math.abs(point.x) < 1 && Math.abs(point.y) < 1;
+ };
  useFrame(({ camera }, rawDelta) => {
+  eye.current = camera;
   const delta = Math.min(rawDelta, 0.05);
   const memo = state.current;
   const speaking = isSpeaking();
   const idling = IDLE_GESTURES.includes(controller.name);
-  const busy = controller.busy && !idling;
+  if (woody.pin || player.hidden || woody.leadOut > 0) stopActs(acts);
+  const busy = Boolean(acts.name) || (controller.busy && !idling);
   const visible = (x, z) => {
    point.set(x, world.height(x, z) + 0.5, z).project(camera);
    return point.z < 1 && Math.abs(point.x) < 1.08 && Math.abs(point.y) < 1.08;
@@ -232,9 +280,9 @@ export function Woody({ active }) {
   if (out.petReady) {
    woody.facing = Math.atan2(-(player.position.x - woody.position.x), -(player.position.z - woody.position.z));
    if (world.woodyPetBack) woody.facing += Math.PI / 2;
-   controller.play("Woody_PetReact", { loop: false, fade: 0.15 });
    player.act?.("Astro_PetWoody", { fade: 0.15 });
    petted();
+   if (!acts.name) controller.play("Woody_PetHappy", { loop: false, fade: 0.2 });
   }
   if (out.arrived) {
    woody.guideTo = null;
@@ -252,7 +300,25 @@ export function Woody({ active }) {
    if (zone) say(ZONE_LINES[zone.id], { once: `zona:${zone.id}`, tip: true });
   }
 
+  const away = Math.hypot(player.position.x - woody.position.x, player.position.z - woody.position.z);
+  updateActs(acts, delta, {
+   controller,
+   away,
+   playerIdle: brain.playerIdle,
+   onLeft: () => {
+    if (brain.mode === "follow" && controller.overlay("Woody_Lick")) tell("lick");
+   },
+  });
+  const free = active && brain.mode === "follow" && !brain.moving && !brain.detour && !busy && !speaking && !woody.post && !player.gesture && !player.seated && !game.minigame && !ui.open;
+  if (free && wantsRoll(acts, brain.playerIdle)) {
+   rollAbout(acts, { controller, lying: brain.posture === "lie", tell });
+   Object.assign(brain, { posture: "stand", rest: 0 });
+  }
+  if (acts.name === "belly" && brain.mode === "follow") snuggle(delta);
+  face.soothed = acts.stage === 1 && brain.posture === "sit";
+
   if (woody.leadOut > 0) controller.play("Woody_Trot", { fade: 0.15 });
+  else if (acts.name) memo.gait = "walk";
   else if (!controller.busy || (idling && (brain.moving || brain.wantsUp))) {
    const speed = Math.min(brain.speed, brain.pace.speed * 1.15);
    if (brain.wantsUp) {
@@ -303,6 +369,7 @@ export function Woody({ active }) {
   [bones.neck, bones.head].forEach((bone, i) => bones.clean[i].copy(bone.quaternion));
 
   group.current.position.copy(woody.position);
+  group.current.position.y += liftOf(acts, delta, controller);
   if (world.gravity) {
    const near = Math.hypot(player.position.x - woody.position.x, player.position.z - woody.position.z) < 7;
    if (memo.hop === 0 && memo.hopSpeed === 0 && !player.grounded && !player.hidden && player.velocity.y > 3 && near && brain.posture === "stand") memo.hopSpeed = 4.6;
@@ -326,7 +393,7 @@ export function Woody({ active }) {
    memo.seen = { x: watched.x, z: watched.z };
   }
   memo.speaking = speaking;
-  damp(memo.gaze, gazeTarget(memo, woody, brain, player, group.current.rotation.y), LOOK.settle, delta);
+  damp(memo.gaze, onFloor(acts) ? 0 : gazeTarget(memo, woody, brain, player, group.current.rotation.y), LOOK.settle, delta);
   memo.gazed = Math.abs(memo.gaze.value) > 1e-4;
   if (memo.gazed) {
    const aside = memo.gaze.value * 0.5;

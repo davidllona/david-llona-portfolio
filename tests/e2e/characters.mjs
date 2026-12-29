@@ -38,7 +38,7 @@ w = await t.woody(); check(w.posture === "stand", `al alejarte se levanta y te s
 await t.put(0, 7); await wait(400);
 check(/Acariciar a Woody/.test((await t.hint()) ?? ""), `junto a Woody: "${await t.hint()}"`);
 await page.keyboard.press("KeyE"); await wait(1400);
-check((await astro()) === "Astro_PetWoody" && (await dog()) === "Woody_PetReact", `E: lo acaricia (${await astro()} / ${await dog()})`);
+check((await astro()) === "Astro_PetWoody" && (await dog()) === "Woody_PetHappy", `E: lo acaricia (${await astro()} / ${await dog()})`);
 p = await t.pos(); w = await t.woody();
 check(Math.hypot(w.x - p.x, w.z - p.z) < 1.4, `Woody se coloca delante: a ${Math.hypot(w.x - p.x, w.z - p.z).toFixed(2)} m`);
 await t.shot("woody-caricia");
