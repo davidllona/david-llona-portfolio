@@ -1,6 +1,6 @@
 # Estado del universo de tres planetas
 
-Actualizado: 28 de diciembre de 2026 · rama `circuito-movil`.
+Actualizado: 29 de diciembre de 2026 · rama `woody`.
 
 Encargo completo: estaba en `Porfolio_3D_David_Llona/`, carpeta fuera de git que David borró el 22-12-2026. Texto íntegro del objetivo 16: `docs/historial/OBJETIVO-16.md`.
 **Objetivo 29 — varios cambios (pantalla de entrada y mundo 1)** (`docs/historial/OBJETIVO-29.md`): **hecho** (30-11 y 1-12-2026), los doce puntos. Pendiente de que David lo revise. Ver «Objetivo 29» abajo.
@@ -25,6 +25,17 @@ Blender: no está en el PATH del Mac; se llama con `/Applications/Blender.app/Co
 
 Bloques A, B y C1–C5 hechos y aprobados. **C6 hecho (3-12-2026) y revisado (4-12-2026), parado hasta que David lo revise.** F, G, H, I, J, K, M, N, O, P y Q hechos (abajo), parados hasta que David los revise.
 
+- **Bloque Woody — el Woody nuevo** (29-12-2026, rama `woody`, sale de `main`; un commit por punto, sin pasar a `main`). Parado hasta que David lo revise.
+  - *Modelo*: `woody.glb` sale de `tools/assets/fuentes/woody.glb` con `tools/assets/woody.mjs`: una malla y un material, con el color de `WOODY_PALETTE` (`looks.js`) en `COLOR_0` y el gris, el brillo y el borde en `_TONE`. 45 huesos, 60 clips. De 5.360 a 7.882 triángulos, de 5 llamadas de dibujo a 1 y de 426 a 570 KB; los fps, iguales. Los 43 clips antiguos vienen de la exportación anterior: la nueva los trae a 24 fps y empezando en el fotograma 1.
+  - *Cara*: `woodyFace.js` manda las capas de ojos y boca. Solo jadea unos segundos al pararse después de correr o jugar; el resto del tiempo, boca cerrada.
+  - *Caricias*: `woodyActs.js`: seguidas van a más (contento, se apoya, se tumba y enseña la barriga). Si se aburre, se revuelca solo.
+  - *Beber*: `woodyDrink.js`: con el jugador 7 s quieto cerca de una orilla. Usa `world.waterSurface(x, z)`; The Cosmic Lab no tiene.
+  - *Pelota*: `fetch.js`: la F o el botón táctil. El vuelo se calcula entero antes de lanzar, así que nunca acaba en el agua ni donde Woody no llega.
+  - *Logros*: once con él (61 en total); `WOODY_ACTS` en `achievements/list.js`. Los actos avisan con el evento `woody-act`.
+  - Pruebas: `npm run woody`, `woody-capas`, `woody-caricias [mundo] [movil]`, `woody-bebe [mar|rio|luna|lab]`, `woody-pelota [mundo] [movil]` y `woody-logros`. Con cuatro pruebas a la vez, `woody.mjs` puede dar un falso «sin tirones»: pasarla sola.
+  - Falta en el modelo: la lengua atraviesa la mandíbula en `Woody_Pant`, `Woody_MouthOpen` y `Woody_DrinkLoop`.
+  - *Panel de logros*: vuelve el oscuro; el tablón de madera del bloque X no gustó. Al abrirse se enfoca la lista, no el botón de cerrar.
+  - *Meta del circuito*: `Result` en `CircuitHud.jsx`: tiempo, vueltas y nombre a un lado, y al otro la tabla, donde el tiempo guardado entra resaltado. El mínimo del tablón baja de 1:30 a 1:00 en `scores.js` y en `firestore.rules`: las carreras más rápidas se guardaban como 1:30.00. **Hay que publicar las reglas en Firebase**; hasta entonces el tablón compartido rechaza esos tiempos y se quedan en el navegador.
 - **Bloque M — El circuito en móvil se juega en horizontal** (28-12-2026, rama `circuito-movil`, sale de `main`; un commit por punto, sin subir). Solo cambia el circuito con mandos táctiles (`race.handheld`); escritorio igual. Los primeros commits de la rama probaron a conducir en vertical; David decidió horizontal y los siguientes lo sustituyen. Parado hasta que David lo revise.
   - *Aviso*: `Rotate` en `CircuitHud.jsx`: en vertical tapa la pantalla con «Gira el móvil para conducir» y «Salir del circuito»; la carrera se pausa y, si aún no se había dado la salida, la cuenta atrás vuelve a empezar al girar. Se intenta `screen.orientation.lock("landscape")`, que fuera de pantalla completa los navegadores rechazan.
   - *Mandos y marcador*: estilos `.circuit--touch` en `ui.css`: dirección sola a la izquierda; gas grande con freno al lado y freno de mano encima; vuelta y velocidad en las esquinas de arriba, radio pequeña en el centro, «Pista» y «Pausa» bajo el marcador. Conduciendo en táctil no se pintan `ThemeToggle`, `SoundToggle`, `WoodyMenu` ni `QuickMenu` (`roomy` en `App.jsx`).

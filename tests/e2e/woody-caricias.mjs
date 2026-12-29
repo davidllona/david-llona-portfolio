@@ -14,6 +14,8 @@ await t.put(x, z, { settle: 1200 });
 await evaluate(async () => {
  const { events } = await import("/src/experience/state.js");
  const w = window.__world;
+ // Junto al mar se iría a beber a media prueba
+ w.woodyThirst.wait = Infinity;
  w.told = [];
  w.clips = [];
  events.addEventListener("woody-act", (event) => w.told.push(event.detail.id));
