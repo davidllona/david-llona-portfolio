@@ -43,14 +43,17 @@ check((await watch("mouth", 2)).every((one) => one.name !== "Woody_Pant"), "dorm
 await t.put(2, 26, { settle: 300 });
 await evaluate(() => (window.__world.woodyFace.effort = 0));
 await page.keyboard.down("ShiftLeft");
-for (let i = 0; i < 3; i++) for (const key of ["KeyW", "KeyS"]) await t.hold(key, 2200);
+for (const key of ["KeyD", "KeyW", "KeyA", "KeyS", "KeyD", "KeyW", "KeyA", "KeyS"]) {
+ await page.keyboard.down(key);
+ await wait(900);
+ await page.keyboard.up(key);
+}
 await page.keyboard.up("ShiftLeft");
 const effort = await evaluate(() => window.__world.woodyFace.effort);
 const pant = await watch("mouth", 8, { until: "Woody_Pant", awake: true });
 check(pant.at(-1).name === "Woody_Pant", `después de correr jadea (cansancio ${effort.toFixed(2)})`);
-const calm = await watch("mouth", 14, { awake: true });
-check(calm.at(-1).name !== "Woody_Pant", "y al rato recupera el aliento");
-
-await evaluate(() => Object.assign(window.__world.woodyFace, { effort: 0, lick: 0.1 }));
-check((await watch("mouth", 3, { until: "Woody_Lick", awake: true })).at(-1).name === "Woody_Lick", "de vez en cuando se relame");
+const calm = await watch("mouth", 9, { awake: true });
+const closed = calm.find((one) => one.name === null)?.at ?? Infinity;
+check(closed < 6.5 && calm.at(-1).name === null, `unos segundos y cierra la boca (a los ${closed.toFixed(1)} s)`);
+check((await watch("mouth", 14, { awake: true })).every((one) => one.name === null), "en reposo la lleva cerrada");
 await t.done();

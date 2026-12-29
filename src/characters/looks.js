@@ -14,8 +14,8 @@ export const WOODY_PALETTE = {
  Woody_Eye: { color: "#6b4a26", glow: 0.5 },
  Woody_Pupil: { color: "#08080a" },
  Woody_EyeGlint: { color: "#ffffff", glow: 1 },
- Woody_Mouth: { color: "#3a1519" },
- Woody_Tongue: { color: "#e07f93" },
+ Woody_Mouth: { color: "#140a0c" },
+ Woody_Tongue: { color: "#c4707f" },
  Woody_Tooth: { color: "#f1ece0" },
 };
 
