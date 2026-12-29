@@ -132,7 +132,7 @@ export function Modal() {
    previous?.focus?.();
   };
  }, [shown]);
- useMenuKeys(card, { active: shown, sideways: !content?.browse });
+ useMenuKeys(card, { active: shown, focus: ".card__in", sideways: !content?.browse });
 
  useLayoutEffect(() => {
   if (!shown) return undefined;
@@ -180,7 +180,7 @@ export function Modal() {
  return (
   <div className={`modal modal--${variant}${mobile ? " is-movil" : ""}`} style={{ "--from-x": `${origin.x.toFixed(0)}px`, "--from-y": `${origin.y.toFixed(0)}px` }} role="dialog" aria-modal="true" aria-label={content.title} onClick={close}>
    <article ref={card} className={`modal__card card card--${variant}`} style={{ width: fit.width * fit.k || undefined, height: fit.height * fit.k || undefined }} onClick={(event) => event.stopPropagation()}>
-    <div ref={inner} className="card__in" style={{ transform: `scale(${fit.k})` }}>
+    <div ref={inner} className="card__in" tabIndex={-1} style={{ transform: `scale(${fit.k})` }}>
      <Body content={content} close={close} act={act} mobile={mobile} />
     </div>
    </article>

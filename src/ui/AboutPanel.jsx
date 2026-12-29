@@ -4,7 +4,7 @@ import { useDialog } from "./useDialog";
 
 export function AboutPanel({ onClose, onWalk }) {
  const card = useRef(null);
- useDialog(card, onClose);
+ useDialog(card, onClose, { focus: ".sheet__scroll" });
  return (
   <div className="sheet" role="dialog" aria-modal="true" aria-label="Sobre mí" onClick={onClose}>
    <div ref={card} className="sheet__card sheet__card--narrow" onClick={(event) => event.stopPropagation()}>
@@ -14,7 +14,7 @@ export function AboutPanel({ onClose, onWalk }) {
       ×
      </button>
     </header>
-    <div className="sheet__scroll about">
+    <div className="sheet__scroll about" tabIndex={-1}>
      <section className="about__part">
       <p className="modal__eyebrow">{STORY.place}</p>
       <h3 className="about__title">{STORY.title}</h3>

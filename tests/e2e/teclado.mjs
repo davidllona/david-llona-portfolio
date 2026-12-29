@@ -77,7 +77,8 @@ check(!(await has(".achievements")) && !(await paused()), "Esc los cierra");
 // Una carta con enlaces
 await t.evaluate(() => window.__world.section("Contacto"));
 await wait(1600);
-const card = [await focused()];
+check(!(await t.evaluate(() => document.activeElement.matches(".modal__close"))), "al abrirse una carta, la X no sale marcada");
+const card = [];
 for (let i = 0; i < 3; i++) {
  await press("ArrowDown");
  card.push(await focused());

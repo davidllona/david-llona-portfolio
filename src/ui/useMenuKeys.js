@@ -92,7 +92,9 @@ export function useMenuKeys(container, { active = true, focus = true, step = nul
    take();
    if (held || !items.length) return;
    if (!inside) return items[0].focus();
-   const next = sideways ? neighbour(items, at, way) : items[items.indexOf(at) + way[1]];
+   // Recién abierta una carta el foco está en ella, no en un botón: se cuenta desde el primero
+   const from = items.includes(at) ? at : items[0];
+   const next = sideways ? neighbour(items, from, way) : items[items.indexOf(from) + way[1]];
    const area = way[1] ? scrolls(box, next, way[1]) : null;
    if (area) area.scrollBy({ top: way[1] * SCROLL, behavior: STILL || event.repeat ? "auto" : "smooth" });
    else if (next) next.focus();

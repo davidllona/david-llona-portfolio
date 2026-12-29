@@ -79,6 +79,15 @@
  transform: translateY(-2px);
 }
 
+.modal__close:focus-visible {
+ outline: 3px solid currentColor;
+ outline-offset: 3px;
+}
+
+.card__in {
+ outline: none;
+}
+
 .modal__about {
  padding: 4px 0;
  border: 0;
