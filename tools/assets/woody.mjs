@@ -10,7 +10,13 @@ const FACE = /^(eyelid_|brow|jaw|tongue)/;
 const STILL = 1e-4;
 const linear = new THREE.Color();
 
+// Al quitar un material en Blender, los de después se corrieron un puesto: el paladar salió como brillo del ojo, la lengua como boca y los colmillos como lengua.
+// Se nota en que falta Woody_Tooth; con una exportación bien hecha no cambia nada
+const EYE_LEVEL = 0.7;
+const SHIFTED = { Woody_EyeGlint: (y) => (y < EYE_LEVEL ? "Woody_Mouth" : "Woody_EyeGlint"), Woody_Mouth: () => "Woody_Tongue", Woody_Tongue: () => "Woody_Tooth" };
+
 function paint(document) {
+ const shifted = !document.getRoot().listMaterials().some((one) => one.getName() === "Woody_Tooth");
  const rims = new Set(Object.values(WOODY_PALETTE).map((spec) => spec.rim).filter(Boolean));
  if (rims.size > 1) throw new Error("el material único admite un solo color de borde");
  const buffer = document.getRoot().listBuffers()[0];
@@ -19,12 +25,13 @@ function paint(document) {
   const primitives = mesh.listPrimitives();
   for (const primitive of primitives) {
    const name = primitive.getMaterial()?.getName();
-   const spec = WOODY_PALETTE[name];
-   if (!spec) throw new Error(`falta ${name} en WOODY_PALETTE`);
-   linear.set(spec.color);
-   const count = primitive.getAttribute("POSITION").getCount();
+   const position = primitive.getAttribute("POSITION"), count = position.getCount(), point = [];
    const color = new Float32Array(count * 3), tone = new Float32Array(count * 3);
    for (let i = 0; i < count; i++) {
+    const part = (shifted && SHIFTED[name]?.(position.getElement(i, point)[1])) || name;
+    const spec = WOODY_PALETTE[part];
+    if (!spec) throw new Error(`falta ${part} en WOODY_PALETTE`);
+    linear.set(spec.color);
     color.set([linear.r, linear.g, linear.b], i * 3);
     tone.set([spec.neutral ?? 0, spec.glow ?? 0, spec.rim ? 1 : 0], i * 3);
    }
