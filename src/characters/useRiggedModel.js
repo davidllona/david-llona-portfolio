@@ -69,7 +69,9 @@ export function useRiggedModel(url, { palette = {}, aliases, events, onEvent, so
   }
 
   const found = Object.fromEntries(sockets.map((name) => [name, scene.getObjectByName(name)]));
-  const controller = new AnimationController(scene, [...animations.filter((one) => !clips.some((own) => own.name === one.name)), ...clips], { aliases, events, onEvent, layers, layerBones });
+  // Los que se calculan del esqueleto parten de su reposo: una sola vez, antes de que nada lo mueva
+  const added = (scene.userData.clips ??= typeof clips === "function" ? clips(scene, animations) : clips);
+  const controller = new AnimationController(scene, [...animations.filter((one) => !added.some((own) => own.name === one.name)), ...added], { aliases, events, onEvent, layers, layerBones });
   return { scene, controller, sockets: found };
   // eslint-disable-next-line react-hooks/exhaustive-deps
  }, [scene, animations]);

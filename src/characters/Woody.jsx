@@ -15,6 +15,8 @@ import { createBrain, endErrand, startErrand, startGuide, startPet, stopGuide, u
 import { WOODY_LAYERS, WOODY_LAYER_BONES, WOODY_PALETTE, WOODY_SCALE } from "./looks";
 import { BALL, carrying, createFetch, dropIt, placeBall, throwBall, updateFetch } from "./fetch";
 import { useRiggedModel } from "./useRiggedModel";
+import { createMotion, keep, restore, twist, updateMotion } from "./woodyMotion";
+import { shakeClip } from "./woodyShake";
 import { bellyUp, caress, createActs, hurry, liftOf, onFloor, rollAbout, startAct, stopActs, updateActs, wantsRoll } from "./woodyActs";
 import { createThirst, drinkSteps, lookForWater, sip } from "./woodyDrink";
 import { createFace, tire, updateFace } from "./woodyFace";
@@ -24,16 +26,20 @@ const URL = "/models/characters/woody.glb";
 const SCALE = WOODY_SCALE;
 const CLIP_SPEED = { walk: 0.56 * SCALE, trot: 1.42 * SCALE, run: 3.5 * SCALE };
 const GAIT_CLIP = { walk: "Woody_Walk", trot: "Woody_Trot", run: "Woody_Run" };
+// En qué punto del ciclo apoya la pata delantera izquierda: al cambiar de paso se sigue por el mismo apoyo y no se cruzan las patas
+const TOUCH = { Woody_Walk: 0.26, Woody_Trot: 0, Woody_CarryBall: 0, Woody_Run: 0.5 };
+// Los radianes por segundo que gira el clip de girar en el sitio, y desde cuánto se usa
+const TURN = { rate: 1.1, from: 0.6, to: 0.3 };
+const SETTLE = 0.17, SETTLE_CARRYING = 0.36;
 const TROT_FROM = 1.25, RUN_FROM = 4.5, HOLD = 0.35;
 
 // Sin ladeos de cabeza: giran 143°/s y, sueltos al azar, parecen tirones
 const IDLE_GESTURES = ["Woody_SniffGround", "Woody_TailWag_Slow", "Woody_SniffObject"];
-const GESTURE = { fade: 0.6, speed: 0.75, every: 7, spread: 6 };
+// «before»: a punto de sentarse ya no empieza ninguno, que lo dejaría de pie varios segundos más
+const GESTURE = { fade: 0.6, speed: 0.75, every: 7, spread: 6, before: 1.4 };
 
 const UP = new THREE.Vector3(0, 1, 0);
 const point = new THREE.Vector3();
-const parentTurn = new THREE.Quaternion();
-const turnBy = new THREE.Quaternion();
 const petAt = new THREE.Vector3();
 const BELLY = 0.12;
 // Hasta donde llega el brazo del astronauta, agachado, sin que le pise
@@ -75,15 +81,17 @@ export function Woody({ active }) {
  const fetch = useMemo(createFetch, []);
  const ball = useRef(null);
  const idle = useRef({ timer: 0, next: 1 });
- const state = useRef({ gait: "walk", attend: 0, zoneTimer: 0, hop: 0, hopSpeed: 0, gaze: { value: 0, speed: 0 }, behind: false, speaking: false, seen: null, seenSpeed: 0, react: null });
+ const state = useRef({ gait: "walk", attend: 0, zoneTimer: 0, hop: 0, hopSpeed: 0, gaze: { value: 0, speed: 0 }, behind: false, body: { value: 0, speed: 0 }, stride: 0, turning: false, speaking: false, seen: null, seenSpeed: 0, react: null });
  const { scene, controller } = useRiggedModel(URL, {
   palette: WOODY_PALETTE,
   aliases: clipData.aliases,
   layers: WOODY_LAYERS,
   layerBones: WOODY_LAYER_BONES,
+  clips: (model, animations) => [shakeClip(model, animations)],
   onEvent: (name) => emit("anim", { who: "woody", name }),
  });
- const bones = useMemo(() => ({ neck: scene.getObjectByName("neck"), head: scene.getObjectByName("head"), clean: [new THREE.Quaternion(), new THREE.Quaternion()], headTop: scene.getObjectByName("SOCKET_head_top"), back: scene.getObjectByName("SOCKET_back"), spine: scene.getObjectByName("spine"), chest: scene.getObjectByName("chest"), tips: TIPS.map((name) => scene.getObjectByName(name)) }), [scene]);
+ const bones = useMemo(() => ({ neck: scene.getObjectByName("neck"), head: scene.getObjectByName("head"), headTop: scene.getObjectByName("SOCKET_head_top"), back: scene.getObjectByName("SOCKET_back"), spine: scene.getObjectByName("spine"), chest: scene.getObjectByName("chest"), tips: TIPS.map((name) => scene.getObjectByName(name)) }), [scene]);
+ const motion = useMemo(() => createMotion(scene), [scene]);
 
  useEffect(() => {
   const place = () => {
@@ -281,6 +289,7 @@ export function Woody({ active }) {
   eye.current = camera;
   const delta = Math.min(rawDelta, 0.05);
   const memo = state.current;
+  restore(motion);
   const speaking = isSpeaking();
   const idling = IDLE_GESTURES.includes(controller.name);
   if (woody.pin || player.hidden || woody.leadOut > 0) {
@@ -372,8 +381,13 @@ export function Woody({ active }) {
 
   if (woody.leadOut > 0) controller.play("Woody_Trot", { fade: 0.15 });
   else if (acts.name) memo.gait = "walk";
-  else if (!controller.busy || (idling && (brain.moving || brain.wantsUp))) {
-   const speed = Math.min(brain.speed, brain.pace.speed * 1.15);
+  else if (!controller.busy || (idling && (brain.moving || brain.wantsUp || memo.turning))) {
+   memo.stride += (Math.min(brain.speed, brain.pace.speed * 1.3 + 0.5) - memo.stride) * (1 - Math.exp(-22 * delta));
+   const speed = memo.stride;
+   const step = (clip, from, options) => {
+    const last = TOUCH[controller.name];
+    controller.play(clip, { fade: 0.24, phase: last === undefined ? 0 : (controller.phase - last + TOUCH[clip] + 1) % 1, speed: Math.min(Math.max(speed / from, 0.55), 2.6), ...options });
+   };
    const rushing = brain.errand?.kind === "ball" && !brain.errand.there;
    if (brain.wantsUp) {
     const from = brain.posture;
@@ -389,15 +403,17 @@ export function Woody({ active }) {
     controller.play("Woody_Sleep", { fade: 0.4 });
    } else if (rushing) {
     memo.gait = "run";
-    controller.play("Woody_Run", { fade: 0.12, speed: Math.min(Math.max(speed / CLIP_SPEED.run, 0.9), 2.6) });
+    step("Woody_Run", CLIP_SPEED.run, { fade: 0.12, speed: Math.min(Math.max(speed / CLIP_SPEED.run, 0.9), 2.6) });
    } else if (speed > 0.3) {
     idle.current.timer = 0;
     idle.current.next = 0.8 + Math.random() * 0.5;
     const hold = (limit, above) => limit + (above ? -HOLD : HOLD);
     const gait = speed > hold(RUN_FROM, memo.gait === "run") ? "run" : speed > hold(TROT_FROM, memo.gait !== "walk") ? "trot" : "walk";
     memo.gait = gait;
-    if (brain.carrying) controller.play("Woody_CarryBall", { fade: 0.18, speed: Math.min(Math.max(speed / CLIP_SPEED.trot, 0.55), 2.6) });
-    else controller.play(GAIT_CLIP[gait], { fade: 0.18, speed: Math.min(Math.max(speed / CLIP_SPEED[gait], 0.55), 2.6) });
+    if (brain.carrying) step("Woody_CarryBall", CLIP_SPEED.trot);
+    else step(GAIT_CLIP[gait], CLIP_SPEED[gait]);
+   } else if (memo.turning) {
+    controller.play(memo.body.speed > 0 ? "Woody_TurnLeft" : "Woody_TurnRight", { fade: 0.18, speed: Math.min(Math.max(Math.abs(memo.body.speed) / TURN.rate, 0.6), 2.6) });
    } else if (memo.react && brain.posture === "stand") {
     if (memo.react.sound) emit("sound", { id: memo.react.sound, x: woody.position.x, z: woody.position.z });
     controller.play(memo.react.clip, { loop: false, fade: 0.2, hold: false });
@@ -413,7 +429,7 @@ export function Woody({ active }) {
    } else {
     const pause = idle.current;
     pause.timer += delta;
-    if (pause.timer > pause.next && !fetch.step && !speaking && !woody.post) {
+    if (pause.timer > pause.next && brain.rest < GESTURE.before && !fetch.step && !speaking && !woody.post) {
      pause.timer = 0;
      pause.next = GESTURE.every + Math.random() * GESTURE.spread;
      controller.play(IDLE_GESTURES[Math.floor(Math.random() * IDLE_GESTURES.length)], { loop: false, fade: GESTURE.fade, speed: GESTURE.speed, hold: false });
@@ -421,10 +437,8 @@ export function Woody({ active }) {
    }
   }
   updateFace(face, delta, { controller, speed: brain.pace.speed });
-  // three solo reescribe un hueso si el clip cambia su valor: sin esto, con la cabeza quieta en el clip, la mirada se suma fotograma a fotograma
-  if (memo.gazed) [bones.neck, bones.head].forEach((bone, i) => bone.quaternion.copy(bones.clean[i]));
   controller.update(delta);
-  [bones.neck, bones.head].forEach((bone, i) => bones.clean[i].copy(bone.quaternion));
+  keep(motion);
 
   group.current.position.copy(woody.position);
   group.current.position.y += liftOf(acts, delta, controller, acts.name === "drink" ? (brain.errand?.dip ?? 0) : 0);
@@ -439,9 +453,13 @@ export function Woody({ active }) {
    group.current.position.y += memo.hop;
    if (import.meta.env.DEV) window.__world.woodyHop = memo.hop;
   } else memo.hop = memo.hopSpeed = 0;
-  let turn = woody.facing - group.current.rotation.y;
-  turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-  group.current.rotation.y += turn * Math.min(1, delta * (brain.carrying ? 5 : 10));
+  const { body } = memo;
+  body.value = group.current.rotation.y;
+  damp(body, body.value + wrapAngle(woody.facing - body.value), brain.carrying ? SETTLE_CARRYING : SETTLE, delta);
+  group.current.rotation.y = body.value;
+  memo.turning = brain.posture === "stand" && !brain.moving && Math.abs(body.speed) > (memo.turning ? TURN.to : TURN.from);
+  updateMotion(motion, delta, { yaw: body.value, yawRate: body.speed, speed: brain.pace.speed, standing: brain.posture === "stand" && !acts.name, tired: controller.overlaid("mouth") === "Woody_Pant" });
+  group.current.rotation.z = motion.lean;
   group.current.rotation.x = brain.posture === "stand" ? brain.pitch : brain.pitch * 0.5;
 
   const watched = woody.post?.look ?? player.position;
@@ -452,15 +470,10 @@ export function Woody({ active }) {
   }
   memo.speaking = speaking;
   damp(memo.gaze, onFloor(acts) ? 0 : gazeTarget(memo, woody, brain, player, group.current.rotation.y), LOOK.settle, delta);
-  memo.gazed = Math.abs(memo.gaze.value) > 1e-4;
-  if (memo.gazed) {
+  if (Math.abs(memo.gaze.value) > 1e-4) {
    const aside = memo.gaze.value * 0.5;
    if (import.meta.env.DEV) window.__world.woodyLook = aside;
-   for (const bone of [bones.neck, bones.head]) {
-    bone.parent.getWorldQuaternion(parentTurn);
-    turnBy.setFromAxisAngle(UP, aside);
-    bone.quaternion.premultiply(parentTurn.clone().invert().multiply(turnBy).multiply(parentTurn));
-   }
+   for (const bone of [bones.neck, bones.head]) twist(bone, UP, aside);
   }
   // Al final, con la cabeza ya girada: son los puntos que el cerebro aparta de los obstáculos
   group.current.updateMatrixWorld(true);

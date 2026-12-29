@@ -10,6 +10,8 @@ for (const name of worlds) {
  const t = await open({ query: name === "living" ? "" : `?world=${name}` });
  const { page, evaluate } = t;
  await t.enter();
+ // Con el astronauta tanto rato quieto se iría a revolcarse o a beber
+ await evaluate(() => (window.__world.woodyActs.roll = window.__world.woodyThirst.wait = Infinity));
  const [x, z] = SPOT[name] ?? (await evaluate(() => [window.__world.player.position.x, window.__world.player.position.z]));
  for (const pose of poses) {
   if (pose === "lie" && (await evaluate(() => Boolean(window.__world.world().woodyStaysUp)))) {

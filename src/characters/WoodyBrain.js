@@ -21,6 +21,9 @@ const CRUMB_STEP = 0.7;
 const CRUMBS = 70;
 const PAWS = 0.42;
 const CLIMB = 7;
+const PUSH = 5.5, BRAKE = 9, PIVOT = 0.3;
+// Parado no corrige cada pasito del astronauta: espera a que se le vaya de frente y entonces se vuelve
+const TURN = { from: 0.4, to: 0.05, most: 2.4 };
 // Empujando contra algo va y vuelve sin avanzar: el atasco se mide por lo que avanza en cada ventana
 const HEADWAY_WINDOW = 0.4;
 const TIP_RADIUS = 0.12;
@@ -471,7 +474,9 @@ export function updateBrain(brain, dt, { world, player, woody, busy, attend = fa
   }
  }
 
- const blend = 1 - Math.exp(-9 * dt);
+ // Arranca con más peso que con el que frena, y para salir hacia atrás antes se da la vuelta
+ if (brain.bodyTurn !== undefined && wantedSpeed > 0) wantedSpeed *= Math.max(PIVOT, Math.min(1, 0.55 - Math.sin(brain.bodyTurn) * dirX - Math.cos(brain.bodyTurn) * dirZ));
+ const blend = 1 - Math.exp(-(wantedSpeed > brain.speed ? PUSH : BRAKE) * dt);
  brain.velocity.x += (dirX * wantedSpeed - brain.velocity.x) * blend;
  brain.velocity.z += (dirZ * wantedSpeed - brain.velocity.z) * blend;
 
@@ -549,8 +554,9 @@ export function updateBrain(brain, dt, { world, player, woody, busy, attend = fa
   const look = Math.atan2(-(feet.x - position.x), -(feet.z - position.z));
   let turn = look - woody.facing;
   turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-  const facing = woody.facing + turn * Math.min(1, dt * 3);
-  if (noseIsClear(world, position, facing)) woody.facing = facing;
+  brain.turning = Math.abs(turn) > (brain.turning ? TURN.to : TURN.from);
+  const facing = woody.facing + Math.max(-TURN.most * dt, Math.min(TURN.most * dt, turn * dt * 4));
+  if (brain.turning && noseIsClear(world, position, facing)) woody.facing = facing;
  }
  if (!brain.moving || brain.speed < 0.15) {
   keepBodyClear(world, position, brain.tips);
