@@ -83,11 +83,19 @@ const HandIcon = () => (
  </svg>
 );
 
+const BallIcon = () => (
+ <Icon box={24}>
+  <circle cx="12" cy="12" r="8.5" />
+  <path d="M5.6 6.4c3.4 2.4 3.4 8.8 0 11.2M18.4 6.4c-3.4 2.4-3.4 8.8 0 11.2" />
+ </Icon>
+);
+
 const KEY_CONTROLS = [
  { action: "Moverte", detail: "o las flechas", art: <MoveKeys /> },
  { action: "Saltar", art: <Key wide>Espacio</Key> },
  { action: "Correr", detail: "mantén pulsado", art: <Key wide>Shift</Key> },
  { action: "Usar", detail: "o clic encima", art: <Key accent>E</Key> },
+ { action: "Pelota", detail: "Woody la trae", art: <Key>F</Key> },
  { action: "Zoom", detail: "rueda del ratón", art: <WheelIcon /> },
  { action: "Pausa", art: <Key wide>Esc</Key> },
 ];
@@ -97,6 +105,7 @@ const TOUCH_CONTROLS = [
  { action: "Correr", detail: "lleva el pulgar al borde", art: <StickIcon pushed /> },
  { action: "Saltar", detail: "botón de la derecha", art: <JumpIcon /> },
  { action: "Usar", detail: "toca el objeto", art: <TapIcon /> },
+ { action: "Pelota", detail: "Woody la trae", art: <BallIcon /> },
  { action: "Zoom", detail: "pellizca", art: <PinchIcon /> },
  { action: "Pausa", detail: "botón de arriba", art: <PauseIcon /> },
 ];

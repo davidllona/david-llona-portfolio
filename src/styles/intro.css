@@ -143,6 +143,10 @@
  animation-delay: calc(var(--i) * 70ms);
 }
 
+.intro__control:last-child:nth-child(3n + 1) {
+ grid-column: 2;
+}
+
 .intro__control .control__art {
  margin-bottom: 7px;
 }
@@ -441,8 +445,13 @@
  }
 
  .intro__controls {
+  grid-template-columns: repeat(4, 1fr);
   row-gap: 8px;
   padding: 10px 12px;
+ }
+
+ .intro__control:last-child:nth-child(3n + 1) {
+  grid-column: auto;
  }
 
  .intro__control {
@@ -513,8 +522,13 @@
  }
 
  .intro__controls {
-  row-gap: 14px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px 4px;
   padding: 14px 6px;
+ }
+
+ .intro__control:last-child:nth-child(3n + 1) {
+  grid-column: auto;
  }
 
  .intro__control {

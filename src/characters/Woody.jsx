@@ -7,16 +7,17 @@ import { GUIDE, WELCOME, ZONE_LINES } from "../content/woody";
 import { useInteractable } from "../experience/interact";
 import { ring } from "../experience/effects/pools";
 import { hasSaid, isSpeaking, say } from "../experience/speech";
-import { WOODY_LEAD, emit, events, game, player, rig, ui, woody } from "../experience/state";
+import { WOODY_LEAD, emit, events, game, photo, player, rig, ui, woody } from "../experience/state";
 import { season } from "../game/season";
 import { world } from "../worlds";
 import clipData from "./data/woody_clips.json";
 import { createBrain, endErrand, startErrand, startGuide, startPet, stopGuide, updateBrain } from "./WoodyBrain";
 import { WOODY_LAYERS, WOODY_LAYER_BONES, WOODY_PALETTE, WOODY_SCALE } from "./looks";
+import { BALL, carrying, createFetch, dropIt, placeBall, throwBall, updateFetch } from "./fetch";
 import { useRiggedModel } from "./useRiggedModel";
 import { bellyUp, caress, createActs, hurry, liftOf, onFloor, rollAbout, startAct, stopActs, updateActs, wantsRoll } from "./woodyActs";
 import { createThirst, drinkSteps, lookForWater, sip } from "./woodyDrink";
-import { createFace, updateFace } from "./woodyFace";
+import { createFace, tire, updateFace } from "./woodyFace";
 import { wrapAngle } from "../kit/math.js";
 
 const URL = "/models/characters/woody.glb";
@@ -71,6 +72,8 @@ export function Woody({ active }) {
  const face = useMemo(createFace, []);
  const acts = useMemo(createActs, []);
  const thirst = useMemo(createThirst, []);
+ const fetch = useMemo(createFetch, []);
+ const ball = useRef(null);
  const idle = useRef({ timer: 0, next: 1 });
  const state = useRef({ gait: "walk", attend: 0, zoneTimer: 0, hop: 0, hopSpeed: 0, gaze: { value: 0, speed: 0 }, behind: false, speaking: false, seen: null, seenSpeed: 0, react: null });
  const { scene, controller } = useRiggedModel(URL, {
@@ -88,13 +91,14 @@ export function Woody({ active }) {
    woody.position.y = world.height(woody.position.x, woody.position.z);
    Object.assign(brain, createBrain());
    stopActs(acts);
+   Object.assign(fetch, createFetch());
   };
   place();
   controller.play("Woody_Idle_Breathe", { fade: 0 });
   events.addEventListener("world", place);
-  if (import.meta.env.DEV) Object.assign(window.__world, { woodyBrain: brain, woodyBody: group.current, woodyClip: () => controller.name, woodyFace: face, woodyActs: acts, woodyThirst: thirst, woodyLayer: (group) => controller.overlaid(group), woodyRate: () => controller.current?.action.timeScale ?? 0 });
+  if (import.meta.env.DEV) Object.assign(window.__world, { woodyBrain: brain, woodyBody: group.current, woodyClip: () => controller.name, woodyFace: face, woodyActs: acts, woodyThirst: thirst, woodyBall: fetch, woodyLayer: (group) => controller.overlaid(group), woodyRate: () => controller.current?.action.timeScale ?? 0 });
   return () => events.removeEventListener("world", place);
- }, [brain, controller, face, acts, thirst]);
+ }, [brain, controller, face, acts, thirst, fetch]);
 
  useEffect(() => {
   const onArrived = () => {
@@ -132,6 +136,7 @@ export function Woody({ active }) {
     emit("woody");
     return;
    }
+   dropIt(fetch, brain);
    if (startGuide(brain, world, woody, to)) {
     woody.guideTo = to;
     brain.posture = "stand";
@@ -146,7 +151,22 @@ export function Woody({ active }) {
   };
   events.addEventListener("guide", onGuide);
   return () => events.removeEventListener("guide", onGuide);
- }, [brain, controller, acts]);
+ }, [brain, controller, acts, fetch]);
+
+ useEffect(() => {
+  const onThrow = () => {
+   if (!active || fetch.step || ui.open || photo.active || player.hidden || player.seated || player.gesture || player.dribble || !player.grounded || game.minigame || woody.pin || woody.post || world.gravity < 0.2) return;
+   const above = { x: player.position.x, y: player.position.y + 2.6, z: player.position.z };
+   if (brain.mode === "guide") return emit("toast", { text: "Primero, que me lleve Woody", at: above });
+   if (brain.mode !== "follow" && brain.errand?.kind !== "drink") return;
+   if (!throwBall(fetch, { world, player, woody })) return emit("toast", { text: "Aquí no hay sitio para lanzarla", at: above });
+   if (onFloor(acts)) hurry(acts);
+   else stopActs(acts);
+   endErrand(brain);
+  };
+  events.addEventListener("throw-ball", onThrow);
+  return () => events.removeEventListener("throw-ball", onThrow);
+ }, [active, brain, acts, fetch]);
 
  // Lo que hace Woody se cuenta solo si se le está viendo
  const tell = (id) => {
@@ -193,7 +213,7 @@ export function Woody({ active }) {
   shy: 4,
   hint: () => (bellyUp(acts, controller) ? "Rascarle la barriga" : "Acariciar a Woody"),
   // Guiando no se le entretiene: primero termina de llevarte
-  enabled: () => !player.hidden && !woody.pin && brain.mode === "follow" && !player.gesture && (acts.stage > 0 || (!acts.name && !isSpeaking())),
+  enabled: () => !player.hidden && !woody.pin && !fetch.step && brain.mode === "follow" && !player.gesture && (acts.stage > 0 || (!acts.name && !isSpeaking())),
   action: pet,
  });
 
@@ -265,6 +285,7 @@ export function Woody({ active }) {
   const idling = IDLE_GESTURES.includes(controller.name);
   if (woody.pin || player.hidden || woody.leadOut > 0) {
    stopActs(acts);
+   dropIt(fetch, brain);
    endErrand(brain);
   }
   const busy = Boolean(acts.name) || (controller.busy && !idling);
@@ -324,6 +345,10 @@ export function Woody({ active }) {
   }
 
   const away = Math.hypot(player.position.x - woody.position.x, player.position.z - woody.position.z);
+  if (woody.post) dropIt(fetch, brain);
+  updateFetch(fetch, delta, { world, player, woody, brain, acts, controller, out, tell: (id) => emit("woody-act", { id }), sound: (id, { x, z }, strength) => emit("sound", { id, x, z, strength }), onHome: () => tire(face) });
+  brain.carrying = carrying(fetch);
+  face.holding = fetch.phase === "mouth";
   drink(out, delta, away);
   updateActs(acts, delta, {
    controller,
@@ -333,7 +358,7 @@ export function Woody({ active }) {
     if (brain.mode === "follow" && controller.overlay("Woody_Lick")) tell("lick");
    },
   });
-  const free = active && brain.mode === "follow" && !brain.moving && !brain.detour && !busy && !speaking && !woody.post && !player.gesture && !player.seated && !game.minigame && !ui.open;
+  const free = active && brain.mode === "follow" && !fetch.step && !brain.moving && !brain.detour && !busy && !speaking && !woody.post && !player.gesture && !player.seated && !game.minigame && !ui.open;
   if (free && brain.posture !== "lie" && away < NEAR) {
    const shore = lookForWater(thirst, delta, { world, woody: woody.position, player: player.position, playerIdle: brain.playerIdle });
    if (shore) startErrand(brain, { kind: "drink", speed: 1.6, gap: 0.05, ...shore });
@@ -349,6 +374,7 @@ export function Woody({ active }) {
   else if (acts.name) memo.gait = "walk";
   else if (!controller.busy || (idling && (brain.moving || brain.wantsUp))) {
    const speed = Math.min(brain.speed, brain.pace.speed * 1.15);
+   const rushing = brain.errand?.kind === "ball" && !brain.errand.there;
    if (brain.wantsUp) {
     const from = brain.posture;
     brain.posture = "stand";
@@ -361,13 +387,17 @@ export function Woody({ active }) {
     } else controller.play("Woody_SitIdle", { fade: 0.25 });
    } else if (brain.posture === "lie") {
     controller.play("Woody_Sleep", { fade: 0.4 });
+   } else if (rushing) {
+    memo.gait = "run";
+    controller.play("Woody_Run", { fade: 0.12, speed: Math.min(Math.max(speed / CLIP_SPEED.run, 0.9), 2.6) });
    } else if (speed > 0.3) {
     idle.current.timer = 0;
     idle.current.next = 0.8 + Math.random() * 0.5;
     const hold = (limit, above) => limit + (above ? -HOLD : HOLD);
     const gait = speed > hold(RUN_FROM, memo.gait === "run") ? "run" : speed > hold(TROT_FROM, memo.gait !== "walk") ? "trot" : "walk";
     memo.gait = gait;
-    controller.play(GAIT_CLIP[gait], { fade: 0.18, speed: Math.min(Math.max(speed / CLIP_SPEED[gait], 0.55), 2.6) });
+    if (brain.carrying) controller.play("Woody_CarryBall", { fade: 0.18, speed: Math.min(Math.max(speed / CLIP_SPEED.trot, 0.55), 2.6) });
+    else controller.play(GAIT_CLIP[gait], { fade: 0.18, speed: Math.min(Math.max(speed / CLIP_SPEED[gait], 0.55), 2.6) });
    } else if (memo.react && brain.posture === "stand") {
     if (memo.react.sound) emit("sound", { id: memo.react.sound, x: woody.position.x, z: woody.position.z });
     controller.play(memo.react.clip, { loop: false, fade: 0.2, hold: false });
@@ -383,7 +413,7 @@ export function Woody({ active }) {
    } else {
     const pause = idle.current;
     pause.timer += delta;
-    if (pause.timer > pause.next && !speaking && !woody.post) {
+    if (pause.timer > pause.next && !fetch.step && !speaking && !woody.post) {
      pause.timer = 0;
      pause.next = GESTURE.every + Math.random() * GESTURE.spread;
      controller.play(IDLE_GESTURES[Math.floor(Math.random() * IDLE_GESTURES.length)], { loop: false, fade: GESTURE.fade, speed: GESTURE.speed, hold: false });
@@ -411,7 +441,7 @@ export function Woody({ active }) {
   } else memo.hop = memo.hopSpeed = 0;
   let turn = woody.facing - group.current.rotation.y;
   turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-  group.current.rotation.y += turn * Math.min(1, delta * 10);
+  group.current.rotation.y += turn * Math.min(1, delta * (brain.carrying ? 5 : 10));
   group.current.rotation.x = brain.posture === "stand" ? brain.pitch : brain.pitch * 0.5;
 
   const watched = woody.post?.look ?? player.position;
@@ -441,6 +471,7 @@ export function Woody({ active }) {
    offset.z = tipAt.z - woody.position.z;
   });
   brain.bodyTurn = group.current.rotation.y;
+  placeBall(fetch, ball.current, { hand: player.sockets?.RightHand_PropSocket, mouth: bones.tips[0], controller });
  });
 
  const Wears = world.woodyWears;
@@ -453,6 +484,10 @@ export function Woody({ active }) {
      <meshBasicMaterial transparent opacity={0} depthWrite={false} />
     </mesh>
    </group>
+   <mesh ref={ball} name="pelota de Woody" visible={false} castShadow>
+    <icosahedronGeometry args={[BALL, 1]} />
+    <meshLambertMaterial color="#e8f04a" emissive="#5c6410" flatShading />
+   </mesh>
    {SHOW_COLLIDERS && (
     <Suspense fallback={null}>
      <CollisionDebug brain={brain} />

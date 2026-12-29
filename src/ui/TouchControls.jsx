@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { isSeated } from "../experience/seatCamera";
 import * as world from "../experience/state";
 
-const { input, player, queueAction, releaseMovement, ui3d } = world;
+const { emit, game, input, player, queueAction, releaseMovement, ui3d } = world;
 
 const STICK_RADIUS = 60;
 const DEAD = 0.1;
@@ -18,11 +18,13 @@ export function TouchControls({ onPause }) {
  const [hint, setHint] = useState(ui3d.hint?.text ?? null);
  const [covered, setCovered] = useState(false);
  const [away, setAway] = useState(false);
+ const [playing, setPlaying] = useState(false);
  useEffect(() => {
   const timer = window.setInterval(() => {
    setHint(world.ui.open ? null : (ui3d.hint?.text ?? null));
    setCovered(world.ui.open > 0);
    setAway(player.hidden || isSeated());
+   setPlaying(Boolean(game.minigame || player.dribble));
   }, 120);
   return () => window.clearInterval(timer);
  }, []);
@@ -92,6 +94,15 @@ export function TouchControls({ onPause }) {
     </svg>
     <span>Saltar</span>
    </button>
+
+   {!playing && (
+    <button type="button" className="touch__button touch__ball" aria-label="Lanzar la pelota a Woody" onPointerDown={() => emit("throw-ball")}>
+     <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M5.6 6.4c3.4 2.4 3.4 8.8 0 11.2M18.4 6.4c-3.4 2.4-3.4 8.8 0 11.2" />
+     </svg>
+    </button>
+   )}
 
    {hint && (!away || isSeated()) && (
     <button type="button" className="touch__button touch__action" onPointerDown={queueAction}>

@@ -101,7 +101,7 @@ const told = (r) => `${r.ms.toFixed(0)} ms; el descenso, a los ${r.descent.toFix
   const keys = [...document.querySelectorAll(".intro__control .key")];
   return { expanded: toggle.getAttribute("aria-expanded"), label: toggle.textContent, cells: document.querySelectorAll(".intro__control").length, key: Math.min(...keys.map((key) => key.getBoundingClientRect().height)), accent: getComputedStyle(document.querySelector(".key--accent")).backgroundColor };
  });
- check(panel.expanded === "true" && panel.label === "Ocultar controles" && panel.cells === 6 && panel.key >= 24 && panel.accent === "rgb(242, 116, 60)", `«Ver controles» abre el panel (${panel.cells} celdas, teclas de ${panel.key.toFixed(0)} px, la E en naranja) y pasa a «${panel.label}»`);
+ check(panel.expanded === "true" && panel.label === "Ocultar controles" && panel.cells === 7 && panel.key >= 24 && panel.accent === "rgb(242, 116, 60)", `«Ver controles» abre el panel (${panel.cells} celdas, teclas de ${panel.key.toFixed(0)} px, la E en naranja) y pasa a «${panel.label}»`);
  await page.click(".intro__toggle");
  await wait(200);
  check(await page.evaluate(() => !document.querySelector(".console--controls") && document.querySelector(".intro__toggle").getAttribute("aria-expanded") === "false"), "el mismo botón lo cierra");

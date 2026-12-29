@@ -5,6 +5,8 @@ export const WOODY_RADIUS = 0.36;
 const AGENT = { dog: true };
 
 const FOLLOW_GAP = 2.1;
+const HAND_OVER = 1.3;
+const CARRY_SPEED = 3.7;
 const GUIDE_SPEED = 4.1;
 const GUIDE_LEAD = 6.5;
 const GUIDE_RESUME = 3.8;
@@ -75,6 +77,7 @@ export function createBrain() {
   place: null,
   petSpot: null,
   errand: null,
+  carrying: false,
   hidden: false,
   pitch: 0,
   playerIdle: 0,
@@ -421,7 +424,7 @@ export function updateBrain(brain, dt, { world, player, woody, busy, attend = fa
  }
  if (waitHere) wantedSpeed = 0;
 
- const settling = brain.mode === "follow" && !woody.post && !brain.detour && !following && (brain.playerIdle > 0.4 || brain.wedged);
+ const settling = brain.mode === "follow" && !brain.carrying && !woody.post && !brain.detour && !following && (brain.playerIdle > 0.4 || brain.wedged);
  if (!settling || brain.posture !== "stand") brain.restSpot = null;
  else if (!brain.moving && (!brain.restSpot || (brain.restSpot.reached && brain.wedged)) && brain.posture === "stand" && (brain.wedged || !isFreeSpot(world, position, feet, eye))) brain.restSpot = { ...freeSpot(world, { x: position.x, z: position.z }, feet, position, feet, eye), reached: false };
  if (brain.restSpot) {
@@ -435,7 +438,9 @@ export function updateBrain(brain, dt, { world, player, woody, busy, attend = fa
   wantedSpeed = toTarget > (brain.restSpot.reached ? 0.6 : gap) ? 1.3 : 0;
  }
  else if (brain.mode === "follow" && !brain.detour && !waitHere) {
-  if (target === feet || following) {
+  if (brain.carrying && target === feet) {
+   if (toPlayer > HAND_OVER) wantedSpeed = Math.min(Math.max(CARRY_SPEED, playerSpeed), Math.max(0.8, (toPlayer - HAND_OVER) * 3));
+  } else if (target === feet || following) {
    const start = FOLLOW_GAP + (brain.moving ? 0.1 : 1.1);
    if (toPlayer > start || (following && brain.moving)) wantedSpeed = Math.min(MAX_SPEED, Math.max(1.1, playerSpeed * 0.9 + (toPlayer - FOLLOW_GAP) * 1.2));
    if (following && toPlayer > start) wantedSpeed = Math.max(wantedSpeed, 2.2);
@@ -553,8 +558,8 @@ export function updateBrain(brain, dt, { world, player, woody, busy, attend = fa
  }
 
  const playerStill = Math.hypot(player.velocity.x, player.velocity.z) < 0.3;
- if (!brain.moving && (playerStill || woody.post?.lie) && brain.mode === "follow" && !busy) brain.rest += dt * (woody.post?.lie ? 3 : 1);
- else if (brain.moving) brain.rest = 0;
+ if (!brain.moving && !brain.carrying && (playerStill || woody.post?.lie) && brain.mode === "follow" && !busy) brain.rest += dt * (woody.post?.lie ? 3 : 1);
+ else if (brain.moving || brain.carrying) brain.rest = 0;
  brain.wantsSit = brain.posture === "stand" && brain.rest > SIT_AFTER;
  brain.wantsLie = brain.posture === "sit" && brain.rest > LIE_AFTER;
 

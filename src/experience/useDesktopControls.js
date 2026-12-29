@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { glanceEnd, glanceMove, glanceStart, isSeated } from "./seatCamera";
-import { input, queueAction, releaseMovement, ui, zoomBy } from "./state";
+import { emit, input, queueAction, releaseMovement, ui, zoomBy } from "./state";
 
 const ACTIONS = {
  KeyW: "forward",
@@ -15,6 +15,7 @@ const ACTIONS = {
  ShiftLeft: "run",
  ShiftRight: "run",
  KeyE: "action",
+ KeyF: "throw",
 };
 
 export function useDesktopControls() {
@@ -42,6 +43,10 @@ export function useDesktopControls() {
     if (!event.repeat) queueAction();
     return;
    }
+   if (action === "throw") {
+    if (!event.repeat) emit("throw-ball");
+    return;
+   }
    if (!held.has(action)) held.set(action, new Set());
    held.get(action).add(event.code);
    input.keys[action] = true;
@@ -49,7 +54,7 @@ export function useDesktopControls() {
 
   const onKeyUp = (event) => {
    const action = ACTIONS[event.code];
-   if (!action || action === "jump" || action === "action") return;
+   if (!action || action === "jump" || action === "action" || action === "throw") return;
    const codes = held.get(action);
    codes?.delete(event.code);
    input.keys[action] = Boolean(codes?.size);
