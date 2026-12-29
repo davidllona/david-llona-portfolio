@@ -71,6 +71,15 @@ function createStage() {
  return merge(parts);
 }
 
+// Con tantas columnas, un nombre largo no cabe en una línea: se parte por donde queden más iguales
+function inLines(ctx, label, width) {
+ const words = label.split(" ");
+ if (words.length === 1 || ctx.measureText(label).width <= width) return [label];
+ const splits = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(" "), words.slice(i + 1).join(" ")]);
+ const widest = (lines) => Math.max(...lines.map((line) => ctx.measureText(line).width));
+ return splits.reduce((best, lines) => (widest(lines) < widest(best) ? lines : best));
+}
+
 function drawBoard(ctx) {
  const { width: W, height: H } = CANVAS;
  const gradient = ctx.createLinearGradient(0, 0, 0, H);
@@ -110,10 +119,11 @@ function drawBoard(ctx) {
   }
   const hidden = achievement.secret && !done;
   ctx.fillStyle = done ? "#fff3dc" : hidden ? "#8f775f" : "#c9ad8c";
-  ctx.font = `${done ? 700 : 600} 25px ${FONT}`;
+  ctx.font = `${done ? 700 : 600} 23px ${FONT}`;
   const goal = achievement.goal ?? 1, progress = progressOf(achievement.id);
   const label = hidden ? "???" : !done && goal > 1 ? `${achievement.name} · ${progress}/${goal}` : achievement.name;
-  ctx.fillText(label, px, py + 80, SPACING * sx * 0.94);
+  const width = SPACING * sx * 0.96;
+  inLines(ctx, label, width).forEach((line, k) => ctx.fillText(line, px, py + 76 + k * 23, width));
  });
 }
 

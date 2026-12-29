@@ -118,6 +118,81 @@ const GLYPHS = {
    <circle cx="16.5" cy="15" r="1.3" />
   </>
  ),
+ "primera-caricia": (
+  <>
+   <path d="M9 12.5V6a1.5 1.5 0 0 1 3 0v5.5V5a1.5 1.5 0 0 1 3 0v6.5V6.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.6-2.2L4 15.4a1.6 1.6 0 0 1 2.4-2.1z" strokeWidth="0.8" />
+   <path d="M12 11.5V6.5M15 11.5V7" fill="none" stroke="var(--badge)" strokeWidth="1" />
+  </>
+ ),
+ "punto-de-apoyo": (
+  <>
+   <path d="M18.5 3v18M3 21h18" fill="none" />
+   <path d="M6 20.5L13.8 8" strokeWidth="5" fill="none" />
+   <circle cx="15" cy="5" r="2" />
+  </>
+ ),
+ "panza-arriba": (
+  <>
+   <path d="M2.5 19c.5-4.5 4.5-6.5 9.5-6.5s9 2 9.5 6.5z" />
+   <path d="M6.5 12.5L5.5 6M10 11.5L9.7 5M14 11.5l.3-6.5M17.5 12.5l1-6.5" fill="none" strokeWidth="2.4" />
+  </>
+ ),
+ centrifugado: (
+  <>
+   <path d="M12 12a1.6 1.6 0 1 1 1.6 1.6A3.8 3.8 0 1 1 17 9.5 6.5 6.5 0 1 0 12 18.5" fill="none" />
+   <path d="M4 4l1.3 1.7M20.5 4.5L19 6M3 19.5L4.7 18M20.5 19.5L18.5 17.5" fill="none" />
+  </>
+ ),
+ rebozado: (
+  <>
+   <path d="M3 21h18" fill="none" />
+   <circle cx="12" cy="13.5" r="4" />
+   <path d="M4.5 13.5a7.5 7.5 0 0 1 13-5" fill="none" />
+   <path d="M19 4.5v5h-5z" />
+  </>
+ ),
+ "trago-largo": (
+  <>
+   <path d="M12 2.5c3 4 4.5 6 4.5 8.2a4.5 4.5 0 0 1-9 0C7.5 8.5 9 6.5 12 2.5z" />
+   <path d="M3 18.5c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 3-1.3 4.5 0 3 1.3 4.5 0M6 22c1-.8 2-.8 3 0s2 .8 3 0 2-.8 3 0 2 .8 3 0" fill="none" />
+  </>
+ ),
+ "saque-de-honor": (
+  <>
+   <circle cx="15.5" cy="8.5" r="5" />
+   <path d="M12 6c1.8 1 2 3.8.3 5.3M19 6c-1.8 1-2 3.8-.3 5.3" fill="none" stroke="var(--badge)" strokeWidth="1.2" />
+   <path d="M8.5 14L3 19.5M11.5 16l-3.5 3.5M7.5 9.5L4 13" fill="none" />
+  </>
+ ),
+ "servicio-a-domicilio": (
+  <>
+   <path d="M3 11.5L12 4l9 7.5" fill="none" />
+   <path d="M5.5 12v8.5h13V12" fill="none" />
+   <circle cx="12" cy="16" r="3" />
+  </>
+ ),
+ "al-vuelo": (
+  <>
+   <circle cx="12" cy="6" r="3.5" />
+   <path d="M4 11.5c1.5 6 4 9.5 8 9.5s6.5-3.5 8-9.5l-3.8 2.5-1.7-1.5-2.5 2-2.5-2L7.8 14z" />
+  </>
+ ),
+ "beso-de-perro": (
+  <>
+   <path d="M3 8.5c2 4 5 5.5 9 5.5s7-1.5 9-5.5" fill="none" />
+   <path d="M8.5 13.5V17a3.5 3.5 0 0 0 7 0v-3.5z" />
+   <path d="M12 15v2.5" fill="none" stroke="var(--badge)" strokeWidth="1.2" />
+   <circle cx="8" cy="4.5" r="1" />
+   <circle cx="16" cy="4.5" r="1" />
+  </>
+ ),
+ "una-y-carne": (
+  <>
+   <path d="M12 21S3 15.5 3 9.2A4.9 4.9 0 0 1 12 6.5a4.9 4.9 0 0 1 9 2.7C21 15.5 12 21 12 21z" />
+   <ellipse cx="12" cy="14" rx="2.7" ry="2.2" fill="var(--badge)" stroke="none" />
+   <path d="M8.3 11.3h.01M10.7 9.3h.01M13.3 9.3h.01M15.7 11.3h.01" fill="none" stroke="var(--badge)" strokeWidth="2.4" />
+  </>
+ ),
  "mejor-amigo": (
   <>
    <ellipse cx="12" cy="15.5" rx="4.6" ry="3.8" />

@@ -14,6 +14,17 @@ export const ACHIEVEMENTS = [
  { id: "dianas", name: "Dianas", description: "Derriba las cinco dianas en una ronda de precisión.", group: "Fútbol" },
  { id: "mejor-amigo", name: "Mejor amigo", description: "Acaricia a Woody 3 veces.", group: "Woody", goal: 3 },
  { id: "companeros-de-aventura", name: "Compañeros de aventura", description: "Acaricia a Woody en los tres mundos.", group: "Woody", goal: 3 },
+ { id: "primera-caricia", name: "Primera caricia", description: "Acaricia a Woody por primera vez.", group: "Woody" },
+ { id: "punto-de-apoyo", name: "Punto de apoyo", description: "Sigue acariciando a Woody hasta que se apoye en ti.", group: "Woody" },
+ { id: "panza-arriba", name: "Panza arriba", description: "Ráscale la barriga a Woody.", group: "Woody" },
+ { id: "centrifugado", name: "Centrifugado", description: "Mira cómo se sacude Woody.", group: "Woody" },
+ { id: "rebozado", name: "Rebozado", description: "Pilla a Woody revolcándose él solo.", group: "Woody" },
+ { id: "trago-largo", name: "Trago largo", description: "Ve a Woody beber del río o del mar.", group: "Woody" },
+ { id: "saque-de-honor", name: "Saque de honor", description: "Lánzale la pelota a Woody.", group: "Woody" },
+ { id: "servicio-a-domicilio", name: "Servicio a domicilio", description: "Espera a que Woody te deje la pelota a los pies.", group: "Woody" },
+ { id: "al-vuelo", name: "Al vuelo", description: "Consigue que Woody coja la pelota en el aire.", group: "Woody" },
+ { id: "beso-de-perro", name: "Beso de perro", description: "Llévate un lametón de Woody.", group: "Woody" },
+ { id: "una-y-carne", name: "Uña y carne", description: "Vive con Woody todo lo anterior, de la primera caricia al lametón.", group: "Woody", goal: 10 },
  { id: "viajero-espacial", name: "Viajero espacial", description: "Despega por primera vez en el cohete.", group: "Espacio" },
  { id: "explorador-galactico", name: "Explorador galáctico", description: "Pisa los tres mundos.", group: "Espacio", goal: 3 },
  { id: "astronomo", name: "Astrónomo", description: "Encuentra por el telescopio la luna, los otros dos mundos y la Osa Mayor.", group: "Exploración", goal: 4 },
@@ -64,6 +75,21 @@ export const SEASONAL = [
 
 // Acabar una partida en cada máquina tiene su logro
 export const ARCADE_FINISH = { palo: "palo-a-palo", invasores: "invasores", comehuesos: "comehuesos", huesos: "huesos-en-orbita" };
+
+// Lo que hace Woody y el logro que da; el último se lleva con todos los demás
+export const WOODY_ACTS = {
+ pet: "primera-caricia",
+ lean: "punto-de-apoyo",
+ belly: "panza-arriba",
+ shake: "centrifugado",
+ roll: "rebozado",
+ drink: "trago-largo",
+ throw: "saque-de-honor",
+ fetch: "servicio-a-domicilio",
+ catch: "al-vuelo",
+ lick: "beso-de-perro",
+};
+export const WOODY_ALL = "una-y-carne";
 
 // La vuelta rápida del circuito, en segundos
 export const CIRCUIT_TARGET = 40;

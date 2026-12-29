@@ -87,6 +87,15 @@ export const SECRET_HINTS = {
  "medianoche-magica": { world: "twisted", line: "Con el reloj de la torre en marcha, quédate a su lado hasta que den las doce." },
  "ducha-de-luna": { world: "twisted", line: "Las cascadas de la luna caen a una poza. Ponte debajo, que no muerde." },
  mitologo: { world: "twisted", line: "Al lado de la torre hay un catalejo. Con el reloj en marcha, una estrella parpadea encima: únelas en orden." },
+ "punto-de-apoyo": { line: "No pares tan pronto. Si sigues acariciándome, me apoyo en ti." },
+ "panza-arriba": { line: "¿Sabes qué me gusta más que una caricia? Que no pares. Al final me pongo panza arriba." },
+ centrifugado: { line: "Cuando me levanto del suelo, me sacudo entero. Ráscame la barriga y mira qué pasa al parar." },
+ rebozado: { line: "Si te quedas quieto un buen rato, me aburro… y el suelo está ahí mismo." },
+ "trago-largo": { world: "living", line: "Tanto correr da sed. Párate un poco junto al río o en la orilla y bebo." },
+ "saque-de-honor": { line: "Llevas una pelota encima, la huelo desde aquí. ¡Lánzamela!" },
+ "servicio-a-domicilio": { line: "Tú lanza la pelota y no te vayas lejos: te la dejo a los pies." },
+ "al-vuelo": { line: "Algunas pelotas las cojo antes de que boten. Es cuestión de lanzar unas cuantas." },
+ "beso-de-perro": { line: "Acaríciame dos veces y para de golpe. Igual te llevas un lametón." },
 };
 export const HINT_ELSEWHERE = (place) => `Una pista para ${place}:`;
 export const HINT_DONE = "Ya has encontrado todos los secretos. ¡Ni yo tengo tan buen olfato!";

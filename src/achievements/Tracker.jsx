@@ -6,7 +6,7 @@ import { GEARS, quest } from "../game/moonQuest";
 import { station } from "../game/season";
 import { TRIPLES } from "../game/triples";
 import { world } from "../worlds";
-import { ARCADE_FINISH, CIRCUIT_TARGET } from "./list";
+import { ARCADE_FINISH, CIRCUIT_TARGET, WOODY_ACTS, WOODY_ALL } from "./list";
 import { collect, count, isUnlocked, itemsOf, reach, unlock } from "./store";
 
 // Las misiones y los logros se guardan por separado; al arrancar se igualan para que el contador y el logro digan lo mismo
@@ -23,6 +23,8 @@ function reconcile() {
  }
  if (lab.flag("lit")) unlock("energia-cosmica");
 }
+
+const withWoody = new Set(Object.values(WOODY_ACTS));
 
 export function Tracker({ active }) {
  useEffect(() => {
@@ -55,7 +57,10 @@ export function Tracker({ active }) {
     unlock("primera-vuelta");
     if (time < CIRCUIT_TARGET) unlock("por-debajo-de-40");
    },
+   "woody-act": (event) => unlock(WOODY_ACTS[event.detail.id]),
+   achievement: (event) => withWoody.has(event.detail.id) && collect(WOODY_ALL, event.detail.id),
    pet: () => {
+    unlock(WOODY_ACTS.pet);
     count("mejor-amigo");
     collect("companeros-de-aventura", world.id);
    },

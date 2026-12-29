@@ -98,7 +98,10 @@ await page.keyboard.press("KeyE");
 await wait(1200);
 check((await has("viajero-espacial")) && (await sounds())["rocket-launch"] === 1, "despegar da «Viajero espacial» y ruge el cohete");
 
-check((await counter()) === `6/${TOTAL}`, `contador del menú: ${await counter()}`);
+// Entre caricia y caricia Woody puede apoyarse o dar un lametón, que también tienen su logro
+const won = Object.keys((await saved()).unlocked);
+const due = ["primeros-pasos", "explorador", "primer-contacto", "primera-caricia", "mejor-amigo", "primer-enceste", "viajero-espacial"];
+check((await counter()) === `${won.length}/${TOTAL}` && due.every((id) => won.includes(id)) && won.every((id) => due.includes(id) || ["punto-de-apoyo", "beso-de-perro"].includes(id)), `contador del menú: ${await counter()}`);
 await page.click(".quick__trophy");
 await wait(400);
 const panel = await t.evaluate(() => ({
@@ -109,7 +112,7 @@ const panel = await t.evaluate(() => ({
  soon: [...document.querySelectorAll(".achievement__state")].filter((p) => p.textContent === "Próximamente").length,
  secret: [...document.querySelectorAll(".achievement__name")].filter((h) => h.textContent === "???").length,
 }));
-check(panel.total === SHOWN.length && panel.done === 6 && panel.soon === 0 && panel.secret === SECRETS, `vitrina: ${panel.total} logros, ${panel.done} conseguidos, ninguno «próximamente» y ${panel.secret} secretos como «???»`);
+check(panel.total === SHOWN.length && panel.done === won.length && panel.soon === 0 && panel.secret === SECRETS, `vitrina: ${panel.total} logros, ${panel.done} conseguidos, ninguno «próximamente» y ${panel.secret} secretos como «???»`);
 check(panel.badges === SHOWN.length && panel.distinct === SHOWN.length - SECRETS + 1, `cada logro tiene su propia insignia y los secretos, un «?» (${panel.distinct} dibujos distintos)`);
 await t.shot("logros");
 await page.keyboard.press("Escape");
@@ -121,7 +124,7 @@ await page.waitForFunction(() => !document.querySelector("#loader") && !document
 await wait(400);
 await t.enter();
 await t.hold("KeyS", 900);
-check((await counter()) === `6/${TOTAL}` && !(await t.achievement()), `tras recargar: 6/${TOTAL} guardados y ningún aviso repetido`);
+check((await counter()) === `${won.length}/${TOTAL}` && !(await t.achievement()), `tras recargar: ${won.length}/${TOTAL} guardados y ningún aviso repetido`);
 
 await page.keyboard.press("KeyM");
 await wait(200);
