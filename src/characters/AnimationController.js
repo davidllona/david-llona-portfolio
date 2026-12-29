@@ -1,13 +1,16 @@
 import * as THREE from "three";
 
 export class AnimationController {
- constructor(root, clips, { aliases = {}, events = [], onEvent } = {}) {
+ constructor(root, clips, { aliases = {}, events = [], onEvent, layers = {}, layerBones = {} } = {}) {
   this.mixer = new THREE.AnimationMixer(root);
   this.clips = new Map(clips.map((clip) => [clip.name, clip]));
   this.aliases = aliases;
   this.onEvent = onEvent;
   this.actions = new Map();
   this.current = null;
+  this.layers = layers;
+  this.layerBones = layerBones;
+  this.overlays = new Map();
   this.events = new Map();
   for (const event of events) {
    if (!this.events.has(event.clip)) this.events.set(event.clip, []);
@@ -70,7 +73,42 @@ export class AnimationController {
   return new Promise((resolve) => this.play(name, { ...options, loop: false, onDone: resolve }));
  }
 
+ // El clip del cuerpo ya mueve los huesos de esa capa: manda él, y la capa espera
+ moves(group) {
+  return Boolean(this.current?.action.getClip().tracks.some((track) => this.layerBones[group].test(track.name)));
+ }
+
+ overlaid(group) {
+  const overlay = this.overlays.get(group);
+  return overlay?.action.isRunning() ? overlay.name : null;
+ }
+
+ overlay(name, { fade = 0.12, loop = false, speed = 1 } = {}) {
+  const group = this.layers[name];
+  if (this.moves(group)) return false;
+  const action = this.action(name), last = this.overlays.get(group);
+  if (loop && last?.action === action && action.isRunning()) {
+   action.timeScale = speed;
+   return true;
+  }
+  action.reset();
+  action.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, loop ? Infinity : 1);
+  action.timeScale = speed;
+  action.setEffectiveWeight(1);
+  if (last && last.action !== action && last.action.isRunning()) action.crossFadeFrom(last.action, fade, false);
+  else action.fadeIn(fade);
+  action.play();
+  this.overlays.set(group, { name, action });
+  return true;
+ }
+
+ clearOverlay(group, fade = 0.25) {
+  this.overlays.get(group)?.action.fadeOut(fade);
+  this.overlays.delete(group);
+ }
+
  update(delta) {
+  for (const group of this.overlays.keys()) if (this.moves(group)) this.clearOverlay(group, 0.15);
   this.mixer.update(delta);
   const current = this.current;
   if (!current) return;

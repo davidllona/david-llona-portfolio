@@ -36,7 +36,7 @@ export function createDressed(palette) {
  return material;
 }
 
-export function useRiggedModel(url, { palette = {}, aliases, events, onEvent, sockets = [], clips = [] }) {
+export function useRiggedModel(url, { palette = {}, aliases, events, onEvent, sockets = [], clips = [], layers, layerBones }) {
  const { scene, animations } = useGLTF(url);
 
  const model = useMemo(() => {
@@ -69,7 +69,7 @@ export function useRiggedModel(url, { palette = {}, aliases, events, onEvent, so
   }
 
   const found = Object.fromEntries(sockets.map((name) => [name, scene.getObjectByName(name)]));
-  const controller = new AnimationController(scene, [...animations.filter((one) => !clips.some((own) => own.name === one.name)), ...clips], { aliases, events, onEvent });
+  const controller = new AnimationController(scene, [...animations.filter((one) => !clips.some((own) => own.name === one.name)), ...clips], { aliases, events, onEvent, layers, layerBones });
   return { scene, controller, sockets: found };
   // eslint-disable-next-line react-hooks/exhaustive-deps
  }, [scene, animations]);

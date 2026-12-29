@@ -11,8 +11,9 @@ import { season } from "../game/season";
 import { world } from "../worlds";
 import clipData from "./data/woody_clips.json";
 import { createBrain, startGuide, startPet, stopGuide, updateBrain } from "./WoodyBrain";
-import { WOODY_PALETTE, WOODY_SCALE } from "./looks";
+import { WOODY_LAYERS, WOODY_LAYER_BONES, WOODY_PALETTE, WOODY_SCALE } from "./looks";
 import { useRiggedModel } from "./useRiggedModel";
+import { createFace, updateFace } from "./woodyFace";
 import { wrapAngle } from "../kit/math.js";
 
 const URL = "/models/characters/woody.glb";
@@ -60,11 +61,14 @@ function gazeTarget(memo, woody, brain, player, bodyTurn) {
 export function Woody({ active }) {
  const group = useRef(null);
  const brain = useMemo(createBrain, []);
+ const face = useMemo(createFace, []);
  const idle = useRef({ timer: 0, next: 1 });
  const state = useRef({ gait: "walk", attend: 0, zoneTimer: 0, hop: 0, hopSpeed: 0, gaze: { value: 0, speed: 0 }, behind: false, speaking: false, seen: null, seenSpeed: 0, react: null });
  const { scene, controller } = useRiggedModel(URL, {
   palette: WOODY_PALETTE,
   aliases: clipData.aliases,
+  layers: WOODY_LAYERS,
+  layerBones: WOODY_LAYER_BONES,
   onEvent: (name) => emit("anim", { who: "woody", name }),
  });
  const bones = useMemo(() => ({ neck: scene.getObjectByName("neck"), head: scene.getObjectByName("head"), clean: [new THREE.Quaternion(), new THREE.Quaternion()], headTop: scene.getObjectByName("SOCKET_head_top"), back: scene.getObjectByName("SOCKET_back"), tips: TIPS.map((name) => scene.getObjectByName(name)) }), [scene]);
@@ -78,7 +82,7 @@ export function Woody({ active }) {
   place();
   controller.play("Woody_Idle_Breathe", { fade: 0 });
   events.addEventListener("world", place);
-  if (import.meta.env.DEV) Object.assign(window.__world, { woodyBrain: brain, woodyBody: group.current, woodyClip: () => controller.name, woodyRate: () => controller.current?.action.timeScale ?? 0 });
+  if (import.meta.env.DEV) Object.assign(window.__world, { woodyBrain: brain, woodyBody: group.current, woodyClip: () => controller.name, woodyFace: face, woodyLayer: (group) => controller.overlaid(group), woodyRate: () => controller.current?.action.timeScale ?? 0 });
   return () => events.removeEventListener("world", place);
  }, [brain, controller]);
 
@@ -204,6 +208,7 @@ export function Woody({ active }) {
    woody.facing = pin.facing;
    group.current.visible = true;
    controller.play(pin.clip ?? "Woody_SitIdle", { fade: 0.25, loop: pin.loop ?? true });
+   updateFace(face, delta, { controller, speed: 0 });
    controller.update(delta);
    group.current.position.copy(woody.position);
    group.current.rotation.set(0, pin.facing, 0);
@@ -211,7 +216,10 @@ export function Woody({ active }) {
   }
   // Gancho de pruebas, fuera del build: Woody se queda de pie donde lo dejan, sin ir a olfatear, para poder medir su tarjeta
   if (import.meta.env.DEV && window.__world.woodyStill) {
-   controller.play("Woody_Idle_Breathe", { fade: 0.2 });
+   const { clip = "Woody_Idle_Breathe", at } = window.__world.woodyStill;
+   controller.play(clip, { fade: at === undefined ? 0.2 : 0.01, speed: at === undefined ? 1 : 0 });
+   if (at !== undefined) controller.current.action.time = at * controller.current.action.getClip().duration;
+   else updateFace(face, delta, { controller, speed: 0 });
    controller.update(delta);
    group.current.position.copy(woody.position);
    group.current.rotation.set(0, woody.facing, 0);
@@ -288,6 +296,7 @@ export function Woody({ active }) {
     } else controller.play("Woody_Idle_Breathe", { fade: 0.3 });
    }
   }
+  updateFace(face, delta, { controller, speed: brain.pace.speed });
   // three solo reescribe un hueso si el clip cambia su valor: sin esto, con la cabeza quieta en el clip, la mirada se suma fotograma a fotograma
   if (memo.gazed) [bones.neck, bones.head].forEach((bone, i) => bone.quaternion.copy(bones.clean[i]));
   controller.update(delta);
