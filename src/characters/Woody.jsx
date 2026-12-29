@@ -168,7 +168,9 @@ export function Woody({ active }) {
 
  const petSpot = () => {
   if (brain.posture === "lie") return bones.back.getWorldPosition(petAt).setY(petAt.y - 0.05);
-  return (world.woodyPetBack ? bones.back : bones.headTop).getWorldPosition(petAt);
+  if (!world.woodyPetBack) return bones.headTop.getWorldPosition(petAt);
+  // Sentado, los mechones del lomo quedan por encima del hueso
+  return bones.back.getWorldPosition(petAt).setY(petAt.y + (brain.posture === "sit" ? 0.055 : 0));
  };
  useEffect(() => {
   woody.petAt = petSpot;

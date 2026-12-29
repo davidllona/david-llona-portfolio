@@ -42,13 +42,14 @@ function readBody(meshes) {
  return points;
 }
 
+// Los ojos son lo único de la malla que brilla
 export function eyesOf(mesh) {
- const { position } = mesh.geometry.attributes;
+ const { position, _tone: tone } = mesh.geometry.attributes;
  return [-1, 1].map((side) => {
   const sum = new THREE.Vector3();
   let count = 0;
   for (let i = 0; i < position.count; i++) {
-   if (Math.sign(position.getX(i)) !== side) continue;
+   if (tone.getY(i) <= 0 || Math.sign(position.getX(i)) !== side) continue;
    sum.x += position.getX(i);
    sum.y += position.getY(i);
    sum.z += position.getZ(i);

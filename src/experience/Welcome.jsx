@@ -15,6 +15,7 @@ import { createLamp, LAMP_GLASS } from "../worlds/living/props/lampModel";
 import { WIND, withWind } from "./environment/wind";
 import { Instances } from "./Instances";
 import { aim, keepAbove } from "../characters/bones";
+import { createDressed } from "../characters/useRiggedModel";
 import { HAMMOCK, HAMMOCK_MID, HAMMOCK_TURN, bedHeight, createHammock, createKnots } from "./intro/hammock";
 import { ISLET, TREE_LANTERNS, createFloater, createIslet, createLanternFrame, createTreeExtras, isletEdge } from "./intro/isletModels";
 import { celestial, createClouds, createStreak, createWelcomeGlobe, createWelcomeMoon } from "./intro/skyModels";
@@ -99,7 +100,7 @@ function Poser({ url, palette, clips, position, rotation, scale, lightsNode, onP
    const convert = (original) => {
     if (!materials.has(original.name)) {
      const spec = palette[original.name] ?? {};
-     const material = new MeshLambertNodeMaterial({ color: spec.color ?? original.color, emissive: spec.emissive ?? "#000000", emissiveIntensity: spec.glow ?? 0, flatShading: true });
+     const material = node.geometry.hasAttribute("_tone") ? createDressed(palette) : new MeshLambertNodeMaterial({ color: spec.color ?? original.color, emissive: spec.emissive ?? "#000000", emissiveIntensity: spec.glow ?? 0, flatShading: true });
      material.lightsNode = lightsNode;
      materials.set(original.name, material);
     }

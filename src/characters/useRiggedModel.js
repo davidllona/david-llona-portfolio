@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { useGLTF } from "@react-three/drei";
-import { color as tslColor, mix, normalView, output, saturation, smoothstep, vec3, vec4 } from "three/tsl";
+import { attribute, color as tslColor, float, mix, normalView, output, saturation, smoothstep, uniform, vec3, vec4 } from "three/tsl";
 import { MeshBasicNodeMaterial, MeshLambertNodeMaterial } from "three/webgpu";
 import { uniforms } from "../experience/theme";
 import { AnimationController } from "./AnimationController";
@@ -18,11 +18,21 @@ function createGlass(color) {
  return material;
 }
 
+export const moonlight = uniform(0);
+
+// Las piezas de Woody van fundidas en una malla: color, gris, brillo y borde de cada una salen de sus vértices.
 // La luz de cada mundo (cálida de día, rosa en el laboratorio) teñía de marrón el pelo negro: se le quita casi todo el color a lo que sale, y un borde frío muy flojo lo recorta del fondo de noche
-function createNeutral({ color, neutral, rim }) {
- const material = new MeshLambertNodeMaterial({ color, flatShading: true });
- material.outputNode = vec4(saturation(output.rgb, 1 - neutral), output.a);
- if (rim) material.emissiveNode = tslColor(rim).mul(normalView.z.abs().oneMinus().pow(3).mul(0.12));
+export function createDressed(palette) {
+ const { rim } = Object.values(palette).find((spec) => spec.rim);
+ const material = new MeshLambertNodeMaterial({ vertexColors: true, flatShading: true });
+ const tone = attribute("_tone", "vec3");
+ const n = normalView.normalize(), side = n.z.abs().oneMinus();
+ const edge = tslColor(rim).mul(side.pow(3).mul(0.12)).mul(tone.z);
+ // El filo frío del farolillo es solo para lo que no es pelo: el pelo ya trae su borde
+ const bare = tone.x.lessThan(0.01).select(float(1), float(0));
+ const moon = vec3(0.3, 0.46, 0.95).mul(side.pow(2).mul(n.y.mul(0.5).add(0.75).clamp(0, 1))).mul(0.85).mul(moonlight).mul(bare);
+ material.emissiveNode = attribute("color", "vec3").mul(tone.y).add(edge).add(moon);
+ material.outputNode = vec4(saturation(output.rgb, tone.x.oneMinus()), output.a);
  return material;
 }
 
@@ -35,7 +45,7 @@ export function useRiggedModel(url, { palette = {}, aliases, events, onEvent, so
    const convert = (original) => {
     if (!materials.has(original.name)) {
      const spec = palette[original.name] ?? {};
-     const material = spec.glass ? createGlass(spec.color) : spec.neutral ? createNeutral(spec) : new THREE.MeshLambertMaterial({
+     const material = spec.glass ? createGlass(spec.color) : new THREE.MeshLambertMaterial({
       color: spec.color ?? original.color,
       emissive: spec.emissive ?? "#000000",
       emissiveIntensity: spec.glow ?? 0,
@@ -50,7 +60,10 @@ export function useRiggedModel(url, { palette = {}, aliases, events, onEvent, so
     if (!node.isMesh) return;
     node.castShadow = true;
     node.frustumCulled = false;
-    node.material = Array.isArray(node.material) ? node.material.map(convert) : convert(node.material);
+    if (node.geometry.hasAttribute("_tone")) {
+     if (!materials.has("dressed")) materials.set("dressed", Object.assign(createDressed(palette), { name: node.material.name }));
+     node.material = materials.get("dressed");
+    } else node.material = Array.isArray(node.material) ? node.material.map(convert) : convert(node.material);
    });
    scene.userData.materials = materials;
   }

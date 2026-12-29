@@ -37,8 +37,7 @@ export default function GhostSheet({ body }) {
  useEffect(() => {
   const meshes = [];
   body.traverse((node) => node.isSkinnedMesh && meshes.push(node));
-  const eyes = meshes.find((node) => node.material.name === "Woody_Eye");
-  const geometry = createSheet(meshes), material = createCloth(eyesOf(eyes));
+  const geometry = createSheet(meshes), material = createCloth(eyesOf(meshes[0]));
   const sheet = new THREE.SkinnedMesh(geometry, material);
   sheet.name = "sábana de fantasma";
   sheet.castShadow = sheet.receiveShadow = true;

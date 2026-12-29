@@ -1,4 +1,5 @@
-// Comprime GLB animados con meshopt. Los personajes: node tools/assets/comprimir.mjs tools/assets/fuentes/woody.glb public/models/characters/woody.glb
+// Comprime GLB animados con meshopt. El astronauta: node tools/assets/comprimir.mjs tools/assets/fuentes/astronauta.glb public/models/characters/astronauta.glb
+// Woody pasa antes por tools/assets/woody.mjs, que lo prepara y luego llama a esta misma compresión
 // (las fuentes sin comprimir se quedan en tools/assets/fuentes porque Blender no sabe abrir meshopt)
 // Meshopt y no Draco: drei trae el decodificador de meshopt dentro del bundle, el de Draco lo pide a un CDN
 import { NodeIO } from "@gltf-transform/core";
@@ -6,6 +7,7 @@ import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, meshopt, prune, resample } from "@gltf-transform/functions";
 import { MeshoptEncoder } from "meshoptimizer";
 import { stat } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 
 const STILL = 1e-4;
 
@@ -44,12 +46,19 @@ const shortRotations = () => (document) => {
  }
 };
 
-const [from, to = from] = process.argv.slice(2);
-const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder });
-await MeshoptEncoder.ready;
-const before = (await stat(from)).size;
-const document = await io.read(from);
-await document.transform(dropStill(), resample(), shortRotations(), dedup(), prune(), meshopt({ encoder: MeshoptEncoder, level: "high" }));
-await io.write(to, document);
-const after = (await stat(to)).size;
-console.log(`${from}: ${(before / 1024).toFixed(0)} KB → ${(after / 1024).toFixed(0)} KB`);
+export const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder });
+
+export async function compress(document, options = {}) {
+ await MeshoptEncoder.ready;
+ await document.transform(dropStill(), resample(), shortRotations(), dedup(), prune(), meshopt({ encoder: MeshoptEncoder, level: "high", ...options }));
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+ const [from, to = from] = process.argv.slice(2);
+ const before = (await stat(from)).size;
+ const document = await io.read(from);
+ await compress(document);
+ await io.write(to, document);
+ const after = (await stat(to)).size;
+ console.log(`${from}: ${(before / 1024).toFixed(0)} KB → ${(after / 1024).toFixed(0)} KB`);
+}

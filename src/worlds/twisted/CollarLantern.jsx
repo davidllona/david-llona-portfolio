@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { color, normalView, uniform, vec3 } from "three/tsl";
-import { MeshLambertNodeMaterial } from "three/webgpu";
+import { moonlight } from "../../characters/useRiggedModel";
 import { keepFlat } from "../../experience/environment/bend";
 import { addWarmSource } from "../../experience/lightSources";
 import { lambert } from "../../experience/materials";
@@ -16,7 +15,7 @@ import { height } from "./layout";
 // Debajo de la sábana el farolillo no se ve, solo lo que alumbra; y desde más arriba, para que no le queme la tela de la cara
 const LIGHT = isHalloween ? { power: 0.75, lift: 1.5 } : { power: 1.05, lift: 0.62 };
 const at = new THREE.Vector3();
-const moonRim = uniform(0);
+
 export function CollarLantern({ neck }) {
  const group = useRef(null);
  const halo = useRef(null);
@@ -40,27 +39,9 @@ export function CollarLantern({ neck }) {
  }, [model, glow, material]);
  useEffect(() => {
   if (!neck) return undefined;
-  let root = neck;
-  while (root.parent && !root.userData.materials) root = root.parent;
-  const made = (root.userData.moonlit ??= new Map());
-  const lit = (from) => {
-   if (!from.isMeshLambertMaterial || from.isNodeMaterial) return from;
-   if (!made.has(from)) {
-    const material = new MeshLambertNodeMaterial({ color: from.color, flatShading: true });
-    const n = normalView.normalize();
-    const rim = n.z.abs().oneMinus().pow(2).mul(n.y.mul(0.5).add(0.75).clamp(0, 1));
-    material.emissiveNode = color(from.emissive).mul(from.emissiveIntensity).add(vec3(0.3, 0.46, 0.95).mul(rim).mul(0.85).mul(moonRim));
-    material.name = from.name;
-    made.set(from, material);
-   }
-   return made.get(from);
-  };
-  root.traverse((node) => {
-   if (node.isMesh) node.material = Array.isArray(node.material) ? node.material.map(lit) : lit(node.material);
-  });
-  moonRim.value = 1;
+  moonlight.value = 1;
   return () => {
-   moonRim.value = 0;
+   moonlight.value = 0;
   };
  }, [neck]);
  useFrame(({ camera, clock }, delta) => {
