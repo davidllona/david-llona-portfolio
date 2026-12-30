@@ -9,8 +9,8 @@ export const HAMMOCK = {
  width: 0.86,
  drop: 0.46,
  sag: 0.27,
- swing: 0.035,
- period: 5.2,
+ swing: 0.05,
+ period: 5.6,
  hop: 0.42,
 };
 const [ax, ay, az] = HAMMOCK.tree, [bx, , bz] = HAMMOCK.lamp;

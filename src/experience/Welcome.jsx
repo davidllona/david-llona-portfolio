@@ -138,12 +138,18 @@ function Poser({ url, palette, clips, position, rotation, scale, lightsNode, onP
 const ASTRONAUT_CLIPS = [{ name: "Astro_Idle_Breathe" }];
 const WOODY_CLIPS = [{ name: "Woody_Sleep" }];
 
-const hammock = { start: -1, hop: 0, swing: 0, lying: true, sleeping: true, wave: 0, waveTime: 0, head: null };
-// Saluda desde la hamaca cada pocos segundos, y sin parar mientras el ratón está sobre «Aterrizar»: es lo que invita a entrar
-const WAVE = { first: 1.6, every: 7, lasts: 2.4, speed: 9, swing: 0.6 };
+const hammock = { start: -1, hop: 0, swing: 0, lying: true, sleeping: true, wave: 0, time: 0, foot: 0, look: 0, head: null, turned: new THREE.Quaternion(), rest: new THREE.Quaternion() };
+// Saluda una vez al llegar y mientras el ratón está sobre «Aterrizar»: es lo que invita a entrar
+const WAVE = { first: 1.6, lasts: 2.6, speed: 5.5, swing: 0.45, settle: 4 };
+// Entre medias, cada tanto mueve un pie o mira a Woody. Todo sale del reloj, no de sumar fotogramas: igual a 30 que a 120 por segundo
+const GESTURES = { every: 17, foot: [4, 7], look: [10.5, 15], fade: 1.1, wiggle: 2.6, turn: -0.6 };
+const BREATH = { period: 4.4, rise: 0.006 };
+const CALM = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.12 : 1;
+const during = (time, [from, to], fade) => ease(Math.min(1, Math.max(0, (time - from) / fade))) * ease(Math.min(1, Math.max(0, (to - time) / fade)));
+const HEAD_AXIS = new THREE.Vector3(0, 1, 0);
 const HOP_ARC = 0.32;
 function swingAt(time) {
- let swing = HAMMOCK.swing * Math.sin((time * Math.PI * 2) / HAMMOCK.period);
+ let swing = HAMMOCK.swing * CALM * Math.sin((time * Math.PI * 2) / HAMMOCK.period);
  if (hammock.start >= 0) {
   const since = (performance.now() - hammock.start) / 1000;
   swing += 0.09 * Math.exp(-since / 1.1) * Math.sin(since * 4.2);
@@ -186,7 +192,8 @@ function poseAstronaut({ copy, bones }) {
  copy.position.set(0, 0, 0);
  copy.updateMatrixWorld(true);
  bones.Hips.getWorldPosition(scratch.hips).sub(scratch.origin);
- toIslet(scratch.target.set(0, bedHeight(0, 0.12) + 0.235, 0.12), scratch.lying).sub(scratch.hips);
+ const breath = BREATH.rise * Math.sin((hammock.time * Math.PI * 2) / BREATH.period);
+ toIslet(scratch.target.set(0, bedHeight(0, 0.12) + 0.235 + breath, 0.12), scratch.lying).sub(scratch.hips);
  copy.position.copy(scratch.lying).lerp(scratch.target.set(...ASTRONAUT), e);
  copy.position.y += 4 * hammock.hop * (1 - hammock.hop) * HOP_ARC;
  copy.updateMatrixWorld(true);
@@ -194,9 +201,15 @@ function poseAstronaut({ copy, bones }) {
  bones.Backpack.scale.setScalar(Math.max(0.001, 1 - weight));
  if (weight <= 0) return;
  for (const [name, dir] of Object.entries(LEGS)) aim(bones[name], bones[LEG_CHILD[name]], scratch.dir.copy(dir).applyQuaternion(frame.q), weight);
- hammock.head = bones.Head;
+ if (hammock.foot > 0.001) aim(bones.Shin_R, bones.Foot_R, scratch.dir.set(0.2 + Math.sin(hammock.time * GESTURES.wiggle) * 0.3 * hammock.foot, 0.34 + 0.12 * hammock.foot, 1).applyQuaternion(frame.q), weight);
+ const head = bones.Head;
+ hammock.head = head;
+ // Si el clip no mueve la cabeza, lo que hay es el giro del fotograma anterior: se parte siempre de la postura sin girar
+ if (!head.quaternion.equals(hammock.turned)) hammock.rest.copy(head.quaternion);
+ head.quaternion.copy(hammock.rest).multiply(scratch.q.setFromAxisAngle(HEAD_AXIS, GESTURES.turn * hammock.look * weight));
+ hammock.turned.copy(head.quaternion);
  if (hammock.wave > 0.01) {
-  const swing = Math.sin(hammock.waveTime * WAVE.speed) * WAVE.swing;
+  const swing = Math.sin(hammock.time * WAVE.speed) * WAVE.swing;
   aim(bones.UpperArm_R, bones.Forearm_R, scratch.dir.set(0.3, 1, 0.5), hammock.wave * weight);
   aim(bones.Forearm_R, bones.Hand_R, scratch.dir.set(0.3 + swing, 1, 0.25), hammock.wave * weight);
  }
@@ -234,9 +247,12 @@ function Hammock({ material }) {
  }, []);
  useFrame(({ clock }, delta) => {
   const time = clock.elapsedTime;
-  const due = invite.hover || (time > WAVE.first && (time - WAVE.first) % WAVE.every < WAVE.lasts);
-  hammock.wave += (Number(due) - hammock.wave) * Math.min(1, delta * 5);
-  hammock.waveTime = time;
+  const due = invite.hover || (time > WAVE.first && time < WAVE.first + WAVE.lasts);
+  hammock.wave += (Number(due) - hammock.wave) * (1 - Math.exp(-delta * WAVE.settle));
+  hammock.time = time;
+  const turn = time % GESTURES.every;
+  hammock.foot = CALM < 1 ? 0 : during(turn, GESTURES.foot, GESTURES.fade);
+  hammock.look = CALM < 1 ? 0 : during(turn, GESTURES.look, GESTURES.fade);
   if (hammock.start >= 0) hammock.hop = Math.min(1, (performance.now() - hammock.start) / (HAMMOCK.hop * 1000));
   hammock.lying = hammock.start < 0;
   hammock.swing = swingAt(clock.elapsedTime);
