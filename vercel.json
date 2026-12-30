@@ -1,5 +1,6 @@
 {
  "trailingSlash": false,
+ "headers": [{ "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }],
  "redirects": [
   { "source": "/cv", "has": [{ "type": "query", "key": "p", "value": "(?<slug>[a-z0-9-]+)" }], "destination": "/cv/:slug", "permanent": true },
   { "source": "/cv", "has": [{ "type": "query", "key": "tab", "value": "(?<slug>apps|recorrido)" }], "destination": "/cv/:slug", "permanent": true }
