@@ -13,10 +13,10 @@ const LIFT_RATE = 14;
 const PATIENCE = 4.6;
 const RUB = 4.2;
 const AWAY = 2.7;
-const ROLL = { still: 24, least: 90, spread: 90 };
+const ROLL = { still: 24, least: 90, spread: 90, retry: 12 };
 const LICK_CHANCE = 0.35;
 
-export const createActs = () => ({ name: null, steps: [], at: 0, lift: 0, stage: 0, patience: 0, rub: 0, roll: ROLL.least * 0.35 });
+export const createActs = () => ({ name: null, steps: [], at: 0, lift: 0, stage: 0, patience: 0, rub: 0, roll: ROLL.least * 0.35, lay: null });
 
 export const onFloor = (acts) => acts.name === "belly" || acts.name === "roll";
 export const bellyUp = (acts, controller) => acts.name === "belly" && controller.name === "Woody_BellyUp";
@@ -34,7 +34,7 @@ function play(acts, controller) {
 }
 
 export function stopActs(acts) {
- Object.assign(acts, { name: null, steps: [], stage: 0, patience: 0, rub: 0 });
+ Object.assign(acts, { name: null, steps: [], stage: 0, patience: 0, rub: 0, lay: null });
 }
 
 // Panza arriba no se puede salir andando: se le acorta el bucle y se levanta él
@@ -66,8 +66,8 @@ const UP = (begin) => [
  { clip: "Woody_Shake", fade: 0.12, begin },
 ];
 
-// Primero se deja, luego se apoya y, si se sigue, se tumba panza arriba mientras dure
-export function caress(acts, { controller, lying, sitting, settled, tell }) {
+// Primero se deja, luego se apoya y, si se sigue y hay sitio donde quepa rodando, se tumba panza arriba mientras dure
+export function caress(acts, { controller, lying, sitting, settled, tell, room }) {
  acts.patience = PATIENCE;
  if (bellyUp(acts, controller)) {
   acts.rub = RUB;
@@ -77,8 +77,10 @@ export function caress(acts, { controller, lying, sitting, settled, tell }) {
  if (acts.name === "belly") return;
  acts.stage = settled ? 1 : acts.stage + 1;
  if (acts.stage === 1) return;
- if (acts.stage === 2 && !lying) {
-  startAct(acts, "lean", [...(sitting ? [{ clip: "Woody_StandUp", speed: 1.5 }] : []), { clip: "Woody_LeanIn", begin: () => tell("lean") }], controller);
+ const lay = acts.stage > 2 || lying ? room() : null;
+ if (!lay) {
+  acts.stage = 2;
+  if (!lying) startAct(acts, "lean", [...(sitting ? [{ clip: "Woody_StandUp", speed: 1.5 }] : []), { clip: "Woody_LeanIn", begin: () => tell("lean") }], controller);
   return;
  }
  acts.rub = RUB + 2.6;
@@ -94,22 +96,28 @@ export function caress(acts, { controller, lying, sitting, settled, tell }) {
   ],
   controller,
  );
+ acts.lay = lay;
 }
 
 export const wantsRoll = (acts, playerIdle) => !acts.name && !acts.stage && acts.roll <= 0 && playerIdle > ROLL.still;
+
+// Donde no cabe revolcándose lo deja para más tarde
+export const putOff = (acts) => (acts.roll = ROLL.retry);
 
 export function rollAbout(acts, { controller, lying, tell }) {
  acts.roll = ROLL.least + Math.random() * ROLL.spread;
  startAct(acts, "roll", [...(lying ? [] : [{ clip: "Woody_LieDown", fade: 0.25 }]), { clip: "Woody_Revolcon", fade: lying ? 0.45 : 0.1, begin: () => tell("roll") }, ...UP(() => tell("shake"))], controller);
 }
 
+export function sinkOf(clip, phase) {
+ const sunk = SUNK[clip];
+ if (!sunk) return 0;
+ const at = Math.min(1, phase) * (sunk.length - 1), i = Math.min(sunk.length - 2, Math.floor(at));
+ return (sunk[i] + (sunk[i + 1] - sunk[i]) * (at - i)) * WOODY_SCALE;
+}
+
 export function liftOf(acts, dt, controller, base = 0) {
- const sunk = SUNK[controller.name];
- let target = base;
- if (acts.name && sunk) {
-  const at = Math.min(1, controller.phase) * (sunk.length - 1), i = Math.min(sunk.length - 2, Math.floor(at));
-  target = (sunk[i] + (sunk[i + 1] - sunk[i]) * (at - i)) * WOODY_SCALE;
- }
+ const target = acts.name && SUNK[controller.name] ? sinkOf(controller.name, controller.phase) : base;
  acts.lift += (target - acts.lift) * (1 - Math.exp(-LIFT_RATE * dt));
  return acts.lift;
 }

@@ -5,6 +5,8 @@ const TONGUE = { ahead: 0.67, up: 0.07 };
 const PAWS = 0.42;
 const LEAST_DEPTH = 0.03;
 const WET_PAWS = 0.1;
+const TOES = 0.3, FIRM = 0.07;
+const BODY = [[0, 0], [-PAWS, 0.2], [-PAWS, -0.2], [-0.85, 0], [PAWS, 0.2], [PAWS, -0.2]];
 // Lo que se le puede subir o bajar sin que se note que no pisa
 const DIP = 0.045;
 const RINGS = { from: 1, step: 0.25, count: 24, around: 20, turns: 12 };
@@ -16,7 +18,7 @@ const LAP = 0.5;
 
 export const createThirst = () => ({ wait: 0, ring: 0, sip: 0, lap: 0 });
 
-function drinkFrom(world, x, z, facing) {
+export function drinkFrom(world, x, z, facing) {
  const ax = -Math.sin(facing), az = -Math.cos(facing);
  const front = world.height(x + ax * PAWS, z + az * PAWS), rear = world.height(x - ax * PAWS, z - az * PAWS);
  const slope = Math.atan2(front - rear, PAWS * 2);
@@ -25,6 +27,11 @@ function drinkFrom(world, x, z, facing) {
  const surface = world.waterSurface(tx, tz);
  if (surface === null || surface - world.height(tx, tz) < LEAST_DEPTH) return null;
  const paws = Math.max((front + rear) / 2, world.height(x, z));
+ // Bebe desde la orilla: las patas de delante pisan suelo firme, ni metidas en el agua ni con un escalón debajo
+ const toes = world.height(x + ax * TOES, z + az * TOES);
+ if (surface - toes > WET_PAWS || Math.abs(toes - paws - Math.tan(slope) * TOES) > FIRM) return null;
+ // Y el resto del cuerpo queda en seco: sin esto bebía metido en el río, de cara a la orilla
+ for (const [along, aside] of BODY) if (surface - world.height(x + ax * along + az * aside, z + az * along - ax * aside) > WET_PAWS) return null;
  const dip = surface - (paws + TONGUE.up * Math.cos(slope) + TONGUE.ahead * Math.sin(slope));
  return Math.abs(dip) < DIP ? { x, z, facing, dip, water: { x: tx, y: surface, z: tz } } : null;
 }

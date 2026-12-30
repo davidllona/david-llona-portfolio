@@ -45,7 +45,7 @@ const REACH = [0.5, 0.75, 1];
 
 // El círculo del centro no cubre el hocico, las patas ni la cola (llegan a 0,9 m tumbado): se aparta cada punta de la pose real.
 // Desde el centro hacia fuera: si la cabeza ya ha cruzado una barandilla, apartar la punta la sacaría por el otro lado
-function keepBodyClear(world, position, points, radius = TIP_RADIUS) {
+export function keepBodyClear(world, position, points, radius = TIP_RADIUS) {
  for (let pass = 0; pass < 2; pass++) {
   for (const offset of points) {
    for (const k of REACH) {
@@ -200,6 +200,51 @@ function isFreeSpot(world, spot, look, eye) {
 
 // Sitio para el cuerpo entero mirando hacia un punto
 export const roomFor = (world, x, z, look) => spotIsClear(world, nearby(world, { x, z }, BODY.tail + 0.5), x, z, look, null, LEVELS[1]);
+
+// Tumbado, panza arriba o revolcándose ocupa más que de pie y no se aparta de nada: el hueco tiene que ser llano, seco y libre de punta a punta
+export const FLOOR = { nose: 0.85, tail: 1.1, half: 0.42, slope: 0.3, bump: 0.07 };
+// Sentado, la cola queda más atrás que de pie; dormido se estira entero
+export const SIT = { nose: 0.6, tail: 1.15, half: 0.3, slope: 0.35, bump: 0.09 };
+export const LIE = { nose: 0.85, tail: 1.05, half: 0.32, slope: 0.3, bump: 0.06 };
+const FLOOR_STEPS = [-1, -0.66, -0.33, 0, 0.5, 1];
+export function floorRoom(world, x, z, facing, size = FLOOR) {
+ const ax = -Math.sin(facing), az = -Math.cos(facing);
+ const y = world.height(x, z);
+ if (world.blocked(x, z, y, AGENT)) return false;
+ const colliders = nearby(world, { x, z }, size.tail + size.half);
+ const from = size.half - size.tail, to = size.nose - size.half, steps = Math.ceil((to - from) / (size.half * 0.8));
+ for (let i = 0; i <= steps; i++) {
+  const along = from + ((to - from) * i) / steps;
+  if (colliders.some((c) => distanceTo(c, x + ax * along, z + az * along) < c.r + size.half)) return false;
+ }
+ const front = world.height(x + ax * PAWS, z + az * PAWS), rear = world.height(x - ax * PAWS, z - az * PAWS);
+ const rise = (front - rear) / (PAWS * 2), base = Math.max((front + rear) / 2, y);
+ if (Math.abs(Math.atan(rise)) > size.slope) return false;
+ for (const k of FLOOR_STEPS) {
+  const along = k > 0 ? k * size.nose : k * size.tail;
+  for (const side of [-1, 0, 1]) {
+   const px = x + ax * along - az * side * size.half, pz = z + az * along + ax * side * size.half;
+   if (Math.abs(world.height(px, pz) - base - rise * along) > size.bump) return false;
+   if ((world.waterSurface?.(px, pz) ?? null) !== null || world.wading?.(px, pz) > 0) return false;
+  }
+ }
+ return true;
+}
+
+const LAY_TURNS = [0, 0.5, -0.5, 1, -1, 1.57, -1.57, 2.3, -2.3, Math.PI];
+// Junto a quien le acaricia se tumba de costado a él y a un brazo: se busca alrededor el primer sitio donde quepa rodando
+export function laySpot(world, woody, player, arm, aside) {
+ const toward = Math.atan2(woody.x - player.x, woody.z - player.z), first = aside < 0 ? -1 : 1;
+ for (const turn of LAY_TURNS) {
+  const angle = toward + turn, x = player.x + Math.sin(angle) * arm, z = player.z + Math.cos(angle) * arm;
+  if (!clearLine(world, woody, { x, z })) continue;
+  for (const side of [first, -first]) {
+   const facing = angle + (side * Math.PI) / 2;
+   if (floorRoom(world, x, z, facing)) return { x, z, facing };
+  }
+ }
+ return null;
+}
 
 export function freeSpot(world, spot, from = spot, reach = null, look = from, eye = null) {
  const colliders = nearby(world, spot, SPOT_RINGS.at(-1) + BODY.tail + SIGHT + 0.5);

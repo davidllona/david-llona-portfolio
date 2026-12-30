@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { clearLine, endErrand, roomFor, startErrand } from "./WoodyBrain";
 import { startAct } from "./woodyActs";
+import { within } from "../worlds/collision";
 
 export const BALL = 0.085;
 const STEP = 1 / 60;
@@ -63,18 +64,20 @@ function flight(world, from, velocity, gravity) {
 
 const dry = (world, { x, z }) => (world.waterSurface?.(x, z) ?? null) === null && world.height(x, z) > world.waterLevel + 0.05 && !world.blocked(x, z, world.height(x, z), { dog: true });
 
-function touchesSomething(world, points) {
- for (let i = 0; i < points.length; i += 3) {
-  const { x, y, z } = points[i];
-  if (y - world.height(x, z) < 3 && world.colliders.some((c) => c.active !== false && !c.poly && c.bx === undefined && Math.hypot(x - c.x, z - c.z) < c.r + BALL)) return true;
+// Un poste o un tronco siguen hacia arriba; por encima de una casa, una valla o una roca sí puede volar
+const OVER = { post: 7, wall: 4.5 };
+function touchesSomething(world, colliders, points) {
+ for (const { x, y, z } of points) {
+  const up = y - world.height(x, z);
+  if (world.overhead?.(x, up, z) || colliders.some((c) => up < (c.poly || c.bx !== undefined ? OVER.wall : OVER.post) && within(c, x, z, c.r + BALL))) return true;
  }
  return false;
 }
 
 // Se calcula el vuelo entero, botes incluidos, y solo vale si acaba en un sitio seco del que Woody pueda volver
-function planThrow(world, player, woody) {
+export function planThrow(world, player, woody, wished = REACH.least + Math.random() * REACH.spread) {
  const gravity = GRAVITY * (world.gravity ?? 1);
- const wished = REACH.least + Math.random() * REACH.spread;
+ const colliders = world.colliders.filter((c) => c.active !== false && within(c, player.position.x, player.position.z, c.r + REACH.least + REACH.spread + 3));
  for (const shorter of REACH.shorter) {
   const reach = wished * shorter, speed = Math.sqrt((gravity * reach) / Math.sin(2 * LOFT));
   for (const aside of ASIDE) {
@@ -84,7 +87,7 @@ function planThrow(world, player, woody) {
    if (!dry(world, landing) || !clearLine(world, player.position, landing)) continue;
    const { points, hits } = flight(world, from, { x: ax * speed * Math.cos(LOFT), y: speed * Math.sin(LOFT), z: az * speed * Math.cos(LOFT) }, gravity);
    const rest = points.at(-1);
-   if (![...hits, rest].every((one) => dry(world, one)) || touchesSomething(world, points)) continue;
+   if (![...hits, rest].every((one) => dry(world, one)) || touchesSomething(world, colliders, points)) continue;
    if (!roomFor(world, rest.x, rest.z, player.position) || !clearLine(world, woody, rest) || !clearLine(world, rest, player.position)) continue;
    return { facing, points, hits, rest };
   }

@@ -11,13 +11,13 @@ import { WOODY_LEAD, emit, events, game, photo, player, rig, ui, woody } from ".
 import { season } from "../game/season";
 import { world } from "../worlds";
 import clipData from "./data/woody_clips.json";
-import { createBrain, endErrand, startErrand, startGuide, startPet, stopGuide, updateBrain } from "./WoodyBrain";
+import { LIE, SIT, createBrain, endErrand, floorRoom, laySpot, startErrand, startGuide, startPet, stopGuide, updateBrain } from "./WoodyBrain";
 import { WOODY_LAYERS, WOODY_LAYER_BONES, WOODY_PALETTE, WOODY_SCALE } from "./looks";
 import { BALL, carrying, createFetch, dropIt, placeBall, throwBall, updateFetch } from "./fetch";
 import { useRiggedModel } from "./useRiggedModel";
 import { createMotion, keep, restore, twist, updateMotion } from "./woodyMotion";
 import { shakeClip } from "./woodyShake";
-import { bellyUp, caress, createActs, hurry, liftOf, onFloor, rollAbout, startAct, stopActs, updateActs, wantsRoll } from "./woodyActs";
+import { bellyUp, caress, createActs, hurry, liftOf, onFloor, putOff, rollAbout, sinkOf, startAct, stopActs, updateActs, wantsRoll } from "./woodyActs";
 import { createThirst, drinkSteps, lookForWater, sip } from "./woodyDrink";
 import { createFace, tire, updateFace } from "./woodyFace";
 import { wrapAngle } from "../kit/math.js";
@@ -81,7 +81,7 @@ export function Woody({ active }) {
  const fetch = useMemo(createFetch, []);
  const ball = useRef(null);
  const idle = useRef({ timer: 0, next: 1 });
- const state = useRef({ gait: "walk", attend: 0, zoneTimer: 0, hop: 0, hopSpeed: 0, gaze: { value: 0, speed: 0 }, behind: false, body: { value: 0, speed: 0 }, stride: 0, turning: false, speaking: false, seen: null, seenSpeed: 0, react: null });
+ const state = useRef({ gait: "walk", attend: 0, zoneTimer: 0, hop: 0, hopSpeed: 0, gaze: { value: 0, speed: 0 }, behind: false, body: { value: 0, speed: 0 }, stride: 0, turning: false, speaking: false, seen: null, seenSpeed: 0, react: null, fits: {} });
  const { scene, controller } = useRiggedModel(URL, {
   palette: WOODY_PALETTE,
   aliases: clipData.aliases,
@@ -184,7 +184,14 @@ export function Woody({ active }) {
  const petted = () => {
   emit("pet");
   if (!acts.stage) say(nextHint(world.id), { now: true });
-  caress(acts, { controller, lying: brain.posture === "lie", sitting: brain.posture === "sit", settled: Boolean(woody.post), tell });
+  const lying = brain.posture === "lie";
+  const room = () => {
+   const { x, z } = woody.position;
+   if (lying) return floorRoom(world, x, z, woody.facing) ? { x, z, facing: woody.facing } : null;
+   const front = Math.atan2(player.position.x - x, player.position.z - z) + Math.PI;
+   return laySpot(world, woody.position, player.position, ARM + 0.05, wrapAngle(woody.facing - front));
+  };
+  caress(acts, { controller, lying, sitting: brain.posture === "sit", settled: Boolean(woody.post), tell, room });
   if (acts.name) brain.posture = "stand";
  };
 
@@ -263,7 +270,7 @@ export function Woody({ active }) {
   }
  };
 
- // Rodando se aleja de los pies: se tumba de costado y se arrima; si ya está panza arriba, se acerca quien le rasca
+ // Se tumba de costado en el hueco que se le ha buscado; si ya está panza arriba, se acerca quien le rasca
  const snuggle = (delta) => {
   const spot = petSpot();
   const dx = spot.x - player.position.x, dz = spot.z - player.position.z, away = Math.hypot(dx, dz) || 1;
@@ -272,12 +279,11 @@ export function Woody({ active }) {
    if (!player.gesture || away < ARM) return;
    player.position.x -= dx * step;
    player.position.z -= dz * step;
-  } else if ((controller.name === "Woody_LieDown" || controller.name === "Woody_RollOver") && away < 2) {
-   const front = Math.atan2(player.position.x - woody.position.x, player.position.z - woody.position.z) + Math.PI;
-   const aside = wrapAngle(woody.facing - front);
-   if (controller.name === "Woody_LieDown") woody.facing += ((aside < 0 ? -1 : 1) * (Math.PI / 2) - aside) * (1 - Math.exp(-4 * delta));
-   woody.position.x += dx * step;
-   woody.position.z += dz * step;
+  } else if (acts.lay && (controller.name === "Woody_LieDown" || controller.name === "Woody_RollOver")) {
+   const left = 1 - Math.exp(-4 * delta);
+   woody.facing += wrapAngle(acts.lay.facing - woody.facing) * left;
+   woody.position.x += (acts.lay.x - woody.position.x) * left;
+   woody.position.z += (acts.lay.z - woody.position.z) * left;
   }
  };
  const eye = useRef(null);
@@ -323,6 +329,7 @@ export function Woody({ active }) {
    else updateFace(face, delta, { controller, speed: 0 });
    controller.update(delta);
    group.current.position.copy(woody.position);
+   if (at !== undefined) group.current.position.y += sinkOf(clip, at);
    group.current.rotation.set(0, woody.facing, 0);
    return;
   }
@@ -367,14 +374,23 @@ export function Woody({ active }) {
     if (brain.mode === "follow" && controller.overlay("Woody_Lick")) tell("lick");
    },
   });
+  // En un sitio que se le ha preparado cabe siempre; en los demás, solo si no mete la cola o el lomo en nada
+  const fits = (size) => {
+   if (woody.post) return true;
+   const { x, z } = woody.position, last = memo.fits;
+   if (last.size !== size || Math.abs(last.x - x) + Math.abs(last.z - z) > 0.03 || Math.abs(last.facing - woody.facing) > 0.05) Object.assign(last, { size, x, z, facing: woody.facing, ok: floorRoom(world, x, z, woody.facing, size) });
+   return last.ok;
+  };
   const free = active && brain.mode === "follow" && !fetch.step && !brain.moving && !brain.detour && !busy && !speaking && !woody.post && !player.gesture && !player.seated && !game.minigame && !ui.open;
   if (free && brain.posture !== "lie" && away < NEAR) {
    const shore = lookForWater(thirst, delta, { world, woody: woody.position, player: player.position, playerIdle: brain.playerIdle });
    if (shore) startErrand(brain, { kind: "drink", speed: 1.6, gap: 0.05, ...shore });
   }
   if (free && wantsRoll(acts, brain.playerIdle)) {
-   rollAbout(acts, { controller, lying: brain.posture === "lie", tell });
-   Object.assign(brain, { posture: "stand", rest: 0 });
+   if (floorRoom(world, woody.position.x, woody.position.z, woody.facing)) {
+    rollAbout(acts, { controller, lying: brain.posture === "lie", tell });
+    Object.assign(brain, { posture: "stand", rest: 0 });
+   } else putOff(acts);
   }
   if (acts.name === "belly" && brain.mode === "follow") snuggle(delta);
   face.soothed = acts.stage === 1 && brain.posture === "sit";
@@ -395,7 +411,7 @@ export function Woody({ active }) {
     brain.rest = 0;
     controller.play(from === "lie" ? "Woody_WakeUp" : "Woody_StandUp", { loop: false, fade: 0.2, speed: from === "lie" ? 1.9 : 1.5 });
    } else if (brain.posture === "sit") {
-    if (brain.wantsLie && !woody.post?.sit && (!world.woodyStaysUp || woody.post?.lie)) {
+    if (brain.wantsLie && !woody.post?.sit && (!world.woodyStaysUp || woody.post?.lie) && fits(LIE)) {
      brain.posture = "lie";
      controller.play("Woody_LieDown", { loop: false, fade: 0.25 });
     } else controller.play("Woody_SitIdle", { fade: 0.25 });
@@ -423,7 +439,7 @@ export function Woody({ active }) {
    } else if (brain.mode === "guide" && brain.waiting) {
     // La espera del clip gira la cabeza a la vez que la mirada; mueve la cola y la mirada hace el resto
     controller.play("Woody_TailWag_Happy", { fade: 0.35 });
-   } else if (brain.wantsSit) {
+   } else if (brain.wantsSit && fits(SIT)) {
     brain.posture = "sit";
     controller.play("Woody_SitDown", { loop: false, fade: 0.2 });
    } else {
