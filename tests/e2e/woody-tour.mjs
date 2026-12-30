@@ -1,9 +1,23 @@
 import { open, check, wait, out } from "./common.mjs";
 import { living } from "../../src/worlds/living/layout.js";
 import { distanceTo } from "../../src/worlds/collision.js";
+import { MOVING, SOFT } from "./solid-meshes.mjs";
 
-const SECONDS = Number(process.argv[2] ?? 210);
-const TOUR = [
+// Puntos de la piel de Woody dentro de un sólido a partir de los que ya no es un roce de la cola
+const THROUGH = 8;
+const NOT_SOLID = /^(agua d|polvo d|humo d|hojas que|luciérnagas|línea de tres)|puerta de la pista/;
+
+const SECONDS = Number(process.argv.find((arg) => /^\d+$/.test(arg)) ?? 210);
+// «lejos» pasa por lo que la vuelta de siempre deja fuera: la nave, el jardín japonés, los trofeos, la orilla y el mar, el trineo y lo alto de la cascada
+const FAR = [
+ [4.6, 4.4, 0, "junto a la nave"], [6.2, -1, 0, "rodeando la plataforma"], [2.5, -6, 0, "detrás de la nave"], [-5.6, -2.5, 0, "al otro lado de la nave"], [-5.4, 3.5, 0, "cerrando la vuelta a la nave"], [0, 7.5, 0, "cohete"],
+ [9, 11, 1, "hacia el jardín japonés"], [13.2, 12.2, 0, "ante el torii"], [16.6, 14.6, 0, "bajo el torii"], [17.8, 12.2, 0, "hacia el puente del jardín"], [19, 12.4, 0, "pie del puente del jardín"], [19, 23.6, 0, "puente del jardín"], [23.6, 23.2, 0, "entre los farolillos"], [24.8, 18.2, 0, "ante la casa de té"], [23.6, 23.2, 0, "vuelta"], [19, 23.6, 0, "otra vez al puente"], [19, 12.4, 0, "puente del jardín, de vuelta"], [17.5, 2.2, 1, "hacia el río"],
+ [21.6, 4.6, 0, "orilla del río"], [27.6, 4.2, 0, "vadeando el río"], [33.5, 1.8, 0, "Contacto"], [36.6, 0.6, 0, "rodeando el cartel"], [36.4, -3.4, 0, "hacia los trofeos"], [33.4, -4.2, 0, "ante los trofeos"], [37.6, -4.4, 0, "junto a la tarima"], [41.5, -2, 1, "orilla este"], [43.6, -1.6, 0, "con el agua por las patas"], [40, -0.4, 0, "saliendo del mar"],
+ [33.5, 1.8, 0, "vuelta por Contacto"], [27.6, 1.0, 0, "puente, lado este"], [18.6, -0.5, 1, "cruzando el puente"], [5.4, 1, 1, "cruce este"], [3.8, 7.2, 0, "por delante de la nave"], [-5.6, 6.2, 0, "por delante de la nave"], [-5.2, 0.3, 1, "cruce oeste"], [-9.6, -2.2, 0, "rodeando el farol"], [-10.5, -9.5, 1, "senda norte"], [-14.5, -14, 0, "pie de la rampa"],
+ [-19.6, -18.2, 0, "trineo, abajo"], [-21.4, -16.8, 0, "trineo"], [-26.8, -17.4, 0, "trineo"], [-32.3, -18.9, 0, "trineo, la salida"], [-35.3, -23, 0, "trineo, arriba"], [-33, -28.3, 0, "trineo"], [-28, -30.3, 0, "trineo"], [-22.7, -27.7, 0, "trineo"], [-21.9, -22.5, 0, "trineo"], [-19.7, -20.4, 0, "trineo, la curva"], [-14.5, -14, 0, "vuelta al pie de la rampa"],
+ [-7.6, -22.5, 0, "rampa arriba"], [-3, -25, 0, "meseta"], [3, -21.4, 0, "hacia el manantial"], [7, -19.6, 0, "sobre la cascada"], [9.6, -20.6, 0, "cruzando el arroyo de la meseta"], [3, -21.4, 0, "vuelta"], [-3, -25, 0, "rampa"], [-7.6, -22.5, 0, "rampa, arriba"], [-14.5, -14, 0, "rampa abajo"],
+];
+const TOUR = process.argv.includes("lejos") ? FAR : [
  [-5.2, 0.3, 0, "cruce oeste"], [-19, 0.4, 1, "plaza de proyectos"], [-22.3, -4.6, 0, "junto al pozo"], [-26.8, -4.8, 0, "rodeando el pozo"], [-24.5, -6.3, 0, "entre el pozo y el tablón"],
  [-18, -5.5, 0, "entre las casas"], [-17.5, 0.5, 0, "plaza"], [-24.5, 5, 0, "jardín del laboratorio"], [-21.8, 8.6, 0, "entre los tótems"], [-16.7, 9.9, 0, "por fuera del seto"], [-12.4, 8.4, 0, "bajo la casa naranja"], [-10.2, 6, 1, "subiendo a la hierba"], [-12, 2, 1, "hierba"],
  [-9.6, -2.2, 0, "rodeando el farol"], [-10.5, -9.5, 0, "senda norte"], [-14.5, -14, 0, "pie de la rampa"], [-7.6, -22.5, 0, "rampa arriba"], [-3, -25, 0, "meseta"], [1.5, -24.2, 0, "casa del árbol"], [4.6, -23.6, 0, "junto a la casa del árbol"],
@@ -34,13 +48,21 @@ const t = await open();
 const { page } = t;
 await t.enter();
 
+const meshes = await t.evaluate(() => window.__world.probe.meshes());
+await t.evaluate((solid) => window.__world.probe.voxels(solid, { low: 0.3 }), meshes.filter((m) => !m.skinned && !MOVING.test(m.label) && !SOFT.test(m.label) && !NOT_SOLID.test(m.label)).map((m) => m.id));
 await t.evaluate(() => {
  const w = window.__world;
  w.tape = [];
+ w.through = { n: 0, label: "" };
  let n = 0;
  const mul = (m, v) => [0, 1, 2, 3].map((r) => m[r] * v[0] + m[r + 4] * v[1] + m[r + 8] * v[2] + m[r + 12] * v[3]);
  const tick = () => {
   if (!w.tape) return;
+  // La piel entera contra los sólidos cuesta: se mira una de cada tres muestras
+  if (n % 9 === 0) {
+   const worst = w.probe.bodyThrough().sort((a, b) => b[1] - a[1])[0];
+   w.through = { n: worst?.[1] ?? 0, label: worst?.[0] ?? "" };
+  }
   if (n++ % 3 === 0) {
    const p = w.woody.position, f = w.player.position, b = w.woodyBrain, height = w.world().height;
    const ax = -Math.sin(w.woody.facing) * 0.42, az = -Math.cos(w.woody.facing) * 0.42;
@@ -48,7 +70,7 @@ await t.evaluate(() => {
    const c = w.camera;
    const v = mul(c.projectionMatrix.elements, mul(c.matrixWorldInverse.elements, [p.x, p.y + 0.5, p.z, 1]));
    const seen = v[3] > 0 && Math.abs(v[0] / v[3]) < 1 && Math.abs(v[1] / v[3]) < 1;
-   w.tape.push({ t: performance.now(), x: p.x, y: p.y, z: p.z, ground, px: f.x, py: f.y, pz: f.z, clip: w.woodyClip(), rate: w.woodyRate(), speed: b.speed, moving: b.moving, mode: b.mode, posture: b.posture, jumps: b.jumps, seen, hidden: w.player.hidden, trail: b.trail.length, detour: !!b.detour });
+   w.tape.push({ t: performance.now(), x: p.x, y: p.y, z: p.z, ground, px: f.x, py: f.y, pz: f.z, clip: w.woodyClip(), rate: w.woodyRate(), speed: b.speed, moving: b.moving, mode: b.mode, posture: b.posture, jumps: b.jumps, seen, hidden: w.player.hidden, trail: b.trail.length, detour: !!b.detour, through: w.through.n, solid: w.through.label });
   }
   requestAnimationFrame(tick);
  };
@@ -70,14 +92,18 @@ const snap = async (label) => {
  return `${name} (${elapsed().toFixed(0)} s, ${label})`;
 };
 const frames = [];
-let nextShot = 3;
+let nextShot = 3, nextProof = 0, proofs = 0;
 tour: for (let lap = 0; ; lap++) {
  for (const [x, z, run, note] of TOUR) {
   const from = elapsed();
   let arrived = false;
   while (elapsed() - from < 16) {
    if (elapsed() > SECONDS) break tour;
-   const p = await t.evaluate(() => [window.__world.player.position.x, window.__world.player.position.z]);
+   const p = await t.evaluate(() => [window.__world.player.position.x, window.__world.player.position.z, window.__world.through.n]);
+   if (p[2] >= THROUGH && elapsed() > nextProof) {
+    await page.screenshot({ path: `${out}woody-tour-dentro-${String(++proofs).padStart(2, "0")}.jpg`, type: "jpeg", quality: 80 });
+    nextProof = elapsed() + 2;
+   }
    const dx = x - p[0], dz = z - p[1], d = Math.hypot(dx, dz);
    if (d < 0.9) { arrived = true; break; }
    const want = new Set();
@@ -101,7 +127,7 @@ const tape = await t.evaluate(() => { const tape = window.__world.tape; window._
 const t0 = tape[0].t;
 const at = (f) => `${((f.t - t0) / 1000).toFixed(1)} s en (${f.x.toFixed(1)}, ${f.z.toFixed(1)})`;
 const NATURAL = { Woody_Walk: 0.7, Woody_Trot: 1.775, Woody_Run: 4.375 };
-const faults = { "flota o se hunde": [], "dentro de un obstáculo": [], "salta de sitio a la vista": [], "corre en el sitio": [], atascado: [], perdido: [], patina: [] };
+const faults = { "flota o se hunde": [], "dentro de un obstáculo": [], "la piel dentro de un sólido": [], "salta de sitio a la vista": [], "corre en el sitio": [], atascado: [], perdido: [], patina: [] };
 const episodes = (bad, min, describe) => {
  const list = [];
  let from = null;
@@ -119,6 +145,7 @@ const seconds = (part) => ((part[part.length - 1].t - part[0].t) / 1000).toFixed
 const floor = (f) => Math.max(f.ground, living.waterLevel - 0.45);
 faults["flota o se hunde"] = episodes((f) => !f.hidden && Math.abs(f.y - floor(f)) > 0.1, 0.1, (part) => `${at(part[0])}: ${(Math.max(...part.map((f) => Math.abs(f.y - floor(f)))) * 100).toFixed(0)} cm durante ${seconds(part)} s`);
 faults["dentro de un obstáculo"] = episodes((f) => !f.hidden && living.colliders.some((c) => c !== living.shipCollider && distanceTo(c, f.x, f.z) < c.r + 0.36 - 0.15), 0.1, (part) => `${at(part[0])} durante ${seconds(part)} s`);
+faults["la piel dentro de un sólido"] = episodes((f) => !f.hidden && f.seen && f.through >= THROUGH, 0.3, (part) => `${at(part[0])} durante ${seconds(part)} s: ${Math.max(...part.map((f) => f.through))} puntos dentro de ${part[0].solid}, ${part[0].clip}`);
 let relocations = 0;
 const moves = [];
 for (let i = 1; i < tape.length; i++) {
