@@ -1,5 +1,7 @@
 import { MODELS as TREE_MODELS, modelOf } from "./flora/species.js";
 import { SOLIDS } from "./solids.js";
+import { OVERHEAD } from "./overhead.js";
+import { UPRIGHTS } from "./uprights.js";
 import { PLUGS } from "./plugs.js";
 import { distanceTo } from "../collision.js";
 import { smoothstep as smooth } from "../../kit/math.js";
@@ -191,8 +193,20 @@ export function height(x, z) {
 
 // Con la marea retirada, el mar se ha ido de la orilla
 function waterSurface(x, z) {
- if (bridgeHeight(x, z) !== null || groundHeight(x, z) >= WATER_LEVEL || (SEA.out && Math.hypot(x, z) > 30)) return null;
+ if (bridgeHeight(x, z) !== null) return null;
+ const ground = groundHeight(x, z);
+ // El arroyo de la meseta corre por su cauce, más alto que el resto del agua
+ if (ground > 3) return ground < STREAM_LEVEL && (toPolyline(x, z, STREAM) < 1.3 || distance(x, z, STREAM[0][0], STREAM[0][1]) < 2.1) ? STREAM_LEVEL : null;
+ if (ground >= WATER_LEVEL || (SEA.out && Math.hypot(x, z) > 30)) return null;
  return WATER_LEVEL;
+}
+
+// Lo que sobresale por encima del suelo —aleros, copas, la casa del árbol—, por metros: una pelota en vuelo no lo cruza
+let above = null;
+function overhead(x, up, z) {
+ above ??= new Map(OVERHEAD.cells.split(" ").map((one) => one.split(".").map((value) => parseInt(value, 36))));
+ const layer = Math.floor(up - OVERHEAD.from);
+ return layer >= 0 && layer < 8 && (((above.get(Math.floor(x + OVERHEAD.half) + Math.floor(z + OVERHEAD.half) * OVERHEAD.wide) ?? 0) >> layer) & 1) === 1;
 }
 
 function blocked(x, z, _fromY, agent) {
@@ -247,6 +261,15 @@ export const LAB_TOTEMS = [
  { x: -24.5, z: 12.0 },
  { x: -29.4, z: 10.6 },
 ];
+// Huecos de un palmo entre un sólido de uprights.js y su vecino, donde uno se quedaría encajado. Van aquí y no en plugs.js
+// porque allí cada tope planta una mata, y estos quedan dentro de lo que ya se ve
+const NOOKS = [
+ { x: -11.9, z: -4.6, r: 0.1 },
+ { x: 8.6, z: -37.8, r: 0.1 },
+ { x: 27, z: 14, r: 0.1 },
+ { x: 21.5, z: -17.7, r: 0.1 },
+];
+
 export const CV_KIOSK = { x: 6.6, z: 6.4 };
 export const CV_DESK = { floor: 2.1, lamp: [0.95, 2.02, 0.12] };
 export const TREEHOUSE = { x: 1.5, z: -27 };
@@ -971,6 +994,9 @@ export const markerCollider = { x: BASKET.hoop.x - 5.02, z: BASKET.hoop.z + 2.6,
 fenceRamp();
 const colliders = [
  ...SOLIDS,
+ // Paredes verticales, postes y tableros que el horneado por rayos no ve; los escribe tests/e2e/collisions.mjs hornear
+ ...UPRIGHTS.map((one) => ({ ...one, upright: true })),
+ ...NOOKS.map((one) => ({ ...one, upright: true })),
  // Topes sin malla en rincones entre rocas y pared donde se entraba y no se salía; los escribe tests/bolsillos.mjs --tapar
  ...PLUGS.map((one) => ({ ...one, plug: true })),
  ...RAMP_RAILS.map((run) => ({ x: run[0].x, z: run[0].z, bx: run.at(-1).x, bz: run.at(-1).z, r: 0.12 })),
@@ -1070,6 +1096,7 @@ export const living = {
  ground: groundHeight,
  blocked,
  waterSurface,
+ overhead,
  surface: footing,
  waterNear,
  soundSources,

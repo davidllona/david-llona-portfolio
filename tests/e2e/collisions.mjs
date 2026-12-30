@@ -1,15 +1,15 @@
 import fs from "node:fs";
 import { open, check } from "./common.mjs";
+import { MOVING, PASSABLE, SOFT } from "./solid-meshes.mjs";
 
-const SOFT = /^(diente de león|vilanos|estrella de mar|adoquín|espiga|flor|trébol|helecho|arbusto|junco|seta|sombrero de seta|guijarro|nenúfar|Scene\/|\()/;
-// La pintura de la pista no es sólida; muros, vallas y neumáticos del circuito tienen su choque hecho con las mismas líneas,
-// y un rayo por celda contra esas mallas enteras, que cubren toda la explanada, no acaba nunca
-const PASSABLE = /^(bulbo|tentáculos|pie de seta|engranaje|suelo|mar|fondo del mar|río|pozas|manantial|cascadas|tierra lejana|líquido|escaleras|puentes|piedras del agua|losa|tubo de|rayo de|onda de|sol|segundo sol|luna|halo|planeta|brote|matojo|enredadera|charco|islote|baliza|géiseres|haz del proyector|guiños\/campo de trigo)|lejan|^circuito\/(pista|muro del circuito|muros de neumáticos|vallas de la recta|guardarraíles|placas de turbo|foso\/plataforma giratoria)/;
-const MOVING = /^(cofre|velero|escafandra|farolillo de Woody|cohete|caja|balón|pájaros|puerta de la pista|barrera de la pista|koi|emblema de|marcador de fútbol)|esfera armilar/;
 const BY_HAND = /^(puente|valla)/;
+const TREES = /^árbol/;
+// El emblema gira sobre su peana: cada vez ocupa celdas distintas
+const SPINS = /\/emblema de/;
 const mode = process.argv[2];
 const WORLD = process.env.E2E_WORLD ?? "living";
 const FILE = new URL("../../src/worlds/living/solids.js", import.meta.url);
+const UPRIGHT_FILE = new URL("../../src/worlds/living/uprights.js", import.meta.url);
 const CELL = 0.15, EXTENT = 51, LOW = 0.25, HIGH = 1.4;
 
 const t = await open({ query: WORLD === "living" ? "" : `?world=${WORLD}`, patience: 540000 });
@@ -27,6 +27,21 @@ async function footprint() {
   rows.push(...part.rows);
  }
  return rows;
+}
+// Los rayos caen de arriba y no ven una pared vertical, un poste fino ni un tablero: eso se mide con los triángulos y va aparte,
+// en uprights.js, porque la hierba, las flores y las rocas se colocan según solids.js y rehacerlo las movería de sitio.
+// De los árboles solo cuenta el tronco que ven los rayos: bajo las ramas bajas se pasa
+async function uprightCells() {
+ const cells = await t.evaluate(async (ids, cell, low, high, extent) => {
+  const { distanceTo } = await import("/src/worlds/collision.js");
+  const w = window.__world, colliders = w.world().colliders.filter((c) => !c.upright && (c.active !== false || c === w.world().shipCollider));
+  w.probe.voxels(ids, { name: "upright", low });
+  return w.probe.uprights("upright", { cell, low, high, extent }).filter(([i, j]) => !colliders.some((c) => distanceTo(c, -extent + i * cell, -extent + j * cell) < c.r + 0.03));
+ }, baked.filter((m) => !TREES.test(m.label) && !SPINS.test(m.label)).map((m) => m.id), CELL, LOW, HIGH, EXTENT);
+ const side = Math.round((EXTENT * 2) / CELL);
+ const grid = Array.from({ length: side }, () => Array(side).fill("."));
+ for (const [i, j] of cells) if (grid[j]?.[i]) grid[j][i] = "#";
+ return grid.map((row) => row.join(""));
 }
 function hull(points) {
  const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -76,7 +91,7 @@ function convexParts(cells) {
  if (!low.length || !high.length) return [cells];
  return [...convexParts(low), ...convexParts(high)];
 }
-function shapes(rows) {
+function shapes(rows, least = 1) {
  const h = rows.length, wide = rows[0].length;
  const seen = new Uint8Array(h * wide);
  const list = [];
@@ -96,6 +111,7 @@ function shapes(rows) {
      stack.push([x, z]);
     }
    }
+   if (cells.length < least) continue;
    for (const part of convexParts(cells)) {
     const cx = part.reduce((s, c) => s + c[0], 0) / part.length, cz = part.reduce((s, c) => s + c[1], 0) / part.length;
     const reach = Math.max(...part.map((c) => Math.hypot(c[0] - cx, c[1] - cz)));
@@ -106,13 +122,20 @@ function shapes(rows) {
  }
  return list;
 }
-const text = (list) => `export const SOLIDS = [\n${list.map((s) => ` ${JSON.stringify(s)},`).join("\n")}\n];\n`;
+const text = (list, name = "SOLIDS") => `export const ${name} = [\n${list.map((s) => ` ${JSON.stringify(s)},`).join("\n")}\n];\n`;
 
 const rows = WORLD === "living" ? await footprint() : null;
 const fresh = rows && text(shapes(rows));
+// Una celda suelta es el faldón de una roca que asoma un dedo de su sólido, no una pared
+const upright = WORLD === "living" ? shapes(await uprightCells(), 2) : null;
 if (mode === "hornear") {
- fs.writeFileSync(FILE, fresh);
- console.log(`escrito solids.js: ${fresh.split("\n").length - 7} obstáculos (${(fresh.length / 1024).toFixed(1)} kB) de ${baked.length} mallas sólidas`);
+ fs.writeFileSync(UPRIGHT_FILE, text(upright, "UPRIGHTS"));
+ console.log(`escrito uprights.js: ${upright.length} obstáculos que los rayos no ven`);
+ // solids.js decide dónde caen la hierba y las rocas: solo se rehace pidiéndolo
+ if (process.argv.includes("solidos")) {
+  fs.writeFileSync(FILE, fresh);
+  console.log(`escrito solids.js: ${fresh.split("\n").length - 3} obstáculos (${(fresh.length / 1024).toFixed(1)} kB) de ${baked.length} mallas sólidas`);
+ }
  await t.browser.close();
  process.exit(0);
 }
@@ -124,6 +147,9 @@ if (rows) {
  const lost = (from, to) => from.filter((a) => !to.some((b) => Math.hypot(centre(a)[0] - centre(b)[0], centre(a)[1] - centre(b)[1]) < 0.3 && Math.abs(size(a) - size(b)) < 0.3));
  const missing = lost(now, SOLIDS), extra = lost(SOLIDS, now);
  const where = (list) => list.slice(0, 6).map((s) => `(${centre(s).map((v) => v.toFixed(1)).join(", ")})`).join(" ");
+ const { UPRIGHTS } = await import(UPRIGHT_FILE.href);
+ const unseen = lost(upright, UPRIGHTS), gone = lost(UPRIGHTS, upright);
+ check(unseen.length === 0 && gone.length === 0, `las paredes, postes y tableros que los rayos no ven (uprights.js) coinciden con la escena: ${UPRIGHTS.length} obstáculos${unseen.length ? ` — sin hornear: ${where(unseen)}` : ""}${gone.length ? ` — sobran: ${where(gone)}` : ""}`);
  check(missing.length === 0 && extra.length === 0, `los obstáculos horneados (solids.js) coinciden con la escena de ahora: ${SOLIDS.length} obstáculos de ${baked.length} mallas sólidas${missing.length ? ` — sin hornear: ${where(missing)}` : ""}${extra.length ? ` — sobran: ${where(extra)}` : ""}`);
 }
 
