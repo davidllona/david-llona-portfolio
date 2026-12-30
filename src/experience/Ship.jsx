@@ -51,6 +51,8 @@ const paint = (color, options, glow) => {
  material.emissiveNode = materialColor.mul(vec3(1, 0.8, 0.56)).mul(uniforms.uGlow.mul(glow)).mul(normalWorld.z.max(0).mul(0.22).add(normalWorld.y.negate().max(0).mul(0.12)).add(normalWorld.y.max(0).mul(0.14)).add(0.34));
  return material;
 };
+// La puerta se recuesta lo que el casco a su altura: recta, se hundía por arriba y solo asomaban las esquinas de abajo
+const DOOR = { y: 2.72, lean: Math.atan2(hullRadius(3.32) - hullRadius(2.12), 1.2) };
 const SPOT_ANGLES = [Math.PI / 2 - 0.62, Math.PI / 2 + 0.62, -Math.PI / 2];
 function Rocket({ flame }) {
  const { glow = 1 } = world.rocket ?? {};
@@ -128,7 +130,7 @@ function Rocket({ flame }) {
      </group>
     );
    })}
-   <mesh position={[0, 2.72, hullRadius(2.72) - 0.02]} rotation-x={-0.08} material={material.door}>
+   <mesh position={[0, DOOR.y, hullRadius(DOOR.y)]} rotation-x={DOOR.lean} material={material.door}>
     <boxGeometry args={[0.78, 1.2, 0.1]} />
    </mesh>
    <group ref={flame} position-y={NOZZLE} visible={false}>

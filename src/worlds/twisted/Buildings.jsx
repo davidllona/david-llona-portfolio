@@ -294,7 +294,7 @@ function Chimney({ site, material }) {
   ]);
  }, [site]);
  useEffect(() => () => model.dispose(), [model]);
- return <mesh name="chimenea de la casita" geometry={model} material={material} castShadow />;
+ return <mesh name="chimenea de la casita" position={[site.x, siteFloor(site), site.z]} rotation-y={site.turn} geometry={model} material={material} castShadow />;
 }
 
 // La fachada del modelo es un hastial liso: encima van tablas, vigas, el marco de la puerta y un farol
