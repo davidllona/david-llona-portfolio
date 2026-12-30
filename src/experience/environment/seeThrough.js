@@ -9,6 +9,8 @@ const WIDE = { clear: 0.16, edge: 0.25 };
 const EARLY = [-0.2, 0.35];
 // Woody es pequeño: su hueco es más estrecho, solo para que una farola o un poste delante no parezca que lo atraviesa
 const WOODY_CLEAR = 0.045, WOODY_EDGE = 0.085;
+// Bajo una copa, con ese hueco tan justo parecía subido encima del árbol: ahí se abre casi como el del astronauta
+const WOODY_WIDE = { clear: 0.09, edge: 0.16 };
 
 const view = { screen: uniform(new THREE.Vector2(0.5, 0.5)), depth: uniform(-20), aspect: uniform(1.6), woody: uniform(new THREE.Vector2(0.5, 0.5)), woodyDepth: uniform(1e4), near: uniform(0) };
 const point = new THREE.Vector3();
@@ -50,7 +52,9 @@ function wholeFade(object) {
 
 export function seeThroughGap({ wide = false, early = wide } = {}) {
  const gap = max(holeAt(view.screen, view.depth, CLEAR, EDGE), holeAt(view.woody, view.woodyDepth, WOODY_CLEAR, WOODY_EDGE));
- return wide ? max(gap, holeAt(view.screen, view.depth, WIDE.clear, WIDE.edge, ...(early ? EARLY : []))) : gap;
+ if (!wide) return gap;
+ const reach = early ? EARLY : [];
+ return max(gap, holeAt(view.screen, view.depth, WIDE.clear, WIDE.edge, ...reach), holeAt(view.woody, view.woodyDepth, WOODY_WIDE.clear, WOODY_WIDE.edge, ...reach));
 }
 
 // «front»: [desde, hasta] metros por delante del astronauta; lo que queda más cerca de la cámara que eso no se pinta,
