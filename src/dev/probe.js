@@ -83,6 +83,114 @@ w.probe = {
   return { cells, hits };
  },
 
+ // Los sólidos de verdad, triángulo a triángulo, en celdas de pocos centímetros y por capas de altura sobre el suelo:
+ // un rayo hacia abajo no ve una pared vertical, y el cuerpo de Woody tumbado se mide contra todo lo que hay a su altura
+ voxels(ids, { name = "solid", cell = 0.05, top = 1.92, low = 0.05, extent = 52 } = {}) {
+  const world = w.world();
+  const set = new Set(ids), layer = top / 32, wide = Math.ceil((extent * 2) / cell);
+  const grid = new Map(), labels = [], owner = new Map();
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), p = new THREE.Vector3(), matrix = new THREE.Matrix4();
+  const mark = (name) => {
+   const rel = p.y - world.height(p.x, p.z);
+   if (rel < low || rel >= top || Math.abs(p.x) >= extent || Math.abs(p.z) >= extent) return;
+   const key = Math.floor((p.x + extent) / cell) + Math.floor((p.z + extent) / cell) * wide;
+   grid.set(key, (grid.get(key) ?? 0) | (1 << Math.floor(rel / layer)));
+   if (!owner.has(key)) owner.set(key, name);
+  };
+  const fill = (mesh, transform, name) => {
+   const position = mesh.geometry.attributes.position, index = mesh.geometry.index;
+   const count = index ? index.count : position.count;
+   for (let i = 0; i < count; i += 3) {
+    a.fromBufferAttribute(position, index ? index.getX(i) : i).applyMatrix4(transform);
+    b.fromBufferAttribute(position, index ? index.getX(i + 1) : i + 1).applyMatrix4(transform);
+    c.fromBufferAttribute(position, index ? index.getX(i + 2) : i + 2).applyMatrix4(transform);
+    const steps = Math.max(1, Math.ceil(Math.max(a.distanceTo(b), a.distanceTo(c), b.distanceTo(c)) / (cell * 0.6)));
+    for (let u = 0; u <= steps; u++) {
+     for (let v = 0; v <= steps - u; v++) {
+      p.copy(a).addScaledVector(b.clone().sub(a), u / steps).addScaledVector(c.clone().sub(a), v / steps);
+      mark(name);
+     }
+    }
+   }
+  };
+  w.scene.traverse((o) => {
+   if (!o.isMesh || !set.has(o.id)) return;
+   const name = labels.push(label(o)) - 1;
+   if (!o.isInstancedMesh) return fill(o, o.matrixWorld, name);
+   for (let i = 0; i < o.count; i++) {
+    o.getMatrixAt(i, matrix);
+    fill(o, matrix.premultiply(o.matrixWorld), name);
+   }
+  });
+  this[name] = { grid, owner, labels, cell, layer, top, low, extent, wide, ids };
+  return { cells: grid.size, meshes: labels.length };
+ }, // Lo que un rayo hacia abajo no ve: paredes verticales, postes y tableros. Una celda cuenta si el sólido ocupa en ella al menos `tall` de alto
+ uprights(name, { cell = 0.15, low = 0.25, high = 1.4, extent = 51 } = {}) {
+  const set = this[name], cells = new Set();
+  let slab = 0;
+  for (let i = Math.ceil(low / set.layer); i < Math.floor(high / set.layer); i++) slab |= 1 << i;
+  for (const [key, column] of set.grid) {
+   if (!(column & slab)) continue;
+   const x = (key % set.wide) * set.cell - set.extent + set.cell / 2, z = Math.floor(key / set.wide) * set.cell - set.extent + set.cell / 2;
+   cells.add(`${Math.round((x + extent) / cell)},${Math.round((z + extent) / cell)}`);
+  }
+  return [...cells].map((one) => one.split(",").map(Number));
+ }, // Qué capas de un metro ocupa cada metro cuadrado, de `from` hacia arriba, a partir de un mapa fino de sólidos
+ overhead(name, { from = 0.5, half = 52, wide = 104 } = {}) {
+  const set = this[name], cells = new Map();
+  for (const [key, column] of set.grid) {
+   const x = (key % set.wide) * set.cell - set.extent, z = Math.floor(key / set.wide) * set.cell - set.extent;
+   const index = Math.floor(x + half) + Math.floor(z + half) * wide;
+   let mask = cells.get(index) ?? 0;
+   for (let bit = 0; bit < 32; bit++) {
+    if (!(column & (1 << bit))) continue;
+    for (const edge of [bit * set.layer, (bit + 1) * set.layer - 1e-6]) {
+     const layer = Math.floor(edge - from);
+     if (layer >= 0 && layer < 8) mask |= 1 << layer;
+    }
+   }
+   if (mask) cells.set(index, mask);
+  }
+  return [...cells].sort((a, b) => a[0] - b[0]).map(([index, mask]) => `${index.toString(36)}.${mask.toString(36)}`).join(" ");
+ },
+ // Qué sólido hay en ese punto, o null
+ solidAt(x, y, z, name = "solid") {
+  const { grid, owner, labels, cell, layer, top, low, extent, wide } = this[name];
+  const column = grid.get(Math.floor((x + extent) / cell) + Math.floor((z + extent) / cell) * wide);
+  if (!column) return null;
+  const rel = y - w.world().height(x, z);
+  if (rel < low || rel >= top) return null;
+  const key = Math.floor((x + extent) / cell) + Math.floor((z + extent) / cell) * wide;
+  return column & (1 << Math.floor(rel / layer)) ? labels[owner.get(key)] : null;
+ },
+ // La piel de Woody tal como está posado, en puntos separados unos centímetros y medidos desde sus patas
+ audit: (options) => import("./bodyAudit.js").then((module) => module.audit(options)),
+ body(cell = 0.04) {
+  const origin = w.woody.position, v = new THREE.Vector3(), seen = new Set(), points = [];
+  w.woodyBody.updateMatrixWorld(true);
+  w.woodyBody.traverse((mesh) => {
+   if (!mesh.isSkinnedMesh) return;
+   mesh.skeleton.update();
+   for (let i = 0; i < mesh.geometry.attributes.position.count; i++) {
+    mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld).sub(origin);
+    const key = `${Math.round(v.x / cell)},${Math.round(v.y / cell)},${Math.round(v.z / cell)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    points.push([+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)]);
+   }
+  });
+  return points;
+ },
+ // Cuánta piel de Woody, tal como está ahora mismo, queda dentro de cada sólido
+ bodyThrough() {
+  const origin = w.woody.position, found = new Map();
+  for (const [x, y, z] of this.body(0.06)) {
+   const name = this.solidAt(origin.x + x, origin.y + y, origin.z + z);
+   if (name) found.set(name, (found.get(name) ?? 0) + 1);
+  }
+  return [...found];
+ },
+
  meshes() {
   const list = [];
   w.scene.traverseVisible((o) => {

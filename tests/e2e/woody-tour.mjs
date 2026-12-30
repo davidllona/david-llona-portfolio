@@ -10,7 +10,7 @@ const TOUR = [
  [10, -23.2, 1, "senda de la meseta"], [18.5, -21.6, 0, "observatorio"], [22.6, -22.6, 0, "rodeando el observatorio"], [12.5, -22.2, 1, "vuelta"], [3, -20.2, 0, "borde de la meseta (no se salta)"],
  [-3, -25, 0, "vuelta a la rampa"], [-7.6, -22.5, 0, "rampa, arriba"], [-14.5, -14, 0, "rampa abajo"], [-6, -9.5, 1, "hacia el estanque"], [4.5, -7.6, 0, "orilla del estanque"], [13.2, -7.4, 0, "rodeando el estanque"], [13.4, -13.4, 0, "orilla este"], [10.2, -14.3, 0, "contra la cascada, por el agua"], [13.6, -13.2, 0, "vuelta a la orilla"], [15.2, -11.2, 0, "rodeando"], [13.2, -7.4, 0, "vuelta"], [6, -6.2, 0, "orilla sur del estanque"],
  [5.4, 1, 0, "cruce este"], [17.5, 2.2, 1, "hacia el río"], [21.6, 4.6, 0, "orilla del río"], [27.6, 4.2, 0, "vadeando el río"], [33.5, 1.8, 0, "Contacto"], [36.2, 1.2, 0, "junto a los aparatos"],
- [27.6, 1.0, 0, "puente, lado este"], [18.6, -0.5, 0, "cruzando el puente"], [5, 8.6, 1, "CV"], [0, 18.3, 0, "pistas"], [0.2, 21.4, 0, "puerta de la pista"], [3, 25, 1, "pista de baloncesto"], [0.2, 21.4, 0, "salida de la pista"], [-0.8, 17.4, 0, "por delante de la valla"], [-6.4, 18.6, 0, "esquina de la valla"], [-7.6, 24, 0, "entre las pistas"],
+ [27.6, 1.0, 0, "puente, lado este"], [18.6, -0.5, 0, "cruzando el puente"], [11.5, 9.8, 0, "rodeando la mesa del CV"], [5, 8.6, 1, "CV"], [0, 18.3, 0, "pistas"], [0.2, 21.4, 0, "puerta de la pista"], [3, 25, 1, "pista de baloncesto"], [0.2, 21.4, 0, "salida de la pista"], [-0.8, 17.4, 0, "por delante de la valla"], [-6.4, 18.6, 0, "esquina de la valla"], [-7.6, 24, 0, "entre las pistas"],
  [-17, 16.5, 0, "fútbol"], [-23, 23, 1, "campo de fútbol"], [-12, 12, 0, "senda sur"], [-9, 33, 1, "colina sur"], [-4, 40.2, 0, "playa"], [-5.8, 35.6, 0, "subiendo de la playa"], [-6.6, 28, 1, "otra vez entre las pistas"], [-6.4, 18.6, 0, "esquina de la valla"], [-0.8, 17.4, 0, "vuelta"], [0, 7.5, 0, "cohete"],
 ];
 
@@ -134,7 +134,8 @@ for (let i = 1; i < tape.length; i++) {
 for (let i = 0; i + 12 < tape.length; i++) {
  const part = tape.slice(i, i + 12);
  if (!part.every((f) => NATURAL[f.clip] && !f.hidden)) continue;
- const moved = Math.hypot(part[11].x - part[0].x, part[11].z - part[0].z);
+ // Lo andado, no lo avanzado: al dar media vuelta en un rodeo recorre su metro aunque acabe casi donde empezó
+ const moved = part.slice(1).reduce((sum, f, k) => sum + Math.hypot(f.x - part[k].x, f.z - part[k].z), 0);
  const meant = part.reduce((s, f) => s + NATURAL[f.clip] * f.rate, 0) / 12 * ((part[11].t - part[0].t) / 1000);
  if (moved < meant * 0.3 && meant > 0.3) { faults["corre en el sitio"].push(`${at(part[0])}: ${part[0].clip} durante 0,6 s avanzando ${moved.toFixed(2)} m (el clip pide ${meant.toFixed(2)} m)`); i += 12; }
 }
