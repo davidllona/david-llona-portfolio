@@ -78,7 +78,7 @@ const told = (r) => `${r.ms.toFixed(0)} ms; el descenso, a los ${r.descent.toFix
  const { page, logs } = await open(DESKTOP);
  const leave = await page.evaluate(() => window.__leave);
  check(leave?.enabled && leave.player, `la pantalla de carga no empieza a retirarse hasta que se puede entrar: en ese instante (${leave?.at.toFixed(0)} ms) la entrada está habilitada (${leave?.enabled}) y el planeta montado (${leave?.player})`);
- check(leave?.text === "aterrizar↵", `y la portada nunca muestra «Preparando el planeta…»: el botón ya dice «${leave?.text}»`);
+ check(leave?.text === "aterrizar", `y la portada nunca muestra «Preparando el planeta…»: el botón ya dice «${leave?.text}»`);
  const SPOKEN = ["destino the-living-world", "tripulación david, woody", "estado listo para aterrizar"];
  check(SPOKEN.every((line) => leave?.spoken?.includes(line)), "el lector de pantalla tiene la consola entera desde el principio, aunque aún no se haya escrito");
  const typing = await page.evaluate(() => ({ live: document.querySelector(".console__body").getAttribute("aria-live"), shown: getComputedStyle(document.querySelector(".intro__land")).opacity, height: document.querySelector(".console").getBoundingClientRect().height }));

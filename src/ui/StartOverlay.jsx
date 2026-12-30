@@ -189,13 +189,17 @@ export function StartOverlay({ visible, intro, ready, touch, onPointerDown, onEn
      <div className="intro__actions">
       <button type="button" className={`overlay__enter intro__land${typed ? " intro__land--shown" : ""}`} tabIndex={focusable} disabled={!ready} onClick={onEnter} {...waves}>
        aterrizar
-       {!touch && <span aria-hidden="true">↵</span>}
       </button>
       <button type="button" className="intro__toggle" tabIndex={focusable} aria-expanded={controls} aria-controls="intro-controles" onClick={() => setControls((open) => !open)}>
        {touch ? <HandIcon /> : <KeyboardIcon />}
        {controls ? "Ocultar controles" : "Ver controles"}
       </button>
      </div>
+     {!touch && (
+      <p className={`intro__hint${typed ? " intro__hint--shown" : ""}`} aria-hidden="true">
+       o pulsa <kbd>Enter</kbd>
+      </p>
+     )}
      <a className="intro__quick" href="/cv" tabIndex={focusable}>
       Versión rápida (sin 3D)
      </a>
